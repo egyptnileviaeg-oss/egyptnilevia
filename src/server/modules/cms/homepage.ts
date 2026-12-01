@@ -34,7 +34,7 @@ export const SECTION_TYPES: Record<string, { label: string; copy: CopyField[] }>
     ],
   },
   intro: {
-    label: "Introduction",
+    label: "Introduction (text beside a photo)",
     copy: [t("eyebrow", "Small line above the heading"), TITLE, t("body", "Text", { long: true })],
   },
   featured_tours: {
@@ -157,10 +157,8 @@ export async function saveHomepageSection(actor: StaffActor, id: string, raw: un
       throw new EditError("The chosen file no longer exists.");
   }
   const settings: Record<string, unknown> = {};
-  if (row.type === "hero") {
-    if (s.posterAssetId) settings.posterAssetId = s.posterAssetId;
-    if (s.videoAssetId) settings.videoAssetId = s.videoAssetId;
-  }
+  if ((row.type === "hero" || row.type === "intro") && s.posterAssetId) settings.posterAssetId = s.posterAssetId;
+  if (row.type === "hero" && s.videoAssetId) settings.videoAssetId = s.videoAssetId;
   if (["featured_tours", "featured_excursions", "destinations", "testimonials", "reels"].includes(row.type))
     settings.limit = s.limit ?? 3;
   if (row.type === "destinations") settings.keys = s.keys ?? [];

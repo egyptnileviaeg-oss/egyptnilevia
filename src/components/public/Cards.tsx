@@ -14,10 +14,10 @@ export function productHref(locale: Locale, p: { type: "TOUR" | "EXCURSION"; slu
 export function ProductCard({ p, locale, t }: { p: ProductData; locale: Locale; t: Messages }) {
   const duration = durationLabel(t, p);
   return (
-    <article className="group relative flex flex-col overflow-hidden border border-grey-200 bg-white transition-shadow hover:shadow-lg">
-      <MediaFrame image={p.image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" label={t.site.noImage} />
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-grey-500">
+    <article className="group relative flex flex-col bg-white">
+      <MediaFrame image={p.image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/5]" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" label={t.site.noImage} />
+      <div className="flex flex-1 flex-col gap-3 pt-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.7rem] tracking-[0.14em] text-grey-500 uppercase rtl:tracking-normal">
           {p.destination && (
             <span className="inline-flex items-center gap-1">
               <MapPin aria-hidden className="size-3.5" />
@@ -31,21 +31,22 @@ export function ProductCard({ p, locale, t }: { p: ProductData; locale: Locale; 
             </span>
           )}
         </div>
-        <h3 className="font-display text-2xl leading-tight text-navy-900">
+        <h3 className="font-display text-[1.75rem] leading-tight text-navy-900">
           <Link href={productHref(locale, p)} className="outline-none after:absolute after:inset-0 focus-visible:underline">
             {p.title}
           </Link>
         </h3>
         {p.summary && <p className="line-clamp-3 text-sm text-grey-700">{p.summary}</p>}
-        <p className="mt-auto pt-2 text-sm text-charcoal-900">
+        <p className="mt-auto flex items-baseline justify-between gap-4 border-t border-grey-200 pt-4 text-sm text-charcoal-900">
           {p.fromPrice ? (
-            <>
+            <span>
               <span className="text-grey-500">{t.site.from} </span>
-              <bdi className="text-lg font-semibold tabular-nums text-navy-900">{money(p.fromPrice, p.currency, locale)}</bdi>
-            </>
+              <bdi className="text-lg font-medium tabular-nums text-navy-900">{money(p.fromPrice, p.currency, locale)}</bdi>
+            </span>
           ) : (
             <span className="text-grey-500">{t.site.priceOnRequest}</span>
           )}
+          <ArrowUpRight aria-hidden className="size-4 shrink-0 text-navy-900 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
         </p>
       </div>
     </article>
@@ -55,10 +56,10 @@ export function ProductCard({ p, locale, t }: { p: ProductData; locale: Locale; 
 export function DestinationCard({ d, locale, t, index }: { d: DestinationData; locale: Locale; t: Messages; index?: number }) {
   return (
     <article className="group relative overflow-hidden bg-navy-950 text-ivory-50">
-      <MediaFrame image={d.image} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-[3/4] opacity-90 transition-opacity group-hover:opacity-100" />
-      <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-navy-950/90 via-navy-950/20 to-transparent p-5">
-        {index != null && <span className="eyebrow mb-2 text-gold-500">{String(index + 1).padStart(2, "0")}</span>}
-        <h3 className="font-display text-3xl">
+      <MediaFrame image={d.image} sizes="(min-width: 1024px) 33vw, 50vw" className="aspect-[4/5]" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" />
+      <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-navy-950/85 via-navy-950/15 to-transparent p-6">
+        {index != null && <span className="mb-2 text-[0.7rem] tracking-[0.3em] text-ivory-50/75">{String(index + 1).padStart(2, "0")}</span>}
+        <h3 className="font-display text-4xl font-light">
           <Link href={`/${locale}/destinations/${d.slug}`} className="outline-none after:absolute after:inset-0 focus-visible:underline">
             {d.name}
           </Link>
@@ -73,9 +74,9 @@ export function DestinationCard({ d, locale, t, index }: { d: DestinationData; l
 export function ArticleCard({ a, locale, t, category }: { a: ArticleCardData; locale: Locale; t: Messages; category?: string }) {
   return (
     <article className="group relative flex flex-col gap-4">
-      <MediaFrame image={a.image} sizes="(min-width: 1024px) 33vw, 100vw" className="aspect-[3/2]" />
+      <MediaFrame image={a.image} sizes="(min-width: 1024px) 33vw, 100vw" className="aspect-[3/2]" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" />
       <div className="flex flex-wrap gap-x-3 text-xs text-grey-500">
-        {category && <span className="eyebrow text-gold-700">{category}</span>}
+        {category && <span className="eyebrow text-navy-900">{category}</span>}
         {a.readingMinutes && <span>{interpolate(t.guide.readingTime, { minutes: a.readingMinutes })}</span>}
         {a.publishedAt && <time dateTime={a.publishedAt}>{formatDate(a.publishedAt, locale)}</time>}
       </div>

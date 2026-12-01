@@ -89,6 +89,17 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
             />
           </div>
         )}
+        {s.type === "intro" && (
+          <div className="max-w-md">
+            <MediaPicker
+              name="posterAssetId"
+              label="Photo beside the text (optional)"
+              value={String(s.settings.posterAssetId ?? "")}
+              library={p.images}
+              disabled={!p.canEdit}
+            />
+          </div>
+        )}
         {WITH_LIMIT.includes(s.type) && (
           <label className="flex max-w-40 flex-col gap-1">
             <span className={labelText}>How many to show</span>

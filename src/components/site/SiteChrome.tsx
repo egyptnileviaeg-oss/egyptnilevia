@@ -83,6 +83,7 @@ function headerLabels(t: Messages): HeaderLabels {
     login: t.header.login,
     register: t.header.register,
     trackBooking: t.header.trackBooking,
+    enquire: t.nav.enquire,
     openMenu: t.header.openMenu,
     closeMenu: t.header.closeMenu,
   };

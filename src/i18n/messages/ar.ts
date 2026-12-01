@@ -28,6 +28,7 @@ const ar: Messages = {
     travelGuide: "دليل السفر",
     about: "من نحن",
     contact: "اتصل بنا",
+    enquire: "استفسر",
   },
   header: {
     language: "اللغة",
@@ -42,6 +43,8 @@ const ar: Messages = {
   },
   footer: {
     social: "وسائل التواصل الاجتماعي",
+    currency: "العملة",
+    currencyUsd: "الدولار الأمريكي (USD $)",
     explore: "استكشف",
     company: "الشركة",
     support: "دعم العملاء",
@@ -80,6 +83,7 @@ const ar: Messages = {
     scrollHint: "مرّر للاستكشاف",
     ratingOutOf: "التقييم {rating} من 5",
     reviewFor: "عن {title}",
+    tripType: "نوع الرحلة",
   },
   site: {
     breadcrumb: "مسار التنقل",

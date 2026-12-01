@@ -20,6 +20,7 @@ export type HeaderLabels = {
   login: string;
   register: string;
   trackBooking: string;
+  enquire: string;
   openMenu: string;
   closeMenu: string;
 };
@@ -69,12 +70,12 @@ export function SiteHeader({
         overlay ? "fixed" : "sticky",
         transparent
           ? // A soft scrim keeps the light header text readable over any hero photograph, bright sand included.
-            "border-b border-transparent bg-transparent bg-gradient-to-b from-navy-950/60 to-navy-950/0"
+            "border-b border-ivory-50/15 bg-transparent bg-gradient-to-b from-[rgba(14,10,6,0.55)] to-transparent"
           : "border-b border-grey-200 bg-white/95 backdrop-blur-sm",
       )}
     >
       {banner && (
-        <p className="bg-gold-500 px-4 py-2 text-center text-sm text-navy-950">
+        <p className="bg-navy-900 px-4 py-2 text-center text-sm text-ivory-50">
           {banner.text}
           {banner.href && banner.linkLabel && (
             <>
@@ -86,7 +87,7 @@ export function SiteHeader({
           )}
         </p>
       )}
-      <div className="container-page flex h-18 items-center gap-6 lg:h-20">
+      <div className="container-page flex h-18 items-center gap-6 lg:h-22">
         <Link
           href={`/${locale}`}
           className="shrink-0 rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -110,7 +111,7 @@ export function SiteHeader({
                   aria-current={isActive(l.href) ? "page" : undefined}
                   className={cn(
                     "relative py-2 text-[0.72rem] font-medium tracking-[0.1em] whitespace-nowrap uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-500 2xl:text-[0.78rem]",
-                    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-center after:scale-x-0 after:bg-gold-500 after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100",
+                    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-center after:scale-x-0 after:bg-current after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100",
                     "rtl:text-sm rtl:tracking-normal rtl:normal-case",
                     transparent ? "text-ivory-50" : "text-navy-900",
                   )}
@@ -142,6 +143,17 @@ export function SiteHeader({
             aria-label={labels.login}
           >
             <UserRound aria-hidden className="size-[1.15rem]" />
+          </Link>
+          <Link
+            href={`/${locale}/contact`}
+            className={cn(
+              "ms-3 hidden items-center border px-5 py-2.5 text-[0.68rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:inline-flex rtl:tracking-normal",
+              transparent
+                ? "border-ivory-50/70 text-ivory-50 hover:bg-ivory-50 hover:text-navy-950"
+                : "border-navy-900 text-navy-900 hover:bg-navy-900 hover:text-ivory-50",
+            )}
+          >
+            {labels.enquire}
           </Link>
           <button
             type="button"

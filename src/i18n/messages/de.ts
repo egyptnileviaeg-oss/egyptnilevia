@@ -29,6 +29,7 @@ const de: Messages = {
     travelGuide: "Reiseführer",
     about: "Über uns",
     contact: "Kontakt",
+    enquire: "Anfragen",
   },
   header: {
     language: "Sprache",
@@ -43,6 +44,8 @@ const de: Messages = {
   },
   footer: {
     social: "Soziale Medien",
+    currency: "Währung",
+    currencyUsd: "US-Dollar (USD $)",
     explore: "Entdecken",
     company: "Unternehmen",
     support: "Kundenservice",
@@ -81,6 +84,7 @@ const de: Messages = {
     scrollHint: "Nach unten scrollen",
     ratingOutOf: "Bewertet mit {rating} von 5",
     reviewFor: "zu {title}",
+    tripType: "Reiseart",
   },
   site: {
     breadcrumb: "Brotkrumennavigation",

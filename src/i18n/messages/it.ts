@@ -28,6 +28,7 @@ const it: Messages = {
     travelGuide: "Guida di viaggio",
     about: "Chi siamo",
     contact: "Contatti",
+    enquire: "Richiedi informazioni",
   },
   header: {
     language: "Lingua",
@@ -42,6 +43,8 @@ const it: Messages = {
   },
   footer: {
     social: "Social media",
+    currency: "Valuta",
+    currencyUsd: "Dollaro statunitense (USD $)",
     explore: "Esplora",
     company: "Azienda",
     support: "Assistenza clienti",
@@ -80,6 +83,7 @@ const it: Messages = {
     scrollHint: "Scorri per esplorare",
     ratingOutOf: "Valutazione {rating} su 5",
     reviewFor: "su {title}",
+    tripType: "Tipo di viaggio",
   },
   site: {
     breadcrumb: "Percorso di navigazione",
