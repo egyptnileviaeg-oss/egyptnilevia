@@ -65,27 +65,68 @@ const fromJson = (value: unknown, needed: string) =>
 const q = (l: Locale) => (l === "en" ? "" : `lang=${l}`);
 
 async function collect(): Promise<TranslationRow[]> {
-  const [products, destinations, categories, pages, articles, faqs, sections, menu, articleCats, reels, images] =
-    await Promise.all([
-      db.product.findMany({ where: { deletedAt: null }, select: { id: true, code: true, translations: { select: { locale: true, status: true, title: true } } } }),
-      db.destination.findMany({ where: { deletedAt: null }, select: { id: true, key: true, translations: { select: { locale: true, status: true, name: true } } } }),
-      db.category.findMany({ select: { id: true, key: true, translations: { select: { locale: true, status: true } } } }),
-      db.page.findMany({ where: { deletedAt: null }, select: { id: true, key: true, template: true, translations: { select: { locale: true, status: true, title: true, legalReviewedAt: true } } } }),
-      db.article.findMany({ where: { deletedAt: null }, select: { id: true, translations: { select: { locale: true, status: true, title: true } } } }),
-      db.faq.findMany({ select: { id: true, translations: true } }),
-      db.homepageSection.findMany({ where: { enabled: true }, select: { id: true, type: true, translations: true } }),
-      db.navigationItem.findMany({ where: { visible: true }, select: { id: true, target: true, translations: true } }),
-      db.articleCategory.findMany({ select: { id: true, key: true, translations: true } }),
-      db.reel.findMany({ where: { status: "PUBLISHED" }, select: { id: true, translations: true } }),
-      db.mediaAsset.findMany({
-        where: {
-          kind: "IMAGE",
-          deletedAt: null,
-          OR: [{ productCovers: { some: {} } }, { productGallery: { some: {} } }, { destinationHeros: { some: {} } }, { usages: { some: {} } }],
-        },
-        select: { id: true, originalFilename: true, translations: true },
-      }),
-    ]);
+  const [
+    products,
+    destinations,
+    categories,
+    pages,
+    articles,
+    faqs,
+    sections,
+    menu,
+    articleCats,
+    reels,
+    images,
+  ] = await Promise.all([
+    db.product.findMany({
+      where: { deletedAt: null },
+      select: { id: true, code: true, translations: { select: { locale: true, status: true, title: true } } },
+    }),
+    db.destination.findMany({
+      where: { deletedAt: null },
+      select: { id: true, key: true, translations: { select: { locale: true, status: true, name: true } } },
+    }),
+    db.category.findMany({
+      select: { id: true, key: true, translations: { select: { locale: true, status: true } } },
+    }),
+    db.page.findMany({
+      where: { deletedAt: null },
+      select: {
+        id: true,
+        key: true,
+        template: true,
+        translations: { select: { locale: true, status: true, title: true, legalReviewedAt: true } },
+      },
+    }),
+    db.article.findMany({
+      where: { deletedAt: null },
+      select: { id: true, translations: { select: { locale: true, status: true, title: true } } },
+    }),
+    db.faq.findMany({ select: { id: true, translations: true } }),
+    db.homepageSection.findMany({
+      where: { enabled: true },
+      select: { id: true, type: true, translations: true },
+    }),
+    db.navigationItem.findMany({
+      where: { visible: true },
+      select: { id: true, target: true, translations: true },
+    }),
+    db.articleCategory.findMany({ select: { id: true, key: true, translations: true } }),
+    db.reel.findMany({ where: { status: "PUBLISHED" }, select: { id: true, translations: true } }),
+    db.mediaAsset.findMany({
+      where: {
+        kind: "IMAGE",
+        deletedAt: null,
+        OR: [
+          { productCovers: { some: {} } },
+          { productGallery: { some: {} } },
+          { destinationHeros: { some: {} } },
+          { usages: { some: {} } },
+        ],
+      },
+      select: { id: true, originalFilename: true, translations: true },
+    }),
+  ]);
   const en = <T extends { locale: string }>(rows: T[]) => rows.find((r) => r.locale === "en");
   return [
     ...products.map((p) => ({
@@ -190,7 +231,9 @@ export async function translationOverview(
         type,
         label: TYPE_LABEL[type],
         total: of.length,
-        published: Object.fromEntries(locales.map((l) => [l, of.filter((r) => r.states[l] === "published").length])) as Record<Locale, number>,
+        published: Object.fromEntries(
+          locales.map((l) => [l, of.filter((r) => r.states[l] === "published").length]),
+        ) as Record<Locale, number>,
       };
     })
     .filter((s) => s.total > 0);
@@ -200,14 +243,24 @@ export async function translationOverview(
       return [l, rows.length ? Math.round((done / rows.length) * 100) : 100];
     }),
   ) as Record<Locale, number>;
-  const locale = (locales as readonly string[]).includes(filter.locale ?? "") ? (filter.locale as Locale) : null;
+  const locale = (locales as readonly string[]).includes(filter.locale ?? "")
+    ? (filter.locale as Locale)
+    : null;
   const state = filter.state === "draft" || filter.state === "missing" ? filter.state : null;
   const todo = rows
     .filter((r) => !filter.type || r.type === filter.type)
     .flatMap((r) =>
       (locale ? [locale] : locales)
         .filter((l) => r.states[l] !== "published" && (!state || r.states[l] === state))
-        .map((l) => ({ type: r.type, typeLabel: TYPE_LABEL[r.type], id: r.id, name: r.name, locale: l, state: r.states[l], href: r.edit(l) })),
+        .map((l) => ({
+          type: r.type,
+          typeLabel: TYPE_LABEL[r.type],
+          id: r.id,
+          name: r.name,
+          locale: l,
+          state: r.states[l],
+          href: r.edit(l),
+        })),
     )
     .slice(0, 300);
   return { summary, totals, todo, total: rows.length };
@@ -227,22 +280,39 @@ export async function contentQuality(actor: StaffActor) {
       select: { productId: true, locale: true, title: true },
       take: 100,
     }),
-    db.article.findMany({ where: { deletedAt: null, status: { in: ["PUBLISHED", "SCHEDULED"] }, coverAssetId: null }, select: { id: true } }),
+    db.article.findMany({
+      where: { deletedAt: null, status: { in: ["PUBLISHED", "SCHEDULED"] }, coverAssetId: null },
+      select: { id: true },
+    }),
     db.mediaAsset.findMany({
       where: {
         kind: "IMAGE",
         deletedAt: null,
-        OR: [{ productCovers: { some: {} } }, { productGallery: { some: {} } }, { destinationHeros: { some: {} } }, { usages: { some: {} } }],
+        OR: [
+          { productCovers: { some: {} } },
+          { productGallery: { some: {} } },
+          { destinationHeros: { some: {} } },
+          { usages: { some: {} } },
+        ],
       },
       select: { id: true, originalFilename: true, translations: true },
     }),
   ]);
   const issues: { text: string; href: string }[] = [
-    ...noCover.map((p) => ({ text: `${p.code} is published without a cover photo.`, href: `/dashboard/products/${p.id}?tab=photos` })),
-    ...noArticleCover.map((a) => ({ text: "A published article has no cover photo.", href: `/dashboard/content/articles/${a.id}` })),
+    ...noCover.map((p) => ({
+      text: `${p.code} is published without a cover photo.`,
+      href: `/dashboard/products/${p.id}?tab=photos`,
+    })),
+    ...noArticleCover.map((a) => ({
+      text: "A published article has no cover photo.",
+      href: `/dashboard/content/articles/${a.id}`,
+    })),
     ...noAlt
       .filter((i) => !(i.translations as Record<string, { alt?: string }>)?.en?.alt)
-      .map((i) => ({ text: `Photo ${i.originalFilename} is on the website without an English description.`, href: "/dashboard/media" })),
+      .map((i) => ({
+        text: `Photo ${i.originalFilename} is on the website without an English description.`,
+        href: "/dashboard/media",
+      })),
     ...noSeo.map((t) => ({
       text: `${t.title} (${t.locale.toUpperCase()}) has no search engine description; the summary is used instead.`,
       href: `/dashboard/products/${t.productId}?tab=texts${t.locale === "en" ? "" : `&lang=${t.locale}`}`,

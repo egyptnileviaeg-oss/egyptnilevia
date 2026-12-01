@@ -189,7 +189,9 @@ export async function listMedia(actor: StaffActor, filter: MediaFilter = {}) {
         focalX: true,
         focalY: true,
         variants: { select: { storageKey: true, width: true }, orderBy: { width: "asc" } },
-        _count: { select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true } },
+        _count: {
+          select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true },
+        },
       },
     }),
     db.mediaAsset.count({ where }),

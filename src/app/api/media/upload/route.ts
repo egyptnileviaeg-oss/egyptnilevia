@@ -42,7 +42,8 @@ export async function POST(request: Request) {
   } catch (e) {
     if (e instanceof AuthorizationError)
       return NextResponse.json({ error: e.message }, { status: 403, headers });
-    if (e instanceof MediaError || e instanceof EditError) return NextResponse.json({ error: e.message }, { status: 400, headers });
+    if (e instanceof MediaError || e instanceof EditError)
+      return NextResponse.json({ error: e.message }, { status: 400, headers });
     throw e;
   }
 }

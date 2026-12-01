@@ -545,7 +545,10 @@ export async function readArticle(locale: Locale, slug: string) {
 export async function readEnabledPaymentMethods(locale: Locale) {
   const rows = await db.paymentMethod.findMany({ where: { enabled: true }, orderBy: { sortOrder: "asc" } });
   return rows.flatMap((m) => {
-    const t = pickTranslation<{ label?: string; instructions?: string }>(m.translations, locale);
+    // Payment details fall back to English, like the booking form and the pay page.
+    const t =
+      pickTranslation<{ label?: string; instructions?: string }>(m.translations, locale) ??
+      pickTranslation<{ label?: string; instructions?: string }>(m.translations, "en");
     return t?.label ? [{ code: m.code, label: t.label, instructions: t.instructions ?? "" }] : [];
   });
 }

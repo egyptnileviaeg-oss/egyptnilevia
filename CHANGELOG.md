@@ -4,6 +4,30 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Phase 9: Payments & Finance (2026-12-01)
+- PayPal Orders v2 (sandbox or live by `PAYPAL_ENV`): server-side order and capture, verified webhooks stored once, refunds through PayPal (D-053).
+- Pay page for every booking (`/{locale}/pay/{reference}?k=…`) in 7 languages: deposit or full balance, PayPal, transfer details with receipt upload or transaction number, payment history and a printable receipt (D-054, D-056).
+- Payment status, paid and refunded amounts derived only from payment records; paid bookings waiting for payment are confirmed automatically; transfers being checked keep the booking open (D-055).
+- Payment emails in 7 languages (being checked, received, rejected, refunded) and customer notifications; the "awaiting payment" email now links to the pay page.
+- "Pay now" on the booking confirmation, Track Booking and the customer account.
+- Dashboard: Payments overview with filters, Payment verification with private receipts, Outstanding balances (and cancelled bookings still holding money), Refunds, Revenue by month and method with CSV export, a payments panel on each booking (approve, reject, record cash or transfers, refund), Settings → Payments (methods, wording per language, deposits, payment before confirmation).
+- Tests: 4 ledger unit tests, 5 payment integration tests (fake PayPal API), E2E pay page in English and Arabic with axe.
+
+### Added — Phase 8: Multilingual System (2026-12-01)
+- Translation manager (Settings → Translations): completeness per language and content type, filters for missing and draft texts, links to the right editor; legal pages count only after legal review.
+- Editors show the English text beside the language being translated.
+- Email templates page: every customer email previewed in every language (D-052).
+- E2E: 7 languages × 8 pages for `lang`, `dir` and axe, plus hreflang checks.
+
+### Added — Phase 7: CMS & Media Management (2026-12-01)
+- Homepage builder (order, show or hide, texts per language, featured items, testimonials and reels sections), pages and legal pages, travel-guide articles with drafts, scheduling (Cairo time) and publishing rules.
+- FAQs, testimonials, reels, banners (shown in the site header between dates), menu links, travel-guide categories, tags and authors (D-051).
+- Media library: folders, tags, crop and rotate from the original, focal point, Trash with restore and empty, usage tracking, video library with MP4/WebM uploads.
+- Content quality report.
+
+### Fixed
+- Dashboard links inside sentences are underlined (WCAG link-in-text-block).
+
 ### Added — Hostinger staging (2026-12-01)
 - `npm run build:hostinger`: database migrations, seed, first-admin invitation (`BOOTSTRAP_SUPER_ADMIN_EMAIL`) and the build in one command, for hosts without a shell (D-050).
 - `SITE_NOINDEX=true` hides a staging site from search engines.

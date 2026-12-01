@@ -29,7 +29,9 @@ export function richTextFromLines(lines: string[]): RichDoc {
         const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
         if (link) {
           const href = safeHref(link[2]);
-          return href ? { type: "text", text: link[1]!, marks: [{ type: "link", attrs: { href } }] } : { type: "text", text: link[1]! };
+          return href
+            ? { type: "text", text: link[1]!, marks: [{ type: "link", attrs: { href } }] }
+            : { type: "text", text: link[1]! };
         }
         if (part.length > 2 && part.startsWith("*") && part.endsWith("*"))
           return { type: "text", text: part.slice(1, -1), marks: [{ type: "italic" }] };
@@ -96,11 +98,7 @@ function markText(i: { text: string; marks?: RichMark[] }): string {
 export function richTextToLines(doc: unknown): string {
   if (!doc || typeof doc !== "object" || !Array.isArray((doc as RichDoc).content)) return "";
   const inline = (content: RichInline[] | undefined) =>
-    (content ?? [])
-      .map((i) =>
-        i.type === "hardBreak" ? " " : markText(i),
-      )
-      .join("");
+    (content ?? []).map((i) => (i.type === "hardBreak" ? " " : markText(i))).join("");
   const out: string[] = [];
   for (const block of (doc as RichDoc).content) {
     if (block.type === "paragraph") out.push(inline(block.content));

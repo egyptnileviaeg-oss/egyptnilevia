@@ -14,11 +14,32 @@ import {
   savePageText,
   setArticleStatus,
 } from "@/server/modules/cms/documents";
-import { addHomepageSection, listHomepageSections, moveHomepageSection, saveHomepageSection } from "@/server/modules/cms/homepage";
+import {
+  addHomepageSection,
+  listHomepageSections,
+  moveHomepageSection,
+  saveHomepageSection,
+} from "@/server/modules/cms/homepage";
 import { listMedia, uploadImage } from "@/server/modules/media/library";
-import { editImage, emptyTrash, restoreMedia, trashMedia, updateMediaMeta, saveFolder, uploadVideo } from "@/server/modules/media/manage";
+import {
+  editImage,
+  emptyTrash,
+  restoreMedia,
+  trashMedia,
+  updateMediaMeta,
+  saveFolder,
+  uploadVideo,
+} from "@/server/modules/media/manage";
 import { readStoredFile } from "@/server/modules/media/storage";
-import { readArticle, readBanner, readFaqs, readHomepageSections, readPage, readReels, readTestimonials } from "@/server/modules/public/queries";
+import {
+  readArticle,
+  readBanner,
+  readFaqs,
+  readHomepageSections,
+  readPage,
+  readReels,
+  readTestimonials,
+} from "@/server/modules/public/queries";
 import { embedFor } from "@/lib/content/embed";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import { makeStaff, resetDatabaseRows } from "../support/auth-helpers";
@@ -29,7 +50,9 @@ beforeEach(resetDatabaseRows);
 let shade = 0;
 async function jpeg(width = 900, height = 600) {
   shade = (shade + 41) % 255;
-  return sharp({ create: { width, height, channels: 3, background: { r: shade, g: 90, b: 160 } } }).jpeg().toBuffer();
+  return sharp({ create: { width, height, channels: 3, background: { r: shade, g: 90, b: 160 } } })
+    .jpeg()
+    .toBuffer();
 }
 const tag = () => Math.random().toString(36).slice(2, 8);
 
@@ -40,7 +63,10 @@ describe("content collections", () => {
     const q = `Is hotel pickup included ${tag()}?`;
     const id = await saveCollectionItem(content.actor, "faqs", null, {
       values: { showOn: p.id, group: "", sortOrder: "1", status: "PUBLISHED" },
-      text: { en: { q, a: "Yes, from hotels in Hurghada." }, de: { q: "Ist die Abholung inklusive?", a: "" } },
+      text: {
+        en: { q, a: "Yes, from hotels in Hurghada." },
+        de: { q: "Ist die Abholung inklusive?", a: "" },
+      },
     });
     const faqs = await readFaqs("en", { entityType: "product", entityId: p.id });
     expect(faqs.map((f) => f.question)).toContain(q);
@@ -59,24 +85,48 @@ describe("content collections", () => {
     const img = await uploadImage(actor, { name: "poster.jpg", bytes: await jpeg() });
     const author = `Anna ${tag()}`;
     await saveCollectionItem(actor, "testimonials", null, {
-      values: { quote: "The best day of our holiday.", author, country: "de", locale: "en", assetId: "", sortOrder: "0", status: "PUBLISHED" },
+      values: {
+        quote: "The best day of our holiday.",
+        author,
+        country: "de",
+        locale: "en",
+        assetId: "",
+        sortOrder: "0",
+        status: "PUBLISHED",
+      },
     });
     expect((await readTestimonials("en", 50)).map((t) => t.author)).toContain(author);
     expect((await readTestimonials("de", 50)).map((t) => t.author)).not.toContain(author);
 
     await expect(
       saveCollectionItem(actor, "reels", null, {
-        values: { videoAssetId: "", embedUrl: "https://example.com/v", posterAssetId: img.id, socialUrl: "", sortOrder: "0", status: "PUBLISHED" },
+        values: {
+          videoAssetId: "",
+          embedUrl: "https://example.com/v",
+          posterAssetId: img.id,
+          socialUrl: "",
+          sortOrder: "0",
+          status: "PUBLISHED",
+        },
         text: { en: { title: "Snorkelling" } },
       }),
     ).rejects.toThrow(/YouTube or Vimeo/);
     const title = `Giftun ${tag()}`;
     const reel = await saveCollectionItem(actor, "reels", null, {
-      values: { videoAssetId: "", embedUrl: "https://youtu.be/dQw4w9WgXcQ", posterAssetId: img.id, socialUrl: "", sortOrder: "0", status: "PUBLISHED" },
+      values: {
+        videoAssetId: "",
+        embedUrl: "https://youtu.be/dQw4w9WgXcQ",
+        posterAssetId: img.id,
+        socialUrl: "",
+        sortOrder: "0",
+        status: "PUBLISHED",
+      },
       text: { en: { title } },
     });
     const reels = await readReels("en", 50, embedFor);
-    expect(reels.find((r) => r.title === title)?.embed).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+    expect(reels.find((r) => r.title === title)?.embed).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    );
     // The poster is in use, so it cannot go to the Trash.
     await expect(trashMedia(actor, img.id)).rejects.toMatchObject({ code: "inUse" });
     await deleteCollectionItem(actor, "reels", reel);
@@ -96,7 +146,10 @@ describe("content collections", () => {
     expect(await readBanner("en")).toMatchObject({ text: "Winter offer", href: "/en/tours" });
     expect(await readBanner("ar")).toBeNull();
     await expect(
-      saveCollectionItem(actor, "banners", null, { values: { startsAt: "", endsAt: "", status: "DRAFT" }, text: {} }),
+      saveCollectionItem(actor, "banners", null, {
+        values: { startsAt: "", endsAt: "", status: "DRAFT" },
+        text: {},
+      }),
     ).rejects.toBeInstanceOf(AuthorizationError); // banners belong to marketing
   });
 });
@@ -112,12 +165,17 @@ describe("homepage builder", () => {
       text: { ...intro.text, it: { title: "", body: "Solo testo" } },
     });
     expect((await readHomepageSections("it")).some((s) => s.type === "intro")).toBe(false);
-    expect((await readHomepageSections("en")).find((s) => s.type === "intro")?.copy.title).toBe(intro.text.en?.title);
+    expect((await readHomepageSections("en")).find((s) => s.type === "intro")?.copy.title).toBe(
+      intro.text.en?.title,
+    );
     await saveHomepageSection(actor, intro.id, { enabled: true, settings: {}, text: intro.text });
 
     const before = (await listHomepageSections(actor)).sections.map((s) => s.id);
     await moveHomepageSection(actor, before[1]!, "up");
-    expect((await listHomepageSections(actor)).sections.map((s) => s.id).slice(0, 2)).toEqual([before[1], before[0]]);
+    expect((await listHomepageSections(actor)).sections.map((s) => s.id).slice(0, 2)).toEqual([
+      before[1],
+      before[0],
+    ]);
     await moveHomepageSection(actor, before[1]!, "down");
 
     await db.homepageSection.deleteMany({ where: { type: "testimonials" } });
@@ -126,13 +184,17 @@ describe("homepage builder", () => {
     await db.homepageSection.delete({ where: { id: added } });
 
     await expect(
-      saveHomepageSection(actor, intro.id, { enabled: true, settings: {}, text: { en: { title: "x", primaryHref: "javascript:x" } } }),
+      saveHomepageSection(actor, intro.id, {
+        enabled: true,
+        settings: {},
+        text: { en: { title: "x", primaryHref: "javascript:x" } },
+      }),
     ).resolves.toBeUndefined(); // intro has no link fields: unknown keys are ignored
     await saveHomepageSection(actor, intro.id, { enabled: true, settings: {}, text: intro.text });
     const viewer = await makeStaff(["marketing_manager"]);
-    await expect(saveHomepageSection(viewer.actor, intro.id, { enabled: false, settings: {}, text: {} })).rejects.toBeInstanceOf(
-      AuthorizationError,
-    );
+    await expect(
+      saveHomepageSection(viewer.actor, intro.id, { enabled: false, settings: {}, text: {} }),
+    ).rejects.toBeInstanceOf(AuthorizationError);
   });
 });
 
@@ -142,7 +204,8 @@ describe("pages and articles", () => {
     const title = `Cookie policy ${tag()}`;
     const id = await createLegalPage(actor, { title });
     const page = (await listPages(actor)).find((p) => p.id === id)!;
-    const body = "## Cookies\n\nWe use only the cookies needed to run the site.\n\nSee [our privacy page](/legal/privacy).";
+    const body =
+      "## Cookies\n\nWe use only the cookies needed to run the site.\n\nSee [our privacy page](/legal/privacy).";
     await savePageText(actor, id, "en", { title, slug: "", body, status: "PUBLISHED" });
     await savePageSettings(actor, id, { heroAssetId: "", status: "PUBLISHED" });
     expect(await readPage("en", page.key)).toBeNull();
@@ -157,13 +220,32 @@ describe("pages and articles", () => {
     const category = await db.articleCategory.findFirstOrThrow();
     const title = `Snorkelling at Giftun ${tag()}`;
     const id = await createArticle(actor, { title, categoryId: category.id });
-    const body = Array.from({ length: 50 }, () => "Clear water and coral gardens close to Hurghada make Giftun a fine day out.").join("\n\n");
-    await expect(saveArticleText(actor, id, "en", { title, slug: "", excerpt: "", body, status: "PUBLISHED" })).rejects.toThrow(/summary/);
-    await saveArticleText(actor, id, "en", { title, slug: "", excerpt: "A day on Giftun Island.", body, status: "PUBLISHED" });
+    const body = Array.from(
+      { length: 50 },
+      () => "Clear water and coral gardens close to Hurghada make Giftun a fine day out.",
+    ).join("\n\n");
+    await expect(
+      saveArticleText(actor, id, "en", { title, slug: "", excerpt: "", body, status: "PUBLISHED" }),
+    ).rejects.toThrow(/summary/);
+    await saveArticleText(actor, id, "en", {
+      title,
+      slug: "",
+      excerpt: "A day on Giftun Island.",
+      body,
+      status: "PUBLISHED",
+    });
     await expect(setArticleStatus(actor, id, { action: "publish" })).rejects.toThrow(/cover/);
     const img = await uploadImage(actor, { name: "giftun.jpg", bytes: await jpeg() });
-    await saveArticleSettings(actor, id, { categoryId: category.id, authorId: "", coverAssetId: img.id, isFeatured: false, tagIds: [] });
-    await expect(setArticleStatus(actor, id, { action: "schedule", publishAt: "2001-01-01T10:00" })).rejects.toThrow(/future/);
+    await saveArticleSettings(actor, id, {
+      categoryId: category.id,
+      authorId: "",
+      coverAssetId: img.id,
+      isFeatured: false,
+      tagIds: [],
+    });
+    await expect(
+      setArticleStatus(actor, id, { action: "schedule", publishAt: "2001-01-01T10:00" }),
+    ).rejects.toThrow(/future/);
     await setArticleStatus(actor, id, { action: "schedule", publishAt: "2099-01-01T10:00" });
     const a = await getArticleForEdit(actor, id);
     expect(a?.status).toBe("SCHEDULED");
@@ -209,10 +291,16 @@ describe("media library management", () => {
 
   it("accepts MP4 and WebM videos by their contents only", async () => {
     const { actor } = await makeStaff(["content_manager"]);
-    const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from(`ftypisom${tag()}`), Buffer.alloc(2000, 7)]);
+    const mp4 = Buffer.concat([
+      Buffer.from([0, 0, 0, 0x18]),
+      Buffer.from(`ftypisom${tag()}`),
+      Buffer.alloc(2000, 7),
+    ]);
     const v = await uploadVideo(actor, { name: "Reef Dive.mp4", bytes: mp4 });
     expect(v.url).toMatch(/^\/media\/videos\/[a-z0-9]+\/reef-dive\.mp4$/);
-    await expect(uploadVideo(actor, { name: "fake.mp4", bytes: Buffer.from("not a video at all") })).rejects.toThrow(/MP4 or WebM/);
+    await expect(
+      uploadVideo(actor, { name: "fake.mp4", bytes: Buffer.from("not a video at all") }),
+    ).rejects.toThrow(/MP4 or WebM/);
     expect((await listMedia(actor, { kind: "VIDEO" })).rows.map((r) => r.id)).toContain(v.id);
   });
 });

@@ -10,7 +10,9 @@ import { inlineLink, PageHeader, str, tableWrap, td, th } from "../../ui";
 export const metadata: Metadata = { title: "Languages & translations" };
 const STATE = { draft: "Draft", missing: "Missing", published: "Published" } as const;
 
-export default async function TranslationsPage({ searchParams }: PageProps<"/dashboard/settings/translations">) {
+export default async function TranslationsPage({
+  searchParams,
+}: PageProps<"/dashboard/settings/translations">) {
   const { actor } = await requireStaff();
   if (!hasPermission(actor.permissions, "translation:view")) return <NoAccess />;
   const sp = await searchParams;
@@ -31,7 +33,7 @@ export default async function TranslationsPage({ searchParams }: PageProps<"/das
         </h2>
         <div className={tableWrap}>
           <table className="w-full text-sm">
-            <thead className="bg-grey-50 text-grey-600">
+            <thead className="text-grey-600 bg-grey-50">
               <tr>
                 <th className={th}>Content</th>
                 {locales.map((l) => (
@@ -75,7 +77,11 @@ export default async function TranslationsPage({ searchParams }: PageProps<"/das
         <form method="get" className="flex flex-wrap items-end gap-2 text-sm">
           <label className="flex flex-col gap-1">
             Content
-            <select name="type" defaultValue={filter.type ?? ""} className="h-9 rounded-[4px] border border-grey-300 px-2">
+            <select
+              name="type"
+              defaultValue={filter.type ?? ""}
+              className="h-9 rounded-[4px] border border-grey-300 px-2"
+            >
               <option value="">All</option>
               {Object.entries(TYPE_LABEL).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -86,7 +92,11 @@ export default async function TranslationsPage({ searchParams }: PageProps<"/das
           </label>
           <label className="flex flex-col gap-1">
             Language
-            <select name="locale" defaultValue={filter.locale ?? ""} className="h-9 rounded-[4px] border border-grey-300 px-2">
+            <select
+              name="locale"
+              defaultValue={filter.locale ?? ""}
+              className="h-9 rounded-[4px] border border-grey-300 px-2"
+            >
               <option value="">All</option>
               {locales.map((l) => (
                 <option key={l} value={l}>
@@ -97,7 +107,11 @@ export default async function TranslationsPage({ searchParams }: PageProps<"/das
           </label>
           <label className="flex flex-col gap-1">
             State
-            <select name="state" defaultValue={filter.state ?? ""} className="h-9 rounded-[4px] border border-grey-300 px-2">
+            <select
+              name="state"
+              defaultValue={filter.state ?? ""}
+              className="h-9 rounded-[4px] border border-grey-300 px-2"
+            >
               <option value="">Missing or draft</option>
               <option value="missing">Missing</option>
               <option value="draft">Draft</option>
@@ -112,7 +126,7 @@ export default async function TranslationsPage({ searchParams }: PageProps<"/das
         ) : (
           <div className={tableWrap}>
             <table className="w-full text-sm">
-              <thead className="bg-grey-50 text-grey-600">
+              <thead className="text-grey-600 bg-grey-50">
                 <tr>
                   <th className={th}>Item</th>
                   <th className={th}>Content</th>

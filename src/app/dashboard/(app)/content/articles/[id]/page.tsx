@@ -13,7 +13,10 @@ import { LanguageTabs } from "../../LanguageTabs";
 
 export const metadata: Metadata = { title: "Edit article" };
 
-export default async function EditArticle({ params, searchParams }: PageProps<"/dashboard/content/articles/[id]">) {
+export default async function EditArticle({
+  params,
+  searchParams,
+}: PageProps<"/dashboard/content/articles/[id]">) {
   const { actor } = await requireStaff();
   if (!hasPermission(actor.permissions, "content:view")) return <NoAccess />;
   const a = await getArticleForEdit(actor, (await params).id);
@@ -34,9 +37,15 @@ export default async function EditArticle({ params, searchParams }: PageProps<"/
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">
           <div>
-            <h1 className="text-2xl font-semibold text-navy-900">{a.texts.en?.title ?? Object.values(a.texts)[0]?.title}</h1>
+            <h1 className="text-2xl font-semibold text-navy-900">
+              {a.texts.en?.title ?? Object.values(a.texts)[0]?.title}
+            </h1>
             {live && (
-              <Link href={`/${lang}/travel-guide/${a.texts[lang]!.slug}`} target="_blank" className={`${inlineLink} text-sm`}>
+              <Link
+                href={`/${lang}/travel-guide/${a.texts[lang]!.slug}`}
+                target="_blank"
+                className={`${inlineLink} text-sm`}
+              >
                 Open on the website
               </Link>
             )}
@@ -54,7 +63,12 @@ export default async function EditArticle({ params, searchParams }: PageProps<"/
           />
         </div>
         <div className="flex flex-col gap-6">
-          <ArticleStatusPanel id={a.id} status={a.status} publishAt={a.publishAt} canPublish={can("content:publish")} />
+          <ArticleStatusPanel
+            id={a.id}
+            status={a.status}
+            publishAt={a.publishAt}
+            canPublish={can("content:publish")}
+          />
           <section className="rounded-[6px] border border-grey-200 bg-white p-4">
             <h2 className="mb-3 font-medium text-navy-900">Settings</h2>
             <ArticleSettingsForm a={a} options={options} images={images} canEdit={can("content:edit")} />

@@ -78,6 +78,17 @@ Redeploy the previous image tag. Data-changing migrations are never rolled back 
 ## 5. Configuration
 All configuration through environment variables (see `.env.example`); secrets stored in the platform's secret manager, never in the repository. Production startup fails fast if a required variable is missing (validated with Zod at boot).
 
+### Payments and media (Phases 7 and 9)
+| Variable | Purpose |
+|---|---|
+| `PAYPAL_ENV` | `sandbox` (test money) or `live` |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | REST app keys from developer.paypal.com. PayPal stays off until both are set (D-053). |
+| `PAYPAL_WEBHOOK_ID` | In the PayPal app add the webhook `https://<domain>/api/webhooks/paypal` with the events *Checkout order approved* and *Payment capture completed, pending, denied, declined, refunded, reversed*, then copy its id here. |
+| `PAYMENT_PROOF_MAX_MB` | Largest transfer receipt a traveller can upload (default 8, at most 9). |
+| `MEDIA_MAX_VIDEO_MB` | Largest video in the Video library (default 100). |
+
+Steps to go live with PayPal: set the sandbox keys, switch PayPal on in Dashboard → Settings → Payments, make a sandbox payment and a refund, then change `PAYPAL_ENV` to `live` with the live keys and webhook id. Transfer receipts are stored under `MEDIA_ROOT/proofs/` and must be included in backups.
+
 ## 6. Backups and restore
 - PITR ≥ 7 days on PostgreSQL; daily logical dump to a separate, versioned bucket (30 days).
 - R2 object versioning / lifecycle for media; payment proofs retained per accounting rules.

@@ -36,16 +36,30 @@ function samples(locale: string): [string, RenderedEmail][] {
     ["Booking awaiting payment", booking("awaiting")],
     ["Booking cancelled", booking("cancelled")],
     ["Enquiry received", renderEnquiryReceived(locale, site)],
-    ["Newsletter confirmation", renderNewsletterConfirm(locale, `${site}/${locale}/newsletter/confirm?token=sample`)],
+    [
+      "Newsletter confirmation",
+      renderNewsletterConfirm(locale, `${site}/${locale}/newsletter/confirm?token=sample`),
+    ],
     ["Verify email address", renderVerifyEmail(locale, `${site}/api/auth/verify-email?token=sample`)],
     ["Reset password", renderResetPassword(locale, `${site}/${locale}/reset-password?token=sample`)],
-    ["Support reply", renderSupportReply({ locale, reference: "T-1042", subject: "Pickup time", url: `${site}/${locale}/customer/support` })],
+    [
+      "Support reply",
+      renderSupportReply({
+        locale,
+        reference: "T-1042",
+        subject: "Pickup time",
+        url: `${site}/${locale}/customer/support`,
+      }),
+    ],
   ];
 }
 
 export default async function EmailsPage({ searchParams }: PageProps<"/dashboard/settings/emails">) {
   const { actor } = await requireStaff();
-  if (!hasPermission(actor.permissions, "translation:view") && !hasPermission(actor.permissions, "settings:manage"))
+  if (
+    !hasPermission(actor.permissions, "translation:view") &&
+    !hasPermission(actor.permissions, "settings:manage")
+  )
     return <NoAccess />;
   const sp = await searchParams;
   const l = str(sp.lang);
@@ -71,7 +85,10 @@ export default async function EmailsPage({ searchParams }: PageProps<"/dashboard
       </nav>
       <div className="grid gap-6 xl:grid-cols-2">
         {list.map(([name, mail]) => (
-          <section key={name} className="flex flex-col gap-2 rounded-[6px] border border-grey-200 bg-white p-4">
+          <section
+            key={name}
+            className="flex flex-col gap-2 rounded-[6px] border border-grey-200 bg-white p-4"
+          >
             <h2 className="font-medium text-navy-900">{name}</h2>
             <p className="text-sm">
               <span className="text-grey-500">Subject: </span>
@@ -79,7 +96,12 @@ export default async function EmailsPage({ searchParams }: PageProps<"/dashboard
                 {mail.subject}
               </span>
             </p>
-            <iframe title={`${name} preview`} srcDoc={mail.html} sandbox="" className="h-[520px] w-full rounded-[4px] border border-grey-200" />
+            <iframe
+              title={`${name} preview`}
+              srcDoc={mail.html}
+              sandbox=""
+              className="h-[520px] w-full rounded-[4px] border border-grey-200"
+            />
           </section>
         ))}
       </div>

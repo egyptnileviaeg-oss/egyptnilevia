@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-01 |
-| Current phase | **Phase 6 — Administration Dashboard** (complete, awaiting approval). Phase 5 approved and merged (PR #6). |
-| Last verified checkpoint | Phase 6: build, typecheck, lint, unit 62/62, integration 85/85 (MariaDB), Playwright/axe 130 passed, 6 skipped by design (2026-12-01) |
-| Next phase | Phase 7 — CMS & Media Management |
+| Current phase | **Phases 7, 8 and 9** (complete, awaiting approval). Phase 6 delivered; staging live on Hostinger (D-050). |
+| Last verified checkpoint | Phases 7–9: build, typecheck, lint, unit 66/66, integration 98/98 (MariaDB), Playwright/axe 244 passed, 6 skipped by design (2026-12-01) |
+| Next phase | Phase 10 — SEO, PWA & Security |
 | Application code | Next.js 16 app on MySQL (Prisma 7): locale routing, design system, customer accounts, staff dashboard with 2FA and roles, email outbox. Public website on real data in 7 languages: homepage sections, catalogues, destinations, travel guide, theme and content pages, search, contact/tailor-made/newsletter forms, track booking, saved items, sitemap/robots, real 404s; dashboard enquiries inbox. Booking engine: availability, server-side pricing, booking pages in 7 languages, no overbooking, holds, status rules, emails, dashboard bookings with confirm/cancel/notes. Customer portal: bookings, payments, reviews, notifications, support requests (with staff inbox), profile, data export, deletion request, password and optional two-step sign-in. Admin dashboard: overview figures, bookings tools (edit, assign, new booking, export, voucher), product editor with photos, prices, schedules and publishing, destinations, categories, customers, reviews, enquiry conversion, roles, reports with CSV, settings, image upload. |
 
 ## 1. Repository audit (2026-12-01)
@@ -46,14 +46,14 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 | Q2 | ✅ **Answered 2026-12-01:** take ideas from BENU, all wording must be Egypt Nilevia's own (D-032). ~~**BENU content rights.** Is BENU TOURS affiliated with Egypt Nilevia, or do you have written permission to reuse its excursion text and images? Can you provide an export (CSV/JSON/spreadsheet) instead of scraping?~~ | Closed | No import. Products are written as original Egypt Nilevia content from facts the owner confirms. |
 | Q3 | ✅ **Answered 2026-12-01: US dollars** (D-028). ~~**Pricing and settlement currency.** Which currency do you price and charge in? Note: **PayPal does not support EGP**, so PayPal charges must be in USD, EUR or another supported currency.~~ | Closed | All prices and charges in USD. |
 | Q4 | **Built both (D-042); still to choose per product.** **Instant booking vs request.** Should some products be instantly bookable against live availability, or are all bookings "request → confirm"? | Phase 4 | Supported per product: `INSTANT` or `ON_REQUEST`. Default `ON_REQUEST` until availability is managed. |
-| Q5 | **Deposits.** Deposit % or fixed amount, when the balance is due, and per-method rules. | Phase 9 | Configurable per product, default full payment. |
+| Q5 | **Built (D-055): a deposit can be set per product; default full payment.** **Deposits.** Deposit % or fixed amount, when the balance is due, and per-method rules. | Phase 9 | Configurable per product, default full payment. |
 | Q6 | **Still needed for the footer and contact page; can now be typed in Dashboard → Settings (D-049).** **Company legal details** for invoices and footer: legal entity name, Ministry of Tourism licence number, tax registration, address, phone, WhatsApp. Are you required to issue ETA e-invoices / e-receipts? | Phase 9 (invoices), Phase 3 (footer) | Documents are issued as "booking receipts" / "pro-forma invoices" until tax requirements are confirmed. |
 | Q7 | ✅ **Answered 2026-12-01:** no translators; the built-in translations are final (D-030). ~~**Translations.** Who provides Arabic, Russian, Italian, German, Chinese and Spanish copy? May AI-drafted translations be stored as *Draft / Needs Review* for a human reviewer?~~ | Closed | Claude writes all 7 languages; no Google Translate. |
 | Q8 | **Still needed: the homepage hero shows a brand panel until photos or video exist.** **Media.** Source and licence of the hero video and photography. | Phase 3 (hero) | Hero renders with a poster image; video is added once a licensed file exists. |
 | Q9 | ✅ **Answered 2026-12-01:** domain egyptnilevia.com, Hostinger Cloud, MySQL (D-027). Still to confirm in Phase 11: MySQL and Node versions on the plan, SMTP mailbox. ~~**Hosting, domain and email.** Preferred host / budget, the production domain, and the email-sending domain or SMTP provider.~~ | Mostly closed | See `DEPLOYMENT.md` §2. |
 | Q10 | **Tours vs excursions.** Confirm: *Tours* are multi-day packages (e.g. Nile cruises, Cairo + Luxor), *Excursions* are day trips from a resort/city. | Phase 3 | One `Product` model with a `type` of `TOUR` or `EXCURSION`. |
 | Q11 | **Still needed: legal pages show a "being prepared" notice and are not indexed until texts are reviewed (D-037).** **Policies.** Cancellation and refund terms, child age bands, pickup zones/hotel lists, and legal page texts (to be reviewed by your lawyer). | Phase 4 / Phase 3 legal pages | Legal pages ship as unpublished drafts. Child = 2–11, infant = 0–1, configurable. |
-| Q12 | **Manual payment details:** bank account(s), InstaPay address, Vodafone Cash wallet number. | Phase 9 | Configured in the dashboard; the methods stay disabled until filled in. |
+| Q12 | **Still needed: type them in Dashboard → Settings → Payments, then switch each method on.** **Manual payment details:** bank account(s), InstaPay address, Vodafone Cash wallet number. | Phase 9 | Configured in the dashboard; the methods stay disabled until filled in. |
 | Q13 | **Partner portal.** Is an operator/partner portal needed in the first release? | — | Deferred to after launch; the schema leaves room for it. |
 
 ## 4. Technical risks identified
@@ -73,8 +73,14 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 | 0 Discovery & Architecture | ✅ Complete — approved 2026-12-01 |
 | 1 Brand Foundation & Design System | ✅ Complete — approved 2026-12-01 |
 | 2 Database & Authentication | ✅ Complete — approved 2026-12-01 |
-| 3 Public Website | ✅ Complete — awaiting owner approval |
-| 4–11 | Not started |
+| 3 Public Website | ✅ Complete |
+| 4 Booking Engine | ✅ Complete |
+| 5 Customer Portal | ✅ Complete |
+| 6 Administration Dashboard | ✅ Complete |
+| 7 CMS & Media | ✅ Complete — awaiting owner approval |
+| 8 Multilingual System | ✅ Complete — awaiting owner approval |
+| 9 Payments & Finance | ✅ Complete — awaiting owner approval |
+| 10–11 | Not started |
 
 ## 6. UI translation status (D-030)
 | Locale | UI strings | Status |

@@ -15,7 +15,10 @@ export function EmptyTrash() {
         type="button"
         className={dangerButton}
         disabled={pending}
-        onClick={() => confirm("Delete every file in the Trash for good?") && start(async () => setState(await emptyTrashAction()))}
+        onClick={() =>
+          confirm("Delete every file in the Trash for good?") &&
+          start(async () => setState(await emptyTrashAction()))
+        }
       >
         Empty Trash
       </button>

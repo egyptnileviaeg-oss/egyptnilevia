@@ -1,4 +1,5 @@
 import "server-only";
+import { payPath, payUrl } from "@/server/modules/payments/token";
 import { notify } from "@/server/modules/customer/notifications";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
@@ -318,6 +319,8 @@ export type CreatedBooking = {
   total: string;
   currency: string;
   paymentDueAt: string | null;
+  /** Pay page (with its access key) once the booking can be paid; null for requests. */
+  payPath: string | null;
 };
 export type CreateResult =
   | { ok: true; booking: CreatedBooking }
@@ -536,6 +539,7 @@ export async function createBooking(
       total: r.quote.total,
       currency: r.quote.currency,
       paymentDueAt: paymentDueAt?.toISOString() ?? null,
+      payPath: status === "PENDING" || Number(r.quote.total) <= 0 ? null : payPath(locale, booking.reference),
     };
     await notifyCreated(booking.id).catch((e) => console.error("booking email failed", e));
     return { ok: true, booking: created };
@@ -572,6 +576,7 @@ export async function sendBookingEmail(bookingId: string, kind: BookingEmailKind
       currency: b.currency,
       paymentDueAt: b.paymentDueAt,
       trackUrl: trackUrl(b.locale),
+      payUrl: payUrl(b.locale, b.reference),
     }),
   });
   // Customers with an account also see it in their account (links are stored without the language prefix).

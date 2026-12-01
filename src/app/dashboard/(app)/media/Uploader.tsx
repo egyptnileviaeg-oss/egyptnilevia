@@ -78,7 +78,10 @@ export function Uploader({
             bad.map((b) => ({
               name: b.file.name,
               ok: false,
-              message: b.reason === "size" ? `larger than ${maxMb} MB` : `not a supported ${video ? "video" : "image"} type`,
+              message:
+                b.reason === "size"
+                  ? `larger than ${maxMb} MB`
+                  : `not a supported ${video ? "video" : "image"} type`,
             })),
           )
         }

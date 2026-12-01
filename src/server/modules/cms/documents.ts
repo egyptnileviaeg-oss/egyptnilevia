@@ -74,7 +74,8 @@ const PAGE_PATH: Record<string, string> = {
   deserts: "/deserts",
   "red-sea": "/red-sea",
 };
-export const pagePath = (key: string) => PAGE_PATH[key] ?? (key.startsWith("legal-") ? `/legal/${key.slice(6)}` : null);
+export const pagePath = (key: string) =>
+  PAGE_PATH[key] ?? (key.startsWith("legal-") ? `/legal/${key.slice(6)}` : null);
 
 export async function listPages(actor: StaffActor) {
   authorize(actor, "content:view");
@@ -90,7 +91,9 @@ export async function listPages(actor: StaffActor) {
     status: p.status,
     path: pagePath(p.key),
     title: p.translations.find((t) => t.locale === "en")?.title ?? p.key,
-    languages: p.translations.filter((t) => t.status === "PUBLISHED" && (p.template !== "LEGAL" || t.legalReviewedAt)).map((t) => t.locale),
+    languages: p.translations
+      .filter((t) => t.status === "PUBLISHED" && (p.template !== "LEGAL" || t.legalReviewedAt))
+      .map((t) => t.locale),
   }));
 }
 
@@ -105,7 +108,9 @@ export async function getPageForEdit(actor: StaffActor, id: string) {
     status: p.status,
     path: pagePath(p.key),
     heroAssetId: p.heroAssetId ?? "",
-    texts: Object.fromEntries(p.translations.map((t) => [t.locale, docText(t)])) as Partial<Record<Locale, DocText>>,
+    texts: Object.fromEntries(p.translations.map((t) => [t.locale, docText(t)])) as Partial<
+      Record<Locale, DocText>
+    >,
   };
 }
 
@@ -118,13 +123,18 @@ export async function savePageText(actor: StaffActor, id: string, locale: string
   const current = await db.pageTranslation.findUnique({ where: { pageId_locale: { pageId: id, locale } } });
   if (input.status === "PUBLISHED" || current?.status === "PUBLISHED") authorize(actor, "content:publish");
   const body = richTextFromText(input.body);
-  if (input.status === "PUBLISHED" && !body) throw new EditError("Write the page text before publishing this language.");
+  if (input.status === "PUBLISHED" && !body)
+    throw new EditError("Write the page text before publishing this language.");
   const slug = slugFor(input);
   if (await db.pageTranslation.findFirst({ where: { locale, slug, pageId: { not: id } } }))
     throw new EditError("Another page already uses this address in this language.");
   // A legal review is recorded per language by someone who may publish (FEATURES.md §1).
   const legalReviewedAt =
-    page.template === "LEGAL" ? (input.legalReviewed ? (current?.legalReviewedAt ?? new Date()) : null) : null;
+    page.template === "LEGAL"
+      ? input.legalReviewed
+        ? (current?.legalReviewedAt ?? new Date())
+        : null
+      : null;
   const data = {
     title: input.title,
     slug,
@@ -164,15 +174,29 @@ export async function savePageSettings(actor: StaffActor, id: string, raw: unkno
   const input = pageSettingsSchema.parse(raw);
   const p = await db.page.findFirst({ where: { id, deletedAt: null }, include: { translations: true } });
   if (!p) throw new EditError("This page no longer exists.");
-  if (input.heroAssetId && !(await db.mediaAsset.count({ where: { id: input.heroAssetId, kind: "IMAGE", deletedAt: null } })))
+  if (
+    input.heroAssetId &&
+    !(await db.mediaAsset.count({ where: { id: input.heroAssetId, kind: "IMAGE", deletedAt: null } }))
+  )
     throw new EditError("This photo no longer exists.");
   if (input.status === "PUBLISHED" && !p.translations.some((t) => t.status === "PUBLISHED"))
     throw new EditError("Publish the text in at least one language first.");
   await db.$transaction(async (tx) => {
-    await tx.page.update({ where: { id }, data: { heroAssetId: input.heroAssetId || null, status: input.status } });
+    await tx.page.update({
+      where: { id },
+      data: { heroAssetId: input.heroAssetId || null, status: input.status },
+    });
     await setMediaUsage(tx, "Page", id, { heroAssetId: input.heroAssetId || null });
     await audit(
-      { actorId: actor.userId, action: "page.settings", entityType: "Page", entityId: id, before: { status: p.status }, after: { status: input.status }, ipAddress: actor.ipAddress },
+      {
+        actorId: actor.userId,
+        action: "page.settings",
+        entityType: "Page",
+        entityId: id,
+        before: { status: p.status },
+        after: { status: input.status },
+        ipAddress: actor.ipAddress,
+      },
       tx,
     );
   });
@@ -181,18 +205,30 @@ export async function savePageSettings(actor: StaffActor, id: string, raw: unkno
 export async function createLegalPage(actor: StaffActor, raw: unknown) {
   authorize(actor, "content:edit");
   const { title } = z.object({ title: z.string().trim().min(2, "Enter a title").max(200) }).parse(raw);
-  const slug = slugify(title).replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "");
+  const slug = slugify(title)
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/^-+|-+$/g, "");
   if (!slug) throw new EditError("Use English letters in the title of a new legal page.");
   const key = `legal-${slug}`.slice(0, 64);
-  if (await db.page.findUnique({ where: { key } })) throw new EditError("A legal page with this name already exists.");
+  if (await db.page.findUnique({ where: { key } }))
+    throw new EditError("A legal page with this name already exists.");
   const page = await db.page.create({
     data: {
       key,
       template: "LEGAL" satisfies PageTemplate,
-      translations: { create: { locale: "en", title, slug, body: { type: "doc", content: [] }, status: "DRAFT" } },
+      translations: {
+        create: { locale: "en", title, slug, body: { type: "doc", content: [] }, status: "DRAFT" },
+      },
     },
   });
-  await audit({ actorId: actor.userId, action: "page.create", entityType: "Page", entityId: page.id, after: { key }, ipAddress: actor.ipAddress });
+  await audit({
+    actorId: actor.userId,
+    action: "page.create",
+    entityType: "Page",
+    entityId: page.id,
+    after: { key },
+    ipAddress: actor.ipAddress,
+  });
   return page.id;
 }
 
@@ -225,7 +261,8 @@ export async function articleFormOptions() {
     db.author.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.tag.findMany({ orderBy: { key: "asc" } }),
   ]);
-  const name = (j: unknown, fallback: string) => ((j as Record<string, { name?: string }>)?.en?.name ?? fallback);
+  const name = (j: unknown, fallback: string) =>
+    (j as Record<string, { name?: string }>)?.en?.name ?? fallback;
   return {
     categories: categories.map((c) => ({ value: c.id, label: name(c.translations, c.key) })),
     authors: authors.map((a) => ({ value: a.id, label: a.name })),
@@ -236,19 +273,37 @@ export async function articleFormOptions() {
 export async function createArticle(actor: StaffActor, raw: unknown) {
   authorize(actor, "content:edit");
   const input = z
-    .object({ title: z.string().trim().min(2, "Enter a title").max(200), categoryId: z.string().min(1, "Choose a category").max(32) })
+    .object({
+      title: z.string().trim().min(2, "Enter a title").max(200),
+      categoryId: z.string().min(1, "Choose a category").max(32),
+    })
     .parse(raw);
-  if (!(await db.articleCategory.count({ where: { id: input.categoryId } }))) throw new EditError("Choose a category.");
+  if (!(await db.articleCategory.count({ where: { id: input.categoryId } })))
+    throw new EditError("Choose a category.");
   const slug = slugFor({ slug: "", title: input.title });
   if (await db.articleTranslation.findFirst({ where: { locale: "en", slug } }))
     throw new EditError("Another article already uses this title. Choose a different one.");
   const a = await db.article.create({
     data: {
       categoryId: input.categoryId,
-      translations: { create: { locale: "en", title: input.title, slug, body: { type: "doc", content: [] }, status: "DRAFT" } },
+      translations: {
+        create: {
+          locale: "en",
+          title: input.title,
+          slug,
+          body: { type: "doc", content: [] },
+          status: "DRAFT",
+        },
+      },
     },
   });
-  await audit({ actorId: actor.userId, action: "article.create", entityType: "Article", entityId: a.id, ipAddress: actor.ipAddress });
+  await audit({
+    actorId: actor.userId,
+    action: "article.create",
+    entityType: "Article",
+    entityId: a.id,
+    ipAddress: actor.ipAddress,
+  });
   return a.id;
 }
 
@@ -270,7 +325,9 @@ export async function getArticleForEdit(actor: StaffActor, id: string) {
     publishAt: a.publishAt ? `${cairoDate(a.publishAt)}T${cairoTime(a.publishAt)}` : "",
     publishedAt: a.publishedAt,
     tagIds: a.tags.map((t) => t.tagId),
-    texts: Object.fromEntries(a.translations.map((t) => [t.locale, docText(t)])) as Partial<Record<Locale, DocText>>,
+    texts: Object.fromEntries(a.translations.map((t) => [t.locale, docText(t)])) as Partial<
+      Record<Locale, DocText>
+    >,
   };
 }
 
@@ -278,8 +335,11 @@ export async function saveArticleText(actor: StaffActor, id: string, locale: str
   authorize(actor, "content:edit");
   if (!isLocaleKey(locale)) throw new EditError("Unknown language.");
   const input = textSchema.parse(raw);
-  if (!(await db.article.count({ where: { id, deletedAt: null } }))) throw new EditError("This article no longer exists.");
-  const current = await db.articleTranslation.findUnique({ where: { articleId_locale: { articleId: id, locale } } });
+  if (!(await db.article.count({ where: { id, deletedAt: null } })))
+    throw new EditError("This article no longer exists.");
+  const current = await db.articleTranslation.findUnique({
+    where: { articleId_locale: { articleId: id, locale } },
+  });
   if (input.status === "PUBLISHED" || current?.status === "PUBLISHED") authorize(actor, "content:publish");
   const body = richTextFromText(input.body);
   if (input.status === "PUBLISHED" && (!body || !input.excerpt))
@@ -305,10 +365,20 @@ export async function saveArticleText(actor: StaffActor, id: string, locale: str
     // Reading time follows the English text (about 220 words a minute).
     if (locale === "en" && body) {
       const words = richTextToPlain(body).split(/\s+/).filter(Boolean).length;
-      await tx.article.update({ where: { id }, data: { readingMinutes: Math.max(1, Math.round(words / 220)) } });
+      await tx.article.update({
+        where: { id },
+        data: { readingMinutes: Math.max(1, Math.round(words / 220)) },
+      });
     }
     await audit(
-      { actorId: actor.userId, action: "article.translation", entityType: "Article", entityId: id, after: { locale, status: input.status }, ipAddress: actor.ipAddress },
+      {
+        actorId: actor.userId,
+        action: "article.translation",
+        entityType: "Article",
+        entityId: id,
+        after: { locale, status: input.status },
+        ipAddress: actor.ipAddress,
+      },
       tx,
     );
   });
@@ -328,11 +398,19 @@ export async function saveArticleSettings(actor: StaffActor, id: string, raw: un
   const a = await db.article.findFirst({ where: { id, deletedAt: null }, select: { status: true } });
   if (!a) throw new EditError("This article no longer exists.");
   if (a.status === "PUBLISHED" || a.status === "SCHEDULED") authorize(actor, "content:publish");
-  if (!(await db.articleCategory.count({ where: { id: input.categoryId } }))) throw new EditError("Choose a category.");
-  if (input.authorId && !(await db.author.count({ where: { id: input.authorId } }))) throw new EditError("This author no longer exists.");
-  if (input.coverAssetId && !(await db.mediaAsset.count({ where: { id: input.coverAssetId, kind: "IMAGE", deletedAt: null } })))
+  if (!(await db.articleCategory.count({ where: { id: input.categoryId } })))
+    throw new EditError("Choose a category.");
+  if (input.authorId && !(await db.author.count({ where: { id: input.authorId } })))
+    throw new EditError("This author no longer exists.");
+  if (
+    input.coverAssetId &&
+    !(await db.mediaAsset.count({ where: { id: input.coverAssetId, kind: "IMAGE", deletedAt: null } }))
+  )
     throw new EditError("This photo no longer exists.");
-  if (input.tagIds.length && (await db.tag.count({ where: { id: { in: input.tagIds } } })) !== new Set(input.tagIds).size)
+  if (
+    input.tagIds.length &&
+    (await db.tag.count({ where: { id: { in: input.tagIds } } })) !== new Set(input.tagIds).size
+  )
     throw new EditError("A chosen tag no longer exists.");
   await db.$transaction(async (tx) => {
     await tx.article.update({
@@ -346,9 +424,20 @@ export async function saveArticleSettings(actor: StaffActor, id: string, raw: un
     });
     await tx.articleTag.deleteMany({ where: { articleId: id } });
     if (input.tagIds.length)
-      await tx.articleTag.createMany({ data: [...new Set(input.tagIds)].map((tagId) => ({ articleId: id, tagId })) });
+      await tx.articleTag.createMany({
+        data: [...new Set(input.tagIds)].map((tagId) => ({ articleId: id, tagId })),
+      });
     await setMediaUsage(tx, "Article", id, { coverAssetId: input.coverAssetId || null });
-    await audit({ actorId: actor.userId, action: "article.settings", entityType: "Article", entityId: id, ipAddress: actor.ipAddress }, tx);
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "article.settings",
+        entityType: "Article",
+        entityId: id,
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
   });
 }
 
@@ -362,11 +451,13 @@ export async function setArticleStatus(
   const a = await db.article.findFirst({ where: { id, deletedAt: null }, include: { translations: true } });
   if (!a) throw new EditError("This article no longer exists.");
   if (raw.action !== "unpublish") {
-    if (!a.translations.some((t) => t.status === "PUBLISHED")) throw new EditError("Publish the text in at least one language first.");
+    if (!a.translations.some((t) => t.status === "PUBLISHED"))
+      throw new EditError("Publish the text in at least one language first.");
     if (!a.coverAssetId) throw new EditError("Choose a cover photo first.");
   }
   let data: Prisma.ArticleUpdateInput;
-  if (raw.action === "publish") data = { status: "PUBLISHED", publishAt: null, publishedAt: a.publishedAt ?? new Date() };
+  if (raw.action === "publish")
+    data = { status: "PUBLISHED", publishAt: null, publishedAt: a.publishedAt ?? new Date() };
   else if (raw.action === "unpublish") data = { status: "UNPUBLISHED", publishAt: null };
   else {
     const m = raw.publishAt?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
@@ -390,20 +481,39 @@ export async function setArticleStatus(
 export async function deleteArticle(actor: StaffActor, id: string) {
   authorize(actor, "content:publish");
   await db.$transaction(async (tx) => {
-    const r = await tx.article.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: new Date(), status: "ARCHIVED" } });
+    const r = await tx.article.updateMany({
+      where: { id, deletedAt: null },
+      data: { deletedAt: new Date(), status: "ARCHIVED" },
+    });
     if (!r.count) throw new EditError("This article no longer exists.");
     await clearMediaUsage(tx, "Article", id);
-    await audit({ actorId: actor.userId, action: "article.delete", entityType: "Article", entityId: id, ipAddress: actor.ipAddress }, tx);
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "article.delete",
+        entityType: "Article",
+        entityId: id,
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
   });
 }
 
 /** Cron: scheduled articles whose time has come go live. Returns how many were published. */
 export async function publishScheduledArticles(now = new Date()) {
-  const due = await db.article.findMany({ where: { status: "SCHEDULED", publishAt: { lte: now }, deletedAt: null }, select: { id: true } });
+  const due = await db.article.findMany({
+    where: { status: "SCHEDULED", publishAt: { lte: now }, deletedAt: null },
+    select: { id: true },
+  });
   for (const a of due) {
     await db.article.update({ where: { id: a.id }, data: { status: "PUBLISHED", publishedAt: now } });
-    await audit({ actorId: null, action: "article.publish.scheduled", entityType: "Article", entityId: a.id });
+    await audit({
+      actorId: null,
+      action: "article.publish.scheduled",
+      entityType: "Article",
+      entityId: a.id,
+    });
   }
   return due.length;
 }
-

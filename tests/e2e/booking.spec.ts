@@ -84,7 +84,21 @@ test("a guest books an instantly confirmed excursion and finds it with Track Boo
   await expect(page.getByText(email)).toBeVisible();
   await expectNoAxeViolations(page);
 
-  await page.getByRole("link", { name: "Check my booking" }).click();
+  // Pay page (Phase 9): reached from the confirmation; no method is switched on in the test data.
+  const payHref = (await page.getByRole("link", { name: "Pay now" }).getAttribute("href"))!;
+  await page.goto(payHref);
+  await expect(page.getByRole("heading", { level: 1, name: "Pay for your booking" })).toBeVisible();
+  await expect(page.getByText("$151.50").first()).toBeVisible();
+  await expect(page.getByText(/Online payment is not available yet/)).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.goto(payHref.replace("/en/", "/ar/"));
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1, name: "ادفع ثمن حجزك" })).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.goto(payHref.replace(/k=[^&]+/, "k=not-the-right-key-00000"));
+  await expect(page.getByText(/This payment link is not valid/)).toBeVisible();
+
+  await page.goto("/en/track-booking");
   await page.getByLabel("Booking reference").fill(reference);
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Find booking" }).click();
@@ -92,6 +106,7 @@ test("a guest books an instantly confirmed excursion and finds it with Track Boo
   const result = page.getByRole("status");
   await expect(result.getByText("Confirmed", { exact: true })).toBeVisible();
   await expect(result.getByText("$151.50")).toBeVisible();
+  await expect(result.getByRole("link", { name: "Pay now" })).toHaveAttribute("href", payHref);
 });
 
 test("a booking request asks for a preferred date and says it will be confirmed by email", async ({

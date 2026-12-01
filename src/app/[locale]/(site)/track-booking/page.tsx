@@ -42,6 +42,7 @@ export default async function TrackBookingPage() {
             paid: t.track.paid,
             statuses: t.track.statuses,
             paymentStatuses: t.track.paymentStatuses,
+            payNow: t.pay.payNow,
           }}
         />
       </div>

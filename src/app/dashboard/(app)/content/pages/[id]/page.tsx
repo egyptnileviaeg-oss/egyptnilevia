@@ -44,7 +44,13 @@ export default async function EditPage({ params, searchParams }: PageProps<"/das
       </div>
       <section className="rounded-[6px] border border-grey-200 bg-white p-4">
         <h2 className="mb-3 font-medium text-navy-900">Page settings</h2>
-        <PageSettingsForm id={p.id} heroAssetId={p.heroAssetId} status={p.status} images={images} canPublish={can("content:publish")} />
+        <PageSettingsForm
+          id={p.id}
+          heroAssetId={p.heroAssetId}
+          status={p.status}
+          images={images}
+          canPublish={can("content:publish")}
+        />
       </section>
       <LanguageTabs base={`/dashboard/content/pages/${p.id}`} current={lang} status={status} />
       <DocTextForm

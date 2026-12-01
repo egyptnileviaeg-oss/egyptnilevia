@@ -11,6 +11,7 @@ type BookingCopy = {
   introConfirmed: string;
   introRequest: string;
   introAwaiting: string;
+  payNow: string;
   dueNote: string;
   introCancelled: string;
   reference: string;
@@ -33,7 +34,8 @@ const copy: Record<Locale, BookingCopy> = {
     introRequest:
       "Thank you for your booking request. Our team is checking availability and will confirm by email, usually within one working day.",
     introAwaiting:
-      "Your places are reserved. The booking is confirmed once payment is received; our team will send you the payment details.",
+      "Your places are reserved. The booking is confirmed once payment is received. Use the button below to pay online or to see the other ways to pay.",
+    payNow: "Pay for your booking",
     dueNote: "Unpaid places are released on {due} (Cairo time).",
     introCancelled:
       "Your booking has been cancelled. If you did not expect this, please contact us and quote your booking reference.",
@@ -54,7 +56,9 @@ const copy: Record<Locale, BookingCopy> = {
     introConfirmed: "شكرًا لحجزك مع إيجيبت نيليفيا. تم تأكيد حجزك.",
     introRequest:
       "شكرًا لطلب الحجز. يتحقق فريقنا من توفر الأماكن وسيؤكد لك عبر البريد الإلكتروني، عادةً خلال يوم عمل واحد.",
-    introAwaiting: "أماكنك محجوزة. يُؤكَّد الحجز بعد استلام الدفع، وسيرسل لك فريقنا تفاصيل الدفع.",
+    introAwaiting:
+      "أماكنك محجوزة. يُؤكَّد الحجز بعد استلام الدفع. استخدم الزر أدناه للدفع عبر الإنترنت أو للاطلاع على طرق الدفع الأخرى.",
+    payNow: "ادفع ثمن حجزك",
     dueNote: "تُلغى الأماكن غير المدفوعة في {due} (بتوقيت القاهرة).",
     introCancelled: "تم إلغاء حجزك. إذا لم تكن تتوقع ذلك، يُرجى التواصل معنا وذكر رقم الحجز.",
     reference: "رقم الحجز",
@@ -75,7 +79,8 @@ const copy: Record<Locale, BookingCopy> = {
     introRequest:
       "Спасибо за запрос на бронирование. Наша команда проверяет наличие мест и подтвердит бронирование по электронной почте, как правило, в течение одного рабочего дня.",
     introAwaiting:
-      "Места за вами закреплены. Бронирование будет подтверждено после оплаты; наша команда пришлёт вам реквизиты.",
+      "Места за вами закреплены. Бронирование будет подтверждено после оплаты. Нажмите кнопку ниже, чтобы оплатить онлайн или выбрать другой способ оплаты.",
+    payNow: "Оплатить бронирование",
     dueNote: "Неоплаченные места освобождаются {due} (по каирскому времени).",
     introCancelled:
       "Ваше бронирование отменено. Если вы этого не ожидали, свяжитесь с нами и укажите номер бронирования.",
@@ -98,7 +103,8 @@ const copy: Record<Locale, BookingCopy> = {
     introRequest:
       "Grazie per la tua richiesta di prenotazione. Il nostro team sta verificando la disponibilità e ti darà conferma via email, di solito entro un giorno lavorativo.",
     introAwaiting:
-      "I tuoi posti sono riservati. La prenotazione sarà confermata alla ricezione del pagamento; il nostro team ti invierà i dati per pagare.",
+      "I tuoi posti sono riservati. La prenotazione sarà confermata alla ricezione del pagamento. Usa il pulsante qui sotto per pagare online o per vedere gli altri metodi di pagamento.",
+    payNow: "Paga la prenotazione",
     dueNote: "I posti non pagati vengono rilasciati il {due} (ora del Cairo).",
     introCancelled:
       "La tua prenotazione è stata annullata. Se non te lo aspettavi, contattaci indicando il codice di prenotazione.",
@@ -121,7 +127,8 @@ const copy: Record<Locale, BookingCopy> = {
     introRequest:
       "Vielen Dank für Ihre Buchungsanfrage. Unser Team prüft die Verfügbarkeit und bestätigt per E-Mail, in der Regel innerhalb eines Werktages.",
     introAwaiting:
-      "Ihre Plätze sind reserviert. Die Buchung wird nach Zahlungseingang bestätigt; unser Team sendet Ihnen die Zahlungsdetails.",
+      "Ihre Plätze sind reserviert. Die Buchung wird nach Zahlungseingang bestätigt. Über die Schaltfläche unten können Sie online bezahlen oder die anderen Zahlungsarten ansehen.",
+    payNow: "Buchung bezahlen",
     dueNote: "Nicht bezahlte Plätze werden am {due} (Kairoer Zeit) freigegeben.",
     introCancelled:
       "Ihre Buchung wurde storniert. Falls Sie das nicht erwartet haben, kontaktieren Sie uns bitte unter Angabe Ihrer Buchungsnummer.",
@@ -141,7 +148,8 @@ const copy: Record<Locale, BookingCopy> = {
     subjectCancelled: "预订 {ref} 已取消",
     introConfirmed: "感谢您预订 Egypt Nilevia 的行程。您的预订已确认。",
     introRequest: "感谢您的预订申请。我们的团队正在核实名额，通常会在一个工作日内通过电子邮件确认。",
-    introAwaiting: "您的名额已为您保留。收到付款后预订即告确认，我们的团队会把付款信息发送给您。",
+    introAwaiting: "您的名额已为您保留。收到付款后预订即告确认。请点击下方按钮在线付款，或查看其他付款方式。",
+    payNow: "支付预订费用",
     dueNote: "未付款的名额将于 {due}（开罗时间）释放。",
     introCancelled: "您的预订已取消。如有疑问，请联系我们并提供预订编号。",
     reference: "预订编号",
@@ -162,7 +170,8 @@ const copy: Record<Locale, BookingCopy> = {
     introRequest:
       "Gracias por tu solicitud de reserva. Nuestro equipo está comprobando la disponibilidad y te la confirmará por correo electrónico, normalmente en un día laborable.",
     introAwaiting:
-      "Tus plazas están reservadas. La reserva se confirma al recibir el pago; nuestro equipo te enviará los datos para pagar.",
+      "Tus plazas están reservadas. La reserva se confirma al recibir el pago. Usa el botón de abajo para pagar en línea o ver las otras formas de pago.",
+    payNow: "Pagar la reserva",
     dueNote: "Las plazas sin pagar se liberan el {due} (hora de El Cairo).",
     introCancelled:
       "Tu reserva ha sido cancelada. Si no lo esperabas, contacta con nosotros indicando tu código de reserva.",
@@ -192,6 +201,8 @@ export type BookingEmailInput = {
   currency: string;
   paymentDueAt: Date | null;
   trackUrl: string;
+  /** Pay page link; used as the button of the "awaiting" email. */
+  payUrl?: string;
 };
 
 const fill = (s: string, values: Record<string, string>) =>
@@ -237,12 +248,15 @@ export function renderBookingEmail(input: BookingEmailInput): RenderedEmail {
     body.push(fill(c.dueNote, { due }));
   }
   const footer = input.kind === "cancelled" ? [c.signoff] : [c.keepReference, c.signoff];
-  const action = { label: c.action, url: input.trackUrl };
+  const action =
+    input.kind === "awaiting" && input.payUrl
+      ? { label: c.payNow, url: input.payUrl }
+      : { label: c.action, url: input.trackUrl };
   return {
     locale,
     subject: fill(subject, { ref: input.reference }),
     html: layout(locale, body, action, footer),
-    text: text(body, input.trackUrl, footer),
+    text: text(body, action.url, footer),
   };
 }
 

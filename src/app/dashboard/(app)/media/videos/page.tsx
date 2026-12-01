@@ -24,15 +24,25 @@ export default async function VideosPage({ searchParams }: PageProps<"/dashboard
         title="Video library"
         description={
           <>
-            MP4 or WebM videos for the homepage hero and Reels. Keep them short (under a minute) and compressed, ideally
-            under 20 MB, so pages stay fast. <Link href="/dashboard/media" className={inlineLink}>Photos</Link>
+            MP4 or WebM videos for the homepage hero and Reels. Keep them short (under a minute) and
+            compressed, ideally under 20 MB, so pages stay fast.{" "}
+            <Link href="/dashboard/media" className={inlineLink}>
+              Photos
+            </Link>
           </>
         }
       />
       {can("media:create") && <Uploader maxMb={env().MEDIA_MAX_VIDEO_MB} video />}
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {list.rows.map((m) => (
-          <MediaCard key={m.id} m={m} canEdit={can("media:edit")} canDelete={can("media:delete")} folders={folders} video />
+          <MediaCard
+            key={m.id}
+            m={m}
+            canEdit={can("media:edit")}
+            canDelete={can("media:delete")}
+            folders={folders}
+            video
+          />
         ))}
       </ul>
       {list.rows.length === 0 && <p className="text-grey-500">No videos yet.</p>}

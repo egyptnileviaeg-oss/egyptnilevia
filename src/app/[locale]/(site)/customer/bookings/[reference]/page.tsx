@@ -182,6 +182,9 @@ export default async function MyBookingPage({ params }: Props) {
             {p.actions}
           </h2>
           <div className="mt-4 flex flex-wrap gap-3">
+            {b.payKey && (
+              <ButtonLink href={`/${locale}/pay/${b.reference}?k=${b.payKey}`}>{t.pay.payNow}</ButtonLink>
+            )}
             <PrintButton label={p.print} />
             <ButtonLink href={`${base}/support/new?kind=BOOKING&booking=${b.reference}`} variant="secondary">
               {p.ask}

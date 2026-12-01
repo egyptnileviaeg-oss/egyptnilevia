@@ -8,7 +8,13 @@ import { inlineLink, PageHeader, tableWrap, td, th } from "../../ui";
 import { NewArticleForm } from "../DocEditor";
 
 export const metadata: Metadata = { title: "Travel guide articles" };
-const STATUS: Record<string, string> = { DRAFT: "Draft", PUBLISHED: "Published", UNPUBLISHED: "Offline", SCHEDULED: "Scheduled", ARCHIVED: "Archived" };
+const STATUS: Record<string, string> = {
+  DRAFT: "Draft",
+  PUBLISHED: "Published",
+  UNPUBLISHED: "Offline",
+  SCHEDULED: "Scheduled",
+  ARCHIVED: "Archived",
+};
 
 export default async function ArticlesPage() {
   const { actor } = await requireStaff();
@@ -21,9 +27,18 @@ export default async function ArticlesPage() {
         description={
           <>
             Write, schedule and publish travel guide articles. Manage{" "}
-            <Link href="/dashboard/content/article-categories" className={inlineLink}>categories</Link>,{" "}
-            <Link href="/dashboard/content/tags" className={inlineLink}>tags</Link> and{" "}
-            <Link href="/dashboard/content/authors" className={inlineLink}>authors</Link>.
+            <Link href="/dashboard/content/article-categories" className={inlineLink}>
+              categories
+            </Link>
+            ,{" "}
+            <Link href="/dashboard/content/tags" className={inlineLink}>
+              tags
+            </Link>{" "}
+            and{" "}
+            <Link href="/dashboard/content/authors" className={inlineLink}>
+              authors
+            </Link>
+            .
           </>
         }
       />
@@ -33,7 +48,7 @@ export default async function ArticlesPage() {
       ) : (
         <div className={tableWrap}>
           <table className="w-full text-sm">
-            <thead className="bg-grey-50 text-grey-600">
+            <thead className="text-grey-600 bg-grey-50">
               <tr>
                 <th className={th}>Title</th>
                 <th className={th}>Status</th>

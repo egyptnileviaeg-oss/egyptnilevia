@@ -5,7 +5,17 @@ import { localeInfo, locales, type Locale } from "@/i18n/config";
 import type { SectionView } from "@/server/modules/cms/homepage";
 import type { PickerMedia } from "@/server/modules/media/library";
 import type { ActionState } from "../../action-state";
-import { areaClass, dangerButton, hintText, inputClass, labelText, Message, primaryButton, secondaryButton, smallButton } from "../../form-bits";
+import {
+  areaClass,
+  dangerButton,
+  hintText,
+  inputClass,
+  labelText,
+  Message,
+  primaryButton,
+  secondaryButton,
+  smallButton,
+} from "../../form-bits";
 import { MediaPicker } from "../MediaPicker";
 import { addSectionAction, moveSectionAction, removeSectionAction, saveSectionAction } from "./actions";
 
@@ -29,7 +39,10 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
   const fields = p.copy[s.type] ?? [];
   const remember = (form: HTMLFormElement) => {
     const d = new FormData(form);
-    return { ...text, [lang]: Object.fromEntries(fields.map((f) => [f.name, String(d.get(`t_${f.name}`) ?? "")])) };
+    return {
+      ...text,
+      [lang]: Object.fromEntries(fields.map((f) => [f.name, String(d.get(`t_${f.name}`) ?? "")])),
+    };
   };
   return (
     <form
@@ -45,32 +58,64 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
           posterAssetId: String(d.get("posterAssetId") ?? "") || undefined,
           videoAssetId: String(d.get("videoAssetId") ?? "") || undefined,
         };
-        start(async () => setState(await saveSectionAction(s.id, { enabled: d.get("enabled") === "on", settings, text: all })));
+        start(async () =>
+          setState(
+            await saveSectionAction(s.id, { enabled: d.get("enabled") === "on", settings, text: all }),
+          ),
+        );
       }}
     >
       <fieldset disabled={!p.canEdit} className="flex flex-col gap-4">
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="enabled" defaultChecked={s.enabled} /> Show this section on the homepage
+          <input type="checkbox" name="enabled" defaultChecked={s.enabled} /> Show this section on the
+          homepage
         </label>
         {s.type === "hero" && (
           <div className="grid gap-4 md:grid-cols-2">
-            <MediaPicker name="posterAssetId" label="Background photo" value={String(s.settings.posterAssetId ?? "")} library={p.images} disabled={!p.canEdit} />
-            <MediaPicker name="videoAssetId" label="Background video (optional)" value={String(s.settings.videoAssetId ?? "")} library={p.videos} kind="video" disabled={!p.canEdit} />
+            <MediaPicker
+              name="posterAssetId"
+              label="Background photo"
+              value={String(s.settings.posterAssetId ?? "")}
+              library={p.images}
+              disabled={!p.canEdit}
+            />
+            <MediaPicker
+              name="videoAssetId"
+              label="Background video (optional)"
+              value={String(s.settings.videoAssetId ?? "")}
+              library={p.videos}
+              kind="video"
+              disabled={!p.canEdit}
+            />
           </div>
         )}
         {WITH_LIMIT.includes(s.type) && (
           <label className="flex max-w-40 flex-col gap-1">
             <span className={labelText}>How many to show</span>
-            <input type="number" name="limit" min={1} max={12} defaultValue={Number(s.settings.limit ?? 3)} className={inputClass} />
+            <input
+              type="number"
+              name="limit"
+              min={1}
+              max={12}
+              defaultValue={Number(s.settings.limit ?? 3)}
+              className={inputClass}
+            />
           </label>
         )}
         {s.type === "destinations" && (
           <fieldset className="flex flex-col gap-2">
-            <legend className={labelText}>Destinations to show (in this order; none chosen shows the first ones)</legend>
+            <legend className={labelText}>
+              Destinations to show (in this order; none chosen shows the first ones)
+            </legend>
             <div className="flex flex-wrap gap-3">
               {p.destinations.map((d) => (
                 <label key={d.key} className="flex items-center gap-1.5 text-sm">
-                  <input type="checkbox" name="keys" value={d.key} defaultChecked={((s.settings.keys as string[]) ?? []).includes(d.key)} />
+                  <input
+                    type="checkbox"
+                    name="keys"
+                    value={d.key}
+                    defaultChecked={((s.settings.keys as string[]) ?? []).includes(d.key)}
+                  />
                   {d.name}
                 </label>
               ))}
@@ -99,9 +144,24 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
             <label key={f.name} className={`flex flex-col gap-1 ${f.long ? "md:col-span-2" : ""}`}>
               <span className={labelText}>{f.label}</span>
               {f.long ? (
-                <textarea name={`t_${f.name}`} rows={3} maxLength={4000} defaultValue={text[lang]?.[f.name] ?? ""} lang={lang} dir={localeInfo[lang].dir} className={areaClass} />
+                <textarea
+                  name={`t_${f.name}`}
+                  rows={3}
+                  maxLength={4000}
+                  defaultValue={text[lang]?.[f.name] ?? ""}
+                  lang={lang}
+                  dir={localeInfo[lang].dir}
+                  className={areaClass}
+                />
               ) : (
-                <input name={`t_${f.name}`} maxLength={300} defaultValue={text[lang]?.[f.name] ?? ""} lang={lang} dir={localeInfo[lang].dir} className={inputClass} />
+                <input
+                  name={`t_${f.name}`}
+                  maxLength={300}
+                  defaultValue={text[lang]?.[f.name] ?? ""}
+                  lang={lang}
+                  dir={localeInfo[lang].dir}
+                  className={inputClass}
+                />
               )}
               {f.href && <span className={hintText}>A website path such as /tours.</span>}
             </label>
@@ -119,7 +179,10 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
             type="button"
             disabled={pending}
             className={dangerButton}
-            onClick={() => confirm("Remove this section from the homepage?") && start(async () => setState(await removeSectionAction(s.id)))}
+            onClick={() =>
+              confirm("Remove this section from the homepage?") &&
+              start(async () => setState(await removeSectionAction(s.id)))
+            }
           >
             Remove section
           </button>
@@ -140,16 +203,33 @@ export function HomepageBuilder(p: Props) {
         {p.sections.map((s, i) => (
           <li key={s.id} className="rounded-[6px] border border-grey-200 bg-white">
             <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-              <button type="button" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)} className="flex-1 text-start text-sm font-medium text-navy-900">
+              <button
+                type="button"
+                aria-expanded={open === s.id}
+                onClick={() => setOpen(open === s.id ? null : s.id)}
+                className="flex-1 text-start text-sm font-medium text-navy-900"
+              >
                 {i + 1}. {s.label}
                 <span className="ms-2 font-normal text-grey-500">{s.enabled ? "Shown" : "Hidden"}</span>
               </button>
               {p.canEdit && (
                 <>
-                  <button type="button" className={smallButton} disabled={pending || i === 0} aria-label={`Move ${s.label} up`} onClick={() => start(async () => setState(await moveSectionAction(s.id, "up")))}>
+                  <button
+                    type="button"
+                    className={smallButton}
+                    disabled={pending || i === 0}
+                    aria-label={`Move ${s.label} up`}
+                    onClick={() => start(async () => setState(await moveSectionAction(s.id, "up")))}
+                  >
                     ↑
                   </button>
-                  <button type="button" className={smallButton} disabled={pending || i === p.sections.length - 1} aria-label={`Move ${s.label} down`} onClick={() => start(async () => setState(await moveSectionAction(s.id, "down")))}>
+                  <button
+                    type="button"
+                    className={smallButton}
+                    disabled={pending || i === p.sections.length - 1}
+                    aria-label={`Move ${s.label} down`}
+                    onClick={() => start(async () => setState(await moveSectionAction(s.id, "down")))}
+                  >
                     ↓
                   </button>
                 </>

@@ -7,7 +7,10 @@ import { readStoredFile, statStoredFile } from "@/server/modules/media/storage";
  * change and can be cached for a year. Only `.webp` images under `images/` and `.mp4`/`.webm` videos
  * under `videos/` are served; videos support byte ranges so browsers can seek.
  */
-const HEADERS = { "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" };
+const HEADERS = {
+  "Cache-Control": "public, max-age=31536000, immutable",
+  "X-Content-Type-Options": "nosniff",
+};
 
 export async function GET(request: Request, { params }: RouteContext<"/media/[...key]">) {
   const key = (await params).key.join("/");

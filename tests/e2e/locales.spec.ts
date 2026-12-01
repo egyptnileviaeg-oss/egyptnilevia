@@ -23,7 +23,10 @@ for (const l of LOCALES) {
         await expect(page.locator("html")).toHaveAttribute("lang", l.lang);
         await expect(page.locator("html")).toHaveAttribute("dir", l.dir);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-        const results = await new AxeBuilder({ page }).withTags(tags).exclude("[data-live-announcer]").analyze();
+        const results = await new AxeBuilder({ page })
+          .withTags(tags)
+          .exclude("[data-live-announcer]")
+          .analyze();
         expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} × ${v.help}`)).toEqual([]);
       });
     }
@@ -32,9 +35,11 @@ for (const l of LOCALES) {
 
 test("the language switcher keeps the visitor on the same page", async ({ page }) => {
   await page.goto("/en/destinations");
-  const alternates = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((els) =>
-    els.map((e) => [e.getAttribute("hreflang"), new URL(e.getAttribute("href")!).pathname]),
-  );
+  const alternates = await page
+    .locator('link[rel="alternate"][hreflang]')
+    .evaluateAll((els) =>
+      els.map((e) => [e.getAttribute("hreflang"), new URL(e.getAttribute("href")!).pathname]),
+    );
   expect(alternates).toEqual(
     expect.arrayContaining([
       ["ar", "/ar/destinations"],

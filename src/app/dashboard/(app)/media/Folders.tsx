@@ -19,19 +19,28 @@ export function Folders({
 }) {
   const [state, setState] = useState<ActionState>({ status: "idle" });
   const [pending, start] = useTransition();
-  const chip = "rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white";
+  const chip =
+    "rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white";
   return (
     <div className="flex flex-col gap-2">
       <nav aria-label="Folders" className="flex flex-wrap items-center gap-2">
         <Link href={base} aria-current={!current ? "page" : undefined} className={chip}>
           All
         </Link>
-        <Link href={`${base}?folder=none`} aria-current={current === "none" ? "page" : undefined} className={chip}>
+        <Link
+          href={`${base}?folder=none`}
+          aria-current={current === "none" ? "page" : undefined}
+          className={chip}
+        >
           No folder
         </Link>
         {folders.map((f) => (
           <span key={f.id} className="flex items-center gap-1">
-            <Link href={`${base}?folder=${f.id}`} aria-current={current === f.id ? "page" : undefined} className={chip}>
+            <Link
+              href={`${base}?folder=${f.id}`}
+              aria-current={current === f.id ? "page" : undefined}
+              className={chip}
+            >
               {f.name} <span className="opacity-70">({f.count})</span>
             </Link>
             {canEdit && current === f.id && (
@@ -47,7 +56,12 @@ export function Folders({
                 >
                   Rename
                 </button>
-                <button type="button" className={smallButton} disabled={pending} onClick={() => start(async () => setState(await deleteFolderAction(f.id)))}>
+                <button
+                  type="button"
+                  className={smallButton}
+                  disabled={pending}
+                  onClick={() => start(async () => setState(await deleteFolderAction(f.id)))}
+                >
                   Delete folder
                 </button>
               </>
@@ -72,7 +86,13 @@ export function Folders({
           <label htmlFor="new-folder" className="sr-only">
             New folder name
           </label>
-          <input id="new-folder" name="name" maxLength={120} placeholder="New folder name" className={`${inputClass} w-48`} />
+          <input
+            id="new-folder"
+            name="name"
+            maxLength={120}
+            placeholder="New folder name"
+            className={`${inputClass} w-48`}
+          />
           <button type="submit" disabled={pending} className={smallButton}>
             Add folder
           </button>

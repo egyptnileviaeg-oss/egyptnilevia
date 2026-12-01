@@ -38,12 +38,18 @@ export function MediaPicker({
         {current ? (
           kind === "image" ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={current.thumbUrl} alt={`Chosen: ${current.filename}`} className="h-20 w-28 rounded-[4px] object-cover" />
+            <img
+              src={current.thumbUrl}
+              alt={`Chosen: ${current.filename}`}
+              className="h-20 w-28 rounded-[4px] object-cover"
+            />
           ) : (
             <span className="text-sm">{current.filename}</span>
           )
         ) : (
-          <span className={hintText}>{chosen ? "Chosen file is no longer in the library." : "None chosen."}</span>
+          <span className={hintText}>
+            {chosen ? "Chosen file is no longer in the library." : "None chosen."}
+          </span>
         )}
         {!disabled && (
           <>
@@ -58,10 +64,11 @@ export function MediaPicker({
           </>
         )}
       </div>
-      {open && (
-        library.length === 0 ? (
+      {open &&
+        (library.length === 0 ? (
           <p className={hintText}>
-            No {kind === "image" ? "photos" : "videos"} yet. Upload them in the {kind === "image" ? "Media library" : "Video library"} first.
+            No {kind === "image" ? "photos" : "videos"} yet. Upload them in the{" "}
+            {kind === "image" ? "Media library" : "Video library"} first.
           </p>
         ) : (
           <ul className="grid max-h-72 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-5 lg:grid-cols-8">
@@ -84,8 +91,7 @@ export function MediaPicker({
               </li>
             ))}
           </ul>
-        )
-      )}
+        ))}
     </div>
   );
 }

@@ -17,7 +17,14 @@ import { mediaUrl } from "./urls";
  */
 
 const log = (actor: StaffActor, action: string, entityId: string, after?: object) =>
-  audit({ actorId: actor.userId, action, entityType: "MediaAsset", entityId, after, ipAddress: actor.ipAddress });
+  audit({
+    actorId: actor.userId,
+    action,
+    entityType: "MediaAsset",
+    entityId,
+    after,
+    ipAddress: actor.ipAddress,
+  });
 
 // ───────────── Folders and tags ─────────────
 
@@ -42,7 +49,13 @@ export async function saveFolder(actor: StaffActor, id: string | null, raw: unkn
         throw new EditError("This folder no longer exists.");
       })
     : await db.mediaFolder.create({ data: { name } });
-  await audit({ actorId: actor.userId, action: id ? "media.folder.rename" : "media.folder.create", entityType: "MediaFolder", entityId: f.id, ipAddress: actor.ipAddress });
+  await audit({
+    actorId: actor.userId,
+    action: id ? "media.folder.rename" : "media.folder.create",
+    entityType: "MediaFolder",
+    entityId: f.id,
+    ipAddress: actor.ipAddress,
+  });
   return f.id;
 }
 
@@ -54,7 +67,13 @@ export async function deleteFolder(actor: StaffActor, id: string) {
   await db.mediaFolder.delete({ where: { id } }).catch(() => {
     throw new EditError("This folder no longer exists.");
   });
-  await audit({ actorId: actor.userId, action: "media.folder.delete", entityType: "MediaFolder", entityId: id, ipAddress: actor.ipAddress });
+  await audit({
+    actorId: actor.userId,
+    action: "media.folder.delete",
+    entityType: "MediaFolder",
+    entityId: id,
+    ipAddress: actor.ipAddress,
+  });
 }
 
 const metaSchema = z.object({
@@ -64,7 +83,16 @@ const metaSchema = z.object({
     .max(400)
     .default("")
     .transform((v) =>
-      [...new Set(v.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 20).map((t) => t.slice(0, 40)),
+      [
+        ...new Set(
+          v
+            .split(",")
+            .map((t) => t.trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      ]
+        .slice(0, 20)
+        .map((t) => t.slice(0, 40)),
     ),
 });
 
@@ -84,7 +112,14 @@ export async function updateMediaMeta(actor: StaffActor, id: string, raw: unknow
 
 // ───────────── Image editing ─────────────
 
-export const ASPECTS = { original: null, "16:9": 16 / 9, "3:2": 3 / 2, "4:3": 4 / 3, "1:1": 1, "4:5": 4 / 5 } as const;
+export const ASPECTS = {
+  original: null,
+  "16:9": 16 / 9,
+  "3:2": 3 / 2,
+  "4:3": 4 / 3,
+  "1:1": 1,
+  "4:5": 4 / 5,
+} as const;
 const editSchema = z.object({
   rotate: z.coerce.number().refine((n) => [0, 90, 180, 270].includes(n), "Choose a rotation."),
   aspect: z.enum(Object.keys(ASPECTS) as [keyof typeof ASPECTS, ...(keyof typeof ASPECTS)[]]),
@@ -142,7 +177,14 @@ export async function editImage(actor: StaffActor, id: string, raw: unknown) {
     const v = await sharp(base).resize({ width }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
     const key = `${folder}/${name}-${width}.webp`;
     await putFile(key, v.data);
-    variants.push({ preset: `w${width}`, format: "webp", width: v.info.width, height: v.info.height, storageKey: key, bytes: v.info.size });
+    variants.push({
+      preset: `w${width}`,
+      format: "webp",
+      width: v.info.width,
+      height: v.info.height,
+      storageKey: key,
+      bytes: v.info.size,
+    });
   }
   const old = [a.storageKey, ...a.variants.map((v) => v.storageKey)];
   await db.$transaction([
@@ -183,7 +225,9 @@ export async function setFocalPoint(actor: StaffActor, id: string, raw: unknown)
 async function timesUsed(id: string) {
   const a = await db.mediaAsset.findUnique({
     where: { id },
-    select: { _count: { select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true } } },
+    select: {
+      _count: { select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true } },
+    },
   });
   if (!a) throw new MediaError("notFound");
   const c = a._count;
@@ -194,14 +238,20 @@ async function timesUsed(id: string) {
 export async function trashMedia(actor: StaffActor, id: string) {
   authorize(actor, "media:delete");
   if ((await timesUsed(id)) > 0) throw new MediaError("inUse");
-  const r = await db.mediaAsset.updateMany({ where: { id, deletedAt: null }, data: { deletedAt: new Date() } });
+  const r = await db.mediaAsset.updateMany({
+    where: { id, deletedAt: null },
+    data: { deletedAt: new Date() },
+  });
   if (!r.count) throw new MediaError("notFound");
   await log(actor, "media.trash", id);
 }
 
 export async function restoreMedia(actor: StaffActor, id: string) {
   authorize(actor, "media:delete");
-  const r = await db.mediaAsset.updateMany({ where: { id, deletedAt: { not: null } }, data: { deletedAt: null } });
+  const r = await db.mediaAsset.updateMany({
+    where: { id, deletedAt: { not: null } },
+    data: { deletedAt: null },
+  });
   if (!r.count) throw new MediaError("notFound");
   await log(actor, "media.restore", id);
 }
@@ -224,9 +274,18 @@ export async function emptyTrash(actor: StaffActor) {
 
 const VIDEO_TYPES: { ext: "mp4" | "webm"; mime: string; test: (b: Buffer) => boolean }[] = [
   // ISO media: "ftyp" at offset 4 (MP4, M4V, QuickTime-compatible MP4).
-  { ext: "mp4", mime: "video/mp4", test: (b) => b.subarray(4, 8).toString("latin1") === "ftyp" && !/^qt  /.test(b.subarray(8, 12).toString("latin1")) },
+  {
+    ext: "mp4",
+    mime: "video/mp4",
+    test: (b) =>
+      b.subarray(4, 8).toString("latin1") === "ftyp" && !/^qt  /.test(b.subarray(8, 12).toString("latin1")),
+  },
   // Matroska/WebM: EBML header.
-  { ext: "webm", mime: "video/webm", test: (b) => b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3 },
+  {
+    ext: "webm",
+    mime: "video/webm",
+    test: (b) => b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3,
+  },
 ];
 
 export function videoMaxBytes() {
@@ -262,7 +321,10 @@ export async function uploadVideo(actor: StaffActor, file: { name: string; bytes
   const key = `${folder}/${name}.${type.ext}`;
   try {
     await putFile(key, file.bytes);
-    await db.mediaAsset.update({ where: { id: asset.id }, data: { storageKey: key, processingState: "ready" } });
+    await db.mediaAsset.update({
+      where: { id: asset.id },
+      data: { storageKey: key, processingState: "ready" },
+    });
   } catch (e) {
     await db.mediaAsset.delete({ where: { id: asset.id } }).catch(() => undefined);
     await removeFolder(folder).catch(() => undefined);

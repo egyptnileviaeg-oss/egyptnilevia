@@ -93,6 +93,7 @@ Sidebar groups and modules follow the brief exactly (Overview, Bookings, Tours &
 
 ## 6. Payments (Phase 9)
 PayPal (sandbox/live, orders, capture, webhooks, refunds); bank transfer, InstaPay, Vodafone Cash (instructions, reference, proof upload, verify/reject with reason); deposits and balances; refunds; reconciliation; exports. No automated InstaPay or Vodafone Cash integration is claimed.
+Built in Phase 9: pay page per booking (deposit or balance), PayPal, manual methods with private receipts checked by staff, ledger-derived payment status with automatic confirmation, refunds, outstanding balances, revenue report and CSV, printable receipts (D-053 – D-056).
 
 ## 7. Communication (Phases 2–6)
 Contact form → enquiries inbox (statuses New, Open, In Progress, Replied, Converted, Closed; assignment; notes; replies; follow-ups); SMTP; editable branded email templates for: welcome, verification, password reset, booking received, confirmed, payment received, payment rejected, cancelled, refund updates, tour reminders, contact enquiry acknowledgment, staff invitation.

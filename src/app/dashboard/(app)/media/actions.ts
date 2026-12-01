@@ -29,11 +29,15 @@ async function run(fn: (a: Actor) => Promise<unknown>, message: string): Promise
   return { status: "success", message };
 }
 
-export const saveFolderAction = async (id: string | null, name: string) => run((a) => saveFolder(a, id, name), "Folder saved.");
+export const saveFolderAction = async (id: string | null, name: string) =>
+  run((a) => saveFolder(a, id, name), "Folder saved.");
 export const deleteFolderAction = async (id: string) => run((a) => deleteFolder(a, id), "Folder deleted.");
-export const saveMetaAction = async (id: string, payload: unknown) => run((a) => updateMediaMeta(a, id, payload), "Saved.");
-export const editImageAction = async (id: string, payload: unknown) => run((a) => editImage(a, id, payload), "Photo updated.");
-export const focalAction = async (id: string, payload: unknown) => run((a) => setFocalPoint(a, id, payload), "Focal point saved.");
+export const saveMetaAction = async (id: string, payload: unknown) =>
+  run((a) => updateMediaMeta(a, id, payload), "Saved.");
+export const editImageAction = async (id: string, payload: unknown) =>
+  run((a) => editImage(a, id, payload), "Photo updated.");
+export const focalAction = async (id: string, payload: unknown) =>
+  run((a) => setFocalPoint(a, id, payload), "Focal point saved.");
 export const trashAction = async (id: string) => run((a) => trashMedia(a, id), "Moved to the Trash.");
 export const restoreAction = async (id: string) => run((a) => restoreMedia(a, id), "Restored.");
 export const purgeAction = async (id: string) => run((a) => deleteMedia(a, id), "Deleted for good.");

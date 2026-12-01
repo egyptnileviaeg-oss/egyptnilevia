@@ -39,7 +39,13 @@ function Input({ f, value, disabled, lang }: { f: Field; value: string; disabled
   else if (f.type === "checkbox")
     return (
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name={f.name} value="true" defaultChecked={value === "true"} disabled={disabled} />
+        <input
+          type="checkbox"
+          name={f.name}
+          value="true"
+          defaultChecked={value === "true"}
+          disabled={disabled}
+        />
         {f.label}
       </label>
     );
@@ -82,9 +88,12 @@ function ItemForm({
   const [text, setText] = useState(item?.text ?? {});
   const disabled = !view.canEdit || (!view.canPublish && item?.values.status === "PUBLISHED");
   const statusField = view.fields.find((f) => f.name === "status");
-  const fields = view.canPublish || !statusField
-    ? view.fields
-    : view.fields.map((f) => (f.name === "status" ? { ...f, options: f.options?.filter((o) => o.value !== "PUBLISHED") } : f));
+  const fields =
+    view.canPublish || !statusField
+      ? view.fields
+      : view.fields.map((f) =>
+          f.name === "status" ? { ...f, options: f.options?.filter((o) => o.value !== "PUBLISHED") } : f,
+        );
   const remember = (form: HTMLFormElement) => {
     const entry: Record<string, string> = {};
     for (const f of view.localized) entry[f.name] = String(new FormData(form).get(`t_${f.name}`) ?? "");
@@ -98,7 +107,9 @@ function ItemForm({
         const form = e.currentTarget;
         const data = new FormData(form);
         const values: Record<string, string> = {};
-        for (const f of view.fields) values[f.name] = f.type === "checkbox" ? String(data.get(f.name) === "true") : String(data.get(f.name) ?? "");
+        for (const f of view.fields)
+          values[f.name] =
+            f.type === "checkbox" ? String(data.get(f.name) === "true") : String(data.get(f.name) ?? "");
         const allText = remember(form);
         setText(allText);
         start(async () => {
@@ -125,7 +136,9 @@ function ItemForm({
             <div key={f.name} className={f.type === "textarea" ? "md:col-span-2" : undefined}>
               <Input
                 f={f}
-                value={item?.values[f.name] ?? (f.name === "visible" ? "true" : (f.options?.[0]?.value ?? ""))}
+                value={
+                  item?.values[f.name] ?? (f.name === "visible" ? "true" : (f.options?.[0]?.value ?? ""))
+                }
                 disabled={disabled}
               />
             </div>
@@ -155,7 +168,12 @@ function ItemForm({
           <fieldset key={lang} disabled={disabled} className="grid gap-4 md:grid-cols-2">
             {view.localized.map((f) => (
               <div key={f.name} className={f.type === "textarea" ? "md:col-span-2" : undefined}>
-                <Input f={{ ...f, name: `t_${f.name}` , label: f.label }} value={text[lang]?.[f.name] ?? ""} disabled={disabled} lang={lang} />
+                <Input
+                  f={{ ...f, name: `t_${f.name}`, label: f.label }}
+                  value={text[lang]?.[f.name] ?? ""}
+                  disabled={disabled}
+                  lang={lang}
+                />
               </div>
             ))}
           </fieldset>
@@ -189,19 +207,34 @@ function ItemForm({
   );
 }
 
-export function CollectionEditor({ view, media, path }: { view: CollectionView; media: Media; path: string }) {
+export function CollectionEditor({
+  view,
+  media,
+  path,
+}: {
+  view: CollectionView;
+  media: Media;
+  path: string;
+}) {
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   return (
     <div className="flex flex-col gap-4">
       {view.canEdit && (
         <div>
-          <button type="button" className={secondaryButton} onClick={() => setAdding(!adding)} aria-expanded={adding}>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => setAdding(!adding)}
+            aria-expanded={adding}
+          >
             {adding ? "Cancel" : "Add new"}
           </button>
         </div>
       )}
-      {adding && <ItemForm view={view} item={null} media={media} path={path} onDone={() => setAdding(false)} />}
+      {adding && (
+        <ItemForm view={view} item={null} media={media} path={path} onDone={() => setAdding(false)} />
+      )}
       {view.items.length === 0 ? (
         <p className={hintText}>Nothing here yet.</p>
       ) : (
@@ -216,7 +249,11 @@ export function CollectionEditor({ view, media, path }: { view: CollectionView; 
               >
                 <span className="font-medium text-navy-900">{it.summary}</span>
                 <span className="text-grey-500">
-                  {it.values.status === "PUBLISHED" ? "Published" : it.values.status === "DRAFT" ? "Draft" : ""}
+                  {it.values.status === "PUBLISHED"
+                    ? "Published"
+                    : it.values.status === "DRAFT"
+                      ? "Draft"
+                      : ""}
                   {it.values.visible === "false" ? "Hidden" : ""}
                 </span>
               </button>

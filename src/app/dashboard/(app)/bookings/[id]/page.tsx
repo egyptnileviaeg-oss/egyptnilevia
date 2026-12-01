@@ -5,6 +5,7 @@ import { requireStaff } from "@/server/modules/auth/session";
 import { assignableStaff, getBookingForStaff, productPickupPoints } from "@/server/modules/booking";
 import { hasPermission, type Permission } from "@/server/modules/rbac/permissions";
 import { NoAccess } from "../../NoAccess";
+import { BookingPayments } from "../../payments/BookingPayments";
 import { BookingNoteForm, CancelForm, ConfirmForm } from "../BookingActions";
 import { AssignForm, DetailsForm } from "../BookingEdit";
 import { BOOKING_STATUS_LABEL, cairo, day, EVENT_LABEL, SEAT_LABEL, usd } from "../labels";
@@ -200,13 +201,14 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
               )}
             </section>
           )}
+          <BookingPayments actor={actor} bookingId={b.id} status={b.status} />
           {open && (can("booking:confirm") || can("booking:cancel")) && (
             <section className="flex flex-col gap-5 rounded-[6px] border border-grey-200 bg-white p-5">
               <h2 className="font-semibold text-navy-900">Actions</h2>
               {can("booking:confirm") && b.status !== "CONFIRMED" && (
                 <ConfirmForm
                   id={b.id}
-                  label={b.status === "PENDING" ? "Confirm request" : "Confirm without online payment"}
+                  label={b.status === "PENDING" ? "Confirm request" : "Confirm without waiting for payment"}
                 />
               )}
               {can("booking:cancel") && <CancelForm id={b.id} />}

@@ -29,19 +29,44 @@ async function run(fn: (a: Actor) => Promise<unknown>, path: string, message: st
   return { status: "success", message };
 }
 
-export async function saveDocTextAction(kind: "page" | "article", id: string, locale: string, payload: unknown) {
+export async function saveDocTextAction(
+  kind: "page" | "article",
+  id: string,
+  locale: string,
+  payload: unknown,
+) {
   const path = `/dashboard/content/${kind}s/${id}`;
-  return run((a) => (kind === "page" ? savePageText(a, id, locale, payload) : saveArticleText(a, id, locale, payload)), path, "Text saved.");
+  return run(
+    (a) => (kind === "page" ? savePageText(a, id, locale, payload) : saveArticleText(a, id, locale, payload)),
+    path,
+    "Text saved.",
+  );
 }
 export async function savePageSettingsAction(id: string, payload: unknown) {
-  return run((a) => savePageSettings(a, id, payload), `/dashboard/content/pages/${id}`, "Page settings saved.");
+  return run(
+    (a) => savePageSettings(a, id, payload),
+    `/dashboard/content/pages/${id}`,
+    "Page settings saved.",
+  );
 }
 export async function saveArticleSettingsAction(id: string, payload: unknown) {
-  return run((a) => saveArticleSettings(a, id, payload), `/dashboard/content/articles/${id}`, "Settings saved.");
+  return run(
+    (a) => saveArticleSettings(a, id, payload),
+    `/dashboard/content/articles/${id}`,
+    "Settings saved.",
+  );
 }
-export async function articleStatusAction(id: string, action: "publish" | "schedule" | "unpublish", publishAt?: string) {
+export async function articleStatusAction(
+  id: string,
+  action: "publish" | "schedule" | "unpublish",
+  publishAt?: string,
+) {
   const done = { publish: "Published.", schedule: "Scheduled.", unpublish: "Taken offline." };
-  return run((a) => setArticleStatus(a, id, { action, publishAt }), `/dashboard/content/articles/${id}`, done[action]);
+  return run(
+    (a) => setArticleStatus(a, id, { action, publishAt }),
+    `/dashboard/content/articles/${id}`,
+    done[action],
+  );
 }
 export async function deleteArticleAction(id: string): Promise<ActionState> {
   const r = await run((a) => deleteArticle(a, id), "/dashboard/content/articles", "Deleted.");

@@ -77,6 +77,11 @@ async function Payments({ locale, t }: { locale: Locale; t: Messages }) {
                   <bdi className="font-display text-2xl text-navy-900 tabular-nums">
                     {money(b.due, b.currency, locale)}
                   </bdi>
+                  {b.payKey && (
+                    <span className="mt-2 block">
+                      <TextLink href={`/${locale}/pay/${b.reference}?k=${b.payKey}`}>{t.pay.payNow}</TextLink>
+                    </span>
+                  )}
                 </p>
               </li>
             ))}

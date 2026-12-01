@@ -20,7 +20,11 @@ export default async function TrashPage({ searchParams }: PageProps<"/dashboard/
   const total = images.total + videos.total;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Trash" description="Files moved to the Trash stay here until you restore them or delete them for good." actions={total > 0 ? <EmptyTrash /> : undefined} />
+      <PageHeader
+        title="Trash"
+        description="Files moved to the Trash stay here until you restore them or delete them for good."
+        actions={total > 0 ? <EmptyTrash /> : undefined}
+      />
       {total === 0 && <p className="text-grey-500">The Trash is empty.</p>}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {videos.rows.map((m) => (

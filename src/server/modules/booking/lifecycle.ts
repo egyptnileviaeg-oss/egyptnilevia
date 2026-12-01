@@ -179,6 +179,39 @@ export async function confirmBooking(
   return result;
 }
 
+/**
+ * A paid AWAITING_PAYMENT booking becomes CONFIRMED (Phase 9): held places become reserved and the
+ * payment deadline is cleared. Called inside the payment's transaction; returns false when the
+ * booking is not waiting for payment (nothing changes).
+ */
+export async function confirmPaidInTx(tx: Tx, bookingId: string, now: Date): Promise<boolean> {
+  const b = await load(tx, bookingId);
+  if (b.status !== "AWAITING_PAYMENT") return false;
+  let seatState: SeatState = b.seatState;
+  if (b.departureId && b.seatState === "HELD") {
+    const n = await tx.$executeRaw`
+      UPDATE departure SET seatsHeld = seatsHeld - ${b.seats}, seatsReserved = seatsReserved + ${b.seats}
+      WHERE id = ${b.departureId} AND seatsHeld >= ${b.seats}`;
+    if (n !== 1) throw new Error(`Departure ${b.departureId} is missing held places for booking ${b.id}`);
+    await tx.bookingHold.updateMany({
+      where: { bookingId: b.id, releasedAt: null },
+      data: { releasedAt: now },
+    });
+    seatState = "RESERVED";
+  }
+  await move(tx, b, "CONFIRMED", { seatState, confirmedAt: now, paymentDueAt: null });
+  await event(tx, b.id, null, "paid_confirmed", { from: b.status });
+  return true;
+}
+
+/** A cancelled booking whose payments are fully refunded becomes REFUNDED. */
+export async function markRefundedInTx(tx: Tx, bookingId: string, actorId: string | null): Promise<void> {
+  const b = await load(tx, bookingId);
+  if (b.status !== "CANCELLED") return;
+  await move(tx, b, "REFUNDED", {});
+  await event(tx, b.id, actorId, "refunded", { from: b.status });
+}
+
 const reasonSchema = z.string().trim().min(3).max(1000);
 
 async function cancelInTx(
@@ -303,7 +336,12 @@ export async function runBookingJobs(now = new Date(), limit = 200) {
   }
 
   const unpaid = await db.booking.findMany({
-    where: { status: "AWAITING_PAYMENT", paymentDueAt: { lt: now } },
+    // A payment the team is still checking keeps the booking open past its deadline.
+    where: {
+      status: "AWAITING_PAYMENT",
+      paymentDueAt: { lt: now },
+      payments: { none: { status: "PENDING_VERIFICATION" } },
+    },
     select: { id: true },
     take: limit,
   });

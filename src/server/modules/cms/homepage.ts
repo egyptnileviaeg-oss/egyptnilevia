@@ -13,7 +13,11 @@ import { checkHref } from "./collections";
  * section. The homepage is always live, so changes need `content:publish`.
  */
 type CopyField = { name: string; label: string; long?: boolean; required?: boolean; href?: boolean };
-const t = (name: string, label: string, extra: Partial<CopyField> = {}): CopyField => ({ name, label, ...extra });
+const t = (name: string, label: string, extra: Partial<CopyField> = {}): CopyField => ({
+  name,
+  label,
+  ...extra,
+});
 const TITLE = t("title", "Heading", { required: true });
 
 export const SECTION_TYPES: Record<string, { label: string; copy: CopyField[] }> = {
@@ -29,27 +33,51 @@ export const SECTION_TYPES: Record<string, { label: string; copy: CopyField[] }>
       t("secondaryHref", "Second button links to", { href: true }),
     ],
   },
-  intro: { label: "Introduction", copy: [t("eyebrow", "Small line above the heading"), TITLE, t("body", "Text", { long: true })] },
-  featured_tours: { label: "Featured tours", copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")] },
+  intro: {
+    label: "Introduction",
+    copy: [t("eyebrow", "Small line above the heading"), TITLE, t("body", "Text", { long: true })],
+  },
+  featured_tours: {
+    label: "Featured tours",
+    copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")],
+  },
   featured_excursions: {
     label: "Featured excursions",
     copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")],
   },
-  destinations: { label: "Destinations", copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")] },
-  experiences: { label: "Experiences (categories)", copy: [TITLE, t("intro", "Introduction", { long: true })] },
+  destinations: {
+    label: "Destinations",
+    copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")],
+  },
+  experiences: {
+    label: "Experiences (categories)",
+    copy: [TITLE, t("intro", "Introduction", { long: true })],
+  },
   why_us: {
     label: "Why travel with us",
     copy: [
       TITLE,
-      ...[1, 2, 3, 4].flatMap((n) => [t(`item${n}Title`, `Point ${n} title`), t(`item${n}Body`, `Point ${n} text`, { long: true })]),
+      ...[1, 2, 3, 4].flatMap((n) => [
+        t(`item${n}Title`, `Point ${n} title`),
+        t(`item${n}Body`, `Point ${n} text`, { long: true }),
+      ]),
     ],
   },
   reviews: { label: "Guest reviews", copy: [TITLE, t("intro", "Introduction", { long: true })] },
   testimonials: { label: "Testimonials", copy: [TITLE, t("intro", "Introduction", { long: true })] },
   reels: { label: "Reels & videos", copy: [TITLE, t("intro", "Introduction", { long: true })] },
-  tailor_made_cta: { label: "Tailor-made call to action", copy: [TITLE, t("body", "Text", { long: true }), t("buttonLabel", "Button")] },
-  journal: { label: "Travel guide", copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")] },
-  newsletter: { label: "Newsletter sign-up", copy: [t("title", "Heading (optional)"), t("body", "Text (optional)", { long: true })] },
+  tailor_made_cta: {
+    label: "Tailor-made call to action",
+    copy: [TITLE, t("body", "Text", { long: true }), t("buttonLabel", "Button")],
+  },
+  journal: {
+    label: "Travel guide",
+    copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")],
+  },
+  newsletter: {
+    label: "Newsletter sign-up",
+    copy: [t("title", "Heading (optional)"), t("body", "Text (optional)", { long: true })],
+  },
 };
 
 export type SectionView = {
@@ -77,7 +105,9 @@ export async function listHomepageSections(actor: StaffActor) {
     for (const l of locales)
       if (raw[l])
         text[l] = Object.fromEntries(
-          Object.entries(raw[l]).filter(([k]) => k !== "status").map(([k, v]) => [k, typeof v === "string" ? v : ""]),
+          Object.entries(raw[l])
+            .filter(([k]) => k !== "status")
+            .map(([k, v]) => [k, typeof v === "string" ? v : ""]),
         );
     return {
       id: r.id,
@@ -150,13 +180,23 @@ export async function saveHomepageSection(actor: StaffActor, id: string, raw: un
       translations[l] = { ...entry, status: required.every((f) => entry[f.name]) ? "PUBLISHED" : "DRAFT" };
   }
   await db.$transaction(async (tx) => {
-    await tx.homepageSection.update({ where: { id }, data: { enabled: input.enabled, settings: settings as object, translations } });
+    await tx.homepageSection.update({
+      where: { id },
+      data: { enabled: input.enabled, settings: settings as object, translations },
+    });
     await setMediaUsage(tx, "HomepageSection", id, {
       posterAssetId: (settings.posterAssetId as string) ?? null,
       videoAssetId: (settings.videoAssetId as string) ?? null,
     });
     await audit(
-      { actorId: actor.userId, action: "homepage.section", entityType: "HomepageSection", entityId: id, after: { enabled: input.enabled }, ipAddress: actor.ipAddress },
+      {
+        actorId: actor.userId,
+        action: "homepage.section",
+        entityType: "HomepageSection",
+        entityId: id,
+        after: { enabled: input.enabled },
+        ipAddress: actor.ipAddress,
+      },
       tx,
     );
   });
@@ -169,19 +209,41 @@ export async function moveHomepageSection(actor: StaffActor, id: string, directi
   const j = direction === "up" ? i - 1 : i + 1;
   if (i < 0 || j < 0 || j >= rows.length) return;
   [rows[i], rows[j]] = [rows[j]!, rows[i]!];
-  await db.$transaction(rows.map((r, n) => db.homepageSection.update({ where: { id: r.id }, data: { sortOrder: n } })));
-  await audit({ actorId: actor.userId, action: "homepage.reorder", entityType: "HomepageSection", entityId: id, ipAddress: actor.ipAddress });
+  await db.$transaction(
+    rows.map((r, n) => db.homepageSection.update({ where: { id: r.id }, data: { sortOrder: n } })),
+  );
+  await audit({
+    actorId: actor.userId,
+    action: "homepage.reorder",
+    entityType: "HomepageSection",
+    entityId: id,
+    ipAddress: actor.ipAddress,
+  });
 }
 
 export async function addHomepageSection(actor: StaffActor, type: string) {
   authorize(actor, "content:publish");
   if (!SECTION_TYPES[type]) throw new EditError("Unknown section type.");
-  if (await db.homepageSection.count({ where: { type } })) throw new EditError("This section is already on the homepage.");
+  if (await db.homepageSection.count({ where: { type } }))
+    throw new EditError("This section is already on the homepage.");
   const last = await db.homepageSection.aggregate({ _max: { sortOrder: true } });
   const row = await db.homepageSection.create({
-    data: { type, sortOrder: (last._max.sortOrder ?? -1) + 1, enabled: false, settings: {}, translations: {} },
+    data: {
+      type,
+      sortOrder: (last._max.sortOrder ?? -1) + 1,
+      enabled: false,
+      settings: {},
+      translations: {},
+    },
   });
-  await audit({ actorId: actor.userId, action: "homepage.add", entityType: "HomepageSection", entityId: row.id, after: { type }, ipAddress: actor.ipAddress });
+  await audit({
+    actorId: actor.userId,
+    action: "homepage.add",
+    entityType: "HomepageSection",
+    entityId: row.id,
+    after: { type },
+    ipAddress: actor.ipAddress,
+  });
   return row.id;
 }
 
@@ -192,6 +254,15 @@ export async function removeHomepageSection(actor: StaffActor, id: string) {
       throw new EditError("This section no longer exists.");
     });
     await setMediaUsage(tx, "HomepageSection", id, { posterAssetId: null, videoAssetId: null });
-    await audit({ actorId: actor.userId, action: "homepage.remove", entityType: "HomepageSection", entityId: id, ipAddress: actor.ipAddress }, tx);
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "homepage.remove",
+        entityType: "HomepageSection",
+        entityId: id,
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
   });
 }

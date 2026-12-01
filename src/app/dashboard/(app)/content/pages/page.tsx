@@ -8,8 +8,21 @@ import { inlineLink, PageHeader, tableWrap, td, th } from "../../ui";
 import { NewLegalPageForm } from "../DocEditor";
 
 export const metadata: Metadata = { title: "Website pages" };
-const TEMPLATE: Record<string, string> = { ABOUT: "About", STANDARD: "Information", THEME: "Theme", LEGAL: "Legal", CONTACT: "Contact", LANDING: "Landing" };
-const STATUS: Record<string, string> = { DRAFT: "Draft", PUBLISHED: "Published", UNPUBLISHED: "Offline", SCHEDULED: "Scheduled", ARCHIVED: "Archived" };
+const TEMPLATE: Record<string, string> = {
+  ABOUT: "About",
+  STANDARD: "Information",
+  THEME: "Theme",
+  LEGAL: "Legal",
+  CONTACT: "Contact",
+  LANDING: "Landing",
+};
+const STATUS: Record<string, string> = {
+  DRAFT: "Draft",
+  PUBLISHED: "Published",
+  UNPUBLISHED: "Offline",
+  SCHEDULED: "Scheduled",
+  ARCHIVED: "Archived",
+};
 
 export default async function PagesPage() {
   const { actor } = await requireStaff();
@@ -17,11 +30,14 @@ export default async function PagesPage() {
   const pages = await listPages(actor);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Website pages" description="About, How to pay, the four theme pages and the legal pages. Legal pages show only after a legal review is recorded for each language." />
+      <PageHeader
+        title="Website pages"
+        description="About, How to pay, the four theme pages and the legal pages. Legal pages show only after a legal review is recorded for each language."
+      />
       {hasPermission(actor.permissions, "content:edit") && <NewLegalPageForm />}
       <div className={tableWrap}>
         <table className="w-full text-sm">
-          <thead className="bg-grey-50 text-grey-600">
+          <thead className="text-grey-600 bg-grey-50">
             <tr>
               <th className={th}>Page</th>
               <th className={th}>Type</th>

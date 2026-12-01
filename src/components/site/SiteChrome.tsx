@@ -54,7 +54,15 @@ async function HeaderWithMenu({
   labels: HeaderLabels;
 }) {
   const [menus, banner] = await Promise.all([getMenus(locale), getBanner(locale)]);
-  return <SiteHeader locale={locale} overlay={overlay} links={menus.header ?? []} labels={labels} banner={banner} />;
+  return (
+    <SiteHeader
+      locale={locale}
+      overlay={overlay}
+      links={menus.header ?? []}
+      labels={labels}
+      banner={banner}
+    />
+  );
 }
 
 async function FooterWithMenus({ locale, t }: { locale: Locale; t: Messages }) {

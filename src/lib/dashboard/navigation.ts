@@ -44,7 +44,6 @@ export const dashboardNav: DashboardNavGroup[] = [
         permission: "booking:view",
         ready: true,
       },
-      { label: "Refunds", href: d("/bookings/refunds"), permission: "payment:refund" },
       { label: "Booking Requests", href: d("/bookings/requests"), permission: "booking:view" },
     ],
   },
@@ -95,11 +94,21 @@ export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Payments & Finance",
     items: [
-      { label: "Payment Overview", href: d("/payments"), permission: "payment:view" },
-      { label: "Payment Verification", href: d("/payments/verification"), permission: "payment:verify" },
-      { label: "Refund Management", href: d("/payments/refunds"), permission: "payment:refund" },
-      { label: "Outstanding Balances", href: d("/payments/outstanding"), permission: "payment:view" },
-      { label: "Revenue Reports", href: d("/payments/revenue"), permission: "finance:view" },
+      { label: "Payment Overview", href: d("/payments"), permission: "payment:view", ready: true },
+      {
+        label: "Payment Verification",
+        href: d("/payments/verification"),
+        permission: "payment:verify",
+        ready: true,
+      },
+      { label: "Refunds", href: d("/payments/refunds"), permission: "payment:view", ready: true },
+      {
+        label: "Outstanding Balances",
+        href: d("/payments/outstanding"),
+        permission: "payment:view",
+        ready: true,
+      },
+      { label: "Revenue Reports", href: d("/payments/revenue"), permission: "finance:view", ready: true },
     ],
   },
   {
@@ -108,7 +117,12 @@ export const dashboardNav: DashboardNavGroup[] = [
       { label: "Coupons", href: d("/marketing/coupons"), permission: "marketing:view" },
       { label: "Featured Tours", href: d("/marketing/featured"), permission: "marketing:edit" },
       { label: "Newsletter", href: d("/marketing/newsletter"), permission: "marketing:view" },
-      { label: "Promotional Banners", href: d("/marketing/banners"), permission: "marketing:view", ready: true },
+      {
+        label: "Promotional Banners",
+        href: d("/marketing/banners"),
+        permission: "marketing:view",
+        ready: true,
+      },
     ],
   },
   {
@@ -139,7 +153,12 @@ export const dashboardNav: DashboardNavGroup[] = [
         permission: "translation:view",
         ready: true,
       },
-      { label: "Payment Configuration", href: d("/settings/payments"), permission: "settings:manage" },
+      {
+        label: "Payment Configuration",
+        href: d("/settings/payments"),
+        permission: "settings:manage",
+        ready: true,
+      },
       { label: "Email Templates", href: d("/settings/emails"), permission: "translation:view", ready: true },
       { label: "System Health", href: d("/settings/health"), permission: "settings:manage" },
     ],

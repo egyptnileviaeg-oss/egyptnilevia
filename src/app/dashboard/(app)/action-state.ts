@@ -1,6 +1,7 @@
 import { ZodError } from "zod";
 import { EditError } from "@/server/modules/catalog-admin/errors";
 import { MediaError } from "@/server/modules/media/library";
+import { PaymentError } from "@/server/modules/payments/staff";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import { StaffError } from "@/server/modules/staff/staff-service";
 
@@ -13,7 +14,8 @@ export function failure(error: unknown): ActionState {
     error instanceof StaffError ||
     error instanceof AuthorizationError ||
     error instanceof EditError ||
-    error instanceof MediaError
+    error instanceof MediaError ||
+    error instanceof PaymentError
   )
     return { status: "error", message: error.message };
   if (error instanceof ZodError) {

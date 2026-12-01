@@ -31,31 +31,52 @@ export default async function MediaPage({ searchParams }: PageProps<"/dashboard/
         title="Media library"
         description={
           <>
-            {list.total} photo{list.total === 1 ? "" : "s"}. Photos used on the website cannot be moved to the Trash.{" "}
-            <Link href="/dashboard/media/videos" className={inlineLink}>Videos</Link>
+            {list.total} photo{list.total === 1 ? "" : "s"}. Photos used on the website cannot be moved to the
+            Trash.{" "}
+            <Link href="/dashboard/media/videos" className={inlineLink}>
+              Videos
+            </Link>
             {can("media:delete") && (
               <>
                 {" · "}
-                <Link href="/dashboard/media/trash" className={inlineLink}>Trash</Link>
+                <Link href="/dashboard/media/trash" className={inlineLink}>
+                  Trash
+                </Link>
               </>
             )}
           </>
         }
       />
-      {can("media:create") && <Uploader maxMb={env().MEDIA_MAX_UPLOAD_MB} folderId={folder && folder !== "none" ? folder : undefined} />}
+      {can("media:create") && (
+        <Uploader
+          maxMb={env().MEDIA_MAX_UPLOAD_MB}
+          folderId={folder && folder !== "none" ? folder : undefined}
+        />
+      )}
       <Folders folders={folders} current={folder} canEdit={can("media:edit")} base="/dashboard/media" />
       <SearchForm action="/dashboard/media" value={q} label="Search by file name" />
       {tag && (
         <p className="text-sm">
-          Tag: <strong>{tag}</strong> <Link href="/dashboard/media" className={inlineLink}>Clear</Link>
+          Tag: <strong>{tag}</strong>{" "}
+          <Link href="/dashboard/media" className={inlineLink}>
+            Clear
+          </Link>
         </p>
       )}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {list.rows.map((m) => (
-          <MediaCard key={m.id} m={m} canEdit={can("media:edit")} canDelete={can("media:delete")} folders={folders} />
+          <MediaCard
+            key={m.id}
+            m={m}
+            canEdit={can("media:edit")}
+            canDelete={can("media:delete")}
+            folders={folders}
+          />
         ))}
       </ul>
-      {list.rows.length === 0 && <p className="text-grey-500">{q || folder || tag ? "No photos match." : "No photos yet."}</p>}
+      {list.rows.length === 0 && (
+        <p className="text-grey-500">{q || folder || tag ? "No photos match." : "No photos yet."}</p>
+      )}
       <Pager base="/dashboard/media" page={list.page} pages={list.pages} params={{ q, folder, tag }} />
     </div>
   );

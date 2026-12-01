@@ -11,7 +11,10 @@ import {
 import { failure, type ActionState } from "../../action-state";
 import { refreshPublicContent } from "../../public-cache";
 
-async function run(fn: (actor: Awaited<ReturnType<typeof requireStaff>>["actor"]) => Promise<unknown>, message: string): Promise<ActionState> {
+async function run(
+  fn: (actor: Awaited<ReturnType<typeof requireStaff>>["actor"]) => Promise<unknown>,
+  message: string,
+): Promise<ActionState> {
   const { actor } = await requireStaff();
   try {
     await fn(actor);

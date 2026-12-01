@@ -4,7 +4,16 @@ import { useActionState, useState, useTransition } from "react";
 import type { DocText } from "@/server/modules/cms/documents";
 import type { PickerMedia } from "@/server/modules/media/library";
 import type { ActionState } from "../action-state";
-import { areaClass, dangerButton, hintText, inputClass, labelText, Message, primaryButton, secondaryButton } from "../form-bits";
+import {
+  areaClass,
+  dangerButton,
+  hintText,
+  inputClass,
+  labelText,
+  Message,
+  primaryButton,
+  secondaryButton,
+} from "../form-bits";
 import {
   articleStatusAction,
   createArticleAction,
@@ -53,9 +62,24 @@ export function DocTextForm({
     <label className="flex flex-col gap-1">
       <span className={labelText}>{label}</span>
       {rows ? (
-        <textarea name={name} rows={rows} maxLength={max} defaultValue={String(text?.[name] ?? "")} dir={dir} lang={locale} className={areaClass} />
+        <textarea
+          name={name}
+          rows={rows}
+          maxLength={max}
+          defaultValue={String(text?.[name] ?? "")}
+          dir={dir}
+          lang={locale}
+          className={areaClass}
+        />
       ) : (
-        <input name={name} maxLength={max} defaultValue={String(text?.[name] ?? "")} dir={dir} lang={locale} className={inputClass} />
+        <input
+          name={name}
+          maxLength={max}
+          defaultValue={String(text?.[name] ?? "")}
+          dir={dir}
+          lang={locale}
+          className={inputClass}
+        />
       )}
       {hint && <span className={hintText}>{hint}</span>}
     </label>
@@ -76,7 +100,9 @@ export function DocTextForm({
       </p>
       {source && locale !== "en" && (
         <details className="rounded-[4px] border border-grey-200 bg-grey-50 p-3 text-sm">
-          <summary className="cursor-pointer font-medium text-navy-900">English text to translate from</summary>
+          <summary className="cursor-pointer font-medium text-navy-900">
+            English text to translate from
+          </summary>
           <p className="mt-2 font-medium">{source.title}</p>
           {source.excerpt && <p className="mt-1">{source.excerpt}</p>}
           <pre className="mt-2 font-sans whitespace-pre-wrap">{source.body}</pre>
@@ -97,13 +123,23 @@ export function DocTextForm({
         {field("seoDescription", "Search engine description (optional)", 320, 2)}
         {legal && (
           <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" name="legalReviewed" defaultChecked={text?.legalReviewed} className="mt-1" />
-            <span>A qualified person has reviewed this {languageName} legal text. Legal pages stay hidden until this is ticked.</span>
+            <input
+              type="checkbox"
+              name="legalReviewed"
+              defaultChecked={text?.legalReviewed}
+              className="mt-1"
+            />
+            <span>
+              A qualified person has reviewed this {languageName} legal text. Legal pages stay hidden until
+              this is ticked.
+            </span>
           </label>
         )}
       </fieldset>
       <Message state={r.state} />
-      {canEdit && !editable && <p className={hintText}>This text is live. Changing it needs the right to publish.</p>}
+      {canEdit && !editable && (
+        <p className={hintText}>This text is live. Changing it needs the right to publish.</p>
+      )}
       {editable && (
         <div className="flex flex-wrap gap-2">
           <button type="submit" value={status} disabled={r.pending} className={primaryButton}>
@@ -148,10 +184,22 @@ export function PageSettingsForm({
       }}
     >
       <fieldset disabled={!canPublish} className="flex flex-col gap-4">
-        <MediaPicker name="heroAssetId" label="Header photo (optional)" value={heroAssetId} library={images} disabled={!canPublish} />
+        <MediaPicker
+          name="heroAssetId"
+          label="Header photo (optional)"
+          value={heroAssetId}
+          library={images}
+          disabled={!canPublish}
+        />
         <label className="flex max-w-xs flex-col gap-1">
           <span className={labelText}>Page status</span>
-          <select name="status" defaultValue={status === "PUBLISHED" ? "PUBLISHED" : status === "UNPUBLISHED" ? "UNPUBLISHED" : "DRAFT"} className={inputClass}>
+          <select
+            name="status"
+            defaultValue={
+              status === "PUBLISHED" ? "PUBLISHED" : status === "UNPUBLISHED" ? "UNPUBLISHED" : "DRAFT"
+            }
+            className={inputClass}
+          >
             <option value="DRAFT">Draft (hidden)</option>
             <option value="PUBLISHED">Published</option>
             <option value="UNPUBLISHED">Offline</option>
@@ -177,7 +225,14 @@ export function ArticleSettingsForm({
   images,
   canEdit,
 }: {
-  a: { id: string; categoryId: string; authorId: string; coverAssetId: string; isFeatured: boolean; tagIds: string[] };
+  a: {
+    id: string;
+    categoryId: string;
+    authorId: string;
+    coverAssetId: string;
+    isFeatured: boolean;
+    tagIds: string[];
+  };
   options: { categories: Opt[]; authors: Opt[]; tags: Opt[] };
   images: PickerMedia[];
   canEdit: boolean;
@@ -224,14 +279,25 @@ export function ArticleSettingsForm({
             </select>
           </label>
         </div>
-        <MediaPicker name="coverAssetId" label="Cover photo" value={a.coverAssetId} library={images} disabled={!canEdit} />
+        <MediaPicker
+          name="coverAssetId"
+          label="Cover photo"
+          value={a.coverAssetId}
+          library={images}
+          disabled={!canEdit}
+        />
         {options.tags.length > 0 && (
           <fieldset className="flex flex-col gap-2">
             <legend className={labelText}>Tags</legend>
             <div className="flex flex-wrap gap-3">
               {options.tags.map((t) => (
                 <label key={t.value} className="flex items-center gap-1.5 text-sm">
-                  <input type="checkbox" name="tagIds" value={t.value} defaultChecked={a.tagIds.includes(t.value)} />
+                  <input
+                    type="checkbox"
+                    name="tagIds"
+                    value={t.value}
+                    defaultChecked={a.tagIds.includes(t.value)}
+                  />
                   {t.label}
                 </label>
               ))}
@@ -239,7 +305,8 @@ export function ArticleSettingsForm({
           </fieldset>
         )}
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="isFeatured" defaultChecked={a.isFeatured} /> Feature this article first on the travel guide
+          <input type="checkbox" name="isFeatured" defaultChecked={a.isFeatured} /> Feature this article first
+          on the travel guide
         </label>
       </fieldset>
       <Message state={r.state} />
@@ -283,21 +350,41 @@ export function ArticleStatusPanel({
         <>
           <div className="flex flex-wrap gap-2">
             {status !== "PUBLISHED" && (
-              <button type="button" className={primaryButton} disabled={r.pending} onClick={() => r.run(() => articleStatusAction(id, "publish"))}>
+              <button
+                type="button"
+                className={primaryButton}
+                disabled={r.pending}
+                onClick={() => r.run(() => articleStatusAction(id, "publish"))}
+              >
                 Publish now
               </button>
             )}
             {(status === "PUBLISHED" || status === "SCHEDULED") && (
-              <button type="button" className={secondaryButton} disabled={r.pending} onClick={() => r.run(() => articleStatusAction(id, "unpublish"))}>
+              <button
+                type="button"
+                className={secondaryButton}
+                disabled={r.pending}
+                onClick={() => r.run(() => articleStatusAction(id, "unpublish"))}
+              >
                 Take offline
               </button>
             )}
           </div>
           <label className="flex flex-col gap-1">
             <span className={labelText}>Or publish at (Cairo time)</span>
-            <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className={inputClass} />
+            <input
+              type="datetime-local"
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+              className={inputClass}
+            />
           </label>
-          <button type="button" className={secondaryButton} disabled={r.pending || !when} onClick={() => r.run(() => articleStatusAction(id, "schedule", when))}>
+          <button
+            type="button"
+            className={secondaryButton}
+            disabled={r.pending || !when}
+            onClick={() => r.run(() => articleStatusAction(id, "schedule", when))}
+          >
             Schedule
           </button>
           <button

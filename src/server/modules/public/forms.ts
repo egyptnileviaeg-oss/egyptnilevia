@@ -1,4 +1,5 @@
 import "server-only";
+import { payToken } from "@/server/modules/payments/token";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import { db } from "@/server/db";
@@ -242,6 +243,8 @@ export type TrackedBooking = {
   currency: string;
   total: string;
   amountPaid: string;
+  /** Pay page key when something can be paid now (the reference and email were both right). */
+  payKey: string | null;
 };
 
 /**
@@ -277,7 +280,12 @@ export async function trackBooking(
       travellers: b._count.travellers || lineTravellers,
       currency: b.currency,
       total: b.total.toString(),
-      amountPaid: b.amountPaid.toString(),
+      amountPaid: b.amountPaid.minus(b.amountRefunded).toString(),
+      payKey:
+        ["AWAITING_PAYMENT", "CONFIRMED", "IN_PROGRESS"].includes(b.status) &&
+        b.total.minus(b.amountPaid.minus(b.amountRefunded)).gt(0)
+          ? payToken(b.reference)
+          : null,
     },
   };
 }

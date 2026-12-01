@@ -5,7 +5,14 @@ import { localeInfo, locales } from "@/i18n/config";
 import type { ActionState } from "../action-state";
 import { dangerButton, inputClass, labelText, Message, primaryButton, smallButton } from "../form-bits";
 import { saveMediaAltAction } from "../products/actions";
-import { editImageAction, focalAction, purgeAction, restoreAction, saveMetaAction, trashAction } from "./actions";
+import {
+  editImageAction,
+  focalAction,
+  purgeAction,
+  restoreAction,
+  saveMetaAction,
+  trashAction,
+} from "./actions";
 
 export type MediaRow = {
   id: string;
@@ -51,7 +58,13 @@ export function MediaCard({
   return (
     <li className="flex flex-col gap-2 rounded-[6px] border border-grey-200 bg-white p-2">
       {video ? (
-        <video src={m.url} controls preload="metadata" className="aspect-video w-full rounded-[2px] bg-navy-900" aria-label={m.filename} />
+        <video
+          src={m.url}
+          controls
+          preload="metadata"
+          className="aspect-video w-full rounded-[2px] bg-navy-900"
+          aria-label={m.filename}
+        />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -72,8 +85,10 @@ export function MediaCard({
               {m.width} × {m.height} ·{" "}
             </>
           )}
-          {m.bytes ? `${m.bytes > 2_000_000 ? `${(m.bytes / 1_048_576).toFixed(1)} MB` : `${Math.round(m.bytes / 1024)} KB`}` : ""} ·{" "}
-          {m.uses ? `used ${m.uses}×` : "not used"}
+          {m.bytes
+            ? `${m.bytes > 2_000_000 ? `${(m.bytes / 1_048_576).toFixed(1)} MB` : `${Math.round(m.bytes / 1024)} KB`}`
+            : ""}{" "}
+          · {m.uses ? `used ${m.uses}×` : "not used"}
         </p>
         {!video && !trash && !m.alt.en && <p className="text-warning-600">No English description</p>}
         {!!m.tags?.length && <p>Tags: {m.tags.join(", ")}</p>}
@@ -82,14 +97,22 @@ export function MediaCard({
         {trash ? (
           canDelete && (
             <>
-              <button type="button" className={smallButton} disabled={pending} onClick={() => run(() => restoreAction(m.id))}>
+              <button
+                type="button"
+                className={smallButton}
+                disabled={pending}
+                onClick={() => run(() => restoreAction(m.id))}
+              >
                 Restore
               </button>
               <button
                 type="button"
                 className={dangerButton}
                 disabled={pending}
-                onClick={() => confirm(`Delete ${m.filename} for good? This cannot be undone.`) && run(() => purgeAction(m.id))}
+                onClick={() =>
+                  confirm(`Delete ${m.filename} for good? This cannot be undone.`) &&
+                  run(() => purgeAction(m.id))
+                }
               >
                 Delete for good
               </button>
@@ -102,21 +125,41 @@ export function MediaCard({
             </a>
             {canEdit && (
               <>
-                <button type="button" className={smallButton} aria-expanded={panel === "alt"} onClick={() => toggle("alt")}>
+                <button
+                  type="button"
+                  className={smallButton}
+                  aria-expanded={panel === "alt"}
+                  onClick={() => toggle("alt")}
+                >
                   {video ? "Title" : "Descriptions"}
                 </button>
-                <button type="button" className={smallButton} aria-expanded={panel === "organise"} onClick={() => toggle("organise")}>
+                <button
+                  type="button"
+                  className={smallButton}
+                  aria-expanded={panel === "organise"}
+                  onClick={() => toggle("organise")}
+                >
                   Folder & tags
                 </button>
                 {!video && (
-                  <button type="button" className={smallButton} aria-expanded={panel === "edit"} onClick={() => toggle("edit")}>
+                  <button
+                    type="button"
+                    className={smallButton}
+                    aria-expanded={panel === "edit"}
+                    onClick={() => toggle("edit")}
+                  >
                     Crop & focus
                   </button>
                 )}
               </>
             )}
             {canDelete && m.uses === 0 && (
-              <button type="button" className={dangerButton} disabled={pending} onClick={() => run(() => trashAction(m.id))}>
+              <button
+                type="button"
+                className={dangerButton}
+                disabled={pending}
+                onClick={() => run(() => trashAction(m.id))}
+              >
                 Move to Trash
               </button>
             )}
@@ -129,16 +172,27 @@ export function MediaCard({
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
-            run(() => saveMediaAltAction(m.id, Object.fromEntries(locales.map((l) => [l, String(f.get(l) ?? "")]))));
+            run(() =>
+              saveMediaAltAction(m.id, Object.fromEntries(locales.map((l) => [l, String(f.get(l) ?? "")]))),
+            );
           }}
         >
           <p className="text-xs text-grey-500">
-            {video ? "A short title for screen readers." : "Describe what the photo shows, for screen readers and search engines."}
+            {video
+              ? "A short title for screen readers."
+              : "Describe what the photo shows, for screen readers and search engines."}
           </p>
           {locales.map((l) => (
             <label key={l} className="flex flex-col text-xs">
               <span className="font-medium">{localeInfo[l].englishName}</span>
-              <input name={l} defaultValue={m.alt[l]} maxLength={300} dir={localeInfo[l].dir} lang={l} className="h-8 rounded-[4px] border border-grey-300 px-2 text-sm" />
+              <input
+                name={l}
+                defaultValue={m.alt[l]}
+                maxLength={300}
+                dir={localeInfo[l].dir}
+                lang={l}
+                className="h-8 rounded-[4px] border border-grey-300 px-2 text-sm"
+              />
             </label>
           ))}
           <button type="submit" disabled={pending} className={smallButton}>
@@ -180,17 +234,29 @@ export function MediaCard({
           onSubmit={(e) => {
             e.preventDefault();
             const d = new FormData(e.currentTarget);
-            run(() => editImageAction(m.id, { rotate: d.get("rotate"), aspect: d.get("aspect"), focalX: focal.x, focalY: focal.y }));
+            run(() =>
+              editImageAction(m.id, {
+                rotate: d.get("rotate"),
+                aspect: d.get("aspect"),
+                focalX: focal.x,
+                focalY: focal.y,
+              }),
+            );
           }}
         >
-          <p className="text-xs text-grey-500">Click the photo to set the focal point: the part that always stays in view.</p>
+          <p className="text-xs text-grey-500">
+            Click the photo to set the focal point: the part that always stays in view.
+          </p>
           <button
             type="button"
             className="relative block cursor-crosshair"
             aria-label="Set the focal point"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              setFocal({ x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) });
+              setFocal({
+                x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+                y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)),
+              });
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -223,14 +289,21 @@ export function MediaCard({
             </label>
           </div>
           <div className="flex flex-wrap gap-1">
-            <button type="button" className={smallButton} disabled={pending} onClick={() => run(() => focalAction(m.id, { focalX: focal.x, focalY: focal.y }))}>
+            <button
+              type="button"
+              className={smallButton}
+              disabled={pending}
+              onClick={() => run(() => focalAction(m.id, { focalX: focal.x, focalY: focal.y }))}
+            >
               Save focal point only
             </button>
             <button type="submit" className={primaryButton} disabled={pending}>
               {pending ? "Working…" : "Apply crop"}
             </button>
           </div>
-          <p className="text-xs text-grey-500">Cropping always starts from the photo as uploaded, so “Original” with no rotation undoes it.</p>
+          <p className="text-xs text-grey-500">
+            Cropping always starts from the photo as uploaded, so “Original” with no rotation undoes it.
+          </p>
         </form>
       )}
       <Message state={state} />

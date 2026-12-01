@@ -302,7 +302,9 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
                 <li key={it.id} className="flex flex-col gap-4 border border-grey-200 bg-white p-6">
                   <blockquote className="text-lg text-charcoal-900">“{it.quote}”</blockquote>
                   <p className="mt-auto flex items-center gap-3 text-sm text-grey-500">
-                    {it.image && <MediaFrame image={it.image} sizes="40px" className="size-10 shrink-0 rounded-full" />}
+                    {it.image && (
+                      <MediaFrame image={it.image} sizes="40px" className="size-10 shrink-0 rounded-full" />
+                    )}
                     <span>
                       {it.author}
                       {it.country && <> · {it.country}</>}
@@ -348,7 +350,11 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
                 </div>
                 <p className="font-medium text-navy-900">
                   {r.socialUrl ? (
-                    <a href={r.socialUrl} rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                    <a
+                      href={r.socialUrl}
+                      rel="noopener noreferrer"
+                      className="underline-offset-2 hover:underline"
+                    >
                       {r.title}
                     </a>
                   ) : (
