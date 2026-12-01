@@ -49,6 +49,19 @@ export async function requireCustomer(locale: Locale, returnTo: string) {
  * Dashboard pages: an active staff member whose session is younger than 12 hours.
  * Until 2FA is set up, only the 2FA setup page is reachable (`allowWithoutTwoFactor`).
  */
+/**
+ * The signed-in staff member for route handlers, or null (no redirects). Applies the same checks as
+ * `requireStaff`: an active staff account with 2FA and a session younger than the staff limit.
+ */
+export async function currentStaffActor(): Promise<StaffActor | null> {
+  const s = await getSession();
+  if (!s || s.user.kind !== "STAFF") return null;
+  if (Date.now() - new Date(s.session.createdAt).getTime() > STAFF_SESSION_SECONDS * 1000) return null;
+  const actor = await loadStaffActor(s.user.id);
+  if (!actor || !actor.twoFactorEnabled) return null;
+  return { ...actor, ipAddress: clientIp(await headers()) };
+}
+
 export async function requireStaff(options: { allowWithoutTwoFactor?: boolean } = {}): Promise<{
   actor: StaffActor;
   sessionToken: string;

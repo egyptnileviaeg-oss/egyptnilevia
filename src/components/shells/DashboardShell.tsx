@@ -23,15 +23,15 @@ export function DashboardShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-[640px] bg-grey-100 text-sm">
-      <aside className="hidden w-64 shrink-0 flex-col bg-navy-950 text-ivory-50 lg:flex">
+    <div className="flex min-h-[640px] bg-grey-100 text-sm print:bg-white">
+      <aside className="hidden w-64 shrink-0 flex-col bg-navy-950 text-ivory-50 lg:flex print:hidden">
         <div className="flex h-16 items-center border-b border-white/10 px-5">
           <Logo variant="wordmark-reversed" height={26} alt="Egypt Nilevia" />
         </div>
         <DashboardNavList nav={nav} activeHref={activeHref} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between gap-4 border-b border-grey-200 bg-white px-6">
+        <header className="flex h-16 items-center justify-between gap-4 border-b border-grey-200 bg-white px-6 print:hidden">
           {title ? (
             <h1 className="text-base font-semibold text-navy-900">{title}</h1>
           ) : (
@@ -45,7 +45,7 @@ export function DashboardShell({
           </div>
         </header>
         {/* Small screens: the same sidebar links in a collapsible panel. */}
-        <details className="border-b border-white/10 bg-navy-950 text-ivory-50 lg:hidden">
+        <details className="border-b border-white/10 bg-navy-950 text-ivory-50 lg:hidden print:hidden">
           <summary className="cursor-pointer px-6 py-3 text-sm font-medium">Menu</summary>
           <DashboardNavList nav={nav} activeHref={activeHref} />
         </details>

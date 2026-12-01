@@ -142,12 +142,13 @@ Lint rule (eslint `no-restricted-imports` / boundaries): `src/app` and `src/comp
 As built in Phase 5: `` (overview), `bookings`, `bookings/[reference]`, `payments`, `reviews`, `support`, `support/new`, `support/[reference]`, `notifications`, `profile`, `settings` (Security). Saved experiences stay at `/{locale}/saved`. Two-step sign-in: `/{locale}/login/verify`. Detail pages check ownership in `proxy.ts` before rendering, so another customer's reference answers 404. Every query filters by `customerId` (`src/server/modules/customer/`).
 
 ### Dashboard (`/dashboard/…`, auth = STAFF + 2FA, `noindex`, PWA scope)
-Mirrors the brief's sidebar groups: Overview, Bookings, Tours & Excursions, Customers, Content, Media, Payments & Finance, Marketing, SEO, Staff & Access, Settings. Each route declares its required permission; the sidebar is generated from the same route registry, filtered by the user's permissions.
+Mirrors the brief's sidebar groups: Overview, Bookings, Tours & Excursions, Customers, Content, Media, Payments & Finance, Marketing, SEO, Staff & Access, Settings. Each route declares its required permission; the sidebar is generated from the same route registry, filtered by the user's permissions. As built in Phase 6: overview, bookings (list, `new`, `departures`, `[id]`, `[id]/print`), enquiries, products (`new`, `[id]?tab=`), availability, destinations, categories, media, customers, reviews, support, reports, staff (roles, invitations, activity, sign-ins), settings. Pages check the permission and services check it again with `authorize()`.
 
 ### API (`/api/…`)
 - `auth/*` — Better Auth.
 - `webhooks/paypal` — signature-verified, idempotent.
-- `uploads/presign`, `uploads/complete` — authorized, validated.
+- `media/upload` — one image per request (multipart), same-origin, `media:create`, rate-limited (D-045). Files are served by `/media/[...key]`.
+- `dashboard/bookings/export`, `dashboard/reports` — CSV downloads (`booking:export`, `report:export`), audited.
 - `bookings/track` — rate-limited lookup.
 - `account/export` — the signed-in customer's own data as a JSON download (GET, session only, 5 per hour).
 - `availability?product=&from=&to=` — open departures or request dates for the booking calendar (GET, at most 62 days, no cache).
@@ -201,6 +202,8 @@ Customer sees instructions + reference → uploads proof (private bucket) → `P
 - Database: indexes defined in `DATABASE_SCHEMA.md`; dashboard aggregates use SQL aggregates over indexed columns, with a materialised daily summary table added if needed in Phase 6.
 
 ## 8. Media pipeline
+**As built in Phase 6 (D-045):** single upload route, sharp validation and WebP variants (480/960/1600 and a main size up to 2400 px) on the server's disk under `MEDIA_ROOT`, served at `/media/…`. The presigned-upload design below remains the plan if storage moves to a bucket.
+
 1. Client asks `uploads/presign` (permission `media:create`, declared type and size) → receives a presigned PUT URL to a quarantine prefix.
 2. Client uploads directly to storage.
 3. `uploads/complete` → server reads the object head and first bytes, verifies magic-byte type, size, pixel dimensions → creates `MediaAsset` → enqueues `media.process`.

@@ -104,7 +104,7 @@ Note: header/footer link sets are rendered from a typed config in this phase and
 - ⏸ Entering products, prices and availability: the product editor is Phase 6. Online payment: Phase 9 (D-041)
 **Exit:** met — 12 parallel bookings for 3 places: exactly 3 succeed; 22 pricing/availability/status unit tests; 16 booking integration tests; booking E2E with axe in English and Arabic. Totals: unit 57, integration 58, E2E 128 passed.
 
-## Phase 5 — Customer Portal ✅ (awaiting approval)
+## Phase 5 — Customer Portal ✅ (approved, PR #6)
 Dashboard, profile, bookings list/detail, payments, favourites, reviews (completed bookings only), notifications, support tickets, language/currency preferences, security (sessions, password, 2FA optional).
 - [x] Account overview, bookings (upcoming and past), booking detail with price lines, payments and history, printable summary
 - [x] Payments page (balances and recorded payments), saved experiences linked from the account
@@ -116,8 +116,18 @@ Dashboard, profile, bookings list/detail, payments, favourites, reviews (complet
 - ⏸ Online payment and PDF receipts/invoices: Phase 9 (Q5, Q6)
 **Exit:** met — E2E customer journey (sign-up → booking → detail → support request and reply → notifications → profile → data download → security) with axe; another customer's booking answers 404 (E2E and integration); 12 portal integration tests. Totals: unit 57, integration 70, E2E 130 passed.
 
-## Phase 6 — Administration Dashboard
-Overview metrics from real queries with date filters; bookings (list, filters, detail, edit permitted fields, confirm, cancel, assign, notes, export, print); tours/excursions editor incl. availability and pricing; destinations; customers; enquiries inbox with assignment and conversion to booking; staff, roles, permissions, invitations, activity and login history; reports with CSV export; settings. Core media upload/selection pulled forward for product editing.
+## Phase 6 — Administration Dashboard ✅ (awaiting approval)
+- [x] Overview figures from real queries with a date filter; each section shown only with its permission (money only with `report:view`)
+- [x] Bookings: list with filters (search, dates, status, product, departure, source, assigned), detail edits (contact, pickup, travellers, notes), assign, confirm, cancel, notes, new booking from the dashboard, upcoming departures, CSV export, printable voucher (D-046, D-047)
+- [x] Tours & excursions editor: texts per language, settings, photos, prices, itinerary, extras, pickup points, schedules, departures and closed dates; publish rules (D-048); global closed dates
+- [x] Destinations, categories, customers (accounts and guest bookers, staff notes), reviews moderation, enquiries with assignment and conversion to a booking
+- [x] Roles: create, rename, edit permissions, delete custom roles; staff, invitations, activity and sign-ins (Phase 2)
+- [x] Reports grouped by product, month, day, source, language, country or status, with CSV; settings (D-049)
+- [x] Image upload and library pulled forward from Phase 7 (D-045)
+- ⏸ Calendar view, refunds and payments: Phase 9. Homepage builder, crops and Trash: Phase 7. In-dashboard notification centre: Phase 7.
+**Exit:** met — every module tested at the service level with an allowed role and a denied role (15 new integration tests); E2E: a new super admin creates, photographs, prices, schedules and publishes an excursion, sees it on the website, and every Phase 6 page passes axe. Totals: unit 62, integration 85, E2E 130 passed.
+
+Scope: Overview metrics from real queries with date filters; bookings (list, filters, detail, edit permitted fields, confirm, cancel, assign, notes, export, print); tours/excursions editor incl. availability and pricing; destinations; customers; enquiries inbox with assignment and conversion to booking; staff, roles, permissions, invitations, activity and login history; reports with CSV export; settings. Core media upload/selection pulled forward for product editing.
 **Exit:** each module tested with an allowed role and a denied role at the server-action level.
 
 ## Phase 7 — CMS & Media Management

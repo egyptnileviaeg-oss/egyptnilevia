@@ -819,6 +819,8 @@ const en = {
         "booking.cancelled": "Booking {subject} was cancelled",
         "support.reply": "New reply to your request {subject}",
         "review.received": "Your review for booking {subject} was received",
+        "review.published": "Your review for booking {subject} is now published",
+        "review.rejected": "Your review for booking {subject} was not published",
       },
       open: "Open",
     },

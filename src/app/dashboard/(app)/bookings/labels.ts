@@ -15,7 +15,9 @@ export const SEAT_LABEL: Record<string, string> = {
 };
 
 export const EVENT_LABEL: Record<string, string> = {
-  created: "Booked on the website",
+  created: "Booked",
+  assigned: "Assigned",
+  edited: "Details changed",
   confirmed: "Confirmed",
   accepted_awaiting_payment: "Accepted, waiting for payment",
   cancelled: "Cancelled",

@@ -143,7 +143,11 @@ describe("booking an instantly bookable product", () => {
       departureId: dep.id,
       contactPhone: "+49 30 1234567",
     });
-    expect(b.lines.map((l) => [l.paxType, l.quantity, l.lineTotal.toString()])).toEqual([
+    expect(
+      b.lines
+        .map((l) => [l.paxType, l.quantity, l.lineTotal.toString()])
+        .sort((x, y) => String(x[0]).localeCompare(String(y[0]))),
+    ).toEqual([
       ["ADULT", 2, "100"],
       ["CHILD", 1, "25"],
     ]);

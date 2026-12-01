@@ -4,6 +4,20 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Phase 6: Administration Dashboard (2026-12-01)
+- Overview with figures from the database and a date filter; sections follow the staff member's permissions.
+- Bookings: filters, edit contact, pickup and travellers, assign, new booking from the dashboard (also from an enquiry), upcoming departures, CSV export (`/api/dashboard/bookings/export`) and a printable voucher.
+- Tours & excursions editor: texts in 7 languages, settings, photos, prices, itinerary, extras, pickup points, schedules, departures, closed dates and publishing; global closed dates.
+- Image upload (`/api/media/upload`) and library with alt text in 7 languages; images served from `/media/…` (D-045).
+- Destinations, categories, customers with staff notes, guest bookers, review moderation with customer notifications, enquiry assignment and conversion.
+- Roles: create, rename, delete custom roles and edit permissions.
+- Reports with CSV (`/api/dashboard/reports`) and Settings → General (D-049).
+- Tests: 15 integration tests with allowed and denied roles for every module; E2E product creation to publication with axe on every Phase 6 page.
+
+### Fixed — Phase 6
+- Pickup points added in the same save were removed again.
+- Web addresses built from Arabic or Russian titles lost letters (ء, й).
+
 ### Added — Phase 5: Customer Portal (2026-12-01)
 - Customer account (`/{locale}/customer/…`) in 7 languages: overview, my bookings, booking detail with price lines, payments and history, printable summary, payments, reviews, support, notifications, profile and security.
 - Guest bookings made with the same confirmed email join the account (D-043).

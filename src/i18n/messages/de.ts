@@ -837,6 +837,8 @@ const de: Messages = {
         "booking.cancelled": "Buchung {subject} wurde storniert",
         "support.reply": "Neue Antwort auf Ihre Anfrage {subject}",
         "review.received": "Ihre Bewertung zur Buchung {subject} ist eingegangen",
+        "review.published": "Ihre Bewertung zur Buchung {subject} ist jetzt veröffentlicht",
+        "review.rejected": "Ihre Bewertung zur Buchung {subject} wurde nicht veröffentlicht",
       },
       open: "Öffnen",
     },

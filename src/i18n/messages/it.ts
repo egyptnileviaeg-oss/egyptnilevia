@@ -827,6 +827,8 @@ const it: Messages = {
         "booking.cancelled": "La prenotazione {subject} è stata annullata",
         "support.reply": "Nuova risposta alla tua richiesta {subject}",
         "review.received": "Abbiamo ricevuto la tua recensione per la prenotazione {subject}",
+        "review.published": "La tua recensione per la prenotazione {subject} è stata pubblicata",
+        "review.rejected": "La tua recensione per la prenotazione {subject} non è stata pubblicata",
       },
       open: "Apri",
     },

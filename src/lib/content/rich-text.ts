@@ -73,3 +73,36 @@ export function safeHref(href: unknown): string | null {
   if (h.startsWith("/") && !h.startsWith("//")) return h;
   return null;
 }
+
+/** The editable plain form of a document: the inverse of `richTextFromLines` (dashboard text areas). */
+export function richTextToLines(doc: unknown): string {
+  if (!doc || typeof doc !== "object" || !Array.isArray((doc as RichDoc).content)) return "";
+  const inline = (content: RichInline[] | undefined) =>
+    (content ?? [])
+      .map((i) =>
+        i.type === "hardBreak" ? " " : i.marks?.some((m) => m.type === "bold") ? `**${i.text}**` : i.text,
+      )
+      .join("");
+  const out: string[] = [];
+  for (const block of (doc as RichDoc).content) {
+    if (block.type === "paragraph") out.push(inline(block.content));
+    else if (block.type === "heading")
+      out.push(`${block.attrs.level === 3 ? "###" : "##"} ${inline(block.content)}`);
+    else if (block.type === "bulletList" || block.type === "orderedList")
+      out.push(
+        block.content
+          .map(
+            (item) =>
+              `- ${item.content.map((b) => ("content" in b && b.type !== "bulletList" && b.type !== "orderedList" ? inline(b.content as RichInline[]) : "")).join(" ")}`,
+          )
+          .join("\n"),
+      );
+  }
+  return out.filter(Boolean).join("\n\n");
+}
+
+/** A document from a dashboard text area, or null when it is empty. */
+export function richTextFromText(text: string): RichDoc | null {
+  const doc = richTextFromLines(text.replace(/\r\n/g, "\n").split("\n"));
+  return doc.content.length > 0 ? doc : null;
+}

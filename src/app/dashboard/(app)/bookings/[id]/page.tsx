@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/server/modules/auth/session";
-import { getBookingForStaff } from "@/server/modules/booking";
+import { assignableStaff, getBookingForStaff, productPickupPoints } from "@/server/modules/booking";
 import { hasPermission, type Permission } from "@/server/modules/rbac/permissions";
 import { NoAccess } from "../../NoAccess";
 import { BookingNoteForm, CancelForm, ConfirmForm } from "../BookingActions";
+import { AssignForm, DetailsForm } from "../BookingEdit";
 import { BOOKING_STATUS_LABEL, cairo, day, EVENT_LABEL, SEAT_LABEL, usd } from "../labels";
 
 export const metadata: Metadata = { title: "Booking" };
@@ -14,7 +15,11 @@ const PAX: Record<string, string> = { ADULT: "Adult", CHILD: "Child", INFANT: "I
 
 export default async function BookingPage({ params }: PageProps<"/dashboard/bookings/[id]">) {
   const { actor } = await requireStaff();
-  if (!hasPermission(actor.permissions, "booking:view")) return <NoAccess />;
+  if (
+    !hasPermission(actor.permissions, "booking:view") &&
+    !hasPermission(actor.permissions, "booking:view_own")
+  )
+    return <NoAccess />;
   const b = await getBookingForStaff(actor, (await params).id);
   if (!b) notFound();
   const can = (p: Permission) => hasPermission(actor.permissions, p);
@@ -37,13 +42,27 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
     ["Preferred payment", b.preferredPaymentMethod],
     ["Pickup", [b.pickupPoint?.name, b.pickupDetails].filter(Boolean).join(" · ") || null],
     ["Booked (Cairo)", cairo.format(b.createdAt)],
+    ["Made", b.source === "dashboard" ? "By staff in the dashboard" : "On the website"],
     ["Cancellation reason", b.cancellationReason],
   ];
+  const canEdit = can("booking:edit");
+  const editable = canEdit && ["PENDING", "AWAITING_PAYMENT", "CONFIRMED", "IN_PROGRESS"].includes(b.status);
+  const [staff, pickups] = canEdit
+    ? await Promise.all([assignableStaff(actor), productPickupPoints(actor, b.productId)])
+    : [[], []];
+  const assignedName = b.assignedStaffId
+    ? (staff.find((s) => s.id === b.assignedStaffId)?.name ?? b.assignedName)
+    : null;
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/bookings" className="text-sm text-blue-600 hover:underline">
-        ← All bookings
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <Link href="/dashboard/bookings" className="text-sm text-blue-600 hover:underline">
+          ← All bookings
+        </Link>
+        <Link href={`/dashboard/bookings/${b.id}/print`} className="text-sm text-blue-600 hover:underline">
+          Printable voucher
+        </Link>
+      </div>
       <div>
         <h1 className="font-mono text-2xl font-semibold text-navy-900">{b.reference}</h1>
         <p className="mt-1 text-grey-700">
@@ -147,6 +166,40 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
                 ))}
             </dl>
           </section>
+          {(canEdit || assignedName) && (
+            <section className="flex flex-col gap-5 rounded-[6px] border border-grey-200 bg-white p-5">
+              <h2 className="font-semibold text-navy-900">Handling</h2>
+              {canEdit ? (
+                <AssignForm
+                  key={b.assignedStaffId ?? "none"}
+                  id={b.id}
+                  current={b.assignedStaffId}
+                  staff={staff}
+                />
+              ) : (
+                <p className="text-sm">Handled by {assignedName}</p>
+              )}
+              {editable && (
+                <DetailsForm
+                  id={b.id}
+                  pickups={pickups}
+                  d={{
+                    contactName: b.contactName,
+                    contactPhone: b.contactPhone ?? "",
+                    contactCountry: b.contactCountry ?? "",
+                    pickupPointId: b.pickupPointId ?? "",
+                    pickupDetails: b.pickupDetails ?? "",
+                    customerNotes: b.customerNotes ?? "",
+                    travellers: b.travellers.map((t) => ({
+                      id: t.id,
+                      fullName: t.fullName,
+                      paxType: t.paxType,
+                    })),
+                  }}
+                />
+              )}
+            </section>
+          )}
           {open && (can("booking:confirm") || can("booking:cancel")) && (
             <section className="flex flex-col gap-5 rounded-[6px] border border-grey-200 bg-white p-5">
               <h2 className="font-semibold text-navy-900">Actions</h2>

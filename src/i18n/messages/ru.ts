@@ -816,6 +816,8 @@ const ru: Messages = {
         "booking.cancelled": "Бронирование {subject} отменено",
         "support.reply": "Новый ответ на обращение {subject}",
         "review.received": "Ваш отзыв о бронировании {subject} получен",
+        "review.published": "Ваш отзыв о бронировании {subject} опубликован",
+        "review.rejected": "Ваш отзыв о бронировании {subject} не опубликован",
       },
       open: "Открыть",
     },

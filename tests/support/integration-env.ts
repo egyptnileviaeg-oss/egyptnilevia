@@ -6,3 +6,5 @@ process.env.BETTER_AUTH_SECRET = "integration-test-secret-integration-test-secre
 process.env.EMAIL_TRANSPORT = "memory";
 process.env.AUTH_CHECK_BREACHED_PASSWORDS = "false";
 process.env.CRON_SECRET = "integration-cron-secret-0123456789";
+process.env.MEDIA_ROOT = `${process.env.TMPDIR ?? "/tmp"}/nilevia-media-test`;
+process.env.MEDIA_MAX_UPLOAD_MB = "2";
