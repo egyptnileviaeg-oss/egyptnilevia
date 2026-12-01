@@ -1,6 +1,6 @@
 # Deployment — Egypt Nilevia
 
-Status: **Phase 2.** Owner confirmed (Q9): domain **egyptnilevia.com**, hosting **Hostinger Cloud** with MySQL (D-027). Nothing is deployed yet; the go-live steps run in Phase 11.
+Status: **Staging on Hostinger since 2026-12-01 (D-050).** Owner confirmed (Q9): domain **egyptnilevia.com**, hosting **Hostinger Cloud** with MySQL (D-027). Nothing is deployed yet; the go-live steps run in Phase 11.
 
 ## 1. Environments
 | Environment | Purpose | Data | Payments |
@@ -31,6 +31,39 @@ To confirm with Hostinger before go-live: the exact MySQL version, the Node.js v
 - **Email:** transactional SMTP provider with SPF, DKIM and DMARC on the sending domain.
 - **Monitoring:** error tracking (Sentry-compatible), uptime monitor, log drain.
 - Candidate platforms that fit this shape: Render, Railway, Fly.io, DigitalOcean App Platform, or AWS (ECS Fargate + RDS) for larger scale. Final choice by cost and region with the owner.
+
+## 2a. Staging on the Hostinger temporary domain (D-050)
+Owner decision 2026-12-01: staging runs now on the temporary address Hostinger gives the web app.
+
+1. **Database:** Websites → (site) → Databases → create a MySQL database and user. Use a password of letters and digits only, so it needs no escaping in the URL.
+2. **Web app:** Create site → Web App → Import Git repository → `egyptnileviaeg-oss/egyptnilevia`, branch `main`, **Use temporary domain**.
+3. **Build settings:**
+   - Framework: Next.js.
+   - Node.js: 22.
+   - Build command: `npm run build:hostinger`.
+   - Package manager: npm.
+   - Start: the Next.js default (`npm start`).
+4. **Environment variables** (see `.env.example`):
+   - `APP_URL=https://<temporary domain>`
+   - `DATABASE_URL=mysql://<user>:<password>@127.0.0.1:3306/<database>` (use `127.0.0.1`, not `localhost`)
+   - `DATABASE_CONNECTION_LIMIT=5`
+   - `BETTER_AUTH_SECRET` and `CRON_SECRET`: 40 random letters and digits each.
+   - SMTP variables and `EMAIL_FROM`.
+   - `MEDIA_ROOT=/home/<user>/domains/<temporary domain>/media`
+   - `SITE_NOINDEX=true`
+   - `BOOTSTRAP_SUPER_ADMIN_EMAIL=<owner email>`
+   - Do **not** set `NODE_ENV`: the build needs development packages, and `next start` sets production itself.
+5. **First sign-in:** open the latest deployment's build log, find `bootstrap-super-admin`, and open the link (also emailed once cron sends mail). Choose a password and set up 2FA.
+6. **Cron jobs** (Advanced → Cron Jobs, UTC). Each command is a curl call:
+   ```
+   curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://<temporary domain>/api/cron/<job>
+   ```
+   - Every 5 minutes: `<job>` = `email`.
+   - Every 5 minutes: `<job>` = `bookings`.
+   - Daily at 01:00 UTC: `<job>` = `departures`.
+7. **Check:** the home page in two languages, `/robots.txt` shows `Disallow: /`, sign in to `/dashboard`, upload one image, and receive one email.
+
+Every push to `main` redeploys. Image uploads depend on sharp's prebuilt Linux binary; if an upload fails on Hostinger, check the runtime log first.
 
 ## 3. Release process
 1. PR → CI (typecheck, lint, unit, integration, i18n completeness, build, E2E) must pass; review required.

@@ -11,7 +11,7 @@ Each decision records context, the choice, alternatives considered and consequen
 **Consequences:** One deployable image with two entrypoints (`web`, `worker`). Module boundaries are enforced by folder structure and lint rules, not network boundaries.
 
 ## D-002 Package versions — Accepted (updated Phase 1)
-Exact versions pinned in `package.json`, verified by a passing build and test run on 2026-12-01: Next.js 16.4.6, React 19.3.0, Tailwind CSS 4.3.3 (via the `@tailwindcss/turbopack` loader the Next 16.4 scaffold uses), **TypeScript 5.9.3** (the version the Next.js 16.4 toolchain and typescript-eslint resolve to; TypeScript 7 is revisited later), react-aria-components 1.22.1, Vitest 5.1.2, Playwright 1.63.0, Node.js 22 LTS. Planned for later phases: Prisma 7.10 (**not** the 8.0 release candidate currently tagged `latest` on npm), Zod 4, React Hook Form 7, Better Auth 1.7, pg-boss 12, Serwist 9, Tiptap 3.
+Exact versions pinned in `package.json`, verified by a passing build and test run on 2026-12-01: Next.js 16.4.6, React 19.3.0, Tailwind CSS 4.3.3 (through `@tailwindcss/postcss` since D-050; first via the `@tailwindcss/turbopack` loader), **TypeScript 5.9.3** (the version the Next.js 16.4 toolchain and typescript-eslint resolve to; TypeScript 7 is revisited later), react-aria-components 1.22.1, Vitest 5.1.2, Playwright 1.63.0, Node.js 22 LTS. Planned for later phases: Prisma 7.10 (**not** the 8.0 release candidate currently tagged `latest` on npm), Zod 4, React Hook Form 7, Better Auth 1.7, pg-boss 12, Serwist 9, Tiptap 3.
 Next.js 16 specifics adopted: `proxy.ts` (formerly middleware), Cache Components and partial prefetching (scaffold defaults), `next/root-params` for the locale.
 
 ## D-003 PostgreSQL + Prisma, money as Decimal — Accepted (database engine superseded by D-027; Decimal rule unchanged)
@@ -184,3 +184,12 @@ Saving the text of a published product or destination language, or publishing a 
 
 ## D-049 Company details and booking timings are settings — Accepted
 Settings → General stores company name, email, phone, WhatsApp, address and licence number, where enquiry and booking notices are sent, the payment hold, the request hold and how far ahead departures are created, and the social links (https only). They are kept in the `company_setting` and `social_link` tables (no schema change), need `settings:manage` and are audited. Secrets (SMTP, PayPal) stay in environment variables.
+
+## D-050 Staging on Hostinger now; webpack builds; database steps run in the build — Accepted
+**Context:** On 2026-12-01, after Phase 6, the owner asked to deploy to Hostinger on its temporary domain instead of waiting for Phase 11. Hostinger web apps cannot run npm commands over SSH, and Next.js 16.3.3 and newer must be built with webpack there (Hostinger help centre, October 2026).
+**Decision:**
+- Production builds use `next build --webpack` everywhere (CI, previews, Hostinger), so the tested build is the deployed one. Tailwind runs through PostCSS (`@tailwindcss/postcss`), which serves both Turbopack (dev) and webpack.
+- The Hostinger build command is `npm run build:hostinger`: `prisma migrate deploy`, the idempotent seed, the first-admin bootstrap, then the build.
+- `BOOTSTRAP_SUPER_ADMIN_EMAIL`: while nobody holds the Super Administrator role, each build creates a single-use invitation (72 hours), queues the email and prints the link in the build log, which only the hosting account can read.
+- `SITE_NOINDEX=true` on staging: robots.txt disallows everything and every response carries `X-Robots-Tag: noindex, nofollow`.
+**Consequences:** The staging database is a real Hostinger MySQL database and can become production in Phase 11 or be replaced. The Phase 11 go-live keeps the same build command and drops `SITE_NOINDEX`.
