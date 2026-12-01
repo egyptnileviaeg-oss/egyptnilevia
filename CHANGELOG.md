@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Hostinger staging (2026-12-01)
+- `npm run build:hostinger`: database migrations, seed, first-admin invitation (`BOOTSTRAP_SUPER_ADMIN_EMAIL`) and the build in one command, for hosts without a shell (D-050).
+- `SITE_NOINDEX=true` hides a staging site from search engines.
+
+### Changed — Hostinger staging
+- Production builds use webpack (`next build --webpack`); Tailwind CSS runs through PostCSS.
+
 ### Added — Phase 6: Administration Dashboard (2026-12-01)
 - Overview with figures from the database and a date filter; sections follow the staff member's permissions.
 - Bookings: filters, edit contact, pickup and travellers, assign, new booking from the dashboard (also from an enquiry), upcoming departures, CSV export (`/api/dashboard/bookings/export`) and a printable voucher.
