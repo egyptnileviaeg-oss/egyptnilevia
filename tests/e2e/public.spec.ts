@@ -62,10 +62,10 @@ test.describe("public pages: behaviour", () => {
     expect(it).toContain("/it/destinations/il-cairo");
   });
 
-  test("the catalogue explains a collection that has no experiences yet", async ({ page }) => {
-    // El Gouna has excursions only, in the starter catalogue and in the booking fixtures.
+  test("the catalogue explains when no experience matches the filters", async ({ page }) => {
+    // El Gouna has excursions only, in the starter catalogue (D-058) and in the booking fixtures.
     await page.goto("/en/tours?destination=el-gouna&sort=price-asc");
-    await expect(page.getByRole("heading", { name: "This collection is being prepared" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No experiences match these filters" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Plan it with us" })).toBeVisible();
   });
 
