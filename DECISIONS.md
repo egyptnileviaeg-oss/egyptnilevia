@@ -192,4 +192,6 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - The Hostinger build command is `npm run build:hostinger`: `prisma migrate deploy`, the idempotent seed, the first-admin bootstrap, then the build.
 - `BOOTSTRAP_SUPER_ADMIN_EMAIL`: while nobody holds the Super Administrator role, each build creates a single-use invitation (72 hours), queues the email and prints the link in the build log, which only the hosting account can read.
 - `SITE_NOINDEX=true` on staging: robots.txt disallows everything and every response carries `X-Robots-Tag: noindex, nofollow`.
+- Hostinger's build servers run glibc 2.28 (first deploy, 2026-12-01). Next.js's native compiler needs 2.29, so Next uses its WebAssembly compiler there. The config is therefore plain JavaScript (`next.config.mjs`; a TypeScript config failed to load under that compiler), and `@next/swc-wasm-nodejs` is a pinned dependency. The full build, `next start` and sharp were tested on AlmaLinux 8 (glibc 2.28) with Node 22.
+
 **Consequences:** The staging database is a real Hostinger MySQL database and can become production in Phase 11 or be replaced. The Phase 11 go-live keeps the same build command and drops `SITE_NOINDEX`.
