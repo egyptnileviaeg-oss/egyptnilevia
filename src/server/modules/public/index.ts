@@ -1,0 +1,155 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
+import type { Locale } from "@/i18n/config";
+import * as q from "./queries";
+
+/**
+ * Request-time, cached access to public content (DECISIONS D-034).
+ *
+ * `await connection()` keeps database reads out of `next build`, so the build needs no database and
+ * pages always show current data. Each query result is then cached in the server process for a few
+ * minutes (`"use cache"`) and tagged, so dashboard edits can refresh it at once with `revalidateTag`.
+ */
+export const CONTENT_TAG = "public-content";
+
+// "use cache" keys on the function and its arguments, so each export gets its own cached function.
+async function menus(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readMenus(locale);
+}
+async function company(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readCompany(locale);
+}
+async function destinations(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readDestinations(locale);
+}
+async function destination(locale: Locale, slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readDestination(locale, slug);
+}
+async function categories(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readCategories(locale);
+}
+async function productCards(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readProductCards(locale);
+}
+async function product(locale: Locale, type: "TOUR" | "EXCURSION", slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readProduct(locale, type, slug);
+}
+async function page(locale: Locale, key: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readPage(locale, key);
+}
+async function faqs(locale: Locale, group?: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readFaqs(locale, group ? { group } : {});
+}
+async function homepage(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readHomepageSections(locale);
+}
+async function reviews(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readLatestReviews(locale);
+}
+async function articleCategories(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readArticleCategories(locale);
+}
+async function articleCards(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readArticleCards(locale);
+}
+async function article(locale: Locale, slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readArticle(locale, slug);
+}
+async function paymentMethods(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readEnabledPaymentMethods(locale);
+}
+
+async function sitemap() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readSitemapEntries();
+}
+
+function live<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
+  return async (...args: A): Promise<R> => {
+    await connection();
+    return fn(...args);
+  };
+}
+
+export const getMenus = live(menus);
+export const getCompany = live(company);
+export const getDestinations = live(destinations);
+export const getDestination = live(destination);
+export const getCategories = live(categories);
+export const getProductCards = live(productCards);
+export const getProduct = live(product);
+export const getPage = live(page);
+export const getFaqs = live(faqs);
+export const getHomepageSections = live(homepage);
+export const getLatestReviews = live(reviews);
+export const getArticleCategories = live(articleCategories);
+export const getArticleCards = live(articleCards);
+export const getArticle = live(article);
+export const getPaymentMethods = live(paymentMethods);
+export const getSitemapEntries = live(sitemap);
+
+export { applyCatalogueFilters, PAGE_SIZE } from "./queries";
+export type {
+  ArticleCard,
+  ArticleCategoryView,
+  CatalogueFilters,
+  CategoryOption,
+  CompanyInfo,
+  DestinationCard,
+  FaqItem,
+  HomepageSectionView,
+  LocalizedSlugs,
+  NavLink,
+  ProductCard,
+  ProductDetail,
+  PublicImage,
+  ReviewCard,
+} from "./queries";

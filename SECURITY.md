@@ -50,6 +50,7 @@ Rules (implemented and tested in Phase 2): no one can grant permissions or roles
 - CSRF: server actions have built-in origin checks; custom route handlers that mutate state verify `Origin`/`Host` and require `SameSite` cookies; webhooks are authenticated by signature instead.
 - Rate limiting (per IP + per account) on: login, register, password reset, track-booking, contact/tailor-made/newsletter forms, uploads, coupon checks. Honeypot fields on public forms; Cloudflare Turnstile added if abuse appears.
 - Security headers via `proxy.ts` / Next config: `Content-Security-Policy` (nonce-based scripts, `frame-ancestors 'none'`, PayPal domains allow-listed only on payment pages), `Strict-Transport-Security` (preload after launch), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), `Cross-Origin-Opener-Policy: same-origin`.
+- As built in Phase 3: contact, tailor-made, newsletter and track-booking forms validate with Zod on the server, use a hidden honeypot field and per-IP/per-email rate limits; staff notification emails never include the visitor's message text; newsletter tokens are random, stored only as hashes, and act only on a button press (D-039); track-booking answers the same way whether the reference or the email is wrong.
 - Errors: customers see generic messages with a support reference ID; details go to logs/monitoring only.
 
 ## 5. Data protection

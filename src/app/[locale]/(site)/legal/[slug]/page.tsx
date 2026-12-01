@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { RichText } from "@/components/content/RichText";
+import { PageSkeleton } from "@/components/public/ContentPages";
+import { PageHeader } from "@/components/public/PageHeader";
+import { ButtonLink } from "@/components/ui/Button";
+import type { Locale } from "@/i18n/config";
+import { getMessages } from "@/i18n/dictionary";
+import type { Messages } from "@/i18n/messages/en";
+import { alternates } from "@/lib/seo";
+import { getPage } from "@/server/modules/public";
+import { LEGAL_SLUGS, type LegalSlug } from "@/server/modules/public/constants";
+
+type Props = PageProps<"/[locale]/legal/[slug]">;
+
+const isLegalSlug = (s: string): s is LegalSlug => (LEGAL_SLUGS as readonly string[]).includes(s);
+
+function label(slug: LegalSlug, t: Messages) {
+  return {
+    "privacy-policy": t.footer.privacy,
+    "terms-of-service": t.footer.terms,
+    "cookie-policy": t.footer.cookies,
+    disclaimer: t.footer.disclaimer,
+    "refunds-and-cancellation": t.footer.refunds,
+  }[slug];
+}
+
+/** The record is checked before rendering (D-035); unknown addresses are answered with a 404 by the proxy. */
+export const instant = false;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, t } = await getMessages();
+  const { slug } = await params;
+  if (!isLegalSlug(slug)) notFound();
+  const page = await getPage(locale, `legal-${slug}`);
+  if (!page) return { title: label(slug, t), robots: { index: false } };
+  return {
+    title: page.seoTitle ?? page.title,
+    description: page.seoDescription ?? undefined,
+    alternates: alternates(locale, (l) => (page.locales.includes(l) ? `/${l}/legal/${slug}` : null)),
+  };
+}
+
+export default async function LegalPage({ params }: Props) {
+  const { locale, t } = await getMessages();
+  if (!isLegalSlug((await params).slug)) notFound();
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <Legal params={params} locale={locale} t={t} />
+    </Suspense>
+  );
+}
+
+/**
+ * Legal texts are published only after a recorded legal review (FEATURES.md §1). Until then the page
+ * says so plainly and is kept out of search results.
+ */
+async function Legal({ params, locale, t }: { params: Props["params"]; locale: Locale; t: Messages }) {
+  const { slug } = await params;
+  if (!isLegalSlug(slug)) notFound();
+  const page = await getPage(locale, `legal-${slug}`);
+  const title = page?.title ?? label(slug, t);
+  return (
+    <>
+      <PageHeader
+        crumbLabel={t.site.breadcrumb}
+        crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: title }]}
+        title={title}
+      />
+      <div className="container-page max-w-3xl py-12 lg:py-16">
+        {page ? (
+          <RichText doc={page.body} />
+        ) : (
+          <>
+            <p className="text-lg text-grey-700">{t.pages.legalPending}</p>
+            <ButtonLink href={`/${locale}/contact`} variant="secondary" className="mt-6">
+              {t.pages.contactUs}
+            </ButtonLink>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Phase 3: Public Website (2026-12-01)
+- Public pages on database records in 7 languages: homepage (11 configurable sections), tours and excursions catalogues with filters, sorting and pagination, product detail, destinations and destination detail, travel guide with categories and article pages, four theme pages, about, how to pay, FAQ, contact, tailor-made request, legal pages, leave a review, search, saved items, track booking, newsletter confirm and unsubscribe.
+- Original Egypt Nilevia seed copy for the homepage, 8 destinations, about, how to pay and theme pages in all 7 languages (written once; staff edits are kept, D-038).
+- Forms: contact, tailor-made (3 steps) and newsletter double opt-in, with validation, honeypot and rate limits; staff notification emails; enquiries stored for the dashboard.
+- Dashboard: Customer Enquiries inbox with status filter, detail view, status changes and internal notes (permission-checked and audited).
+- SEO: per-page metadata with hreflang alternates, JSON-LD (Organization, TouristTrip, Article, FAQPage, BreadcrumbList), `sitemap.xml`, `robots.txt`, real 404 status for unknown records (D-035).
+- Accent-insensitive search across products, destinations and articles.
+- Tests: unit (catalogue, search, rich text), integration (seed, visibility, forms, newsletter, tracking, enquiries RBAC) and E2E with axe on 21 public pages.
+
+### Changed — Phase 3
+- Public data is cached per request window with a `public-content` tag (D-034).
+- No cookie banner while the site sets only essential cookies (D-036).
+
 ### Added — Phase 2: Database and Authentication (2026-12-01)
 - MySQL database (Prisma 7, MariaDB driver) for Hostinger Cloud (D-027): full schema of about 70 tables, one migration with CHECK constraints and FULLTEXT indexes, idempotent seed (locales, USD, 12 roles, 8 destinations and 4 original categories in 7 languages, menus, disabled payment methods).
 - Customer accounts in 7 languages: register, email verification, sign-in, sign-out, password reset, account settings with signed-in devices and revoke.

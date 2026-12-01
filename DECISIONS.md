@@ -122,3 +122,25 @@ The owner's instruction: take ideas from BENU but all wording must be Egypt Nile
 
 ## D-033 Staff dashboard language — Accepted
 The dashboard is in English only (staff-facing). Customer-facing pages and emails are in all 7 languages. Staff emails (invitation, staff password reset) are English.
+
+## D-034 Public pages read the database at request time, cached for minutes — Accepted
+**Context:** With `cacheComponents`, data read during `next build` would bake content into the build and require a database for every build (Vercel previews have none).
+**Decision:** Public read models (`src/server/modules/public/queries.ts`) are pure functions over Prisma. `src/server/modules/public/index.ts` wraps each one in `"use cache"` with `cacheLife("minutes")` and the tag `public-content`, behind `await connection()` so nothing is read at build time. Pages render a static shell and stream the data inside `<Suspense>`. Dashboard edits (Phase 7) call `revalidateTag("public-content")` to show changes at once.
+**Consequences:** Builds need no database or secrets (verified). Content edits appear within minutes even before the CMS triggers revalidation. Visibility rules (D-007) live in one place: a record is shown only if it is published and its translation in the current language is published; there is no fallback to English.
+
+## D-035 Real 404 status for unknown detail pages — Accepted
+**Context:** Partially prerendered pages send their static shell first, so a `notFound()` during streaming can only add `noindex`; the status stays 200 (a "soft 404" for search engines).
+**Decision:** `proxy.ts` checks detail addresses (`/destinations/…`, `/tours/…`, `/excursions/…`, `/travel-guide/…`, `/legal/…`, about and theme pages) with one indexed lookup before rendering. A missing or unpublished record is rewritten to the localized 404 page, which answers with status 404. If the check fails (database unavailable), the request continues and the page itself shows the 404 content with `noindex`. The detail pages also check before their Suspense boundary (`instant = false`).
+**Consequences:** One extra indexed query per detail-page request.
+
+## D-036 No cookie banner while only necessary cookies are used — Accepted
+The site sets only strictly necessary cookies: the language preference and, after sign-in, the session cookie. No analytics, advertising or third-party cookies are loaded, so no consent banner is shown. If analytics or marketing tools are added later, a consent banner must come first. The footer "Cookie preferences" link opens the cookie policy.
+
+## D-037 Legal pages wait for a recorded legal review — Accepted
+Legal texts (privacy, terms, cookies, disclaimer, refunds) are published only when `legalReviewedAt` is set on the translation. Until then `/legal/{slug}` explains that the document is being finalised, offers the contact page, is `noindex` and is left out of the sitemap. The owner supplies or approves the texts (Q11); no legal text is invented.
+
+## D-038 Seeded editorial copy is written once — Accepted
+`prisma/content/{locale}.ts` holds original Egypt Nilevia copy in all 7 languages (destination introductions, best time to visit and descriptions; homepage sections; about, how to pay and four theme pages; travel-guide theme descriptions). The seed writes each item only when it is missing, so later dashboard edits are never overwritten. A destination is published in the seed run that first writes its copy; if staff unpublish it later, it stays unpublished. The "why choose us" homepage section is seeded **disabled**: it needs facts only the owner can confirm.
+
+## D-039 Newsletter links act on a button press — Accepted
+Confirmation and unsubscribe links open a page with a button; the change happens only when the button is pressed. Mail scanners that open links automatically therefore cannot subscribe or unsubscribe anyone. One token per subscriber (stored hashed) confirms and later unsubscribes.

@@ -68,19 +68,22 @@ Note: header/footer link sets are rendered from a typed config in this phase and
 - ⏸ Customer data isolation tests move to Phase 5 (no customer-owned records such as bookings exist yet); MinIO moves to Phase 7 (media)
 **Exit:** met — integration tests for auth, 2FA, RBAC denials, escalation, session revocation, lockout and rate limits; migrations apply from zero on every integration run.
 
-## Phase 3 — Public Website
-- Homepage: all 13 sections rendered from `HomepageSection` (seeded), cinematic hero with poster-first video loading
-- Tours / Excursions catalogue: search, filters (destination, category, duration, price, availability), sort, pagination, grid/list
-- Product detail pages (gallery, itinerary, inclusions, pickup, FAQ, related, structured data)
-- Destinations list + detail (8 destinations, extensible)
-- Tailor-made 5-step enquiry → `Enquiry` (never a booking)
-- Travel guide: categories, article list, article detail, theme pages (Heritage, The Nile, Deserts, Red Sea)
-- About, Contact (→ `Enquiry`), FAQ, How to Pay, Search, Track Booking (stub states documented until Phase 4), Saved, Leave a Review (token-gated, live in Phase 5)
-- Legal pages (draft until owner/legal approval)
-- Newsletter double opt-in + unsubscribe
-- Metadata, canonical, hreflang, sitemap, robots, breadcrumbs, Organization/Product/Article/Breadcrumb JSON-LD
-- **3b Content import:** importer + provenance for the excursion catalogue from an authorized export (Q2); all imported records `DRAFT` + `needsReview`
-**Exit:** every public route returns 200 in all published locales, Lighthouse mobile budgets met on home/catalogue/detail, forms persist and appear in DB, no hardcoded content outside message catalogs.
+## Phase 3 — Public Website ✅ (awaiting approval)
+- [x] Request-time cached public read models, no database needed at build (D-034); visibility per language with no English fallback (D-007)
+- [x] Header and footer menus from `NavigationMenu`; footer contact details and social links from company settings (shown only when filled in)
+- [x] Homepage from `HomepageSection` (seeded, 7 languages): hero with search and poster-first video, intro, featured tours and excursions, destinations, experiences, reviews (approved only), tailor-made call to action, travel guide, newsletter. "Why choose us" seeded disabled (needs owner facts); reels wait for media (Phase 7)
+- [x] Tours and excursions catalogues: keyword, destination, experience, duration, price, sort, pagination (server-rendered GET forms, work without JavaScript). Availability-date filter moves to Phase 4 with availability
+- [x] Product detail pages: facts, gallery, overview, itinerary, included/excluded, good to know, pickup, FAQ, reviews, related, enquiry and save, TouristTrip and Breadcrumb JSON-LD
+- [x] Destinations list and detail with original copy in 7 languages (D-038)
+- [x] Contact form and 5-step tailor-made form → `Enquiry`; acknowledgement email in the visitor's language; optional staff notice
+- [x] Travel guide list (theme filter, pagination) and article pages; four theme pages; about; how to pay (enabled methods only); FAQ (FAQPage JSON-LD); search; saved experiences; track booking (reference + email, rate limited); leave a review (explains verified reviews)
+- [x] Legal pages wait for a recorded legal review (D-037)
+- [x] Newsletter double opt-in with button-press confirmation and unsubscribe (D-039)
+- [x] Metadata, canonical and hreflang per page, `sitemap.xml` with language alternates, `robots.txt`, breadcrumbs, real 404 status for unknown addresses (D-035)
+- [x] Dashboard: customer enquiries inbox (list, detail, status, internal notes, audited)
+- ⏸ 3b Content import: not needed — the owner chose original content (D-032); products are entered from owner facts in the dashboard (Phase 7)
+- ⏸ Lighthouse budgets: measured in Phase 10 once real photos exist (no images yet)
+**Exit:** met — every built route answers in all 7 languages, forms persist to the database, unknown records return 404; 35 unit, 42 integration and 120 end-to-end tests (axe WCAG 2.2 AA on 21 new pages) pass.
 
 ## Phase 4 — Booking & Availability Engine
 - Availability rules, departure generation job, overrides, blackout dates, cut-offs

@@ -1,0 +1,378 @@
+import { execSync } from "node:child_process";
+import { beforeEach, describe, expect, it } from "vitest";
+import { locales } from "@/i18n/config";
+import { db } from "@/server/db";
+import { addEnquiryNote, getEnquiry, listEnquiries, setEnquiryStatus } from "@/server/modules/enquiries";
+import {
+  confirmNewsletter,
+  submitContact,
+  submitTailorMade,
+  subscribeNewsletter,
+  trackBooking,
+  unsubscribeNewsletter,
+} from "@/server/modules/public/forms";
+import {
+  readDestination,
+  readDestinations,
+  readHomepageSections,
+  readPage,
+  readProductCards,
+} from "@/server/modules/public/queries";
+import { AuthorizationError } from "@/server/modules/rbac/authorize";
+import { lastEmailTo, linkIn, makeStaff, resetDatabaseRows, uniqueEmail } from "../support/auth-helpers";
+
+let ip = 0;
+/** Each test case gets its own client address, so rate limits only apply where a test wants them. */
+const headers = () =>
+  new Headers({ "x-forwarded-for": `198.51.100.${(ip = (ip % 250) + 1)}`, "user-agent": "vitest" });
+
+const contact = (over: Record<string, unknown> = {}) => ({
+  name: "Maria Rossi",
+  email: uniqueEmail("visitor"),
+  message: "We would like to visit Luxor in March with our two children.",
+  consent: true,
+  ...over,
+});
+
+describe("seeded public content", () => {
+  it("publishes the eight destinations with copy in every language", async () => {
+    for (const locale of locales) {
+      const list = await readDestinations(locale);
+      expect(list).toHaveLength(8);
+      expect(list.every((d) => d.intro && d.intro.length > 20)).toBe(true);
+    }
+    const cairo = await readDestination("it", "il-cairo");
+    expect(cairo?.name).toBe("Il Cairo");
+    expect(cairo?.bestTimeToVisit).toBeTruthy();
+    expect(cairo?.slugs.en).toBe("cairo");
+  });
+
+  it("creates the homepage, about, theme and how-to-pay pages in every language", async () => {
+    for (const locale of locales) {
+      const sections = await readHomepageSections(locale);
+      expect(sections.map((s) => s.type)).toContain("hero");
+      expect(sections.map((s) => s.type)).not.toContain("why_us"); // waits for the owner's own facts
+      for (const key of ["about", "how-to-pay", "heritage", "the-nile", "deserts", "red-sea"]) {
+        expect((await readPage(locale, key))?.title, `${key} in ${locale}`).toBeTruthy();
+      }
+    }
+  });
+
+  it("is idempotent and never overwrites staff edits", async () => {
+    const t = await db.destinationTranslation.findFirstOrThrow({
+      where: { locale: "en", destination: { key: "aswan" } },
+    });
+    await db.destinationTranslation.update({ where: { id: t.id }, data: { intro: "Edited by staff." } });
+    await db.destination.update({ where: { key: "alexandria" }, data: { status: "DRAFT" } });
+    const before = { sections: await db.homepageSection.count(), pages: await db.page.count() };
+    execSync("npx tsx prisma/seed.ts", { stdio: "pipe", env: process.env });
+    expect((await db.destinationTranslation.findUniqueOrThrow({ where: { id: t.id } })).intro).toBe(
+      "Edited by staff.",
+    );
+    expect((await db.destination.findUniqueOrThrow({ where: { key: "alexandria" } })).status).toBe("DRAFT");
+    expect({ sections: await db.homepageSection.count(), pages: await db.page.count() }).toEqual(before);
+    await db.destination.update({ where: { key: "alexandria" }, data: { status: "PUBLISHED" } });
+  }, 120_000);
+});
+
+describe("visibility rules", () => {
+  it("hides a destination only in the language whose translation is not published", async () => {
+    const t = await db.destinationTranslation.findFirstOrThrow({
+      where: { locale: "de", destination: { key: "luxor" } },
+    });
+    await db.destinationTranslation.update({ where: { id: t.id }, data: { status: "DRAFT" } });
+    try {
+      expect((await readDestinations("de")).map((d) => d.key)).not.toContain("luxor");
+      expect((await readDestinations("en")).map((d) => d.key)).toContain("luxor");
+      expect(await readDestination("de", t.slug)).toBeNull();
+    } finally {
+      await db.destinationTranslation.update({ where: { id: t.id }, data: { status: "PUBLISHED" } });
+    }
+  });
+
+  it("shows a product only when published and translated, with its current from-price", async () => {
+    const cairo = await db.destination.findUniqueOrThrow({ where: { key: "cairo" } });
+    const code = `EXC-T-${Date.now().toString(36)}`;
+    const product = await db.product.create({
+      data: {
+        code,
+        type: "EXCURSION",
+        primaryDestinationId: cairo.id,
+        durationMinutes: 240,
+        status: "PUBLISHED",
+        translations: {
+          create: [
+            {
+              locale: "en",
+              title: "Test pyramids morning",
+              slug: `test-${code.toLowerCase()}`,
+              status: "PUBLISHED",
+            },
+          ],
+        },
+        priceTiers: {
+          create: [
+            { amount: "75.00", paxType: "ADULT" },
+            { amount: "35.00", paxType: "CHILD" },
+          ],
+        },
+      },
+    });
+    try {
+      const en = (await readProductCards("en")).find((p) => p.id === product.id);
+      expect(en?.fromPrice).toBe("75");
+      expect((await readProductCards("fr" as never)).find((p) => p.id === product.id)).toBeUndefined();
+      expect((await readProductCards("ar")).find((p) => p.id === product.id)).toBeUndefined();
+      await db.product.update({ where: { id: product.id }, data: { status: "DRAFT" } });
+      expect((await readProductCards("en")).find((p) => p.id === product.id)).toBeUndefined();
+    } finally {
+      await db.product.delete({ where: { id: product.id } });
+    }
+  });
+
+  it("keeps legal pages hidden until their legal review is recorded", async () => {
+    await db.page.create({
+      data: {
+        key: "legal-disclaimer",
+        template: "LEGAL",
+        status: "PUBLISHED",
+        translations: {
+          create: [
+            {
+              locale: "en",
+              title: "Disclaimer",
+              slug: "disclaimer",
+              body: { type: "doc", content: [] },
+              status: "PUBLISHED",
+            },
+          ],
+        },
+      },
+    });
+    try {
+      expect(await readPage("en", "legal-disclaimer")).toBeNull();
+      await db.pageTranslation.updateMany({
+        where: { page: { key: "legal-disclaimer" } },
+        data: { legalReviewedAt: new Date() },
+      });
+      expect((await readPage("en", "legal-disclaimer"))?.title).toBe("Disclaimer");
+    } finally {
+      await db.page.delete({ where: { key: "legal-disclaimer" } });
+    }
+  });
+});
+
+describe("enquiry forms", () => {
+  beforeEach(resetDatabaseRows);
+
+  it("stores a contact enquiry and emails an acknowledgement in the visitor's language", async () => {
+    const input = contact();
+    expect(
+      await submitContact(input, { locale: "es", headers: headers(), sourcePage: "/es/contact" }),
+    ).toEqual({ ok: true });
+    const row = await db.enquiry.findFirstOrThrow({ where: { email: input.email } });
+    expect(row).toMatchObject({ type: "CONTACT", status: "NEW", locale: "es", sourcePage: "/es/contact" });
+    expect(lastEmailTo(input.email).subject).toBe("Hemos recibido tu consulta");
+  });
+
+  it("notifies staff when a notification address is configured", async () => {
+    await db.companySetting.upsert({
+      where: { key: "notifications.enquiryEmail" },
+      create: { key: "notifications.enquiryEmail", value: "team@example.test" },
+      update: { value: "team@example.test" },
+    });
+    try {
+      await submitContact(contact(), { locale: "en", headers: headers() });
+      const notice = lastEmailTo("team@example.test");
+      expect(notice.text).toContain("/dashboard/enquiries/");
+      expect(notice.text).not.toContain("two children"); // no message text in email
+    } finally {
+      await db.companySetting.delete({ where: { key: "notifications.enquiryEmail" } });
+    }
+  });
+
+  it("rejects invalid input field by field and ignores bots", async () => {
+    const bad = await submitContact(contact({ email: "nope", message: "short", consent: false }), {
+      locale: "en",
+      headers: headers(),
+    });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(Object.keys(bad.fields ?? {}).sort()).toEqual(["consent", "email", "message"]);
+    const bot = contact();
+    expect(await submitContact(bot, { locale: "en", headers: headers(), honeypot: "http://spam" })).toEqual({
+      ok: true,
+    });
+    expect(await db.enquiry.count({ where: { email: bot.email } })).toBe(0);
+  });
+
+  it("rate limits repeated enquiries from one address", async () => {
+    const h = headers();
+    const results = [];
+    for (let i = 0; i < 6; i++) results.push(await submitContact(contact(), { locale: "en", headers: h }));
+    expect(results.slice(0, 5).every((r) => r.ok)).toBe(true);
+    expect(results[5]).toEqual({ ok: false, error: "tooManyRequests" });
+  });
+
+  it("keeps only known destinations and interests in a tailor-made request", async () => {
+    const e = uniqueEmail("tm");
+    const result = await submitTailorMade(
+      {
+        name: "Ken Ito",
+        email: e,
+        country: "JP",
+        destinations: ["luxor", "aswan", "<script>"],
+        interests: ["sea-and-islands", "made-up"],
+        adults: 2,
+        budget: "2000-3500",
+        consent: true,
+      },
+      { locale: "zh", headers: headers() },
+    );
+    expect(result).toEqual({ ok: true });
+    const row = await db.enquiry.findFirstOrThrow({ where: { email: e } });
+    expect(row.type).toBe("TAILOR_MADE");
+    expect(row.data).toMatchObject({
+      destinations: ["luxor", "aswan"],
+      interests: ["sea-and-islands"],
+      adults: 2,
+    });
+  });
+
+  it("rejects an arrival date in the past", async () => {
+    const r = await submitTailorMade(
+      {
+        name: "Ken Ito",
+        email: uniqueEmail(),
+        country: "JP",
+        adults: 2,
+        arrivalDate: "2020-01-01",
+        consent: true,
+      },
+      { locale: "en", headers: headers() },
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.fields).toHaveProperty("arrivalDate");
+  });
+});
+
+describe("newsletter double opt-in", () => {
+  beforeEach(resetDatabaseRows);
+
+  it("subscribes only after confirmation, then unsubscribes with the same link token", async () => {
+    const e = uniqueEmail("news");
+    expect(await subscribeNewsletter({ email: e, consent: true }, "de", headers())).toEqual({ ok: true });
+    expect((await db.newsletterSubscriber.findUniqueOrThrow({ where: { email: e } })).status).toBe("pending");
+    const mail = lastEmailTo(e);
+    expect(mail.subject).toBe("Bitte bestätigen Sie Ihr Abonnement");
+    const token = new URL(linkIn(mail.text, /newsletter\/confirm/)).searchParams.get("token")!;
+    expect(await confirmNewsletter(token)).toBe(true);
+    expect((await db.newsletterSubscriber.findUniqueOrThrow({ where: { email: e } })).status).toBe(
+      "subscribed",
+    );
+
+    // Subscribing again answers the same and sends nothing.
+    const sent = (await import("@/server/modules/email/mailer")).memoryOutbox.length;
+    expect(await subscribeNewsletter({ email: e, consent: true }, "de", headers())).toEqual({ ok: true });
+    expect((await import("@/server/modules/email/mailer")).memoryOutbox.length).toBe(sent);
+
+    expect(await unsubscribeNewsletter(token)).toBe(true);
+    expect((await db.newsletterSubscriber.findUniqueOrThrow({ where: { email: e } })).status).toBe(
+      "unsubscribed",
+    );
+    expect(await confirmNewsletter(token)).toBe(false);
+  });
+
+  it("rejects unknown tokens and missing consent", async () => {
+    expect(await confirmNewsletter("x".repeat(43))).toBe(false);
+    expect(await unsubscribeNewsletter("bad")).toBe(false);
+    const r = await subscribeNewsletter({ email: uniqueEmail(), consent: false }, "en", headers());
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe("booking lookup", () => {
+  beforeEach(resetDatabaseRows);
+
+  it("finds a booking only with the matching email, and answers the same otherwise", async () => {
+    const cairo = await db.destination.findUniqueOrThrow({ where: { key: "cairo" } });
+    const product = await db.product.create({
+      data: { code: `EXC-B-${Date.now().toString(36)}`, type: "EXCURSION", primaryDestinationId: cairo.id },
+    });
+    const reference = `NLV-${Date.now().toString(36).toUpperCase().slice(-4)}-TEST`;
+    await db.booking.create({
+      data: {
+        reference,
+        contactName: "Ana Ruiz",
+        contactEmail: "ana.ruiz@example.test",
+        productId: product.id,
+        travelDate: new Date("2027-02-14"),
+        productSnapshot: { title: "Pyramids morning" },
+        subtotal: "150.00",
+        total: "150.00",
+        locale: "es",
+      },
+    });
+    try {
+      const found = await trackBooking(
+        { reference: reference.toLowerCase(), email: "ANA.RUIZ@example.test" },
+        headers(),
+      );
+      expect(found).toMatchObject({
+        ok: true,
+        booking: { reference, title: "Pyramids morning", total: "150", travelDate: "2027-02-14" },
+      });
+      expect(await trackBooking({ reference, email: "someone@example.test" }, headers())).toEqual({
+        ok: true,
+        booking: null,
+      });
+      expect(
+        await trackBooking({ reference: "NLV-NONE-0000", email: "ana.ruiz@example.test" }, headers()),
+      ).toEqual({ ok: true, booking: null });
+    } finally {
+      await db.booking.deleteMany({ where: { reference } });
+      await db.product.delete({ where: { id: product.id } });
+    }
+  });
+
+  it("rate limits lookups per address", async () => {
+    const h = headers();
+    let last;
+    for (let i = 0; i < 11; i++)
+      last = await trackBooking({ reference: "NLV-AAAA-BBBB", email: "x@example.test" }, h);
+    expect(last).toEqual({ ok: false, error: "tooManyRequests" });
+  });
+});
+
+describe("dashboard enquiries inbox", () => {
+  beforeEach(resetDatabaseRows);
+
+  it("requires enquiry permissions and records status changes and notes in the audit log", async () => {
+    const input = contact();
+    await submitContact(input, { locale: "en", headers: headers() });
+    const enquiry = await db.enquiry.findFirstOrThrow({ where: { email: input.email } });
+
+    const { actor: finance } = await makeStaff(["accountant"]);
+    await expect(listEnquiries(finance)).rejects.toBeInstanceOf(AuthorizationError);
+
+    const { actor } = await makeStaff(["customer_support"]);
+    const list = await listEnquiries(actor, { status: "NEW" });
+    expect(list.rows.map((r) => r.id)).toContain(enquiry.id);
+
+    const opened = await getEnquiry(actor, enquiry.id);
+    expect(opened?.status).toBe("OPEN"); // opening marks it as seen
+
+    await setEnquiryStatus(actor, enquiry.id, "REPLIED");
+    await addEnquiryNote(actor, enquiry.id, "Called back, sending a Luxor proposal.");
+    await expect(setEnquiryStatus(actor, enquiry.id, "DELETED")).rejects.toThrow();
+    await expect(addEnquiryNote(actor, enquiry.id, "   ")).rejects.toThrow();
+
+    const after = await getEnquiry(actor, enquiry.id);
+    expect(after?.status).toBe("REPLIED");
+    expect(after?.notes.map((n) => n.body)).toEqual(["Called back, sending a Luxor proposal."]);
+    const audit = await db.auditLog.findMany({
+      where: { entityType: "Enquiry", entityId: enquiry.id },
+      orderBy: { at: "asc" },
+    });
+    expect(audit.map((a) => a.action)).toEqual(["enquiry.set_status", "enquiry.add_note"]);
+  });
+});

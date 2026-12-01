@@ -9,22 +9,22 @@ A feature is only marked ✅ when it works against the database, enforces permis
 
 | Feature | Phase | Status | Notes |
 |---|---|---|---|
-| Header: 8 main links, language selector, search, saved, login/register/account, booking access | 1 → 3 | 🟨 | Phase 1–2 done: responsive header, drawer, language preference, account icon (signed-in customers go to their account). Currency selector removed, USD only (D-028). Links from `NavigationMenu` (Phase 3). |
-| Homepage hero: video + poster + editable copy + 2 CTAs + discovery search | 3 | ⬜ | Poster is LCP; video lazy (ARCHITECTURE §9). |
-| Homepage: intro, 3 featured tours, 3 featured excursions, 3 destinations, experiences, why-us, reviews, reels, tailor-made CTA, journal, newsletter | 3 | ⬜ | Each a `HomepageSection`; selections and order chosen in the dashboard. Reviews only from approved `Review`s; section hidden if none exist. No invented awards. |
-| Footer: Explore, Company, Customer Support, Legal, social links, contact, copyright, cookie preferences | 1 → 3 | 🟨 | Phase 1 done: link groups, logo, copyright. Social links, contact details and the consent control arrive with their data in Phase 3. |
-| Tours catalogue `/tours` | 3 | ⬜ | Search; filters: destination, category, duration, price, availability (date); sort; pagination; grid/list. |
-| Excursions catalogue `/excursions` | 3 | ⬜ | Same engine, `type = EXCURSION`. |
-| Product detail pages | 3 | ⬜ | Gallery, video, itinerary, included/excluded, important info, pickup, requirements, cancellation policy, price from, FAQ, reviews, related, JSON-LD. |
-| Destinations `/destinations` + 8 detail pages | 3 | ⬜ | Hero, intro, description, highlights, tours, excursions, articles, gallery, FAQs, SEO. More destinations addable. |
-| Tailor-made tours 5-step form | 3 | ⬜ | See §1.1. Creates an `Enquiry`, never a booking. |
-| Travel guide: list, 4 categories, tags, featured, article detail, related, author, reading time, sharing | 3 | ⬜ | Reference site has no articles yet; content to be written. |
-| Theme pages: History & Heritage, The Nile, Deserts & Oases, Red Sea Reefs | 3 | ⬜ | `Page` template THEME linked to article category, destinations, products. |
-| About / Our Story, Contact, FAQ, How to Pay, Search, Track Booking, Saved Experiences, Leave a Review | 3–5 | ⬜ | Track Booking live in Phase 4; Leave a Review live in Phase 5. |
-| Legal: Privacy, Terms, Cookies, Disclaimer, Refunds & Cancellation | 3 | ⬜ | Editable; unpublished until owner/legal review recorded (`legalReviewedAt`). |
-| Newsletter: double opt-in, consent record, unsubscribe | 3 | ⬜ | |
-| Cookie consent / preferences | 3 | ⬜ | Only strictly-necessary cookies before consent; no third-party trackers by default. |
-| Global search (tours, excursions, destinations, articles) | 3 | ⬜ | PostgreSQL FTS + trigram (D-013), filters, empty states. |
+| Header: 8 main links, language selector, search, saved, login/register/account, booking access | 1 → 3 | ✅ | Links from `NavigationMenu`. USD only (D-028). |
+| Homepage hero: video + poster + editable copy + 2 CTAs + discovery search | 3 | ✅ | Copy from `HomepageSection`; poster first, video attaches after load and is skipped for reduced motion / data saver. Media itself arrives in Phase 7. |
+| Homepage: intro, 3 featured tours, 3 featured excursions, destinations, experiences, why-us, reviews, reels, tailor-made CTA, journal, newsletter | 3 | ✅ | Each a `HomepageSection` (seeded, 7 languages). Sections with no data hide themselves. Why-us seeded disabled until the owner confirms facts; reels need media (Phase 7). |
+| Footer: Explore, Company, Customer Support, Legal, social links, contact, copyright, cookie preferences | 1 → 3 | ✅ | Menus from the database; contact and social links shown once filled in. Cookie preferences link opens the cookie policy (D-036). |
+| Tours catalogue `/tours` | 3 | ✅ | Keyword, destination, experience, duration, price, sort, pagination. Date availability filter in Phase 4. |
+| Excursions catalogue `/excursions` | 3 | ✅ | Same engine, `type = EXCURSION`. |
+| Product detail pages | 3 | ✅ | Facts, gallery, itinerary, included/excluded, good to know, pickup, FAQ, reviews, related, JSON-LD, enquiry and save. Video in Phase 7. |
+| Destinations `/destinations` + 8 detail pages | 3 | ✅ | Original copy in 7 languages (D-038); highlights, tours, excursions, other destinations. Gallery with media (Phase 7). |
+| Tailor-made tours 5-step form | 3 | ✅ | See §1.1. Creates an `Enquiry`, never a booking. |
+| Travel guide: list, 4 categories, tags, featured, article detail, related, author, reading time, sharing | 3 | ✅ | Articles are written in the dashboard (Phase 7); empty state until then. |
+| Theme pages: History & Heritage, The Nile, Deserts & Oases, Red Sea Reefs | 3 | ✅ | `Page` THEME with original copy in 7 languages, destinations and articles of the theme. |
+| About / Our Story, Contact, FAQ, How to Pay, Search, Track Booking, Saved Experiences, Leave a Review | 3–5 | ✅ | Track Booking works for bookings once Phase 4 creates them; review writing arrives in Phase 5. |
+| Legal: Privacy, Terms, Cookies, Disclaimer, Refunds & Cancellation | 3 | ✅ | Published only after a recorded legal review (D-037); until then an honest notice, `noindex`. Texts from the owner (Q11). |
+| Newsletter: double opt-in, consent record, unsubscribe | 3 | ✅ | Button-press confirmation (D-039). Sending newsletters is a later dashboard feature. |
+| Cookie consent / preferences | 3 | ✅ | No banner: only strictly necessary cookies are used (D-036). |
+| Global search (tours, excursions, destinations, articles) | 3 | ✅ | In-memory over the cached published records, accent- and case-insensitive in every script. |
 | Partner portal | — | ⏸ | Q13. |
 
 ### 1.1 Tailor-made enquiry form (5 steps, per the brief)
@@ -33,7 +33,7 @@ A feature is only marked ✅ when it works against the database, enforces permis
 3. **Preferences:** history & ancient sites, beaches & Red Sea, desert & adventure, Nile cruises, food & culture, photography, relaxation (multi-select); who is travelling (solo/couple/family/friends/group).
 4. **Accommodation & transport:** accommodation level, transport preference, tour style (private / small group / help me choose).
 5. **Budget & notes:** estimated budget + currency, special occasion, accessibility requirements, notes, consent checkbox.
-Client validation (React Hook Form + Zod) mirrors server validation; progress persisted in session storage; honeypot + rate limit; confirmation email to customer and dashboard notification to staff.
+Native form validation per step mirrors the server's Zod validation; progress persisted in session storage; honeypot + rate limit; confirmation email to customer and dashboard notification to staff.
 
 ## 2. Booking engine (Phase 4)
 

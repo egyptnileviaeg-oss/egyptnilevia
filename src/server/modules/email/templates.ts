@@ -105,7 +105,7 @@ const accountCopy: Record<Locale, AccountCopy> = {
 
 export type RenderedEmail = { subject: string; html: string; text: string; locale: Locale };
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -115,7 +115,7 @@ function escapeHtml(value: string): string {
 }
 
 /** Table-based layout for email clients; navy and ivory only, logo as a hosted PNG (DESIGN_SYSTEM.md §2). */
-function layout(
+export function layout(
   locale: Locale,
   paragraphs: string[],
   action: { label: string; url: string },
@@ -140,11 +140,11 @@ ${small(action.url)}
 </table></td></tr></table></body></html>`;
 }
 
-function text(paragraphs: string[], url: string, footer: string[]) {
+export function text(paragraphs: string[], url: string, footer: string[]) {
   return [...paragraphs, "", url, "", ...footer].join("\n");
 }
 
-function asLocale(value: string | null | undefined): Locale {
+export function asLocale(value: string | null | undefined): Locale {
   return isLocale(value) ? value : "en";
 }
 
