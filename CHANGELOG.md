@@ -14,6 +14,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Fixed — Hostinger staging
 - Public pages failed with "Illegal mix of collations" on Hostinger's MariaDB 11.8. Every database connection now sets its collation to the tables' `utf8mb4_unicode_ci`.
+- Accepting a staff invitation failed with "No auth context found" when the breached-password check was on (the default in production). The account password is now hashed with Better Auth's hasher directly.
 
 ### Added — Phase 6: Administration Dashboard (2026-12-01)
 - Overview with figures from the database and a date filter; sections follow the staff member's permissions.

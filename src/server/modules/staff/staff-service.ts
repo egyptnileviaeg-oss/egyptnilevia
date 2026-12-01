@@ -1,10 +1,10 @@
 import "server-only";
+import { hashPassword } from "better-auth/crypto";
 import { isPasswordCompromised } from "better-auth/plugins/haveibeenpwned";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { env } from "@/server/env";
 import { audit } from "@/server/modules/audit/audit";
-import { getAuth } from "@/server/modules/auth/auth";
 import { queueEmail } from "@/server/modules/email/outbox";
 import { renderStaffInvitation } from "@/server/modules/email/templates";
 import { authorize, AuthorizationError, canGrantAll, type StaffActor } from "@/server/modules/rbac/authorize";
@@ -163,8 +163,9 @@ export async function acceptInvitation(raw: unknown): Promise<{ userId: string; 
       "This password appears in known data breaches. Choose another one.",
     );
   }
-  const ctx = await getAuth().$context;
-  const passwordHash = await ctx.password.hash(input.password);
+  // Better Auth's default hasher, called directly: the hasher on the auth context is wrapped by the
+  // Have I Been Pwned plugin, which only works inside a Better Auth request (the check is done above).
+  const passwordHash = await hashPassword(input.password);
   const tokenHash = hashToken(input.token);
 
   return db.$transaction(async (tx) => {
