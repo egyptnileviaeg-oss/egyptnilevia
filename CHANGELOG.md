@@ -12,6 +12,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 - `next.config.ts` became `next.config.mjs`, and the WebAssembly compiler is installed, so builds work on Hostinger's older Linux (glibc 2.28).
 - Production builds use webpack (`next build --webpack`); Tailwind CSS runs through PostCSS.
 
+### Fixed — Hostinger staging
+- Public pages failed with "Illegal mix of collations" on Hostinger's MariaDB 11.8. Every database connection now sets its collation to the tables' `utf8mb4_unicode_ci`.
+
 ### Added — Phase 6: Administration Dashboard (2026-12-01)
 - Overview with figures from the database and a date filter; sections follow the staff member's permissions.
 - Bookings: filters, edit contact, pickup and travellers, assign, new booking from the dashboard (also from an enquiry), upcoming departures, CSV export (`/api/dashboard/bookings/export`) and a printable voucher.

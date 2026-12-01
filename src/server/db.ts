@@ -20,6 +20,10 @@ function createClient() {
     // Hostinger's MySQL uses caching_sha2_password; allow the RSA key exchange over the local network only.
     allowPublicKeyRetrieval: url.searchParams.get("allowPublicKeyRetrieval") === "true",
     ssl: url.searchParams.get("ssl") === "true" ? { rejectUnauthorized: true } : undefined,
+    // Pin the session to the tables' collation on every new connection. MariaDB 11.x maps utf8mb4 to
+    // utf8mb4_uca1400_ai_ci by default, so a session whose client and connection collations disagree
+    // (as on Hostinger) fails every LIKE (startsWith, contains) with error 1267, "Illegal mix of collations".
+    initSql: "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
   });
   return new PrismaClient({ adapter });
 }
