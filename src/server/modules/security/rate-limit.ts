@@ -11,6 +11,9 @@ export const RATE_LIMITS = {
   twoFactor: { limit: 8, windowSeconds: 300 },
   invitationAccept: { limit: 10, windowSeconds: 3600 },
   staffInvite: { limit: 30, windowSeconds: 3600 },
+  enquiry: { limit: 5, windowSeconds: 3600 },
+  newsletter: { limit: 5, windowSeconds: 3600 },
+  trackBooking: { limit: 10, windowSeconds: 600 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /**

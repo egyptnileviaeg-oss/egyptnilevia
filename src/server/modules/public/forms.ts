@@ -1,0 +1,302 @@
+import "server-only";
+import { z } from "zod";
+import type { Locale } from "@/i18n/config";
+import { db } from "@/server/db";
+import { env } from "@/server/env";
+import { queueEmail } from "@/server/modules/email/outbox";
+import {
+  renderEnquiryReceived,
+  renderNewsletterConfirm,
+  renderStaffEnquiryNotice,
+} from "@/server/modules/email/public-templates";
+import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
+import { clientIp, normalizeEmail } from "@/server/modules/security/request";
+import { hashToken, newToken } from "@/server/modules/security/tokens";
+import { BUDGETS, COMFORT_LEVELS, PACES, TRAVELLER_STYLES } from "./constants";
+
+/**
+ * Public form use cases: contact and tailor-made enquiries, newsletter double opt-in, booking lookup and
+ * saved experiences. Every function validates its input with Zod and applies its own rate limit.
+ */
+export type FormError = "invalid" | "tooManyRequests";
+export type FieldErrors = Record<string, string>;
+export type FormResult = { ok: true } | { ok: false; error: FormError; fields?: FieldErrors };
+
+const email = z.email().max(254).transform(normalizeEmail);
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => v || undefined);
+const country = z
+  .string()
+  .regex(/^[A-Z]{2}$/)
+  .optional()
+  .or(z.literal("").transform(() => undefined));
+const preferredContact = z.enum(["email", "phone", "whatsapp"]);
+
+/** First problem per field, as the field name → issue code (pages map codes to localized messages). */
+function fieldErrors(error: z.ZodError): FieldErrors {
+  const out: FieldErrors = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "form");
+    out[key] ??= issue.code === "too_small" && issue.path[0] === "consent" ? "consent" : issue.code;
+  }
+  return out;
+}
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email,
+  phone: optionalText(40),
+  preferredContact: preferredContact.default("email"),
+  subject: optionalText(200),
+  message: z.string().trim().min(10).max(5000),
+  productCode: optionalText(32),
+  consent: z.literal(true),
+});
+
+
+export const tailorMadeSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    email,
+    phone: optionalText(40),
+    country,
+    preferredContact: preferredContact.default("email"),
+    destinations: z.array(z.string().max(64)).max(20).default([]),
+    arrivalDate: z.iso.date().optional().or(z.literal("").transform(() => undefined)),
+    flexibleDates: z.boolean().default(false),
+    nights: z.coerce.number().int().min(1).max(60).optional(),
+    adults: z.coerce.number().int().min(1).max(50),
+    children: z.coerce.number().int().min(0).max(30).default(0),
+    infants: z.coerce.number().int().min(0).max(20).default(0),
+    travellerStyle: z.enum(TRAVELLER_STYLES).optional(),
+    interests: z.array(z.string().max(64)).max(20).default([]),
+    comfort: z.enum(COMFORT_LEVELS).optional(),
+    pace: z.enum(PACES).optional(),
+    budget: z.enum(BUDGETS).optional(),
+    occasion: optionalText(200),
+    accessibility: optionalText(2000),
+    notes: optionalText(5000),
+    consent: z.literal(true),
+  })
+  .refine((v) => !v.arrivalDate || v.arrivalDate >= new Date().toISOString().slice(0, 10), {
+    path: ["arrivalDate"],
+    message: "past",
+  });
+
+type EnquiryContext = { locale: Locale; headers: Headers; sourcePage?: string; honeypot?: string };
+
+async function notify(enquiry: { id: string; type: string; name: string; email: string; locale: string }) {
+  const site = new URL(`/${enquiry.locale}`, env().APP_URL).toString();
+  await queueEmail({ to: enquiry.email, templateKey: "enquiry.received", ...renderEnquiryReceived(enquiry.locale, site) });
+  const staff = await db.companySetting.findUnique({ where: { key: "notifications.enquiryEmail" } });
+  const to = typeof staff?.value === "string" && staff.value.includes("@") ? staff.value : null;
+  if (to) {
+    const url = new URL(`/dashboard/enquiries/${enquiry.id}`, env().APP_URL).toString();
+    await queueEmail({
+      to,
+      templateKey: "enquiry.staff_notice",
+      ...renderStaffEnquiryNotice({ type: enquiry.type, name: enquiry.name, url }),
+    });
+  }
+}
+
+async function limited(headers: Headers, kind: string, emailValue: string, rule = RATE_LIMITS.enquiry) {
+  return !(await consumeAll([`${kind}:ip:${clientIp(headers)}`, `${kind}:email:${emailValue}`], rule));
+}
+
+export async function submitContact(raw: unknown, ctx: EnquiryContext): Promise<FormResult> {
+  // Bots fill the hidden field; they get the normal answer and nothing is stored.
+  if (ctx.honeypot) return { ok: true };
+  const parsed = contactSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  if (await limited(ctx.headers, "enquiry", v.email)) return { ok: false, error: "tooManyRequests" };
+  const product = v.productCode
+    ? await db.product.findFirst({ where: { code: v.productCode, status: "PUBLISHED", deletedAt: null }, select: { id: true } })
+    : null;
+  const enquiry = await db.enquiry.create({
+    data: {
+      type: product ? "BOOKING" : "CONTACT",
+      name: v.name,
+      email: v.email,
+      phone: v.phone,
+      preferredContact: v.preferredContact,
+      subject: v.subject,
+      message: v.message,
+      productId: product?.id,
+      sourcePage: ctx.sourcePage?.slice(0, 500),
+      locale: ctx.locale,
+      consentAt: new Date(),
+    },
+  });
+  await notify(enquiry);
+  return { ok: true };
+}
+
+export async function submitTailorMade(raw: unknown, ctx: EnquiryContext): Promise<FormResult> {
+  if (ctx.honeypot) return { ok: true };
+  const parsed = tailorMadeSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  if (await limited(ctx.headers, "enquiry", v.email)) return { ok: false, error: "tooManyRequests" };
+  // Only keys that exist are stored, so the dashboard never shows values a visitor typed into the request.
+  const [destinations, categories] = await Promise.all([
+    db.destination.findMany({ where: { key: { in: v.destinations } }, select: { key: true } }),
+    db.category.findMany({ where: { key: { in: v.interests } }, select: { key: true } }),
+  ]);
+  const { name, email: e, phone, country: c, preferredContact: pc, notes, consent: _consent, ...trip } = v;
+  const enquiry = await db.enquiry.create({
+    data: {
+      type: "TAILOR_MADE",
+      name,
+      email: e,
+      phone,
+      country: c,
+      preferredContact: pc,
+      message: notes,
+      sourcePage: ctx.sourcePage?.slice(0, 500),
+      locale: ctx.locale,
+      consentAt: new Date(),
+      data: {
+        ...trip,
+        destinations: destinations.map((d) => d.key),
+        interests: categories.map((x) => x.key),
+      },
+    },
+  });
+  await notify(enquiry);
+  return { ok: true };
+}
+
+// ───────────── Newsletter (double opt-in) ─────────────
+
+const NEWSLETTER_CONSENT =
+  "Consent to receive the Egypt Nilevia newsletter by email; can be withdrawn at any time (unsubscribe link).";
+
+export async function subscribeNewsletter(
+  raw: { email: unknown; consent: unknown; honeypot?: string },
+  locale: Locale,
+  headers: Headers,
+): Promise<FormResult> {
+  if (raw.honeypot) return { ok: true };
+  const parsed = z.object({ email, consent: z.literal(true) }).safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
+  const e = parsed.data.email;
+  if (await limited(headers, "newsletter", e, RATE_LIMITS.newsletter)) return { ok: false, error: "tooManyRequests" };
+  const existing = await db.newsletterSubscriber.findUnique({ where: { email: e } });
+  // Already subscribed: same answer, no email (does not reveal who is on the list).
+  if (existing?.status === "subscribed") return { ok: true };
+  const token = newToken();
+  const data = {
+    locale,
+    status: "pending",
+    consentText: NEWSLETTER_CONSENT,
+    consentAt: new Date(),
+    confirmedAt: null,
+    unsubscribedAt: null,
+    unsubscribeTokenHash: hashToken(token),
+  };
+  await db.newsletterSubscriber.upsert({ where: { email: e }, create: { email: e, ...data }, update: data });
+  const url = new URL(`/${locale}/newsletter/confirm?token=${token}`, env().APP_URL).toString();
+  await queueEmail({ to: e, templateKey: "newsletter.confirm", ...renderNewsletterConfirm(locale, url) });
+  return { ok: true };
+}
+
+/** The token from the confirmation email confirms the subscription; the same token later unsubscribes. */
+export async function confirmNewsletter(token: string): Promise<boolean> {
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return false;
+  const row = await db.newsletterSubscriber.findUnique({ where: { unsubscribeTokenHash: hashToken(token) } });
+  if (!row || row.status === "unsubscribed") return false;
+  if (row.status === "pending") {
+    await db.newsletterSubscriber.update({ where: { id: row.id }, data: { status: "subscribed", confirmedAt: new Date() } });
+  }
+  return true;
+}
+
+export async function unsubscribeNewsletter(token: string): Promise<boolean> {
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return false;
+  const row = await db.newsletterSubscriber.findUnique({ where: { unsubscribeTokenHash: hashToken(token) } });
+  if (!row) return false;
+  if (row.status !== "unsubscribed") {
+    await db.newsletterSubscriber.update({ where: { id: row.id }, data: { status: "unsubscribed", unsubscribedAt: new Date() } });
+  }
+  return true;
+}
+
+// ───────────── Track booking ─────────────
+
+export type TrackedBooking = {
+  reference: string;
+  status: string;
+  paymentStatus: string;
+  travelDate: string;
+  title: string | null;
+  travellers: number;
+  currency: string;
+  total: string;
+  amountPaid: string;
+};
+
+/**
+ * Looks a booking up by reference and contact email. Both must match; the answer for a wrong email is
+ * the same as for an unknown reference, and lookups are rate limited per IP.
+ */
+export async function trackBooking(
+  raw: { reference: unknown; email: unknown },
+  headers: Headers,
+): Promise<{ ok: true; booking: TrackedBooking | null } | { ok: false; error: FormError }> {
+  const parsed = z
+    .object({ reference: z.string().trim().toUpperCase().min(6).max(20), email })
+    .safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  if (!(await consumeAll([`track:ip:${clientIp(headers)}`], RATE_LIMITS.trackBooking))) {
+    return { ok: false, error: "tooManyRequests" };
+  }
+  const b = await db.booking.findUnique({
+    where: { reference: parsed.data.reference },
+    include: { _count: { select: { travellers: true } }, lines: { select: { quantity: true, kind: true } } },
+  });
+  if (!b || normalizeEmail(b.contactEmail) !== parsed.data.email) return { ok: true, booking: null };
+  const snapshot = (b.productSnapshot ?? {}) as { title?: unknown };
+  const lineTravellers = b.lines.filter((l) => l.kind === "PAX").reduce((n, l) => n + l.quantity, 0);
+  return {
+    ok: true,
+    booking: {
+      reference: b.reference,
+      status: b.status,
+      paymentStatus: b.paymentStatus,
+      travelDate: b.travelDate.toISOString().slice(0, 10),
+      title: typeof snapshot.title === "string" ? snapshot.title : null,
+      travellers: b._count.travellers || lineTravellers,
+      currency: b.currency,
+      total: b.total.toString(),
+      amountPaid: b.amountPaid.toString(),
+    },
+  };
+}
+
+// ───────────── Saved experiences ─────────────
+
+export async function listFavoriteIds(userId: string): Promise<string[]> {
+  const rows = await db.favorite.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, select: { productId: true } });
+  return rows.map((r) => r.productId);
+}
+
+export async function setFavorite(userId: string, productId: string, saved: boolean): Promise<void> {
+  if (!saved) {
+    await db.favorite.deleteMany({ where: { userId, productId } });
+    return;
+  }
+  const product = await db.product.findFirst({ where: { id: productId, status: "PUBLISHED", deletedAt: null }, select: { id: true } });
+  if (!product) return;
+  await db.favorite.upsert({
+    where: { userId_productId: { userId, productId } },
+    create: { userId, productId },
+    update: {},
+  });
+}
