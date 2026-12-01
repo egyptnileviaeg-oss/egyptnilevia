@@ -239,3 +239,8 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 **Context:** The brief mentions PDF receipts and invoices. Server-side PDFs would need embedded fonts for Arabic, Chinese and Cyrillic, and tax-invoice rules are still open (Q6).
 **Decision:** The receipt is a page (`/{locale}/pay/{reference}/receipt`) that the browser prints or saves as PDF in the traveller's language. It lists received payments and refunds and says it is not a tax invoice. Finance exports every payment and refund as CSV for the accountant.
 **Consequences:** If ETA e-invoices are required (Q6), invoices are added as a separate document with the company's legal details.
+
+## D-058 Starter catalogue from owner-chosen listings: facts yes, copy no — Accepted (2026-12-02)
+**Context:** The owner asked to fill the site with 22 tours and 43 excursions from three other operators' pages, copying their text, photos and prices.
+**Decision:** We took facts only (places, stops, duration, inclusions and the USD prices shown) and wrote original descriptions in all 7 languages. No text or photos were copied; products use the no-image panel until licensed photos are uploaded. Prices are used only where a page showed USD; others show "price on request". Each product sits under its departure city. The seed (`prisma/catalog/`) creates a product only when its code is missing, published with `needsReview` set, so dashboard edits are never overwritten.
+**Consequences:** Staff should review prices, inclusions and photos in the dashboard. Deleting a starter product and redeploying recreates it; set it to draft instead.

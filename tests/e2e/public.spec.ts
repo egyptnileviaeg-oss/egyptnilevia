@@ -63,8 +63,8 @@ test.describe("public pages: behaviour", () => {
   });
 
   test("the catalogue explains a collection that has no experiences yet", async ({ page }) => {
-    // Tours: the booking tests publish excursions only (tests/support/e2e-booking-fixtures.ts).
-    await page.goto("/en/tours?destination=luxor&sort=price-asc");
+    // El Gouna has excursions only, in the starter catalogue and in the booking fixtures.
+    await page.goto("/en/tours?destination=el-gouna&sort=price-asc");
     await expect(page.getByRole("heading", { name: "This collection is being prepared" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Plan it with us" })).toBeVisible();
   });
@@ -75,7 +75,7 @@ test.describe("public pages: behaviour", () => {
     await page.getByRole("searchbox").first().press("Enter");
     await expect(page).toHaveURL(/\/de\/search\?q=Assuan/);
     await expect(page.getByRole("heading", { name: "Reiseziele" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Assuan" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Assuan", exact: true })).toBeVisible();
   });
 
   test("the contact form validates and then sends", async ({ page }) => {
