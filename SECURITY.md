@@ -1,0 +1,81 @@
+# Security Plan — Egypt Nilevia
+
+The platform stores customer personal data, booking and payment records, and staff accounts. Applicable frameworks to design for: **Egypt's Personal Data Protection Law (Law 151 of 2020)** and the **EU GDPR** (European travellers), plus PayPal's merchant requirements. Card data never touches our servers (PayPal-hosted), which keeps PCI DSS scope at SAQ-A level. Legal interpretation is for the owner's counsel; this plan covers the technical controls.
+
+## 1. Threat model (summary)
+| Asset | Main threats | Key controls |
+|---|---|---|
+| Staff accounts | Credential stuffing, phishing, privilege escalation | Mandatory TOTP 2FA, rate limits, lockout with backoff, RBAC at service level, audit log, session revocation |
+| Customer data | IDOR (reading another customer's booking), data leakage | All customer queries scoped by `customerId`; references are non-sequential; 404 (not 403) on foreign records; tests per route |
+| Bookings / inventory | Overbooking races, price tampering | Atomic seat reservation + DB CHECK (D-010); server-side price recomputation; client amounts ignored |
+| Payments | Forged "payment success", webhook spoofing, replay | Only verified PayPal capture / signature-verified webhooks change state; idempotency on capture ID and webhook event ID; manual payments require staff with `payment:verify` |
+| File uploads | Malware, script upload, oversized files, path traversal | Presigned uploads to quarantine prefix, magic-byte validation, size/dimension limits, re-encoding images, random storage keys, proof-of-payment in a private bucket served via short-lived signed URLs |
+| Content (CMS) | Stored XSS via rich text / SEO fields | Tiptap JSON rendered with node/mark allow-list; all other text escaped by React; JSON-LD serialised safely; strict CSP |
+| Secrets | Leakage via client bundle, logs, repo | Environment variables only; `server-only` imports; secret scanning in CI; never logged |
+
+## 2. Authentication
+- Better Auth (D-004). Passwords hashed with a memory-hard algorithm (scrypt default; argon2id if available in the chosen build), min length 10, checked against a breached-password list (k-anonymity API or bundled list — decided in Phase 2).
+- Email verification required before booking from an account (guest checkout remains available with email confirmation of the booking).
+- Sessions: database-backed, `__Host-` prefixed cookie, `HttpOnly`, `Secure`, `SameSite=Lax`; 30-day sliding for customers, 12-hour absolute for staff; re-authentication for sensitive actions (role changes, payment config, refunds). Users can list and revoke sessions; staff suspension revokes all sessions immediately.
+- Staff: invitation-only (hashed single-use token, 72 h expiry), TOTP 2FA enforced at first login, backup codes.
+- Login history recorded (`LoginEvent`); repeated failures trigger progressive delays and an alert.
+
+## 3. Authorization (RBAC)
+Permission keys `resource:action`. Actions: `view, create, edit, delete, publish, unpublish, approve, export, manage` (+ domain-specific such as `booking:confirm`, `booking:cancel`, `payment:verify`, `payment:refund`). Enforced inside service functions (`authorize()`), so every server action, route handler and job path is covered. Default roles (all editable except Super Administrator):
+
+| Role | Default permissions (summary) |
+|---|---|
+| Super Administrator | `*` (all), manages other admins |
+| Administrator | All except managing Super Administrators and system security settings |
+| Operations Manager | Bookings (all), availability, departures, enquiries, customers (view/edit), reports (view/export) |
+| Booking Manager | Bookings view/create/edit/confirm/cancel/notes/export, enquiries, customers view |
+| Tour Manager | Products, destinations, categories, availability, pricing, options, product reviews moderation |
+| Content Manager | Pages, homepage, navigation, blog, FAQs, testimonials, reels, media, translations (publish) |
+| Marketing Manager | Coupons, featured content, newsletter, campaigns, banners, SEO |
+| Finance Manager | Payments view/verify/refund, payment methods config, finance reports/export, bookings view |
+| Accountant | Payments view/export, finance reports, bookings view (no verify/refund) |
+| Customer Support | Customers view, enquiries/support (reply, assign), bookings view + notes |
+| Sales Agent | Bookings create (dashboard) + view own, enquiries convert, customers view/create |
+| Read-only Staff | `*:view` on non-sensitive modules (no finance, no staff, no settings) |
+
+Rules: no one can grant permissions they do not hold; the last Super Administrator cannot be removed; every role/permission change is audited.
+
+## 4. Input, output and request safety
+- Zod validation on every server action/route handler input; the same schemas drive client forms.
+- Prisma parameterised queries; raw SQL only via tagged templates (`$queryRaw`), never string concatenation.
+- CSRF: server actions have built-in origin checks; custom route handlers that mutate state verify `Origin`/`Host` and require `SameSite` cookies; webhooks are authenticated by signature instead.
+- Rate limiting (per IP + per account) on: login, register, password reset, track-booking, contact/tailor-made/newsletter forms, uploads, coupon checks. Honeypot fields on public forms; Cloudflare Turnstile added if abuse appears.
+- Security headers via middleware/Next config: `Content-Security-Policy` (nonce-based scripts, `frame-ancestors 'none'`, PayPal domains allow-listed only on payment pages), `Strict-Transport-Security` (preload after launch), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), `Cross-Origin-Opener-Policy: same-origin`.
+- Errors: customers see generic messages with a support reference ID; details go to logs/monitoring only.
+
+## 5. Data protection
+- Data minimisation: passport numbers and dates of birth collected only if a product requires them; encrypted at the application level (AES-256-GCM, key from env/KMS) when stored.
+- TLS everywhere; database and storage encrypted at rest (provider-managed).
+- Retention: enquiries without conversion purged/anonymised after 24 months; logs 90 days; bookings and payments kept per accounting law (to confirm with owner, Q6).
+- Data subject rights: customer self-service export and deletion request (deletion anonymises personal data while keeping financial records).
+- Cookie consent: only strictly necessary cookies by default; analytics only after consent and preferably privacy-friendly/self-hosted.
+- Proof-of-payment files: private bucket, signed URLs (≤ 5 minutes), access audited.
+
+## 6. Payments security
+- PayPal credentials (`PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`) only in server environment variables; sandbox vs live by `PAYPAL_ENV`.
+- Webhook verification via PayPal's verify-webhook-signature API; events stored in `WebhookEvent` and processed once.
+- Amount and currency in the capture are compared with the booking's outstanding balance; mismatches go to a finance review queue.
+- Refunds require `payment:refund`, re-authentication and are audited.
+- Production never contains a "simulate payment" path; test helpers exist only behind `NODE_ENV=test`.
+
+## 7. PWA and caching safety
+Service worker scope `/dashboard/`; never caches API responses, server action responses or authenticated HTML; offline page contains no data. Logout clears caches and storage. `Cache-Control: private, no-store` on all authenticated responses.
+
+## 8. Supply chain and code
+- Minimal dependencies; lockfile committed; `npm audit` + Dependabot/Renovate; GitHub secret scanning and CodeQL on the repository.
+- Branch protection on `main`: PR review + green CI required.
+- Admin-only features (backups, cache purge, maintenance mode) require `settings:manage` and re-authentication.
+
+## 9. Operations
+- Backups: managed PostgreSQL with point-in-time recovery (≥ 7 days) + daily logical dump to a separate bucket (encrypted, 30-day retention); object storage versioning on media. Quarterly restore drill, documented in `DEPLOYMENT.md`.
+- Monitoring: error tracking with PII scrubbing, uptime checks, alert on failed jobs, webhook failures and repeated login failures.
+- Security dashboard (Phase 10): recent failed logins, active staff sessions, 2FA coverage, role changes, webhook failures, dependency alerts, backup status.
+- Incident response: contacts, severity levels and data-breach notification duties documented before launch (Phase 11).
+
+## 10. Reporting a vulnerability
+Until a public policy exists, report security issues privately to the project owner; do not open public GitHub issues for vulnerabilities.
