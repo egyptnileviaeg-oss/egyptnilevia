@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import { staffSignOut } from "@/server/modules/auth/staff-auth";
 import { requireStaff } from "@/server/modules/auth/session";
+import { addEnquiryNote, setEnquiryStatus } from "@/server/modules/enquiries";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
 import {
@@ -85,4 +86,24 @@ export async function setRolesAction(_: ActionState, form: FormData): Promise<Ac
   }
   revalidatePath("/dashboard/staff");
   return { status: "success", message: "Roles updated." };
+}
+
+export async function setEnquiryStatusAction(form: FormData) {
+  const { actor } = await requireStaff();
+  const id = String(form.get("id") ?? "");
+  await setEnquiryStatus(actor, id, String(form.get("status") ?? ""));
+  revalidatePath(`/dashboard/enquiries/${id}`);
+  revalidatePath("/dashboard/enquiries");
+}
+
+export async function addEnquiryNoteAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  const id = String(form.get("id") ?? "");
+  try {
+    await addEnquiryNote(actor, id, String(form.get("body") ?? ""));
+  } catch (error) {
+    return failure(error);
+  }
+  revalidatePath(`/dashboard/enquiries/${id}`);
+  return { status: "success", message: "Note added." };
 }

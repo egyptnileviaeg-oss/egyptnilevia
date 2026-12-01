@@ -7,7 +7,9 @@ import type { Messages } from "@/i18n/messages/en";
 import {
   submitContact,
   submitTailorMade,
+  confirmNewsletter,
   subscribeNewsletter,
+  unsubscribeNewsletter,
   trackBooking,
   type FieldErrors,
   type FormResult,
@@ -126,4 +128,16 @@ export async function trackAction(_: TrackState, form: FormData): Promise<TrackS
   }
   if (!result.booking) return { status: "error", message: t.track.notFound };
   return { status: "found", booking: result.booking };
+}
+
+export type NewsletterTokenState = { status: "idle" } | { status: "done" } | { status: "invalid" };
+
+/**
+ * Confirming and unsubscribing happen on a button press, not on opening the link, so that mail
+ * scanners that prefetch links cannot subscribe or unsubscribe anyone.
+ */
+export async function newsletterTokenAction(_: NewsletterTokenState, form: FormData): Promise<NewsletterTokenState> {
+  const token = str(form, "token") ?? "";
+  const ok = form.get("mode") === "unsubscribe" ? await unsubscribeNewsletter(token) : await confirmNewsletter(token);
+  return { status: ok ? "done" : "invalid" };
 }

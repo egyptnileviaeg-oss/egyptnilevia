@@ -51,7 +51,7 @@ export const dashboardNav: DashboardNavGroup[] = [
     label: "Customers",
     items: [
       { label: "All Customers", href: d("/customers"), permission: "customer:view" },
-      { label: "Customer Enquiries", href: d("/enquiries"), permission: "enquiry:view" },
+      { label: "Customer Enquiries", href: d("/enquiries"), permission: "enquiry:view", ready: true },
       { label: "Reviews & Ratings", href: d("/reviews/moderation"), permission: "review:approve" },
       { label: "Saved Experiences", href: d("/customers/favorites"), permission: "customer:view" },
       { label: "Customer Support", href: d("/support"), permission: "support:view" },

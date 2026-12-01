@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireStaff } from "@/server/modules/auth/session";
+import { ENQUIRY_STATUSES, getEnquiry } from "@/server/modules/enquiries";
+import { hasPermission } from "@/server/modules/rbac/permissions";
+import { setEnquiryStatusAction } from "../../actions";
+import { NoAccess } from "../../NoAccess";
+import { STATUS_LABEL, TYPE_LABEL, when } from "../labels";
+import { NoteForm } from "../NoteForm";
+
+export const metadata: Metadata = { title: "Enquiry" };
+
+const DATA_LABELS: Record<string, string> = {
+  destinations: "Destinations",
+  interests: "Interests",
+  arrivalDate: "Arrival date",
+  flexibleDates: "Flexible dates",
+  nights: "Nights",
+  adults: "Adults",
+  children: "Children",
+  infants: "Infants",
+  travellerStyle: "Travelling as",
+  comfort: "Accommodation",
+  pace: "Pace",
+  budget: "Budget per person (USD)",
+  occasion: "Occasion",
+  accessibility: "Accessibility or dietary needs",
+};
+
+const show = (v: unknown) => (Array.isArray(v) ? v.join(", ") : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v));
+
+export default async function EnquiryPage({ params }: PageProps<"/dashboard/enquiries/[id]">) {
+  const { actor } = await requireStaff();
+  if (!hasPermission(actor.permissions, "enquiry:view")) return <NoAccess />;
+  const { id } = await params;
+  const e = await getEnquiry(actor, id);
+  if (!e) notFound();
+  const canEdit = hasPermission(actor.permissions, "enquiry:edit");
+  const data = e.data && typeof e.data === "object" && !Array.isArray(e.data) ? Object.entries(e.data).filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)) : [];
+  const facts: [string, string | null][] = [
+    ["Received (Cairo)", when.format(e.createdAt)],
+    ["Type", TYPE_LABEL[e.type]],
+    ["Email", e.email],
+    ["Phone", e.phone],
+    ["Country", e.country],
+    ["Preferred reply", e.preferredContact],
+    ["Language", e.locale.toUpperCase()],
+    ["Product", e.product ? `${e.product.code} (${e.product.type.toLowerCase()})` : null],
+    ["Sent from", e.sourcePage],
+    ["Consent recorded", when.format(e.consentAt)],
+  ];
+  return (
+    <div className="flex flex-col gap-6">
+      <Link href="/dashboard/enquiries" className="text-sm text-blue-600 hover:underline">
+        ← All enquiries
+      </Link>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-navy-900">{e.subject ?? `${TYPE_LABEL[e.type]} from ${e.name}`}</h1>
+          <p className="mt-1 text-grey-500">{e.name}</p>
+        </div>
+        {canEdit ? (
+          <form action={setEnquiryStatusAction} className="flex items-end gap-2">
+            <input type="hidden" name="id" value={e.id} />
+            <label className="flex flex-col gap-1 text-sm">
+              Status
+              <select name="status" defaultValue={e.status} className="rounded-[4px] border border-grey-300 px-2.5 py-2">
+                {ENQUIRY_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {STATUS_LABEL[s]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="rounded-[4px] border border-navy-900 px-3 py-2 text-sm text-navy-900">
+              Update
+            </button>
+          </form>
+        ) : (
+          <p className="text-sm">Status: {STATUS_LABEL[e.status]}</p>
+        )}
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <section className="rounded-[6px] border border-grey-200 bg-white p-5">
+          {e.message && <p className="whitespace-pre-line text-charcoal-900">{e.message}</p>}
+          {data.length > 0 && (
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+              {data.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-sm text-grey-500">{DATA_LABELS[k] ?? k}</dt>
+                  <dd>{show(v)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <a href={`mailto:${e.email}`} className="mt-6 inline-block rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white">
+            Reply by email
+          </a>
+        </section>
+        <section className="rounded-[6px] border border-grey-200 bg-white p-5">
+          <dl className="space-y-3 text-sm">
+            {facts
+              .filter((f): f is [string, string] => !!f[1])
+              .map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-grey-500">{k}</dt>
+                  <dd className="break-words">{v}</dd>
+                </div>
+              ))}
+          </dl>
+        </section>
+      </div>
+      <section className="rounded-[6px] border border-grey-200 bg-white p-5">
+        <h2 className="font-semibold text-navy-900">Internal notes</h2>
+        <ul className="mt-3 space-y-3">
+          {e.notes.map((n) => (
+            <li key={n.id} className="border-s-2 border-grey-200 ps-3 text-sm">
+              <p className="whitespace-pre-line">{n.body}</p>
+              <p className="mt-1 text-grey-500">
+                {n.author}, {when.format(n.createdAt)}
+              </p>
+            </li>
+          ))}
+        </ul>
+        {e.notes.length === 0 && <p className="mt-2 text-sm text-grey-500">No notes yet. Customers never see notes.</p>}
+        {canEdit && (
+          <div className="mt-5">
+            <NoteForm id={e.id} />
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
