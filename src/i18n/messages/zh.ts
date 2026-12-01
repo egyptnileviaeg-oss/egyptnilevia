@@ -28,6 +28,7 @@ const zh: Messages = {
     travelGuide: "旅行指南",
     about: "关于我们",
     contact: "联系我们",
+    enquire: "咨询",
   },
   header: {
     language: "语言",
@@ -42,6 +43,8 @@ const zh: Messages = {
   },
   footer: {
     social: "社交媒体",
+    currency: "货币",
+    currencyUsd: "美元（USD $）",
     explore: "探索",
     company: "公司",
     support: "客户支持",
@@ -79,6 +82,7 @@ const zh: Messages = {
     scrollHint: "向下滚动探索",
     ratingOutOf: "评分 {rating}/5",
     reviewFor: "评价：{title}",
+    tripType: "行程类型",
   },
   site: {
     breadcrumb: "面包屑导航",

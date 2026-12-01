@@ -28,6 +28,7 @@ const ru: Messages = {
     travelGuide: "Путеводитель",
     about: "О нас",
     contact: "Контакты",
+    enquire: "Запрос",
   },
   header: {
     language: "Язык",
@@ -42,6 +43,8 @@ const ru: Messages = {
   },
   footer: {
     social: "Социальные сети",
+    currency: "Валюта",
+    currencyUsd: "Доллар США (USD $)",
     explore: "Обзор",
     company: "Компания",
     support: "Поддержка клиентов",
@@ -80,6 +83,7 @@ const ru: Messages = {
     scrollHint: "Прокрутите вниз",
     ratingOutOf: "Оценка {rating} из 5",
     reviewFor: "о «{title}»",
+    tripType: "Тип поездки",
   },
   site: {
     breadcrumb: "Навигационная цепочка",

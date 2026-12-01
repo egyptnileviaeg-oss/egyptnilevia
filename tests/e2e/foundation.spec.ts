@@ -64,7 +64,7 @@ test.describe("header", () => {
   }) => {
     test.skip(isMobile, "desktop control; mobile uses the drawer");
     await page.goto("/en/missing-page");
-    await page.getByRole("button", { name: /^Language:/ }).click();
+    await page.getByRole("banner").getByRole("button", { name: /^Language:/ }).click();
     await page.getByRole("menuitemradio", { name: "Deutsch" }).click();
     await expect(page).toHaveURL(/\/de\/missing-page$/);
     const cookies = await page.context().cookies();

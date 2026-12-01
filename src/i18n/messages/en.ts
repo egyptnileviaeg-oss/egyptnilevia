@@ -27,6 +27,7 @@ const en = {
     travelGuide: "Travel Guide",
     about: "About Us",
     contact: "Contact",
+    enquire: "Enquire",
   },
   header: {
     language: "Language",
@@ -65,6 +66,8 @@ const en = {
     rights: "© {year} Egypt Nilevia. All rights reserved.",
     tagline: "Journeys across Egypt, designed around you.",
     social: "Social media",
+    currency: "Currency",
+    currencyUsd: "US dollar (USD $)",
   },
   site: {
     breadcrumb: "Breadcrumb",
@@ -99,6 +102,7 @@ const en = {
     scrollHint: "Scroll to explore",
     ratingOutOf: "Rated {rating} out of 5",
     reviewFor: "on {title}",
+    tripType: "Journey type",
   },
   catalog: {
     toursTitle: "Tours",
