@@ -58,7 +58,7 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 
 ## 4. Technical risks identified
 
-1. **Phase order in the brief builds the public website (Phase 2) before the database (Phase 3).** The brief also forbids hardcoded/placeholder content. Building pages first would produce throwaway hardcoded pages. Proposed fix: move database + auth before the public website (see `ROADMAP.md`, decision D-014). **Needs owner approval.**
+1. **Phase order in the brief builds the public website (Phase 2) before the database (Phase 3).** The brief also forbids hardcoded/placeholder content. Building pages first would produce throwaway hardcoded pages. Resolved: database + auth now come before the public website (D-014, approved by owner 2026-12-01).
 2. **Translations, media and SEO are listed late (Phases 7, 8, 10) but every earlier table and page depends on them.** Their data model and routing are built in from Phase 1–3; the later phases deliver the management UIs.
 3. **PayPal and EGP** (Q3) — currency mismatch between catalogue prices and PayPal capture.
 4. **Video weight** — a cinematic hero video can damage LCP. Mitigation in `ARCHITECTURE.md` §9.

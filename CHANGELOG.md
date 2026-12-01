@@ -9,4 +9,4 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Structure-only review of the reference site (robots.txt respected, no content copied).
 - Project documents: `PROJECT_STATE.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `DATABASE_SCHEMA.md`, `FEATURES.md`, `DESIGN_SYSTEM.md`, `SECURITY.md`, `DEPLOYMENT.md`, `SETUP.md`, `CHANGELOG.md`.
 - Repository hygiene: `README.md`, `.gitignore`, `.editorconfig`, `.env.example`.
-- Proposed phase reorder (database and auth before public website), pending owner approval (D-014).
+- Proposed phase reorder (database and auth before public website), approved by owner on 2026-12-01 (D-014).

@@ -54,7 +54,7 @@ Originals uploaded directly to object storage via short-lived presigned URLs aft
 ## D-013 Search: PostgreSQL full-text + trigram — Accepted
 Generated `tsvector` columns on translation tables (`simple` config for ar/zh, language configs where PostgreSQL has them) plus `pg_trgm` for fuzzy matching and Chinese substrings. Sufficient for a catalogue of hundreds of products and articles. An external engine (Meilisearch/Typesense) is only introduced if relevance testing in Phase 2 shows it is needed.
 
-## D-014 Revised phase order — **Proposed (needs owner approval)**
+## D-014 Revised phase order — **Accepted** (owner approved 2026-12-01)
 **Context:** The brief orders Public Website (Phase 2) before Database & Authentication (Phase 3), while also requiring all website content to come from the database and forbidding placeholder content.
 **Proposal:** Build the database foundation and authentication first, then the public website on real data. Translation, media and SEO data models are created with the schema from the start; their management UIs stay in their original later phases. See `ROADMAP.md` for the revised order.
 **Consequence if rejected:** Phase 2 pages would need temporary hardcoded content that is replaced later — wasted work that conflicts with the "no placeholder" rule.

@@ -2,7 +2,7 @@
 
 Every phase ends with a checkpoint report (format in the master brief, Part 22) and **stops for owner approval**. A phase is complete only when its exit criteria are verified by tests or recorded manual checks.
 
-## Proposed order (D-014 — needs owner approval)
+## Phase order (D-014 — approved by owner 2026-12-01)
 
 The brief's order builds the public website (Phase 2) before the database (Phase 3), but also requires every website section to come from the database with no placeholder content. Building the data foundation first avoids rebuilding pages twice. Translation, media and SEO **data models and routing** are built in from the start; their management UIs keep their original phases.
 
