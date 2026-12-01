@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import { staffSignOut } from "@/server/modules/auth/staff-auth";
 import { requireStaff } from "@/server/modules/auth/session";
+import { addBookingNote, cancelBooking, confirmBooking } from "@/server/modules/booking";
 import { addEnquiryNote, setEnquiryStatus } from "@/server/modules/enquiries";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
@@ -106,4 +107,66 @@ export async function addEnquiryNoteAction(_: ActionState, form: FormData): Prom
   }
   revalidatePath(`/dashboard/enquiries/${id}`);
   return { status: "success", message: "Note added." };
+}
+
+const BOOKING_ERRORS: Record<string, string> = {
+  notFound: "This booking no longer exists.",
+  notAllowed: "This booking cannot be changed that way in its current status.",
+  noSeats: "The departure no longer has enough places for this booking.",
+  changed: "Someone changed this booking a moment ago. Reload and try again.",
+  invalid: "Check the form.",
+};
+
+function bookingResult(result: { ok: true } | { ok: false; error: string }, done: string): ActionState {
+  return result.ok
+    ? { status: "success", message: done }
+    : { status: "error", message: BOOKING_ERRORS[result.error] ?? "Something went wrong." };
+}
+
+export async function confirmBookingAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  const id = String(form.get("id") ?? "");
+  let state: ActionState;
+  try {
+    const r = await confirmBooking(actor, id);
+    state = bookingResult(
+      r,
+      r.ok && r.status === "AWAITING_PAYMENT"
+        ? "Accepted. The traveller was asked to pay."
+        : "Booking confirmed. The traveller was emailed.",
+    );
+  } catch (error) {
+    return failure(error);
+  }
+  revalidatePath(`/dashboard/bookings/${id}`);
+  return state;
+}
+
+export async function cancelBookingAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  const id = String(form.get("id") ?? "");
+  let state: ActionState;
+  try {
+    state = bookingResult(
+      await cancelBooking(actor, id, String(form.get("reason") ?? "")),
+      "Booking cancelled. The traveller was emailed.",
+    );
+  } catch (error) {
+    return failure(error);
+  }
+  revalidatePath(`/dashboard/bookings/${id}`);
+  return state;
+}
+
+export async function addBookingNoteAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  const id = String(form.get("id") ?? "");
+  let state: ActionState;
+  try {
+    state = bookingResult(await addBookingNote(actor, id, String(form.get("body") ?? "")), "Note added.");
+  } catch (error) {
+    return failure(error);
+  }
+  revalidatePath(`/dashboard/bookings/${id}`);
+  return state;
 }

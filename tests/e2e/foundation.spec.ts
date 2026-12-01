@@ -79,9 +79,12 @@ test.describe("header", () => {
   test("mobile menu opens as a dialog, traps focus and closes with Escape", async ({ page, isMobile }) => {
     test.skip(!isMobile, "mobile only");
     await page.goto("/en");
-    await page.getByRole("button", { name: "Open menu" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+    // The menu button is server-rendered; a tap before the page has hydrated does nothing, so try again.
+    await expect(async () => {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await expect(dialog).toBeVisible({ timeout: 1_000 });
+    }).toPass();
     await expect(dialog.getByRole("link", { name: "Excursions" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();

@@ -144,3 +144,16 @@ Legal texts (privacy, terms, cookies, disclaimer, refunds) are published only wh
 
 ## D-039 Newsletter links act on a button press — Accepted
 Confirmation and unsubscribe links open a page with a button; the change happens only when the button is pressed. Mail scanners that open links automatically therefore cannot subscribe or unsubscribe anyone. One token per subscriber (stored hashed) confirms and later unsubscribes.
+
+## D-040 Seats are counted per booking, infants included — Accepted
+**Context:** A departure has a fixed number of places (boat seats, vehicle seats). Infants are usually free but still take a place.
+**Decision:** Every booking records `seats` (all travellers, infants included) and a `seatState`: `NONE`, `HELD` (places kept for a while) or `RESERVED`. Places are taken with one conditional `UPDATE` on the departure (D-010) inside the booking transaction, and a CHECK constraint keeps `seatsReserved + seatsHeld <= capacity`. Cancelling or an expired hold gives the places back. 12 parallel bookings for 3 places were tested: exactly 3 succeed.
+**Consequences:** Capacity is always exact. A product sold per group still uses one place per traveller.
+
+## D-041 Online prepayment is off until payments exist — Accepted (working assumption, Q5)
+**Context:** Online payment arrives in Phase 9, and deposit rules are still open (Q5).
+**Decision:** The setting `booking.requirePrepayment` (default `false`) decides what a confirmed booking needs. Off: an instant booking is **Confirmed** at once and a request becomes **Confirmed** when staff accept it; the customer pays by the method they chose, as arranged with staff. On: bookings go to **Awaiting payment** with places held for `booking.paymentHoldHours` (24); unpaid bookings are cancelled automatically and the places released. The deposit amount is already calculated and stored on each booking.
+**Consequences:** The site can take bookings before Phase 9 without pretending to take money. Turning prepayment on needs no code change.
+
+## D-042 What makes a product bookable online — Accepted
+A product shows **Book now** (instant) or **Request to book** (on request) only when it has a price and either open departures (instant or on request) or, for on-request products without departures, any date from the cut-off onwards. Otherwise the product page offers the enquiry form, as before. Request bookings hold places for `booking.requestHoldHours` (48); if staff have not answered by then the places are released and the request stays open, and confirming it later takes places again (or reports that the date is full). A coupon use is counted inside the booking transaction and released on cancellation. The booking pages need JavaScript (the calendar and live price); without it the page still offers the enquiry form.

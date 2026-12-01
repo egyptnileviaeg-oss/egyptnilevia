@@ -63,7 +63,8 @@ test.describe("public pages: behaviour", () => {
   });
 
   test("the catalogue explains a collection that has no experiences yet", async ({ page }) => {
-    await page.goto("/en/excursions?destination=luxor&sort=price-asc");
+    // Tours: the booking tests publish excursions only (tests/support/e2e-booking-fixtures.ts).
+    await page.goto("/en/tours?destination=luxor&sort=price-asc");
     await expect(page.getByRole("heading", { name: "This collection is being prepared" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Plan it with us" })).toBeVisible();
   });

@@ -50,6 +50,11 @@ Failed emails are retried by `POST /api/cron/email` (D-029):
 ```bash
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/email
 ```
+Booking jobs (Phase 4): `POST /api/cron/departures` creates departures from availability rules (run it once after adding rules, then daily), and `POST /api/cron/bookings` releases expired holds, cancels unpaid bookings past their deadline and moves bookings to In progress / Completed (every 5 minutes).
+
+Booking settings (`company_setting` keys; defaults apply when absent): `booking.requirePrepayment` (false, D-041), `booking.paymentHoldHours` (24), `booking.requestHoldHours` (48), `booking.horizonDays` (400), `notifications.bookingEmail` (falls back to `notifications.enquiryEmail`).
+
+E2E locally: the browser tests start `next start` with `APP_URL=http://localhost:3100`. Build with the same value (for example set `APP_URL=http://localhost:3100` in `.env.local` while running `npm run build:preview` and `npm run test:e2e`), otherwise prerendered pages carry the other address and the browser shows each language link twice.
 
 ## PayPal sandbox (Phase 9)
 Create a sandbox app at developer.paypal.com, set `PAYPAL_ENV=sandbox`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and register a webhook to `<public-url>/api/webhooks/paypal` to obtain `PAYPAL_WEBHOOK_ID`.

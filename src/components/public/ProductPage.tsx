@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Clock, MapPin, Star, Users, X } from "lucide-react";
+import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { RichText } from "@/components/content/RichText";
 import { ButtonLink } from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
 import { alternates, siteUrl } from "@/lib/seo";
 import { getSession } from "@/server/modules/auth/session";
+import { readBookingProduct } from "@/server/modules/booking";
 import { getProduct, type ProductDetail } from "@/server/modules/public";
 import { listFavoriteIds } from "@/server/modules/public/forms";
 import { FaqList, ProductCard, productHref } from "./Cards";
@@ -209,11 +211,9 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
                 <span className="font-display text-2xl text-navy-900">{t.site.priceOnRequest}</span>
               )}
             </p>
-            <h2 className="mt-6 font-semibold text-navy-900">{t.product.enquireTitle}</h2>
-            <p className="mt-2 text-sm text-grey-700">{t.product.enquireBody}</p>
-            <ButtonLink href={`${base}/contact?product=${encodeURIComponent(p.code)}`} className="mt-5 w-full">
-              {t.product.enquireButton}
-            </ButtonLink>
+            <Suspense fallback={<EnquireBlock t={t} href={`${base}/contact?product=${encodeURIComponent(p.code)}`} />}>
+              <BookingCta locale={locale} t={t} slug={p.slug} code={p.code} />
+            </Suspense>
             <Suspense fallback={null}>
               <SaveState locale={locale} t={t} productId={p.id} returnTo={`${base}/${section(type)}/${p.slug}`} />
             </Suspense>
@@ -234,6 +234,37 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
         </section>
       )}
     </article>
+  );
+}
+
+/** Online booking when the product can be booked now (live check), otherwise an enquiry. */
+async function BookingCta({ locale, t, slug, code }: { locale: Locale; t: Messages; slug: string; code: string }) {
+  await connection();
+  const b = await readBookingProduct(locale, slug);
+  const enquire = `/${locale}/contact?product=${encodeURIComponent(code)}`;
+  if (!b?.bookable) return <EnquireBlock t={t} href={enquire} />;
+  return (
+    <>
+      <p className="mt-6 text-sm text-grey-700">{b.bookingMode === "INSTANT" ? t.booking.ctaInstant : t.booking.ctaRequest}</p>
+      <ButtonLink href={`/${locale}/book/${b.slug}`} className="mt-5 w-full">
+        {b.bookingMode === "INSTANT" ? t.booking.bookNow : t.booking.requestToBook}
+      </ButtonLink>
+      <Link href={enquire} className="mt-4 block text-center text-sm text-navy-900 underline underline-offset-2">
+        {t.product.enquireTitle}
+      </Link>
+    </>
+  );
+}
+
+function EnquireBlock({ t, href }: { t: Messages; href: string }) {
+  return (
+    <>
+      <h2 className="mt-6 font-semibold text-navy-900">{t.product.enquireTitle}</h2>
+      <p className="mt-2 text-sm text-grey-700">{t.product.enquireBody}</p>
+      <ButtonLink href={href} className="mt-5 w-full">
+        {t.product.enquireButton}
+      </ButtonLink>
+    </>
   );
 }
 

@@ -101,4 +101,21 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectNoAxeViolations(page);
   }
+
+  // Bookings: the waiting request from the E2E fixtures is confirmed by staff.
+  await page.goto("/dashboard/bookings?status=PENDING");
+  await expect(page.getByRole("heading", { level: 1, name: "Bookings" })).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.getByRole("link", { name: /^NLV-/ }).first().click();
+  await expect(page).toHaveURL(/\/dashboard\/bookings\/[a-z0-9]+$/);
+  await expect(page.locator("dd", { hasText: "Request (awaiting confirmation)" })).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.getByLabel("Add an internal note").fill("Checked with the desert camp: two places free.");
+  await page.getByRole("button", { name: "Add note" }).click();
+  await expect(page.getByText("Note added.")).toBeVisible();
+  await page.getByRole("button", { name: "Confirm request" }).click();
+  // The page refreshes with the new status; the actions panel no longer offers confirmation.
+  await expect(page.locator("dd", { hasText: /^Confirmed$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm request" })).toHaveCount(0);
+  await expect(page.getByText(/Confirmed · Nour Adel/)).toBeVisible();
 });
