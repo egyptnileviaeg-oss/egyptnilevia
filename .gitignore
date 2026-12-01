@@ -45,3 +45,8 @@ Thumbs.db
 public/sw.js
 public/sw.js.map
 public/swe-worker-*.js
+
+# vercel / misc
+.vercel
+.yarn/*
+next-env.d.ts

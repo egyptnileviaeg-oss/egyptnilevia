@@ -9,10 +9,10 @@ A feature is only marked ✅ when it works against the database, enforces permis
 
 | Feature | Phase | Status | Notes |
 |---|---|---|---|
-| Header: 8 main links, language & currency selectors, search, saved, login/register/account, booking access | 1 → 3 | ⬜ | Links from `NavigationMenu` (Phase 3). Sticky, keyboard-accessible, mobile drawer. |
+| Header: 8 main links, language & currency selectors, search, saved, login/register/account, booking access | 1 → 3 | 🟨 | Phase 1 done: responsive header, drawer, working language/currency preferences (tested). | Links from `NavigationMenu` (Phase 3). Sticky, keyboard-accessible, mobile drawer. |
 | Homepage hero: video + poster + editable copy + 2 CTAs + discovery search | 3 | ⬜ | Poster is LCP; video lazy (ARCHITECTURE §9). |
 | Homepage: intro, 3 featured tours, 3 featured excursions, 3 destinations, experiences, why-us, reviews, reels, tailor-made CTA, journal, newsletter | 3 | ⬜ | Each a `HomepageSection`; selections and order chosen in the dashboard. Reviews only from approved `Review`s; section hidden if none exist. No invented awards. |
-| Footer: Explore, Company, Customer Support, Legal, social links, contact, copyright, cookie preferences | 1 → 3 | ⬜ | All links and social URLs editable. |
+| Footer: Explore, Company, Customer Support, Legal, social links, contact, copyright, cookie preferences | 1 → 3 | 🟨 | Phase 1 done: link groups, logo, copyright. Social links, contact details and the consent control arrive with their data in Phase 3. |
 | Tours catalogue `/tours` | 3 | ⬜ | Search; filters: destination, category, duration, price, availability (date); sort; pagination; grid/list. |
 | Excursions catalogue `/excursions` | 3 | ⬜ | Same engine, `type = EXCURSION`. |
 | Product detail pages | 3 | ⬜ | Gallery, video, itinerary, included/excluded, important info, pickup, requirements, cancellation policy, price from, FAQ, reviews, related, JSON-LD. |

@@ -10,8 +10,9 @@ Each decision records context, the choice, alternatives considered and consequen
 **Alternatives:** Separate frontend + API service (more deployment and auth complexity for a small team); headless CMS + separate booking service (splits data that must stay transactional, e.g. bookings and availability).
 **Consequences:** One deployable image with two entrypoints (`web`, `worker`). Module boundaries are enforced by folder structure and lint rules, not network boundaries.
 
-## D-002 Package versions — Accepted
-Pin exact versions at Phase 1 scaffold, verified by a passing build. Latest stable releases on 2026-12-01: Next.js 16.4, React 19.x, Tailwind CSS 4.3, Prisma 7.10 (**not** the 8.0 release candidate currently tagged `latest` on npm), Zod 4, React Hook Form 7, next-intl 4, Better Auth 1.7, pg-boss 12, Serwist 9, Tiptap 3, Vitest, Playwright. TypeScript: use 7.x if the Next.js 16.4 toolchain builds and type-checks cleanly with it, otherwise 5.9.x; the choice is recorded here after the scaffold build. Node.js 22 LTS.
+## D-002 Package versions — Accepted (updated Phase 1)
+Exact versions pinned in `package.json`, verified by a passing build and test run on 2026-12-01: Next.js 16.4.6, React 19.3.0, Tailwind CSS 4.3.3 (via the `@tailwindcss/turbopack` loader the Next 16.4 scaffold uses), **TypeScript 5.9.3** (the version the Next.js 16.4 toolchain and typescript-eslint resolve to; TypeScript 7 is revisited later), react-aria-components 1.22.1, Vitest 5.1.2, Playwright 1.63.0, Node.js 22 LTS. Planned for later phases: Prisma 7.10 (**not** the 8.0 release candidate currently tagged `latest` on npm), Zod 4, React Hook Form 7, Better Auth 1.7, pg-boss 12, Serwist 9, Tiptap 3.
+Next.js 16 specifics adopted: `proxy.ts` (formerly middleware), Cache Components and partial prefetching (scaffold defaults), `next/root-params` for the locale.
 
 ## D-003 PostgreSQL + Prisma, money as Decimal — Accepted
 Money columns are `Decimal(14,2)` (`@db.Decimal`) with an explicit ISO-4217 `currency` column alongside. Arithmetic in application code uses `Prisma.Decimal` (decimal.js). Floating point is never used for money. Exchange rates are `Decimal(18,8)`.
@@ -32,7 +33,7 @@ Permissions are string keys `resource:action` (e.g. `booking:confirm`, `payment:
 
 ## D-007 Translation storage — Accepted
 - **Dynamic content** (products, destinations, articles, FAQs, pages, email templates, legal pages): one translation table per translatable entity (e.g. `ProductTranslation`), keyed `(entityId, locale)`, with a `status` of `DRAFT | IN_PROGRESS | NEEDS_REVIEW | PUBLISHED`. Typed columns, not a generic key/value store, so queries, indexes and validation stay simple.
-- **Static UI strings** (buttons, labels, validation messages): JSON message catalogs in the repository per locale, consumed by next-intl, with a CI test that fails on missing keys. A dashboard-editable override layer for UI strings is evaluated in Phase 8.
+- **Static UI strings** (buttons, labels, validation messages): typed TypeScript catalogs per locale in `src/i18n/messages/`, loaded on the server through `next/root-params` (`getMessages()`), with no i18n library (see D-024). TypeScript fails the build if a locale misses a key, and a unit test also checks for empty strings and mismatched `{placeholders}`. A dashboard-editable override layer for UI strings is evaluated in Phase 8.
 - **Missing translation behaviour:** a page in a locale whose translation is not `PUBLISHED` is excluded from sitemaps, listings and `hreflang`. A direct visit shows the English content with a clear "not yet available in {language}" notice, `noindex`, and a canonical to the English URL. It is never presented as a completed translation.
 - **No machine-translation widgets or overlays.** Any AI- or machine-drafted text may only be stored as `DRAFT`/`NEEDS_REVIEW` (pending owner answer Q7).
 
@@ -81,3 +82,18 @@ Docker image deployed as `web` (≥ 2 instances) + `worker` on a managed contain
 
 ## D-021 Phase 0 setup scope — Accepted
 Phase 0 adds documentation and repository hygiene files (`.gitignore`, `.editorconfig`, `.env.example`, `README.md`). The Next.js scaffold is created at the start of Phase 1, where its versions are verified by a build (D-002) and where the design tokens it needs are defined. Scaffolding without verification would violate the "no untested claims" rule.
+
+## D-022 Header uses the wordmark portion of the logo — Accepted (owner may override)
+At header height (36–40 px) the full stacked lockup would render NILEVIA at about 10 px, which is illegible. The header therefore uses the EGYPT/NILEVIA lettering cropped from the supplied artwork (not re-typeset). The full lockup appears in the footer and other large placements; the boat mark is used for icons.
+
+## D-023 Accessible UI primitives: React Aria Components — Accepted
+One dependency provides accessible, RTL-aware and locale-aware behaviour for every interactive primitive the brief lists (select, combobox, date picker with calendar, number field, dialog, menu, tooltip, tabs, table, drop zone). Radix UI was not chosen because it has no date picker or combobox. Components are styled with our Tailwind tokens in `src/components/ui/`.
+
+## D-024 No i18n library for UI strings — Accepted
+Next.js 16's `next/root-params` gives every server component the current locale without prop drilling, so the platform owns a small typed catalog loader instead of adding next-intl. Client components receive the strings they need as props. Fewer dependencies, no client bundle cost, full compatibility with Cache Components. Revisit if ICU plural rules become necessary (the `Intl.PluralRules` API can be added to `src/i18n/format.ts`).
+
+## D-025 UI string translations are drafts until reviewed — Accepted
+The Arabic, Russian, Italian, German, Chinese and Spanish UI strings in Phase 1 (navigation, footer, buttons) were drafted by Claude, not by native speakers. They are tracked as **Needs Review** in `PROJECT_STATE.md` and must be reviewed before launch. Dynamic content (tours, articles) follows the status workflow in D-007.
+
+## D-026 Design-system preview route — Accepted
+`/{locale}/design-system` shows every token, logo variant and component for review and is the target of automated accessibility tests. It returns 404 in production unless the build sets `ENABLE_DESIGN_PREVIEW=true`, and is `noindex`.

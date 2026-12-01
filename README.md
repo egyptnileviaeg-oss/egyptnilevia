@@ -2,7 +2,13 @@
 
 Premium multilingual tourism website, booking engine and tour-operator management platform for **EGYPT NILEVIA**.
 
-**Status:** Phase 0 (discovery and architecture) complete. No application code yet — see [`PROJECT_STATE.md`](PROJECT_STATE.md).
+**Status:** Phase 1 (brand foundation and design system) complete, awaiting approval — see [`PROJECT_STATE.md`](PROJECT_STATE.md).
+
+```bash
+npm ci
+npm run dev            # http://localhost:3000 → redirects to /en (or your browser language)
+# component preview: http://localhost:3000/en/design-system
+```
 
 ## Project documents
 | Document | Purpose |
@@ -20,4 +26,4 @@ Premium multilingual tourism website, booking engine and tour-operator managemen
 | [CHANGELOG.md](CHANGELOG.md) | Change history |
 
 ## Stack (planned)
-Next.js (App Router) · TypeScript (strict) · Tailwind CSS · PostgreSQL · Prisma · Better Auth · Zod · React Hook Form · next-intl · pg-boss · S3-compatible storage · Serwist (PWA) · Vitest · Playwright.
+Next.js (App Router) · TypeScript (strict) · Tailwind CSS · PostgreSQL · Prisma · Better Auth · Zod · React Hook Form · React Aria Components · pg-boss · S3-compatible storage · Serwist (PWA) · Vitest · Playwright.

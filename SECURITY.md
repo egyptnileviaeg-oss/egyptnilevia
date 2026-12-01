@@ -45,7 +45,7 @@ Rules: no one can grant permissions they do not hold; the last Super Administrat
 - Prisma parameterised queries; raw SQL only via tagged templates (`$queryRaw`), never string concatenation.
 - CSRF: server actions have built-in origin checks; custom route handlers that mutate state verify `Origin`/`Host` and require `SameSite` cookies; webhooks are authenticated by signature instead.
 - Rate limiting (per IP + per account) on: login, register, password reset, track-booking, contact/tailor-made/newsletter forms, uploads, coupon checks. Honeypot fields on public forms; Cloudflare Turnstile added if abuse appears.
-- Security headers via middleware/Next config: `Content-Security-Policy` (nonce-based scripts, `frame-ancestors 'none'`, PayPal domains allow-listed only on payment pages), `Strict-Transport-Security` (preload after launch), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), `Cross-Origin-Opener-Policy: same-origin`.
+- Security headers via `proxy.ts` / Next config: `Content-Security-Policy` (nonce-based scripts, `frame-ancestors 'none'`, PayPal domains allow-listed only on payment pages), `Strict-Transport-Security` (preload after launch), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation off), `Cross-Origin-Opener-Policy: same-origin`.
 - Errors: customers see generic messages with a support reference ID; details go to logs/monitoring only.
 
 ## 5. Data protection

@@ -1,0 +1,46 @@
+{
+  "name": "egypt-nilevia",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "build:preview": "ENABLE_DESIGN_PREVIEW=true next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "i18n:check": "vitest run tests/unit/i18n.test.ts",
+    "brand:logos": "python3 brand/build_logo_variants.py brand/source/egypt-nilevia-logo-original.jpg public/brand"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "lucide-react": "1.84.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-aria-components": "1.22.1",
+    "react-dom": "19.3.0",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "playwright-core": "1.63.0",
+    "prettier": "3.10.1",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12 <23"
+  }
+}

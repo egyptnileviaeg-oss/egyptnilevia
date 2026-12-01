@@ -5,10 +5,10 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-01 |
-| Current phase | **Phase 0 — Discovery and Architecture** (complete, awaiting approval) |
-| Last verified checkpoint | Phase 0 report delivered |
-| Next phase | Phase 1 — Brand Foundation and Design System (blocked on logo files, see below) |
-| Application code | None yet. The repository contains documentation and repository hygiene files only. |
+| Current phase | **Phase 1 — Brand Foundation and Design System** (complete, awaiting approval) |
+| Last verified checkpoint | Phase 1: build, typecheck, lint, 22 unit tests and 31 Playwright/axe tests passing (2026-12-01) |
+| Next phase | Phase 2 — Database and Authentication |
+| Application code | Next.js 16 app: locale routing, brand assets, design tokens, component library, header/footer, shells, design-system preview. No database yet. |
 
 ## 1. Repository audit (2026-12-01)
 
@@ -42,7 +42,7 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 
 | # | Question | Blocks | Working assumption until answered |
 |---|---|---|---|
-| Q1 | **Logo files.** Please supply the EGYPT NILEVIA logo as SVG (preferred) or a high-resolution PNG (≥ 2000 px wide, transparent background), plus any existing light/dark or icon-only variants and the exact brand navy/gold values if known. | **Blocker for Phase 1** | None. The logo must not be recreated from text. |
+| Q1 | ~~Logo files~~ **Received 2026-12-01** as a 1280 px JPEG; all variants generated from it (`brand/README.md`). **Still needed: the vector original (SVG/AI/EPS/PDF)** for print, invoices and large banners. | Not blocking | Raster variants are used until the vector arrives. |
 | Q2 | **BENU content rights.** Is BENU TOURS affiliated with Egypt Nilevia, or do you have written permission to reuse its excursion text and images? Can you provide an export (CSV/JSON/spreadsheet) instead of scraping? | Blocker for content import (Phase 3b) | Import only an authorized export. Without it, the 44 excursions are recreated as editable drafts from facts you confirm, with original NILEVIA copy. |
 | Q3 | **Pricing and settlement currency.** Which currency do you price and charge in? Note: **PayPal does not support EGP**, so PayPal charges must be in USD, EUR or another supported currency. | Phase 4 / 9 | Each product has one base currency (default USD). EGP is supported for manual methods (bank, InstaPay, Vodafone Cash). Other currencies are display estimates only. |
 | Q4 | **Instant booking vs request.** Should some products be instantly bookable against live availability, or are all bookings "request → confirm"? | Phase 4 | Supported per product: `INSTANT` or `ON_REQUEST`. Default `ON_REQUEST` until availability is managed. |
@@ -58,7 +58,7 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 
 ## 4. Technical risks identified
 
-1. **Phase order in the brief builds the public website (Phase 2) before the database (Phase 3).** The brief also forbids hardcoded/placeholder content. Building pages first would produce throwaway hardcoded pages. Resolved: database + auth now come before the public website (D-014, approved by owner 2026-12-01).
+1. ~~**Phase order in the brief builds the public website (Phase 2) before the database (Phase 3).**~~ The brief also forbids hardcoded/placeholder content. Building pages first would produce throwaway hardcoded pages. Resolved: database + auth now come before the public website (D-014, approved by owner 2026-12-01).
 2. **Translations, media and SEO are listed late (Phases 7, 8, 10) but every earlier table and page depends on them.** Their data model and routing are built in from Phase 1–3; the later phases deliver the management UIs.
 3. **PayPal and EGP** (Q3) — currency mismatch between catalogue prices and PayPal capture.
 4. **Video weight** — a cinematic hero video can damage LCP. Mitigation in `ARCHITECTURE.md` §9.
@@ -69,6 +69,13 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 
 | Phase | Status |
 |---|---|
-| 0 Discovery & Architecture | ✅ Complete — awaiting owner approval |
-| 1 Brand Foundation & Design System | ⏸ Not started — blocked on Q1 (logo) |
-| 2–11 | Not started |
+| 0 Discovery & Architecture | ✅ Complete — approved 2026-12-01 |
+| 1 Brand Foundation & Design System | ✅ Complete — awaiting owner approval |
+| 2 Database & Authentication | Not started |
+| 3–11 | Not started |
+
+## 6. UI translation review status (D-025)
+| Locale | UI strings | Status |
+|---|---|---|
+| en | Source | Published |
+| ar, ru, it, de, zh, es | Drafted by Claude (Phase 1) | **Needs Review** by a native speaker before launch |
