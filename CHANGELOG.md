@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 - `SITE_NOINDEX=true` hides a staging site from search engines.
 
 ### Changed — Hostinger staging
+- `next.config.ts` became `next.config.mjs`, and the WebAssembly compiler is installed, so builds work on Hostinger's older Linux (glibc 2.28).
 - Production builds use webpack (`next build --webpack`); Tailwind CSS runs through PostCSS.
 
 ### Added — Phase 6: Administration Dashboard (2026-12-01)

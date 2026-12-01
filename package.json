@@ -24,6 +24,7 @@
     "staff:create-super-admin": "tsx --conditions=react-server scripts/create-super-admin.ts"
   },
   "dependencies": {
+    "@next/swc-wasm-nodejs": "16.4.6",
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
     "better-auth": "1.7.29",
