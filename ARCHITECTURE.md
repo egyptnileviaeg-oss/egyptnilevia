@@ -126,15 +126,16 @@ Lint rule (eslint `no-restricted-imports` / boundaries): `src/app` and `src/comp
 | `/tours`, `/tours/[slug]` | `Product` (type TOUR) |
 | `/excursions`, `/excursions/[slug]` | `Product` (type EXCURSION) |
 | `/destinations`, `/destinations/[slug]` | `Destination` |
-| `/travel-guide`, `/travel-guide/[category]`, `/travel-guide/[category]/[slug]` | `Article`, `ArticleCategory` |
-| `/heritage`, `/the-nile`, `/deserts`, `/red-sea` | `Page` (template THEME) linked to the matching article category |
+| `/travel-guide` (category filter `?category=`), `/travel-guide/[slug]` | `Article`, `ArticleCategory` |
+| `/heritage`, `/the-nile`, `/deserts`, `/red-sea` | `Page` (key = theme) plus the theme's destinations (`THEMES` constant) and articles in the matching category |
 | `/tailor-made-tours` | form → `Enquiry` (type TAILOR_MADE) |
 | `/book/[productSlug]` | booking flow (steps as client components, all writes via server actions) |
 | `/about`, `/contact`, `/faq`, `/how-to-pay`, `/search` | `Page`, `Faq`, `PaymentMethod`, search service |
 | `/track-booking` | lookup by booking reference + email (rate-limited, no account needed) |
 | `/saved` | favourites (account) or local list (guest) |
 | `/leave-a-review` | review entry via secure token from a completed booking |
-| `/legal/[slug]` | `Page` (template LEGAL) |
+| `/legal/[slug]` | `Page` (key `legal-<slug>`); shows a notice and `noindex` until the text is reviewed (D-037) |
+| `/newsletter/confirm`, `/newsletter/unsubscribe` | token links; the change happens only on a button press (D-039) |
 | `/partners` | reserved, deferred (Q13) |
 
 ### Customer portal (`/{locale}/customer/…`, auth = CUSTOMER, `noindex`)
@@ -189,6 +190,7 @@ Customer sees instructions + reference → uploads proof (private bucket) → `P
 - `hreflang` alternates include only locales whose translation is `PUBLISHED`, plus `x-default` → `en`.
 
 ## 7. Caching and rendering
+- **As built in Phase 3 (D-034, D-035):** public reads in `src/server/modules/public` use `"use cache"` with `cacheLife("minutes")` and the `public-content` tag, behind `await connection()` so builds need no database. Detail pages check the record before streaming starts; `proxy.ts` also checks detail addresses (`exists.ts`) and rewrites unknown ones to the localized not-found page so they return a real 404.
 - Public pages: React Server Components with Next.js caching; content changes call `revalidateTag()` for the affected entity tags (e.g. `product:123`, `homepage`). Catalogue pages are static-with-revalidation; availability and prices on booking steps are always dynamic.
 - Customer and dashboard routes: dynamic, `Cache-Control: private, no-store`.
 - Database: indexes defined in `DATABASE_SCHEMA.md`; dashboard aggregates use SQL aggregates over indexed columns, with a materialised daily summary table added if needed in Phase 6.

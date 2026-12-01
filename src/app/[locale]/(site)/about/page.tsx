@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { getMessages } from "@/i18n/dictionary";
 import { getPage } from "@/server/modules/public";
 
-/** Blocking route (D-035): a page not published in this language answers with a real 404. */
+/** The record is checked before rendering (D-035); unknown addresses are answered with a 404 by the proxy. */
 export const instant = false;
 
 export function generateMetadata(): Promise<Metadata> {

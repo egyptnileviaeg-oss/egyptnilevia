@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cmsPageMetadata, ThemeRoute } from "@/components/public/ContentPages";
 
-/** Blocking route (D-035): a theme not published in this language answers with a real 404. */
+/** The record is checked before rendering (D-035); unknown addresses are answered with a 404 by the proxy. */
 export const instant = false;
 
 export function generateMetadata(): Promise<Metadata> {

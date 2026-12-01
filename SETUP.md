@@ -21,6 +21,10 @@ npm run dev                         # http://localhost:3000 → /en (or your bro
 Mailpit (every outgoing email is captured): http://localhost:8025.
 The Prisma CLI reads `DATABASE_URL` from `.env` (`mysql://nilevia:nilevia@localhost:3306/nilevia`); the app reads `.env.local` first.
 
+After a container or machine restart, start Docker again before running tests: `docker compose up -d` (on a Linux host without a service manager, start the daemon first with `sudo dockerd &`).
+
+Optional settings: `MEDIA_PUBLIC_BASE_URL` (see `.env.example`) for media hosted outside the app. Staff notification emails for contact and tailor-made requests go to the `notifications.enquiryEmail` company setting; without it, no notification is sent and enquiries are still stored in Dashboard → Customer Enquiries.
+
 ## Creating the first Super Administrator
 ```bash
 npm run staff:create-super-admin -- --email you@example.com

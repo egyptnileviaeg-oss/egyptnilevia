@@ -8,10 +8,7 @@ import { getProduct } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/tours/[slug]">;
 
-/**
- * Blocking route (D-035): the record is looked up before anything streams, so an unknown or
- * unpublished slug answers with a real 404 status instead of a 200 with a noindex tag.
- */
+/** The record is checked before rendering (D-035); unknown addresses are answered with a 404 by the proxy. */
 export const instant = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
