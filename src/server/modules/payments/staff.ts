@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 import { audit } from "@/server/modules/audit/audit";
-import { cairoToUtc } from "@/server/modules/booking/time";
+import { cairoDate, cairoToUtc } from "@/server/modules/booking/time";
 import { readStoredFile } from "@/server/modules/media/storage";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 import { proofMime } from "./customer";
@@ -387,7 +387,8 @@ export async function recordPayment(actor: StaffActor, bookingId: string, raw: u
   const input = recordSchema.parse(raw);
   if (Number(input.amount) <= 0) throw new PaymentError("The amount must be more than zero.");
   const paidAt = cairoToUtc(input.paidOn, "12:00");
-  if (paidAt > now) throw new PaymentError("The date cannot be in the future.");
+  // Compare the day, not noon: a payment taken this morning in Cairo is valid before midday.
+  if (cairoToUtc(input.paidOn, "00:00") > now) throw new PaymentError("The date cannot be in the future.");
   const result = await db.$transaction(async (tx) => {
     const b = await tx.booking.findUnique({
       where: { id: bookingId },
@@ -578,7 +579,7 @@ const reportSchema = z.object({
 export async function revenueReport(actor: StaffActor, raw: unknown, now = new Date()) {
   authorize(actor, "finance:view");
   const f = reportSchema.parse(raw);
-  const to = f.to ?? now.toISOString().slice(0, 10);
+  const to = f.to ?? cairoDate(now);
   const from = f.from ?? `${to.slice(0, 4)}-01-01`;
   const start = cairoToUtc(from, "00:00");
   const end = new Date(cairoToUtc(to, "00:00").getTime() + 86_400_000);
