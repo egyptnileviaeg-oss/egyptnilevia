@@ -5,10 +5,10 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-01 |
-| Current phase | **Phase 3 — Public Website** (complete, awaiting approval) |
-| Last verified checkpoint | Phase 3: build (no secrets needed), typecheck, lint, i18n check, unit 35/35, integration 42/42 (MariaDB), Playwright/axe 120 passed (2026-12-01) |
-| Next phase | Phase 4 — Booking Engine |
-| Application code | Next.js 16 app on MySQL (Prisma 7): locale routing, design system, customer accounts, staff dashboard with 2FA and roles, email outbox. Public website on real data in 7 languages: homepage sections, catalogues, destinations, travel guide, theme and content pages, search, contact/tailor-made/newsletter forms, track booking, saved items, sitemap/robots, real 404s; dashboard enquiries inbox. |
+| Current phase | **Phase 4 — Booking & Availability Engine** (complete, awaiting approval). Phase 3 approved and merged (PR #4). |
+| Last verified checkpoint | Phase 4: build, typecheck, lint, i18n check, unit 57/57, integration 58/58 (MariaDB), Playwright/axe 128 passed, 6 skipped by design (2026-12-01) |
+| Next phase | Phase 5 — Customer Portal |
+| Application code | Next.js 16 app on MySQL (Prisma 7): locale routing, design system, customer accounts, staff dashboard with 2FA and roles, email outbox. Public website on real data in 7 languages: homepage sections, catalogues, destinations, travel guide, theme and content pages, search, contact/tailor-made/newsletter forms, track booking, saved items, sitemap/robots, real 404s; dashboard enquiries inbox. Booking engine: availability, server-side pricing, booking pages in 7 languages, no overbooking, holds, status rules, emails, dashboard bookings with confirm/cancel/notes. |
 
 ## 1. Repository audit (2026-12-01)
 
@@ -45,7 +45,7 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 | Q1 | ~~Logo files~~ **Received 2026-12-01** as JPEGs (white and black backgrounds); all variants generated from them (`brand/README.md`). A vector original would help print, but the owner considers the logo delivered. | Closed | Raster variants are used. |
 | Q2 | ✅ **Answered 2026-12-01:** take ideas from BENU, all wording must be Egypt Nilevia's own (D-032). ~~**BENU content rights.** Is BENU TOURS affiliated with Egypt Nilevia, or do you have written permission to reuse its excursion text and images? Can you provide an export (CSV/JSON/spreadsheet) instead of scraping?~~ | Closed | No import. Products are written as original Egypt Nilevia content from facts the owner confirms. |
 | Q3 | ✅ **Answered 2026-12-01: US dollars** (D-028). ~~**Pricing and settlement currency.** Which currency do you price and charge in? Note: **PayPal does not support EGP**, so PayPal charges must be in USD, EUR or another supported currency.~~ | Closed | All prices and charges in USD. |
-| Q4 | **Instant booking vs request.** Should some products be instantly bookable against live availability, or are all bookings "request → confirm"? | Phase 4 | Supported per product: `INSTANT` or `ON_REQUEST`. Default `ON_REQUEST` until availability is managed. |
+| Q4 | **Built both (D-042); still to choose per product.** **Instant booking vs request.** Should some products be instantly bookable against live availability, or are all bookings "request → confirm"? | Phase 4 | Supported per product: `INSTANT` or `ON_REQUEST`. Default `ON_REQUEST` until availability is managed. |
 | Q5 | **Deposits.** Deposit % or fixed amount, when the balance is due, and per-method rules. | Phase 9 | Configurable per product, default full payment. |
 | Q6 | **Still needed for the footer and contact page.** **Company legal details** for invoices and footer: legal entity name, Ministry of Tourism licence number, tax registration, address, phone, WhatsApp. Are you required to issue ETA e-invoices / e-receipts? | Phase 9 (invoices), Phase 3 (footer) | Documents are issued as "booking receipts" / "pro-forma invoices" until tax requirements are confirmed. |
 | Q7 | ✅ **Answered 2026-12-01:** no translators; the built-in translations are final (D-030). ~~**Translations.** Who provides Arabic, Russian, Italian, German, Chinese and Spanish copy? May AI-drafted translations be stored as *Draft / Needs Review* for a human reviewer?~~ | Closed | Claude writes all 7 languages; no Google Translate. |

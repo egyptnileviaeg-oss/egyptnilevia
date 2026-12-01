@@ -14,6 +14,7 @@ export const RATE_LIMITS = {
   enquiry: { limit: 5, windowSeconds: 3600 },
   newsletter: { limit: 5, windowSeconds: 3600 },
   trackBooking: { limit: 10, windowSeconds: 600 },
+  booking: { limit: 10, windowSeconds: 3600 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /**

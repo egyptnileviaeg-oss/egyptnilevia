@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Phase 4: Booking & Availability Engine (2026-12-01)
+- Availability: weekly, date-range and specific-date rules with start times and capacity; a daily job creates departures 400 days ahead and keeps staff overrides; blackout dates; cut-off hours; public availability API for the calendar.
+- Pricing on the server only: adult, child and infant prices, seasonal and group tiers, private prices, extras, pickup fees, taxes, coupons and deposit.
+- Booking pages (`/{locale}/book/{product}`) in 7 languages: date, travellers, extras, traveller details and pickup, coupon, payment method and review; booking reference and confirmation page; product pages show Book now or Request to book when a product can be booked.
+- Booking engine: no overbooking under concurrent requests (tested), held places with expiry, status rules, booking history, emails to the customer in their language and a notice to staff; automatic jobs for request holds, unpaid bookings and trip days (`/api/cron/bookings`, `/api/cron/departures`).
+- Dashboard: All Bookings list with search and status tabs; booking detail with price lines, travellers, history, notes, confirm and cancel (permission-checked and audited).
+- Tests: pricing, time and status unit tests; booking integration tests including 12 parallel bookings for 3 places; E2E booking journeys with axe in English and Arabic; staff confirms a request.
+
+### Changed — Phase 4
+- The header over the homepage hero has a soft dark scrim so its light text stays readable over any photograph.
+
 ### Added — Phase 3: Public Website (2026-12-01)
 - Public pages on database records in 7 languages: homepage (11 configurable sections), tours and excursions catalogues with filters, sorting and pagination, product detail, destinations and destination detail, travel guide with categories and article pages, four theme pages, about, how to pay, FAQ, contact, tailor-made request, legal pages, leave a review, search, saved items, track booking, newsletter confirm and unsubscribe.
 - Original Egypt Nilevia seed copy for the homepage, 8 destinations, about, how to pay and theme pages in all 7 languages (written once; staff edits are kept, D-038).

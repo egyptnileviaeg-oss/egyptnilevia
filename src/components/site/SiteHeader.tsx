@@ -66,7 +66,8 @@ export function SiteHeader({
         "top-0 z-40 w-full transition-[background-color,box-shadow,border-color] duration-300 ease-[var(--ease-brand)]",
         overlay ? "fixed" : "sticky",
         transparent
-          ? "border-b border-transparent bg-transparent"
+          ? // A soft scrim keeps the light header text readable over any hero photograph, bright sand included.
+            "border-b border-transparent bg-transparent bg-gradient-to-b from-navy-950/60 to-navy-950/0"
           : "border-b border-grey-200 bg-white/95 backdrop-blur-sm",
       )}
     >

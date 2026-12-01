@@ -39,15 +39,16 @@ Native form validation per step mirrors the server's Zod validation; progress pe
 
 | Feature | Status |
 |---|---|
-| Availability rules: daily, weekly, seasonal, specific dates, start times, capacity | ⬜ |
-| Departures: remaining seats, closed/blocked dates, manual overrides, cut-off times, min/max quantities | ⬜ |
-| Pricing: adult/child/infant, seasonal tiers, group bands, private pricing, options/extras, taxes/fees, coupons | ⬜ |
-| Booking flow: tour → date → participants → options → travellers → pickup → coupon → review → payment method → submit → reference → status | ⬜ |
-| INSTANT and ON_REQUEST modes per product (D-015) | ⬜ |
-| Snapshots of product, price and currency on each booking | ⬜ |
-| Holds with expiry; overbooking prevention (D-010) | ⬜ |
-| Booking history (`BookingEvent`), internal and customer notes | ⬜ |
-| Track booking by reference + email | ⬜ |
+| Availability rules: daily, weekly, seasonal (date range), specific dates, start times, capacity | ✅ engine and tests; rules are entered with the product editor in Phase 6 |
+| Departures: remaining seats, closed and blackout dates, staff overrides kept by the daily job, cut-off times, min/max travellers | ✅ (overrides are set in the Phase 6 editor) |
+| Pricing: adult/child/infant, seasonal tiers, group bands, private pricing, options/extras, pickup fees, taxes/fees, coupons, deposit | ✅ calculated on the server only |
+| Booking flow: date → travellers → extras → traveller details and pickup → coupon, payment method and review → submit → reference → status (the brief's 12 steps in 5 screens) | ✅ guest and signed-in |
+| INSTANT and ON_REQUEST modes per product (D-015, D-042) | ✅ |
+| Snapshots of product, price and currency on each booking | ✅ |
+| Holds with expiry; overbooking prevention (D-010, D-040) | ✅ concurrency tested |
+| Booking history (`BookingEvent`), internal notes | ✅ dashboard: bookings list, detail, confirm, cancel, notes |
+| Track booking by reference + email | ✅ |
+| Booking emails in 7 languages (received, confirmed, awaiting payment, cancelled) and staff notice | ✅ |
 
 ### 2.1 Booking status machine
 ```

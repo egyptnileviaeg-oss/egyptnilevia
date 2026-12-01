@@ -13,7 +13,7 @@ Status: **Phase 2.** Owner confirmed (Q9): domain **egyptnilevia.com**, hosting 
 ## 2. Hostinger Cloud topology (D-027, D-029)
 - **Node.js web app** on Hostinger Cloud: build with `npm ci && npm run build`, start with `npm start`. The build needs no secrets or database.
 - **MySQL** on the same Hostinger account (MySQL ≥ 8.0.16 or MariaDB ≥ 10.6, utf8mb4). `DATABASE_URL=mysql://user:password@host:3306/db`; keep `DATABASE_CONNECTION_LIMIT` low (5) on shared plans. Migrations: `npm run db:deploy` as a release step, then `npm run db:seed` once.
-- **Cron** (hPanel → Advanced → Cron Jobs), every 5 minutes: `curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://egyptnilevia.com/api/cron/email`.
+- **Cron** (hPanel → Advanced → Cron Jobs), every 5 minutes: `curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://egyptnilevia.com/api/cron/email` and the same for `/api/cron/bookings`; once a day (for example 03:00 Cairo): `/api/cron/departures`.
 - **Email:** Hostinger mailbox SMTP (or another SMTP provider) for `no-reply@egyptnilevia.com`, with SPF, DKIM and DMARC records.
 - **Environment variables:** as listed in `.env.example`; `APP_URL=https://egyptnilevia.com`, a fresh `BETTER_AUTH_SECRET` and `CRON_SECRET`, `CLIENT_IP_HEADER` set to the header Hostinger's proxy (or Cloudflare: `cf-connecting-ip`) uses for the visitor IP.
 - **Media storage** (Phase 7) is decided then: Hostinger disk or an S3-compatible bucket.

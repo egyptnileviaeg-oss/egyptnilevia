@@ -13,7 +13,7 @@ Status: **Implemented in Phase 2** as `prisma/schema.prisma` (the authoritative 
 | pg-boss job schema | Not used; `email_log` is the email outbox (D-029) |
 
 **Added in Phase 2:** Better Auth tables (`session`, `account`, `verification`, `two_factor` with lockout counters, `rate_limit`), `rate_limit_bucket` (app rate limits), `email_log` (outbox), `login_event.reason`, `staff_invitation.revokedAt`, `user.status`/`deletedAt`.
-**CHECK constraints** (raw SQL at the end of the migration): `departure_seats_check` (0 ≤ reserved ≤ capacity), `review_rating_check` (1–5), `booking_amounts_check`, `payment_amount_check`, `refund_amount_check`, `price_tier_amount_check` (non-negative money).
+**CHECK constraints** (raw SQL at the end of the migration): `departure_seats_check` (0 ≤ reserved ≤ capacity), `review_rating_check` (1–5), `booking_amounts_check`, `payment_amount_check`, `refund_amount_check`, `price_tier_amount_check` (non-negative money). Phase 4 adds `booking_seats_check` (`seats >= 0`, `seatState` in NONE/HELD/RESERVED) with the columns `booking.seats`, `seatState`, `paymentDueAt` and `preferredPaymentMethod` and an index on `(status, paymentDueAt)` (migration `20261201053149_booking_engine`, D-040).
 
 ## Conventions
 - Design written for PostgreSQL 16+; implemented on MySQL (see above). Prisma 7. IDs: `String @id @default(cuid(2))` unless noted. Every table has `createdAt`, `updatedAt` (omitted below for brevity).
@@ -284,7 +284,7 @@ model Booking {
   @@index([status, travelDate]) @@index([customerId]) @@index([contactEmail])
 }
 model BookingLine {               // priced lines: pax types, options, taxes, discounts
-  id String @id; bookingId String; kind String /* PAX|OPTION|TAX|DISCOUNT|FEE */
+  id String @id; bookingId String; kind String /* PAX|GROUP|OPTION|FEE|DISCOUNT|TAX|TAX_INCL */
   label String; paxType PaxType?; quantity Int; unitAmount Decimal @db.Decimal(14,2); lineTotal Decimal @db.Decimal(14,2)
   refId String?                   // PriceTier / ProductOption / TaxFee / Coupon id
 }

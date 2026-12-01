@@ -129,7 +129,7 @@ Lint rule (eslint `no-restricted-imports` / boundaries): `src/app` and `src/comp
 | `/travel-guide` (category filter `?category=`), `/travel-guide/[slug]` | `Article`, `ArticleCategory` |
 | `/heritage`, `/the-nile`, `/deserts`, `/red-sea` | `Page` (key = theme) plus the theme's destinations (`THEMES` constant) and articles in the matching category |
 | `/tailor-made-tours` | form → `Enquiry` (type TAILOR_MADE) |
-| `/book/[productSlug]` | booking flow (steps as client components, all writes via server actions) |
+| `/book/[productSlug]` | booking flow (one client component with 5 steps; prices and the booking come from server actions; `noindex`) |
 | `/about`, `/contact`, `/faq`, `/how-to-pay`, `/search` | `Page`, `Faq`, `PaymentMethod`, search service |
 | `/track-booking` | lookup by booking reference + email (rate-limited, no account needed) |
 | `/saved` | favourites (account) or local list (guest) |
@@ -149,6 +149,8 @@ Mirrors the brief's sidebar groups: Overview, Bookings, Tours & Excursions, Cust
 - `webhooks/paypal` — signature-verified, idempotent.
 - `uploads/presign`, `uploads/complete` — authorized, validated.
 - `bookings/track` — rate-limited lookup.
+- `availability?product=&from=&to=` — open departures or request dates for the booking calendar (GET, at most 62 days, no cache).
+- `cron/email`, `cron/bookings` (every 5 minutes: request holds, unpaid bookings, trip days), `cron/departures` (daily: create departures from rules) — POST with `Authorization: Bearer CRON_SECRET`.
 - `exports/*` — CSV streams, permission `*:export`.
 - Most mutations use **server actions** (built-in origin checks) rather than public JSON APIs.
 
@@ -176,6 +178,8 @@ sequenceDiagram
   end
 ```
 Prices, discounts and totals are always recomputed on the server; client-sent amounts are ignored.
+
+**As built (Phase 4):** MySQL instead of PostgreSQL and no worker: the emails are sent after the transaction commits, through the outbox (D-029). The seat `UPDATE` also checks that the departure is open and before its cut-off. Status after submit: instant → Confirmed (or Awaiting payment when prepayment is on, D-041); on request → Pending with places held (D-042). Code: `src/server/modules/booking/`.
 
 ### 5.2 Payment (PayPal)
 Server creates the PayPal order for the booking's outstanding amount → customer approves → server captures → capture result **and** webhook (`PAYMENT.CAPTURE.COMPLETED`) recorded idempotently by PayPal capture ID → payment status recomputed from the ledger → booking moves to `CONFIRMED` if rules are met.

@@ -23,7 +23,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Bookings",
     items: [
-      { label: "All Bookings", href: d("/bookings"), permission: "booking:view" },
+      { label: "All Bookings", href: d("/bookings"), permission: "booking:view", ready: true },
       { label: "New Booking", href: d("/bookings/new"), permission: "booking:create" },
       { label: "Booking Calendar", href: d("/bookings/calendar"), permission: "booking:view" },
       { label: "Upcoming Departures", href: d("/bookings/departures"), permission: "booking:view" },

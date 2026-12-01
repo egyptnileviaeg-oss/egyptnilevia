@@ -94,6 +94,16 @@ Note: header/footer link sets are rendered from a typed config in this phase and
 - Track Booking (reference + email, rate-limited)
 **Exit:** concurrency test — N parallel bookings for the last seats never exceed capacity; pricing unit tests; status transition tests.
 
+**Status: built, awaiting approval (2026-12-01).**
+- [x] Availability rules (weekly, date range, specific dates), daily departure job that keeps staff overrides, blackout dates, cut-offs, min/max travellers
+- [x] Pricing engine on the server: traveller types, seasonal and group tiers, private price, options, pickup fees, taxes (inclusive and added), coupons, deposit
+- [x] Booking flow in 5 screens covering the brief's 12 steps, instant and on request, guest and signed-in, in 7 languages
+- [x] References, snapshots, holds with expiry, status machine, automatic payment-deadline and trip-day jobs (D-040 – D-042)
+- [x] Booking history, emails in 7 languages, staff notice; dashboard bookings list and detail with confirm, cancel and notes
+- [x] Track Booking finds online bookings
+- ⏸ Entering products, prices and availability: the product editor is Phase 6. Online payment: Phase 9 (D-041)
+**Exit:** met — 12 parallel bookings for 3 places: exactly 3 succeed; 22 pricing/availability/status unit tests; 16 booking integration tests; booking E2E with axe in English and Arabic. Totals: unit 57, integration 58, E2E 128 passed.
+
 ## Phase 5 — Customer Portal
 Dashboard, profile, bookings list/detail, payments, favourites, reviews (completed bookings only), notifications, support tickets, language/currency preferences, security (sessions, password, 2FA optional).
 **Exit:** E2E customer journeys; cross-customer access tests return 404.

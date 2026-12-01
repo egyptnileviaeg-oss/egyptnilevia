@@ -12,7 +12,7 @@ import { LEGAL_SLUGS } from "./constants";
 const CMS_PAGES = ["about", "heritage", "the-nile", "deserts", "red-sea"];
 
 export type DetailRoute =
-  | { kind: "destination" | "tour" | "excursion" | "article" | "legal"; slug: string }
+  | { kind: "destination" | "tour" | "excursion" | "article" | "legal" | "book"; slug: string }
   | { kind: "page"; key: string };
 
 export function matchDetailRoute(segments: string[]): DetailRoute | null {
@@ -21,12 +21,13 @@ export function matchDetailRoute(segments: string[]): DetailRoute | null {
   if (slug === undefined) return CMS_PAGES.includes(section) ? { kind: "page", key: section } : null;
   const decoded = safeDecode(slug);
   if (decoded === null) return null;
-  const kinds: Record<string, "destination" | "tour" | "excursion" | "article" | "legal"> = {
+  const kinds: Record<string, "destination" | "tour" | "excursion" | "article" | "legal" | "book"> = {
     destinations: "destination",
     tours: "tour",
     excursions: "excursion",
     "travel-guide": "article",
     legal: "legal",
+    book: "book",
   };
   return kinds[section] ? { kind: kinds[section], slug: decoded } : null;
 }
@@ -55,6 +56,12 @@ export async function detailExists(locale: Locale, route: DetailRoute): Promise<
     case "destination": {
       const n = await db.destinationTranslation.count({
         where: { locale, slug: route.slug, status: "PUBLISHED", destination: live },
+      });
+      return n > 0;
+    }
+    case "book": {
+      const n = await db.productTranslation.count({
+        where: { locale, slug: route.slug, status: "PUBLISHED", product: live },
       });
       return n > 0;
     }

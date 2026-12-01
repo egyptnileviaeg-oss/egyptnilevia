@@ -199,12 +199,12 @@ model User {
   accounts      Account[]
   twoFactors    TwoFactor[]
   customer      CustomerProfile?
-  staff         StaffProfile?     @relation("StaffUser")
+  staff         StaffProfile?    @relation("StaffUser")
   loginEvents   LoginEvent[]
   auditEntries  AuditLog[]
   favorites     Favorite[]
   notifications Notification[]
-  bookings      Booking[]         @relation("BookingCustomer")
+  bookings      Booking[]        @relation("BookingCustomer")
 
   @@index([kind, status])
   @@map("user")
@@ -752,56 +752,61 @@ model BlackoutDate {
 // ───────────────────── 5. Bookings ─────────────────────
 
 model Booking {
-  id                 String             @id @default(cuid(2)) @db.VarChar(32)
-  reference          String             @unique @db.VarChar(20) // "NLV-7K3Q-92HD"
-  customerId         String?            @db.VarChar(32) // null for guest checkout
-  contactName        String             @db.VarChar(120)
-  contactEmail       String             @db.VarChar(254)
-  contactPhone       String?            @db.VarChar(40)
-  contactCountry     String?            @db.Char(2)
-  productId          String             @db.VarChar(32)
-  departureId        String?            @db.VarChar(32)
-  travelDate         DateTime           @db.Date
-  status             BookingStatus      @default(PENDING)
-  paymentStatus      PaymentStatus      @default(UNPAID)
-  productSnapshot    Json
-  currency           String             @default("USD") @db.Char(3)
-  subtotal           Decimal            @db.Decimal(14, 2)
-  discountTotal      Decimal            @default(0) @db.Decimal(14, 2)
-  taxTotal           Decimal            @default(0) @db.Decimal(14, 2)
-  total              Decimal            @db.Decimal(14, 2)
-  depositDue         Decimal?           @db.Decimal(14, 2)
-  amountPaid         Decimal            @default(0) @db.Decimal(14, 2)
-  amountRefunded     Decimal            @default(0) @db.Decimal(14, 2)
-  couponId           String?            @db.VarChar(32)
-  pickupPointId      String?            @db.VarChar(32)
-  pickupDetails      String?            @db.Text
-  customerNotes      String?            @db.Text
-  locale             String             @db.VarChar(8)
-  source             String             @default("web") @db.VarChar(20)
-  assignedStaffId    String?            @db.VarChar(32)
-  enquiryId          String?            @db.VarChar(32)
-  confirmedAt        DateTime?
-  cancelledAt        DateTime?
-  cancellationReason String?            @db.Text
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
-  customer           User?              @relation("BookingCustomer", fields: [customerId], references: [id], onDelete: Restrict)
-  product            Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
-  departure          Departure?         @relation(fields: [departureId], references: [id], onDelete: Restrict)
-  coupon             Coupon?            @relation(fields: [couponId], references: [id], onDelete: Restrict)
-  pickupPoint        PickupPoint?       @relation(fields: [pickupPointId], references: [id], onDelete: SetNull)
-  lines              BookingLine[]
-  travellers         BookingTraveller[]
-  events             BookingEvent[]
-  notes              BookingNote[]
-  payments           Payment[]
-  refunds            Refund[]
-  holds              BookingHold[]
-  review             Review?
-  couponRedemption   CouponRedemption?
+  id                     String             @id @default(cuid(2)) @db.VarChar(32)
+  reference              String             @unique @db.VarChar(20) // "NLV-7K3Q-92HD"
+  customerId             String?            @db.VarChar(32) // null for guest checkout
+  contactName            String             @db.VarChar(120)
+  contactEmail           String             @db.VarChar(254)
+  contactPhone           String?            @db.VarChar(40)
+  contactCountry         String?            @db.Char(2)
+  productId              String             @db.VarChar(32)
+  departureId            String?            @db.VarChar(32)
+  travelDate             DateTime           @db.Date
+  status                 BookingStatus      @default(PENDING)
+  paymentStatus          PaymentStatus      @default(UNPAID)
+  productSnapshot        Json
+  currency               String             @default("USD") @db.Char(3)
+  subtotal               Decimal            @db.Decimal(14, 2)
+  discountTotal          Decimal            @default(0) @db.Decimal(14, 2)
+  taxTotal               Decimal            @default(0) @db.Decimal(14, 2)
+  total                  Decimal            @db.Decimal(14, 2)
+  depositDue             Decimal?           @db.Decimal(14, 2)
+  amountPaid             Decimal            @default(0) @db.Decimal(14, 2)
+  amountRefunded         Decimal            @default(0) @db.Decimal(14, 2)
+  couponId               String?            @db.VarChar(32)
+  pickupPointId          String?            @db.VarChar(32)
+  pickupDetails          String?            @db.Text
+  customerNotes          String?            @db.Text
+  locale                 String             @db.VarChar(8)
+  source                 String             @default("web") @db.VarChar(20)
+  assignedStaffId        String?            @db.VarChar(32)
+  enquiryId              String?            @db.VarChar(32)
+  confirmedAt            DateTime?
+  cancelledAt            DateTime?
+  cancellationReason     String?            @db.Text
+  seats                  Int                @default(0) // travellers counted against departure capacity
+  seatState              String             @default("NONE") @db.VarChar(10) // NONE | HELD | RESERVED (D-040)
+  paymentDueAt           DateTime? // unpaid AWAITING_PAYMENT bookings are cancelled after this
+  preferredPaymentMethod PaymentMethodCode?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  customer               User?              @relation("BookingCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  product                Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  departure              Departure?         @relation(fields: [departureId], references: [id], onDelete: Restrict)
+  coupon                 Coupon?            @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  pickupPoint            PickupPoint?       @relation(fields: [pickupPointId], references: [id], onDelete: SetNull)
+  lines                  BookingLine[]
+  travellers             BookingTraveller[]
+  events                 BookingEvent[]
+  notes                  BookingNote[]
+  payments               Payment[]
+  refunds                Refund[]
+  holds                  BookingHold[]
+  review                 Review?
+  couponRedemption       CouponRedemption?
 
   @@index([status, travelDate])
+  @@index([status, paymentDueAt])
   @@index([customerId])
   @@index([contactEmail])
   @@map("booking")
@@ -1005,24 +1010,24 @@ model Favorite {
 
 /// rating BETWEEN 1 AND 5 is enforced by a CHECK constraint (raw SQL migration).
 model Review {
-  id              String       @id @default(cuid(2)) @db.VarChar(32)
-  bookingId       String       @unique @db.VarChar(32)
-  productId       String       @db.VarChar(32)
-  customerId      String?      @db.VarChar(32)
-  displayName     String       @db.VarChar(120)
-  country         String?      @db.Char(2)
+  id              String        @id @default(cuid(2)) @db.VarChar(32)
+  bookingId       String        @unique @db.VarChar(32)
+  productId       String        @db.VarChar(32)
+  customerId      String?       @db.VarChar(32)
+  displayName     String        @db.VarChar(120)
+  country         String?       @db.Char(2)
   rating          Int
-  title           String?      @db.VarChar(200)
-  body            String       @db.Text
-  locale          String       @db.VarChar(8)
-  photoAssetId    String?      @db.VarChar(32)
-  status          ReviewStatus @default(PENDING)
-  moderatedById   String?      @db.VarChar(32)
+  title           String?       @db.VarChar(200)
+  body            String        @db.Text
+  locale          String        @db.VarChar(8)
+  photoAssetId    String?       @db.VarChar(32)
+  status          ReviewStatus  @default(PENDING)
+  moderatedById   String?       @db.VarChar(32)
   moderatedAt     DateTime?
-  rejectionReason String?      @db.Text
-  createdAt       DateTime     @default(now())
-  booking         Booking      @relation(fields: [bookingId], references: [id], onDelete: Restrict)
-  product         Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  rejectionReason String?       @db.Text
+  createdAt       DateTime      @default(now())
+  booking         Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
   testimonials    Testimonial[]
 
   @@index([productId, status])

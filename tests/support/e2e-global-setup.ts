@@ -1,9 +1,11 @@
 import "dotenv/config";
+import { execFileSync } from "node:child_process";
 import mariadb from "mariadb";
 
 /**
  * E2E runs against the local development database. Rate-limit buckets from earlier runs are cleared
  * first, so repeated runs from the same address do not hit the per-hour limits of forms and sign-in.
+ * Booking test products are then created (see `e2e-booking-fixtures.ts`).
  * Guard: only a database on a local host is touched.
  */
 export default async function setup() {
@@ -24,4 +26,8 @@ export default async function setup() {
   } finally {
     await conn.end();
   }
+  // Booking test products and one waiting request (tests/e2e/booking.spec.ts, staff.spec.ts).
+  execFileSync("npx", ["tsx", "--conditions=react-server", "tests/support/e2e-booking-fixtures.ts"], {
+    stdio: "inherit",
+  });
 }
