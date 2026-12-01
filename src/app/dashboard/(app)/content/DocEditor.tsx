@@ -33,7 +33,9 @@ export function DocTextForm({
   canEdit,
   canPublish,
   legal,
+  source,
 }: {
+  source?: DocText;
   kind: "page" | "article";
   id: string;
   locale: string;
@@ -72,6 +74,14 @@ export function DocTextForm({
       <p className={hintText}>
         {languageName} text is <strong>{status === "PUBLISHED" ? "published" : "a draft"}</strong>.
       </p>
+      {source && locale !== "en" && (
+        <details className="rounded-[4px] border border-grey-200 bg-grey-50 p-3 text-sm">
+          <summary className="cursor-pointer font-medium text-navy-900">English text to translate from</summary>
+          <p className="mt-2 font-medium">{source.title}</p>
+          {source.excerpt && <p className="mt-1">{source.excerpt}</p>}
+          <pre className="mt-2 font-sans whitespace-pre-wrap">{source.body}</pre>
+        </details>
+      )}
       <fieldset disabled={!editable} className="flex flex-col gap-4">
         {field("title", "Title", 200)}
         {field("slug", "Web address", 200, undefined, "Leave empty to build it from the title.")}

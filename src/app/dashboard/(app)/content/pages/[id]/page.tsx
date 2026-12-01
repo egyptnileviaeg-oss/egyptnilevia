@@ -53,6 +53,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/das
         locale={lang}
         languageName={localeInfo[lang].englishName}
         text={p.texts[lang]}
+        source={p.texts.en}
         canEdit={can("content:edit")}
         canPublish={can("content:publish")}
         legal={p.template === "LEGAL"}

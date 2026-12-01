@@ -48,6 +48,7 @@ export default async function EditArticle({ params, searchParams }: PageProps<"/
             locale={lang}
             languageName={localeInfo[lang].englishName}
             text={a.texts[lang]}
+            source={a.texts.en}
             canEdit={can("content:edit")}
             canPublish={can("content:publish")}
           />
