@@ -37,7 +37,11 @@ export default async function LoginPage() {
       </Suspense>
       {/* useSearchParams (return path) needs a boundary; the fallback is the same form without it. */}
       <Suspense fallback={null}>
-        <SignInForm locale={locale} labels={authLabels(t, t.auth.signInButton)} />
+        <SignInForm
+          locale={locale}
+          labels={authLabels(t, t.auth.signInButton)}
+          expired={t.portal.verify.expired}
+        />
       </Suspense>
     </AuthPanel>
   );

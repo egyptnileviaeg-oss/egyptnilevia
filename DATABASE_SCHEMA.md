@@ -353,7 +353,13 @@ model Enquiry {
 }
 model EnquiryNote    { id String @id; enquiryId String; authorId String; body String; createdAt DateTime @default(now()) }
 model EnquiryMessage { id String @id; enquiryId String; direction String /* outbound|inbound */; subject String; body String; sentById String?; emailMessageId String?; createdAt DateTime @default(now()) }
-model SupportTicket  { id String @id; customerId String; bookingId String?; subject String; status EnquiryStatus; messages Json; createdAt DateTime @default(now()) }
+model SupportTicket {           // Phase 5 (D-044)
+  id String @id; reference String @unique /* SUP-XXXX-XXXX */; customerId String; bookingId String? /* SetNull */
+  kind String /* CHECK GENERAL|BOOKING|CANCELLATION|DELETION */; subject String; status EnquiryStatus; locale String
+  assignedToId String?; lastMessageAt DateTime; messages SupportMessage[]
+  @@index([customerId, lastMessageAt]); @@index([status, lastMessageAt])
+}
+model SupportMessage { id String @id; ticketId String /* cascade */; authorId String?; fromStaff Boolean; body String @db.Text; createdAt DateTime }
 model Notification   { id String @id @default(cuid(2)); userId String; channel NotificationChannel; type String; title String; body String; link String?; readAt DateTime?; createdAt DateTime @default(now()); @@index([userId, readAt]) }
 model NewsletterSubscriber { id String @id; email String @unique @db.Citext; locale String; status String /* pending|subscribed|unsubscribed */; consentText String; consentAt DateTime; confirmedAt DateTime?; unsubscribedAt DateTime?; unsubscribeTokenHash String @unique }
 ```

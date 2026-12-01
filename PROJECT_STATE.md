@@ -5,10 +5,10 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-01 |
-| Current phase | **Phase 4 — Booking & Availability Engine** (complete, awaiting approval). Phase 3 approved and merged (PR #4). |
-| Last verified checkpoint | Phase 4: build, typecheck, lint, i18n check, unit 57/57, integration 58/58 (MariaDB), Playwright/axe 128 passed, 6 skipped by design (2026-12-01) |
-| Next phase | Phase 5 — Customer Portal |
-| Application code | Next.js 16 app on MySQL (Prisma 7): locale routing, design system, customer accounts, staff dashboard with 2FA and roles, email outbox. Public website on real data in 7 languages: homepage sections, catalogues, destinations, travel guide, theme and content pages, search, contact/tailor-made/newsletter forms, track booking, saved items, sitemap/robots, real 404s; dashboard enquiries inbox. Booking engine: availability, server-side pricing, booking pages in 7 languages, no overbooking, holds, status rules, emails, dashboard bookings with confirm/cancel/notes. |
+| Current phase | **Phase 5 — Customer Portal** (complete, awaiting approval). Phase 4 approved and merged (PR #5). |
+| Last verified checkpoint | Phase 5: build, typecheck, lint, i18n check, unit 57/57, integration 70/70 (MariaDB), Playwright/axe 130 passed, 6 skipped by design (2026-12-01) |
+| Next phase | Phase 6 — Administration Dashboard |
+| Application code | Next.js 16 app on MySQL (Prisma 7): locale routing, design system, customer accounts, staff dashboard with 2FA and roles, email outbox. Public website on real data in 7 languages: homepage sections, catalogues, destinations, travel guide, theme and content pages, search, contact/tailor-made/newsletter forms, track booking, saved items, sitemap/robots, real 404s; dashboard enquiries inbox. Booking engine: availability, server-side pricing, booking pages in 7 languages, no overbooking, holds, status rules, emails, dashboard bookings with confirm/cancel/notes. Customer portal: bookings, payments, reviews, notifications, support requests (with staff inbox), profile, data export, deletion request, password and optional two-step sign-in. |
 
 ## 1. Repository audit (2026-12-01)
 

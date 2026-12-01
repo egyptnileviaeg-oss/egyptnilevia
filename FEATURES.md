@@ -20,7 +20,7 @@ A feature is only marked ✅ when it works against the database, enforces permis
 | Tailor-made tours 5-step form | 3 | ✅ | See §1.1. Creates an `Enquiry`, never a booking. |
 | Travel guide: list, 4 categories, tags, featured, article detail, related, author, reading time, sharing | 3 | ✅ | Articles are written in the dashboard (Phase 7); empty state until then. |
 | Theme pages: History & Heritage, The Nile, Deserts & Oases, Red Sea Reefs | 3 | ✅ | `Page` THEME with original copy in 7 languages, destinations and articles of the theme. |
-| About / Our Story, Contact, FAQ, How to Pay, Search, Track Booking, Saved Experiences, Leave a Review | 3–5 | ✅ | Track Booking works for bookings once Phase 4 creates them; review writing arrives in Phase 5. |
+| About / Our Story, Contact, FAQ, How to Pay, Search, Track Booking, Saved Experiences, Leave a Review | 3–5 | ✅ | Track Booking finds online bookings; reviews are written from the account for completed bookings (Phase 5). |
 | Legal: Privacy, Terms, Cookies, Disclaimer, Refunds & Cancellation | 3 | ✅ | Published only after a recorded legal review (D-037); until then an honest notice, `noindex`. Texts from the owner (Q11). |
 | Newsletter: double opt-in, consent record, unsubscribe | 3 | ✅ | Button-press confirmation (D-039). Sending newsletters is a later dashboard feature. |
 | Cookie consent / preferences | 3 | ✅ | No banner: only strictly necessary cookies are used (D-036). |
@@ -63,6 +63,8 @@ PENDING ──confirm──▶ AWAITING_PAYMENT ──paid per rules──▶ CO
 
 ## 3. Customer portal (Phase 5)
 **Done in Phase 2 (✅ tested):** registration, email verification, sign-in, sign-out, password recovery, account settings with signed-in devices and revoke, in 7 languages.
+
+**Done in Phase 5 (✅ tested), in 7 languages:** account overview (next trip, counts, latest notifications), booking history (upcoming, past and cancelled), booking detail (summary, price lines, payments, history, print or save as PDF, ask a question, request cancellation, write a review), payments page, saved experiences, reviews for completed bookings, notifications, support requests with replies, profile (name, phone, country, language; USD only), data export (JSON) and deletion request, security (password, optional two-step sign-in with backup codes, signed-in devices). Staff: Dashboard → Customer Support inbox with replies and status. Not yet: online payment and PDF receipts/invoices (Phase 9).
 
 Registration, verification, login, password recovery, profile & personal details, country/contact, booking history, upcoming trips, booking detail & tracking, payment history, downloadable receipts/invoices, saved experiences, reviews for completed bookings, support requests, notifications, language & currency preference, account security (sessions, password, optional 2FA), account data export and deletion request. Customers can only ever read their own records (enforced in queries by `customerId`, tested).
 

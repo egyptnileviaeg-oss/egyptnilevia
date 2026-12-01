@@ -8,6 +8,6 @@ import { getSession } from "@/server/modules/auth/session";
  */
 export async function RedirectIfSignedIn({ locale }: { locale: Locale }) {
   const s = await getSession();
-  if (s?.user.kind === "CUSTOMER") redirect(`/${locale}/customer/settings`);
+  if (s?.user.kind === "CUSTOMER") redirect(`/${locale}/customer`);
   return null;
 }

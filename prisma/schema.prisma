@@ -195,16 +195,17 @@ model User {
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 
-  sessions      Session[]
-  accounts      Account[]
-  twoFactors    TwoFactor[]
-  customer      CustomerProfile?
-  staff         StaffProfile?    @relation("StaffUser")
-  loginEvents   LoginEvent[]
-  auditEntries  AuditLog[]
-  favorites     Favorite[]
-  notifications Notification[]
-  bookings      Booking[]        @relation("BookingCustomer")
+  sessions       Session[]
+  accounts       Account[]
+  twoFactors     TwoFactor[]
+  customer       CustomerProfile?
+  staff          StaffProfile?    @relation("StaffUser")
+  loginEvents    LoginEvent[]
+  auditEntries   AuditLog[]
+  favorites      Favorite[]
+  notifications  Notification[]
+  bookings       Booking[]        @relation("BookingCustomer")
+  supportTickets SupportTicket[]  @relation("SupportCustomer")
 
   @@index([kind, status])
   @@map("user")
@@ -804,6 +805,7 @@ model Booking {
   holds                  BookingHold[]
   review                 Review?
   couponRedemption       CouponRedemption?
+  supportTickets         SupportTicket[]
 
   @@index([status, travelDate])
   @@index([status, paymentDueAt])
@@ -1107,18 +1109,40 @@ model EnquiryMessage {
   @@map("enquiry_message")
 }
 
+/// A customer's support request. `kind` is GENERAL, BOOKING, CANCELLATION or DELETION (account deletion request).
 model SupportTicket {
-  id         String        @id @default(cuid(2)) @db.VarChar(32)
-  customerId String        @db.VarChar(32)
-  bookingId  String?       @db.VarChar(32)
-  subject    String        @db.VarChar(200)
-  status     EnquiryStatus @default(NEW)
-  messages   Json
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  id            String           @id @default(cuid(2)) @db.VarChar(32)
+  reference     String           @unique @db.VarChar(20) // "SUP-7K3Q-92HD", shown to the customer
+  customerId    String           @db.VarChar(32)
+  bookingId     String?          @db.VarChar(32)
+  kind          String           @default("GENERAL") @db.VarChar(16)
+  subject       String           @db.VarChar(200)
+  status        EnquiryStatus    @default(NEW)
+  locale        String           @default("en") @db.VarChar(8)
+  assignedToId  String?          @db.VarChar(32)
+  lastMessageAt DateTime         @default(now())
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  customer      User             @relation("SupportCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  booking       Booking?         @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  messages      SupportMessage[]
 
-  @@index([customerId])
+  @@index([customerId, lastMessageAt])
+  @@index([status, lastMessageAt])
   @@map("support_ticket")
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid(2)) @db.VarChar(32)
+  ticketId  String        @db.VarChar(32)
+  authorId  String?       @db.VarChar(32)
+  fromStaff Boolean       @default(false)
+  body      String        @db.Text
+  createdAt DateTime      @default(now())
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@map("support_message")
 }
 
 model Notification {

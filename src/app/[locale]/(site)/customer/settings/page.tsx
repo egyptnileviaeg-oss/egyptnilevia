@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/Button";
-import { Alert } from "@/components/ui/Feedback";
+import { PasswordForm, TwoFactorForm } from "@/components/customer/PortalForms";
+import { panel, PortalTitle } from "@/components/customer/portal-ui";
 import { Skeleton, StatusPill } from "@/components/ui/States";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
@@ -14,34 +15,22 @@ import { revokeOthersAction, revokeSessionAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
-  return { title: t.customer.settingsTitle, robots: { index: false, follow: false } };
+  return { title: t.portal.security.title, robots: { index: false, follow: false } };
 }
 
-export default async function SettingsPage({ searchParams }: PageProps<"/[locale]/customer/settings">) {
+export default async function SecurityPage() {
   const { locale, t } = await getMessages();
   return (
-    <section className="bg-ivory-50 py-14 md:py-20">
-      <div className="container-page max-w-3xl">
-        <h1 className="text-display-md text-navy-900">{t.customer.settingsTitle}</h1>
-        <p className="mt-3 text-grey-700">{t.customer.settingsIntro}</p>
-        <Suspense fallback={<Skeleton className="mt-10 h-64 w-full" />}>
-          <AccountDetails locale={locale} t={t} searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </section>
+    <>
+      <PortalTitle title={t.portal.security.title} intro={t.portal.security.intro} />
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <Security locale={locale} t={t} />
+      </Suspense>
+    </>
   );
 }
 
-async function AccountDetails({
-  locale,
-  t,
-  searchParams,
-}: {
-  locale: Locale;
-  t: Messages;
-  searchParams: PageProps<"/[locale]/customer/settings">["searchParams"];
-}) {
-  const params = await searchParams;
+async function Security({ locale, t }: { locale: Locale; t: Messages }) {
   const { user, session } = await requireCustomer(locale, `/${locale}/customer/settings`);
   const sessions = await listMySessions(await headers(), session.token);
   const date = new Intl.DateTimeFormat(locale, {
@@ -50,26 +39,29 @@ async function AccountDetails({
     timeZone: "Africa/Cairo",
   });
   const others = sessions.filter((s) => !s.current);
+  const sec = t.portal.security;
   return (
-    <div className="mt-10 flex flex-col gap-8">
-      {params.verified === "1" && !params.error && <Alert tone="success">{t.customer.verifiedNotice}</Alert>}
-      {params.error && <Alert tone="error">{t.customer.verifyFailed}</Alert>}
+    <div className="flex flex-col gap-6">
+      <section aria-labelledby="password" className={panel}>
+        <h2 id="password" className="text-lg font-semibold text-navy-900">
+          {sec.passwordTitle}
+        </h2>
+        <PasswordForm locale={locale} t={sec} sending={t.forms.sending} />
+      </section>
 
-      <div className="border border-grey-200 bg-white p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-navy-900">{t.customer.profileTitle}</h2>
-        <dl className="mt-5 grid gap-4 sm:grid-cols-[10rem_1fr]">
-          <dt className="text-sm text-grey-500">{t.customer.nameLabel}</dt>
-          <dd className="text-charcoal-900">{user.name}</dd>
-          <dt className="text-sm text-grey-500">{t.customer.emailLabel}</dt>
-          <dd className="flex flex-wrap items-center gap-2 text-charcoal-900">
-            <bdi>{user.email}</bdi>
-            {user.emailVerified && <StatusPill tone="success">{t.customer.emailVerified}</StatusPill>}
-          </dd>
-        </dl>
-      </div>
+      <section aria-labelledby="two-factor" className={panel}>
+        <h2 id="two-factor" className="flex flex-wrap items-center gap-3 text-lg font-semibold text-navy-900">
+          {sec.twoFactorTitle}
+          {user.twoFactorEnabled && <StatusPill tone="success">{sec.on}</StatusPill>}
+        </h2>
+        <p className="mt-2 text-grey-700">{user.twoFactorEnabled ? sec.twoFactorOn : sec.twoFactorOff}</p>
+        <TwoFactorForm locale={locale} t={sec} sending={t.forms.sending} enabled={user.twoFactorEnabled} />
+      </section>
 
-      <div className="border border-grey-200 bg-white p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-navy-900">{t.customer.sessionsTitle}</h2>
+      <section aria-labelledby="sessions" className={panel}>
+        <h2 id="sessions" className="text-lg font-semibold text-navy-900">
+          {t.customer.sessionsTitle}
+        </h2>
         <p className="mt-2 text-sm text-grey-500">{t.customer.sessionsIntro}</p>
         <ul className="mt-6 divide-y divide-grey-200 border-y border-grey-200">
           {sessions.map((s) => (
@@ -109,7 +101,7 @@ async function AccountDetails({
         ) : (
           <p className="mt-6 text-sm text-grey-500">{t.customer.noOtherSessions}</p>
         )}
-      </div>
+      </section>
     </div>
   );
 }

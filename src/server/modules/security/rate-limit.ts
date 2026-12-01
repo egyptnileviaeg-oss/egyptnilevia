@@ -15,6 +15,10 @@ export const RATE_LIMITS = {
   newsletter: { limit: 5, windowSeconds: 3600 },
   trackBooking: { limit: 10, windowSeconds: 600 },
   booking: { limit: 10, windowSeconds: 3600 },
+  support: { limit: 20, windowSeconds: 3600 },
+  review: { limit: 10, windowSeconds: 3600 },
+  dataExport: { limit: 5, windowSeconds: 3600 },
+  passwordChange: { limit: 5, windowSeconds: 900 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /**

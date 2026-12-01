@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Form } from "react-aria-components";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Feedback";
@@ -13,6 +13,7 @@ import {
   resetPasswordAction,
   signInAction,
   signUpAction,
+  verifySignInAction,
   type AuthFormState,
 } from "./actions";
 
@@ -47,14 +48,26 @@ function Status({ state, successTitle }: { state: AuthFormState; successTitle?: 
   return null;
 }
 
-export function SignInForm({ locale, labels }: { locale: Locale; labels: AuthLabels }) {
+export function SignInForm({
+  locale,
+  labels,
+  expired,
+}: {
+  locale: Locale;
+  labels: AuthLabels;
+  expired?: string;
+}) {
   const [state, action, pending] = useActionState(signInAction, initial);
-  const next = useSearchParams().get("next") ?? "";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
   const email = state.status === "error" ? state.email : undefined;
   return (
     <Form action={action} className="flex flex-col gap-5">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
+      {expired && params.get("expired") === "1" && state.status === "idle" && (
+        <Alert tone="warning">{expired}</Alert>
+      )}
       <Status state={state} />
       <TextField
         key={`email-${email ?? ""}`}
@@ -181,6 +194,49 @@ export function ResetPasswordForm({ locale, labels }: { locale: Locale; labels: 
       <Button type="submit" isPending={pending} className="w-full">
         {pending ? labels.submitting : labels.submit}
       </Button>
+    </Form>
+  );
+}
+
+export type VerifyLabels = {
+  code: string;
+  backupCode: string;
+  useBackup: string;
+  useApp: string;
+  submit: string;
+  submitting: string;
+};
+
+/** Second step of sign-in for accounts with two-step sign-in: an app code, or one backup code. */
+export function VerifySignInForm({ locale, labels }: { locale: Locale; labels: VerifyLabels }) {
+  const [state, action, pending] = useActionState(verifySignInAction, initial);
+  const next = useSearchParams().get("next") ?? "";
+  const [backup, setBackup] = useState(false);
+  return (
+    <Form action={action} className="flex flex-col gap-5">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="method" value={backup ? "backup" : "totp"} />
+      <Status state={state} />
+      <TextField
+        key={backup ? "backup" : "totp"}
+        name="code"
+        autoComplete="one-time-code"
+        inputMode={backup ? "text" : "numeric"}
+        label={backup ? labels.backupCode : labels.code}
+        isRequired
+        autoFocus
+      />
+      <Button type="submit" isPending={pending} className="mt-1 w-full">
+        {pending ? labels.submitting : labels.submit}
+      </Button>
+      <button
+        type="button"
+        onClick={() => setBackup((b) => !b)}
+        className="self-start text-sm font-medium text-blue-600 underline"
+      >
+        {backup ? labels.useApp : labels.useBackup}
+      </button>
     </Form>
   );
 }

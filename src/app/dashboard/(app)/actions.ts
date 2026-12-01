@@ -7,6 +7,7 @@ import { ZodError } from "zod";
 import { staffSignOut } from "@/server/modules/auth/staff-auth";
 import { requireStaff } from "@/server/modules/auth/session";
 import { addBookingNote, cancelBooking, confirmBooking } from "@/server/modules/booking";
+import { setTicketStatus, staffReply } from "@/server/modules/customer";
 import { addEnquiryNote, setEnquiryStatus } from "@/server/modules/enquiries";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
@@ -169,4 +170,32 @@ export async function addBookingNoteAction(_: ActionState, form: FormData): Prom
   }
   revalidatePath(`/dashboard/bookings/${id}`);
   return state;
+}
+
+const SUPPORT_ERRORS: Record<string, string> = {
+  notFound: "This request no longer exists.",
+  invalid: "Write at least 10 characters.",
+  notAllowed: "You cannot do that.",
+};
+
+export async function supportReplyAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  const id = String(form.get("id") ?? "");
+  try {
+    const result = await staffReply(actor, id, form.get("body"));
+    if (!result.ok) return { status: "error", message: SUPPORT_ERRORS[result.error] };
+  } catch (error) {
+    return failure(error);
+  }
+  revalidatePath(`/dashboard/support/${id}`);
+  revalidatePath("/dashboard/support");
+  return { status: "success", message: `Reply sent ${Date.now()}` };
+}
+
+export async function setSupportStatusAction(form: FormData) {
+  const { actor } = await requireStaff();
+  const id = String(form.get("id") ?? "");
+  await setTicketStatus(actor, id, String(form.get("status") ?? ""));
+  revalidatePath(`/dashboard/support/${id}`);
+  revalidatePath("/dashboard/support");
 }

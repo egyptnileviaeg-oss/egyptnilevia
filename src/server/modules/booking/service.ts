@@ -1,4 +1,5 @@
 import "server-only";
+import { notify } from "@/server/modules/customer/notifications";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/config";
@@ -561,6 +562,18 @@ export async function sendBookingEmail(bookingId: string, kind: BookingEmailKind
       trackUrl: trackUrl(b.locale),
     }),
   });
+  // Customers with an account also see it in their account (links are stored without the language prefix).
+  if (b.customerId) {
+    await notify(
+      {
+        userId: b.customerId,
+        type: `booking.${kind}`,
+        subject: b.reference,
+        link: `/customer/bookings/${b.reference}`,
+      },
+      tx,
+    );
+  }
 }
 
 async function notifyCreated(bookingId: string) {
