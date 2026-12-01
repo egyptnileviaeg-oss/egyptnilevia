@@ -3,34 +3,22 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { ZodError } from "zod";
+import { failure, type ActionState } from "./action-state";
 import { staffSignOut } from "@/server/modules/auth/staff-auth";
 import { requireStaff } from "@/server/modules/auth/session";
 import { addBookingNote, cancelBooking, confirmBooking } from "@/server/modules/booking";
 import { setTicketStatus, staffReply } from "@/server/modules/customer";
-import { addEnquiryNote, setEnquiryStatus } from "@/server/modules/enquiries";
-import { AuthorizationError } from "@/server/modules/rbac/authorize";
+import { addEnquiryNote, assignEnquiry, EnquiryError, setEnquiryStatus } from "@/server/modules/enquiries";
 import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
 import {
   inviteStaff,
   reactivateStaff,
   revokeInvitation,
   setStaffRoles,
-  StaffError,
   suspendStaff,
 } from "@/server/modules/staff/staff-service";
 
-export type ActionState =
-  { status: "idle" } | { status: "error"; message: string } | { status: "success"; message: string };
-
-/** Turns expected service failures into a message; anything else is a real error and is rethrown. */
-function failure(error: unknown): ActionState {
-  if (error instanceof StaffError || error instanceof AuthorizationError)
-    return { status: "error", message: error.message };
-  if (error instanceof ZodError)
-    return { status: "error", message: error.issues[0]?.message ?? "Check the form." };
-  throw error;
-}
+export type { ActionState };
 
 export async function signOutAction() {
   await staffSignOut(await headers());
@@ -198,4 +186,17 @@ export async function setSupportStatusAction(form: FormData) {
   await setTicketStatus(actor, id, String(form.get("status") ?? ""));
   revalidatePath(`/dashboard/support/${id}`);
   revalidatePath("/dashboard/support");
+}
+
+export async function assignEnquiryAction(id: string, staffId: string | null): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  try {
+    await assignEnquiry(actor, id, staffId);
+  } catch (error) {
+    if (error instanceof EnquiryError) return { status: "error", message: error.message };
+    return failure(error);
+  }
+  revalidatePath(`/dashboard/enquiries/${id}`);
+  revalidatePath("/dashboard/enquiries");
+  return { status: "success", message: staffId ? "Enquiry assigned." : "Assignment removed." };
 }

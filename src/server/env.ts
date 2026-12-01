@@ -27,6 +27,10 @@ const schema = z.object({
   AUTH_CHECK_BREACHED_PASSWORDS: z.stringbool().default(true),
   /** Proxy header that carries the client IP (Hostinger / Cloudflare). */
   CLIENT_IP_HEADER: z.string().default("x-forwarded-for"),
+  /** Folder for uploaded media on the server's disk (Hostinger: a folder outside the app, kept between deploys). */
+  MEDIA_ROOT: z.string().default("storage/media"),
+  /** Largest accepted upload, in megabytes. */
+  MEDIA_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(100).default(15),
 });
 
 export type Env = z.infer<typeof schema>;

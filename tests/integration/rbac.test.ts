@@ -18,7 +18,7 @@ describe("roles and permissions", () => {
   beforeEach(resetDatabaseRows);
 
   it("seeds the 12 system roles with their default permissions", async () => {
-    const roles = await db.role.findMany({ include: { permissions: true } });
+    const roles = await db.role.findMany({ where: { isSystem: true }, include: { permissions: true } });
     expect(roles.map((r) => r.key).sort()).toEqual(SYSTEM_ROLES.map((r) => r.key).sort());
     const accountant = roles.find((r) => r.key === "accountant")!.permissions.map((p) => p.permission);
     expect(accountant).toContain("payment:view");

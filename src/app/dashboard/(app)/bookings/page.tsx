@@ -4,66 +4,148 @@ import { requireStaff } from "@/server/modules/auth/session";
 import { BOOKING_STATUSES, listBookings } from "@/server/modules/booking";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { NoAccess } from "../NoAccess";
+import { FilterTabs, inlineLink, PageHeader, Pager, primaryLink, secondaryLink, str, tableWrap } from "../ui";
 import { BOOKING_STATUS_LABEL, cairo, day, usd } from "./labels";
 
 export const metadata: Metadata = { title: "Bookings" };
 
 export default async function BookingsPage({ searchParams }: PageProps<"/dashboard/bookings">) {
   const { actor } = await requireStaff();
-  if (!hasPermission(actor.permissions, "booking:view")) return <NoAccess />;
+  const can = (p: Parameters<typeof hasPermission>[1]) => hasPermission(actor.permissions, p);
+  if (!can("booking:view") && !can("booking:view_own")) return <NoAccess />;
   const sp = await searchParams;
-  const status = typeof sp.status === "string" ? sp.status : undefined;
-  const q = typeof sp.q === "string" ? sp.q : undefined;
-  const page = Number(sp.page) || 1;
-  const list = await listBookings(actor, { status, q, page });
-  const href = (over: Record<string, string | undefined>) => {
-    const params = Object.entries({ status, q, ...over }).filter((e): e is [string, string] => !!e[1]);
-    return params.length ? `/dashboard/bookings?${new URLSearchParams(params)}` : "/dashboard/bookings";
+  const filter = {
+    status: str(sp.status),
+    q: str(sp.q),
+    from: str(sp.from),
+    to: str(sp.to),
+    assigned: str(sp.assigned),
+    source: str(sp.source),
+    departure: str(sp.departure),
+    product: str(sp.product),
   };
-  const tab = (s: string | undefined, label: string, count?: number) => (
-    <Link
-      key={s ?? "all"}
-      href={href({ status: s, page: undefined })}
-      aria-current={status === s ? "page" : undefined}
-      className="rounded-full border border-grey-200 px-3 py-1.5 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white"
-    >
-      {label}
-      {count ? <span className="ms-1.5 tabular-nums opacity-70">{count}</span> : null}
-    </Link>
-  );
+  const list = await listBookings(actor, {
+    ...filter,
+    departureId: filter.departure,
+    productId: filter.product,
+    page: Number(sp.page) || 1,
+  });
+  const query = new URLSearchParams(
+    Object.entries(filter).filter((e): e is [string, string] => !!e[1]),
+  ).toString();
+  const keep = { ...filter, status: undefined };
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-navy-900">Bookings</h1>
-        <p className="mt-1 text-grey-500">
-          Bookings and booking requests from the website, newest first. Requests need confirming.
-        </p>
-      </div>
-      <form action="/dashboard/bookings" className="flex max-w-md gap-2">
-        {status && <input type="hidden" name="status" value={status} />}
-        <label htmlFor="booking-search" className="sr-only">
-          Search bookings
+      <PageHeader
+        title={can("booking:view") ? "Bookings" : "My bookings"}
+        description="Newest first, or by travel date when you filter by dates. Requests need confirming."
+        actions={
+          <>
+            {can("booking:create") && (
+              <Link href="/dashboard/bookings/new" className={primaryLink}>
+                New booking
+              </Link>
+            )}
+            {can("booking:export") && (
+              <a
+                href={`/api/dashboard/bookings/export${query ? `?${query}` : ""}`}
+                className={secondaryLink}
+                download
+              >
+                Export CSV
+              </a>
+            )}
+          </>
+        }
+      />
+      <form action="/dashboard/bookings" className="flex flex-wrap items-end gap-2 text-sm">
+        {filter.status && <input type="hidden" name="status" value={filter.status} />}
+        {filter.departure && <input type="hidden" name="departure" value={filter.departure} />}
+        {filter.product && <input type="hidden" name="product" value={filter.product} />}
+        <label className="flex flex-col gap-1">
+          <span className="font-medium text-navy-900">Search</span>
+          <input
+            name="q"
+            defaultValue={filter.q}
+            placeholder="Reference, name or email"
+            className="h-10 w-60 rounded-[4px] border border-grey-300 px-3"
+          />
         </label>
-        <input
-          id="booking-search"
-          name="q"
-          defaultValue={q}
-          placeholder="Reference, name or email"
-          className="w-full rounded-[4px] border border-grey-300 px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          className="rounded-[4px] border border-navy-900 px-3 py-2 text-sm text-navy-900"
-        >
-          Search
+        <label className="flex flex-col gap-1">
+          <span className="font-medium text-navy-900">Travel from</span>
+          <input
+            type="date"
+            name="from"
+            defaultValue={filter.from}
+            className="h-10 rounded-[4px] border border-grey-300 px-3"
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="font-medium text-navy-900">Travel to</span>
+          <input
+            type="date"
+            name="to"
+            defaultValue={filter.to}
+            className="h-10 rounded-[4px] border border-grey-300 px-3"
+          />
+        </label>
+        {can("booking:view") && (
+          <label className="flex flex-col gap-1">
+            <span className="font-medium text-navy-900">Handled by</span>
+            <select
+              name="assigned"
+              defaultValue={filter.assigned ?? ""}
+              className="h-10 rounded-[4px] border border-grey-300 px-3"
+            >
+              <option value="">Anyone</option>
+              <option value="me">Me</option>
+              <option value="none">Nobody yet</option>
+            </select>
+          </label>
+        )}
+        <label className="flex flex-col gap-1">
+          <span className="font-medium text-navy-900">Made</span>
+          <select
+            name="source"
+            defaultValue={filter.source ?? ""}
+            className="h-10 rounded-[4px] border border-grey-300 px-3"
+          >
+            <option value="">Anywhere</option>
+            <option value="web">On the website</option>
+            <option value="dashboard">By staff</option>
+          </select>
+        </label>
+        <button type="submit" className="h-10 rounded-[4px] border border-navy-900 px-4 text-navy-900">
+          Apply
         </button>
+        {query && (
+          <Link href="/dashboard/bookings" className={`${inlineLink} h-10 leading-10`}>
+            Clear filters
+          </Link>
+        )}
       </form>
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
-        {tab(undefined, "All")}
-        {BOOKING_STATUSES.map((s) => tab(s, BOOKING_STATUS_LABEL[s], list.counts[s]))}
-      </nav>
-      <div className="overflow-x-auto rounded-[6px] border border-grey-200 bg-white">
-        <table className="w-full min-w-[860px] text-sm">
+      {(filter.departure || filter.product) && (
+        <p className="text-sm text-grey-500">
+          Showing the bookings of one {filter.departure ? "departure" : "product"}.
+        </p>
+      )}
+      <FilterTabs
+        label="Filter by status"
+        base="/dashboard/bookings"
+        param="status"
+        current={filter.status}
+        keep={keep}
+        options={[
+          { value: undefined, label: "All" },
+          ...BOOKING_STATUSES.map((s) => ({
+            value: s,
+            label: BOOKING_STATUS_LABEL[s],
+            count: list.counts[s],
+          })),
+        ]}
+      />
+      <div className={tableWrap}>
+        <table className="w-full min-w-[960px] text-sm">
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
             <tr>
               <th className="px-4 py-3 text-start font-medium">Reference</th>
@@ -73,6 +155,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
               <th className="px-4 py-3 text-end font-medium">Travellers</th>
               <th className="px-4 py-3 text-end font-medium">Total</th>
               <th className="px-4 py-3 text-start font-medium">Status</th>
+              <th className="px-4 py-3 text-start font-medium">Handled by</th>
               <th className="px-4 py-3 text-start font-medium">Booked (Cairo)</th>
             </tr>
           </thead>
@@ -80,35 +163,35 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
             {list.rows.map((b) => (
               <tr key={b.id} className={b.status === "PENDING" ? "font-medium" : undefined}>
                 <td className="px-4 py-2.5 font-mono">
-                  <Link
-                    href={`/dashboard/bookings/${b.id}`}
-                    className="text-blue-600 underline-offset-2 hover:underline"
-                  >
+                  <Link href={`/dashboard/bookings/${b.id}`} className={inlineLink}>
                     {b.reference}
                   </Link>
+                  {b.source === "dashboard" && (
+                    <span className="block font-sans text-xs text-grey-500">By staff</span>
+                  )}
                 </td>
                 <td className="px-4 py-2.5">{b.title}</td>
-                <td className="px-4 py-2.5 tabular-nums">{day(b.travelDate)}</td>
+                <td className="px-4 py-2.5 tabular-nums">
+                  {day(b.travelDate)}
+                  {b.startTime && <span className="block text-grey-500">{b.startTime}</span>}
+                </td>
                 <td className="px-4 py-2.5">{b.contactName}</td>
                 <td className="px-4 py-2.5 text-end tabular-nums">{b.seats}</td>
                 <td className="px-4 py-2.5 text-end tabular-nums">{usd(b.total, b.currency)}</td>
                 <td className="px-4 py-2.5">{BOOKING_STATUS_LABEL[b.status]}</td>
+                <td className="px-4 py-2.5">{b.assignedTo ?? "—"}</td>
                 <td className="px-4 py-2.5 tabular-nums">{cairo.format(b.createdAt)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {list.rows.length === 0 && <p className="p-4 text-grey-500">No bookings here yet.</p>}
+        {list.rows.length === 0 && (
+          <p className="p-4 text-grey-500">
+            {query ? "No bookings match these filters." : "No bookings here yet."}
+          </p>
+        )}
       </div>
-      {list.pages > 1 && (
-        <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
-          {list.page > 1 && <Link href={href({ page: String(list.page - 1) })}>Previous</Link>}
-          <span>
-            Page {list.page} of {list.pages}
-          </span>
-          {list.page < list.pages && <Link href={href({ page: String(list.page + 1) })}>Next</Link>}
-        </nav>
-      )}
+      <Pager base="/dashboard/bookings" page={list.page} pages={list.pages} params={filter} />
     </div>
   );
 }

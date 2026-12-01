@@ -10,7 +10,6 @@ export type FileRejection = { file: File; reason: "type" | "size" };
 /**
  * Drag-and-drop or browse file picker with client-side type/size pre-checks.
  * Client checks are a convenience only; the server re-validates every upload (SECURITY.md §1).
- * Uploading itself is wired to the media API in Phase 6–7.
  */
 export function FileDropZone({
   label,

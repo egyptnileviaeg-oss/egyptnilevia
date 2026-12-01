@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/server/modules/auth/session";
-import { ENQUIRY_STATUSES, getEnquiry } from "@/server/modules/enquiries";
+import { ENQUIRY_STATUSES, enquiryHandlers, getEnquiry } from "@/server/modules/enquiries";
 import { hasPermission } from "@/server/modules/rbac/permissions";
-import { setEnquiryStatusAction } from "../../actions";
+import { assignEnquiryAction, setEnquiryStatusAction } from "../../actions";
+import { AssignForm } from "../../bookings/BookingEdit";
 import { NoAccess } from "../../NoAccess";
 import { STATUS_LABEL, TYPE_LABEL, when } from "../labels";
 import { NoteForm } from "../NoteForm";
@@ -55,7 +56,14 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
     ["Product", e.product ? `${e.product.code} (${e.product.type.toLowerCase()})` : null],
     ["Sent from", e.sourcePage],
     ["Consent recorded", when.format(e.consentAt)],
+    ["Handled by", e.assignedName],
   ];
+  const canAssign = hasPermission(actor.permissions, "enquiry:assign");
+  const canConvert =
+    hasPermission(actor.permissions, "enquiry:convert") &&
+    hasPermission(actor.permissions, "booking:create") &&
+    !e.converted;
+  const handlers = canAssign ? await enquiryHandlers(actor) : [];
   return (
     <div className="flex flex-col gap-6">
       <Link href="/dashboard/enquiries" className="text-sm text-blue-600 hover:underline">
@@ -96,6 +104,42 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
           <p className="text-sm">Status: {STATUS_LABEL[e.status]}</p>
         )}
       </div>
+      {(canAssign || canConvert || e.converted) && (
+        <section
+          aria-label="Handling"
+          className="flex flex-wrap items-end gap-6 rounded-[6px] border border-grey-200 bg-white p-5"
+        >
+          {canAssign && (
+            <AssignForm
+              key={e.assignedToId ?? "none"}
+              id={e.id}
+              current={e.assignedToId}
+              staff={handlers}
+              assign={assignEnquiryAction}
+            />
+          )}
+          {e.converted ? (
+            <p className="text-sm">
+              Converted to booking{" "}
+              <Link
+                href={`/dashboard/bookings/${e.converted.id}`}
+                className="font-mono text-blue-600 hover:underline"
+              >
+                {e.converted.reference}
+              </Link>
+            </p>
+          ) : (
+            canConvert && (
+              <Link
+                href={`/dashboard/bookings/new?enquiry=${e.id}`}
+                className="inline-flex h-10 items-center rounded-[4px] bg-navy-900 px-4 text-sm font-medium text-white hover:bg-navy-700"
+              >
+                Create a booking from this enquiry
+              </Link>
+            )
+          )}
+        </section>
+      )}
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <section className="rounded-[6px] border border-grey-200 bg-white p-5">
           {e.message && <p className="whitespace-pre-line text-charcoal-900">{e.message}</p>}

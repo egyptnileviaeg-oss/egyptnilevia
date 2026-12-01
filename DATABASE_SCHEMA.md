@@ -450,6 +450,9 @@ model RateLimitBucket { key String @id; count Int; resetAt DateTime }
 - Partial unique index: only one `PUBLISHED` homepage hero section.
 - All foreign keys `ON DELETE RESTRICT` for bookings/payments; `CASCADE` only for pure child rows (translations, variants, join tables).
 
+## 11a. Phase 6 notes
+No schema change in Phase 6. New `company_setting` keys (D-049): `company.legalName`, `company.email`, `company.phone`, `company.whatsapp`, `company.address`, `company.licence`, `notifications.enquiryEmail`, `notifications.bookingEmail`, `booking.paymentHoldHours`, `booking.requestHoldHours`, `booking.horizonDays`; social links are rows in `social_link`. Bookings made by staff use `source = "dashboard"` and `assignedStaffId`; uploaded images fill `media_asset` and `media_variant` (D-045).
+
 ## 12. Seed data (Phase 3)
 Locales (7), currencies (EGP, USD, EUR, GBP, CNY, RUB at minimum, display only), 12 system roles + permission sets, the 8 destinations (keys only; copy written later), 4 experience categories, 4 article categories (heritage, the-nile, deserts, red-sea), payment methods (all disabled until configured), email template keys, navigation menus matching the brief's header and footer.
 

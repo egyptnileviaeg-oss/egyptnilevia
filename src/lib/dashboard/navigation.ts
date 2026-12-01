@@ -16,7 +16,7 @@ export const dashboardNav: DashboardNavGroup[] = [
     items: [
       { label: "Overview", href: d(""), permission: "dashboard:view", ready: true },
       { label: "Analytics", href: d("/analytics"), permission: "report:view" },
-      { label: "Reports", href: d("/reports"), permission: "report:view" },
+      { label: "Reports", href: d("/reports"), permission: "report:view", ready: true },
       { label: "Activity Feed", href: d("/activity"), permission: "audit:view" },
     ],
   },
@@ -24,11 +24,26 @@ export const dashboardNav: DashboardNavGroup[] = [
     label: "Bookings",
     items: [
       { label: "All Bookings", href: d("/bookings"), permission: "booking:view", ready: true },
-      { label: "New Booking", href: d("/bookings/new"), permission: "booking:create" },
+      { label: "New Booking", href: d("/bookings/new"), permission: "booking:create", ready: true },
       { label: "Booking Calendar", href: d("/bookings/calendar"), permission: "booking:view" },
-      { label: "Upcoming Departures", href: d("/bookings/departures"), permission: "booking:view" },
-      { label: "Pending Confirmations", href: d("/bookings/pending"), permission: "booking:confirm" },
-      { label: "Cancelled Bookings", href: d("/bookings/cancelled"), permission: "booking:view" },
+      {
+        label: "Upcoming Departures",
+        href: d("/bookings/departures"),
+        permission: "booking:view",
+        ready: true,
+      },
+      {
+        label: "Pending Confirmations",
+        href: d("/bookings?status=PENDING"),
+        permission: "booking:confirm",
+        ready: true,
+      },
+      {
+        label: "Cancelled Bookings",
+        href: d("/bookings?status=CANCELLED"),
+        permission: "booking:view",
+        ready: true,
+      },
       { label: "Refunds", href: d("/bookings/refunds"), permission: "payment:refund" },
       { label: "Booking Requests", href: d("/bookings/requests"), permission: "booking:view" },
     ],
@@ -36,21 +51,21 @@ export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Tours & Excursions",
     items: [
-      { label: "All Tours", href: d("/products?type=tour"), permission: "product:view" },
-      { label: "Add New Tour", href: d("/products/new"), permission: "product:create" },
-      { label: "Tour Categories", href: d("/categories"), permission: "product:edit" },
-      { label: "Excursions", href: d("/products?type=excursion"), permission: "product:view" },
-      { label: "Destinations", href: d("/destinations"), permission: "destination:view" },
-      { label: "Tour Availability", href: d("/availability"), permission: "availability:view" },
+      { label: "All Tours", href: d("/products?type=tour"), permission: "product:view", ready: true },
+      { label: "Add New Tour", href: d("/products/new"), permission: "product:create", ready: true },
+      { label: "Tour Categories", href: d("/categories"), permission: "product:view", ready: true },
+      { label: "Excursions", href: d("/products?type=excursion"), permission: "product:view", ready: true },
+      { label: "Destinations", href: d("/destinations"), permission: "destination:view", ready: true },
+      { label: "Tour Availability", href: d("/availability"), permission: "availability:view", ready: true },
       { label: "Seasonal Pricing", href: d("/pricing"), permission: "product:edit" },
       { label: "Tour Options & Extras", href: d("/options"), permission: "product:edit" },
-      { label: "Tour Reviews", href: d("/reviews"), permission: "review:view" },
+      { label: "Tour Reviews", href: d("/reviews"), permission: "review:view", ready: true },
     ],
   },
   {
     label: "Customers",
     items: [
-      { label: "All Customers", href: d("/customers"), permission: "customer:view" },
+      { label: "All Customers", href: d("/customers"), permission: "customer:view", ready: true },
       { label: "Customer Enquiries", href: d("/enquiries"), permission: "enquiry:view", ready: true },
       { label: "Reviews & Ratings", href: d("/reviews/moderation"), permission: "review:approve" },
       { label: "Saved Experiences", href: d("/customers/favorites"), permission: "customer:view" },
@@ -73,7 +88,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Media",
     items: [
-      { label: "Media Library", href: d("/media"), permission: "media:view" },
+      { label: "Media Library", href: d("/media"), permission: "media:view", ready: true },
       { label: "Video Library", href: d("/media/videos"), permission: "media:view" },
       { label: "Trash", href: d("/media/trash"), permission: "media:delete" },
     ],
@@ -109,7 +124,7 @@ export const dashboardNav: DashboardNavGroup[] = [
     label: "Staff & Access",
     items: [
       { label: "Staff Members", href: d("/staff"), permission: "staff:view", ready: true },
-      { label: "Roles & Permissions", href: d("/staff/roles"), permission: "role:manage" },
+      { label: "Roles & Permissions", href: d("/staff/roles"), permission: "role:manage", ready: true },
       { label: "Invitations", href: d("/staff/invitations"), permission: "staff:create", ready: true },
       { label: "Activity Logs", href: d("/staff/activity"), permission: "audit:view", ready: true },
       { label: "Login History", href: d("/staff/logins"), permission: "audit:view", ready: true },
@@ -118,7 +133,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Settings",
     items: [
-      { label: "General Settings", href: d("/settings"), permission: "settings:manage" },
+      { label: "General Settings", href: d("/settings"), permission: "settings:manage", ready: true },
       {
         label: "Languages & Translations",
         href: d("/settings/translations"),

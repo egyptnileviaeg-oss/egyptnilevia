@@ -779,6 +779,8 @@ const zh: Messages = {
         "booking.cancelled": "预订 {subject} 已取消",
         "support.reply": "您的请求 {subject} 有新回复",
         "review.received": "已收到您对预订 {subject} 的评价",
+        "review.published": "您对预订 {subject} 的评价已发布",
+        "review.rejected": "您对预订 {subject} 的评价未能发布",
       },
       open: "打开",
     },

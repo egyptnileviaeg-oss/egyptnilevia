@@ -422,3 +422,144 @@ export async function listAssignableRoles(actor: StaffActor | null) {
     )
     .map((r) => ({ id: r.id, key: r.key, name: r.name, description: r.description ?? "" }));
 }
+
+/** Every role with its permissions and how many staff hold it (Roles & Permissions page). */
+export async function listRolesForStaff(actor: StaffActor | null) {
+  authorize(actor, "role:manage");
+  const roles = await db.role.findMany({
+    orderBy: [{ isSystem: "desc" }, { name: "asc" }],
+    include: { permissions: true, _count: { select: { staff: true } } },
+  });
+  return roles.map((r) => {
+    const permissions = r.permissions.map((p) => p.permission);
+    return {
+      id: r.id,
+      key: r.key,
+      name: r.name,
+      description: r.description ?? "",
+      isSystem: r.isSystem,
+      staff: r._count.staff,
+      permissions,
+      fixed: r.key === SUPER_ADMIN_ROLE_KEY,
+      // The actor can change this role only if they hold everything it grants.
+      editable: r.key !== SUPER_ADMIN_ROLE_KEY && canGrantAll(actor, permissions),
+    };
+  });
+}
+
+const roleSchema = z.object({
+  name: z.string().trim().min(3, "Give the role a name of at least 3 characters").max(120),
+  description: z.string().trim().max(500).default(""),
+  permissions: z.array(z.string()).max(200).default([]),
+});
+
+/** Creates a custom role. The same rule applies: only permissions the actor holds. */
+export async function createRole(actor: StaffActor | null, raw: unknown) {
+  authorize(actor, "role:manage");
+  const input = roleSchema.parse(raw);
+  const permissions = [...new Set(input.permissions)];
+  if (!permissions.every(isPermission)) throw new StaffError("INVALID_ROLES", "Unknown permission.");
+  if (!canGrantAll(actor, permissions))
+    throw new AuthorizationError("FORBIDDEN", "You can only grant permissions you hold yourself.");
+  const base =
+    input.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 40) || "role";
+  let key = `custom_${base}`;
+  for (let i = 2; await db.role.findUnique({ where: { key } }); i++) key = `custom_${base}_${i}`;
+  const role = await db.$transaction(async (tx) => {
+    const r = await tx.role.create({
+      data: {
+        key,
+        name: input.name,
+        description: input.description || null,
+        isSystem: false,
+        permissions: { create: permissions.map((permission) => ({ permission })) },
+      },
+    });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "role.create",
+        entityType: "Role",
+        entityId: r.id,
+        after: { key, permissions },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+    return r;
+  });
+  return { id: role.id };
+}
+
+/** Renames a role (system roles keep their key). */
+export async function renameRole(actor: StaffActor | null, roleId: string, raw: unknown) {
+  authorize(actor, "role:manage");
+  const input = roleSchema.pick({ name: true, description: true }).parse(raw);
+  const role = await db.role.findUnique({ where: { id: roleId } });
+  if (!role) throw new StaffError("NOT_FOUND", "Role not found.");
+  if (role.key === SUPER_ADMIN_ROLE_KEY)
+    throw new AuthorizationError("FORBIDDEN", "The Super Administrator role cannot be edited.");
+  await db.$transaction(async (tx) => {
+    await tx.role.update({
+      where: { id: roleId },
+      data: { name: input.name, description: input.description || null },
+    });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "role.rename",
+        entityType: "Role",
+        entityId: roleId,
+        before: { name: role.name },
+        after: { name: input.name },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+  });
+}
+
+/** Deletes a custom role that nobody holds. System roles stay. */
+export async function deleteRole(actor: StaffActor | null, roleId: string) {
+  authorize(actor, "role:manage");
+  const role = await db.role.findUnique({
+    where: { id: roleId },
+    include: { _count: { select: { staff: true } }, permissions: true },
+  });
+  if (!role) throw new StaffError("NOT_FOUND", "Role not found.");
+  if (role.isSystem)
+    throw new StaffError(
+      "INVALID_ROLES",
+      "Built-in roles cannot be deleted. Remove their permissions instead.",
+    );
+  if (role._count.staff > 0)
+    throw new StaffError(
+      "INVALID_ROLES",
+      `${role._count.staff} staff member(s) hold this role. Change their roles first.`,
+    );
+  if (
+    !canGrantAll(
+      actor,
+      role.permissions.map((p) => p.permission),
+    )
+  )
+    throw new AuthorizationError("FORBIDDEN", "You can only delete roles whose permissions you hold.");
+  await db.$transaction(async (tx) => {
+    await tx.role.delete({ where: { id: roleId } });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "role.delete",
+        entityType: "Role",
+        entityId: roleId,
+        before: { key: role.key },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+  });
+}

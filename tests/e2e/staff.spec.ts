@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { base32 } from "@better-auth/utils/base32";
 import { createOTP } from "@better-auth/utils/otp";
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 
 /**
  * Staff onboarding end to end: the owner's invitation script, accepting the invitation,
@@ -49,7 +50,7 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   isMobile,
 }) => {
   test.skip(isMobile, "one onboarding per run; the dashboard layout is covered on desktop");
-  test.setTimeout(60_000);
+  test.setTimeout(240_000);
   const email = `owner-${Date.now()}@example.com`;
   const link = inviteSuperAdmin(email, baseURL!);
 
@@ -118,4 +119,117 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await expect(page.locator("dd", { hasText: /^Confirmed$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Confirm request" })).toHaveCount(0);
   await expect(page.getByText(/Confirmed · Nour Adel/)).toBeVisible();
+
+  // ───── Phase 6: a new excursion from draft to the website ─────
+  const stamp = Date.now().toString(36);
+  const title = `Dolphin House snorkelling ${stamp}`;
+  await page.goto("/dashboard/products/new");
+  await expect(page.getByRole("heading", { level: 1, name: "Add a tour or excursion" })).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.getByLabel("Main destination").selectOption({ label: "Hurghada" });
+  await page.getByLabel("Title in English").fill(title);
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard\/products\/(?!new$)[a-z0-9]+$/);
+  const productUrl = page.url();
+  await expect(page.getByText("Choose a cover photo.")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page
+    .getByLabel("Short summary (cards and search results)")
+    .fill("A boat day to the reef where dolphins often swim, with two snorkel stops.");
+  await page
+    .getByRole("textbox", { name: /^Description/ })
+    .fill("## The day\nWe leave the marina at eight.\n\n- Two reefs\n- Lunch on board");
+  await page.getByRole("button", { name: "Save and publish English" }).click();
+  await expect(page.getByText("Texts saved.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByLabel("Duration in minutes (excursions)").fill("420");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByText("Settings saved.")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.getByRole("link", { name: "Photos", exact: true }).click();
+  const photo = await sharp({
+    create: {
+      width: 1200,
+      height: 800,
+      channels: 3,
+      background: { r: Date.now() % 256, g: 110, b: Math.floor(Math.random() * 256) },
+    },
+  })
+    .jpeg()
+    .toBuffer();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: `reef-${stamp}.jpg`, mimeType: "image/jpeg", buffer: photo });
+  await expect(page.getByText(`reef-${stamp}.jpg: uploaded`)).toBeVisible();
+  await page.getByRole("button", { name: `Use reef-${stamp}.jpg as cover` }).click();
+  await page.getByRole("button", { name: "Save photos" }).click();
+  await expect(page.getByText("Photos saved.")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.getByRole("link", { name: "Prices", exact: true }).click();
+  await page.getByRole("button", { name: "Add a price" }).click();
+  await page.getByLabel("Price in US$, row 1").fill("55");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Prices saved.")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.getByRole("link", { name: "Availability", exact: true }).click();
+  await page.getByRole("button", { name: "Add a schedule" }).click();
+  for (const day of ["Monday", "Wednesday", "Saturday"]) await page.getByLabel(day).check();
+  await page.getByLabel("Start times (24-hour, comma separated)").fill("08:00");
+  await page.getByRole("button", { name: "Add schedule" }).click();
+  await expect(page.getByText(/Schedule saved\. \d+ departure\(s\) added/)).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(
+    page.getByText("Published. It is now on the website in its published languages."),
+  ).toBeVisible();
+  const slug = title.toLowerCase().replace(/ /g, "-");
+  await page.goto(`/en/excursions/${slug}`);
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expect(page.getByRole("complementary").getByText("$55.00")).toBeVisible();
+
+  // Every Phase 6 page opens for a Super Administrator and passes the accessibility check.
+  await page.goto(productUrl.replace(/$/, "?tab=itinerary"));
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expectNoAxeViolations(page);
+  for (const [path, heading] of [
+    ["/dashboard", `Welcome, Nour Adel`],
+    ["/dashboard/products?type=excursion", "Excursions"],
+    ["/dashboard/media", "Media library"],
+    ["/dashboard/destinations", "Destinations"],
+    ["/dashboard/categories", "Categories"],
+    ["/dashboard/availability", "Availability"],
+    ["/dashboard/bookings/departures", "Upcoming departures"],
+    ["/dashboard/bookings/new", "New booking"],
+    ["/dashboard/customers", "Customers"],
+    ["/dashboard/reviews", "Reviews"],
+    ["/dashboard/reports", "Booking reports"],
+    ["/dashboard/staff/roles", "Roles and permissions"],
+    ["/dashboard/settings", "General settings"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await expectNoAxeViolations(page);
+  }
+  await page.goto("/dashboard/destinations");
+  await page.getByRole("link", { name: "Hurghada" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Hurghada" })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // The confirmed booking from above: printable voucher and CSV export.
+  await page.goto("/dashboard/bookings?status=CONFIRMED");
+  await page.getByRole("link", { name: /^NLV-/ }).first().click();
+  await page.getByRole("link", { name: "Printable voucher" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Booking voucher" })).toBeVisible();
+  await expectNoAxeViolations(page);
+  const csv = await page.request.get("/api/dashboard/bookings/export?status=CONFIRMED");
+  expect(csv.status()).toBe(200);
+  expect(csv.headers()["content-type"]).toContain("text/csv");
+  expect(await csv.text()).toMatch(/^\uFEFFReference,Status,Payment/);
 });

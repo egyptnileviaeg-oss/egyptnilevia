@@ -39,7 +39,7 @@ Native form validation per step mirrors the server's Zod validation; progress pe
 
 | Feature | Status |
 |---|---|
-| Availability rules: daily, weekly, seasonal (date range), specific dates, start times, capacity | ✅ engine and tests; rules are entered with the product editor in Phase 6 |
+| Availability rules: daily, weekly, seasonal (date range), specific dates, start times, capacity | ✅ engine and tests; entered in the product editor (Phase 6) |
 | Departures: remaining seats, closed and blackout dates, staff overrides kept by the daily job, cut-off times, min/max travellers | ✅ (overrides are set in the Phase 6 editor) |
 | Pricing: adult/child/infant, seasonal tiers, group bands, private pricing, options/extras, pickup fees, taxes/fees, coupons, deposit | ✅ calculated on the server only |
 | Booking flow: date → travellers → extras → traveller details and pickup → coupon, payment method and review → submit → reference → status (the brief's 12 steps in 5 screens) | ✅ guest and signed-in |
@@ -73,19 +73,19 @@ Sidebar groups and modules follow the brief exactly (Overview, Bookings, Tours &
 
 | Module group | Phase | Key verifications |
 |---|---|---|
-| Overview (KPIs, trends, recent/staff activity, date filters) | 6 | Every figure traced to a query with a test fixture. |
-| Bookings (list, calendar, upcoming departures, pending, cancelled, refunds, requests, new booking) | 6 | Confirm/cancel/assign/notes/export/print with permission tests. |
-| Tours & Excursions (editor, categories, destinations, availability, seasonal pricing, options, reviews) | 6 | |
-| Customers (list, profiles, enquiries inbox, reviews, saved, support) | 6 | Enquiry → booking conversion. |
+| Overview (KPIs, trends, recent/staff activity, date filters) | 6 | ✅ Phase 6: figures from queries with a date filter, per-permission sections (tested). |
+| Bookings (list, calendar, upcoming departures, pending, cancelled, refunds, requests, new booking) | 6 | ✅ Phase 6: list and filters, edit, assign, confirm, cancel, notes, new booking, departures, CSV export, voucher (tested). Calendar and refunds: Phase 9. |
+| Tours & Excursions (editor, categories, destinations, availability, seasonal pricing, options, reviews) | 6 | ✅ Phase 6: full editor, publish rules, schedules, departures, closed dates, destinations, categories, review moderation (tested). |
+| Customers (list, profiles, enquiries inbox, reviews, saved, support) | 6 | ✅ Phase 6: accounts and guest bookers, profiles with notes, enquiry assignment and conversion to a booking (tested). |
 | Content (homepage builder, pages, menus, blog, categories, tags, testimonials, FAQs, reels, contact info, social, legal) | 7 | |
-| Media (library, upload, editor, video library, galleries, trash) | 6–7 | Usage report blocks deletion of in-use assets. |
+| Media (library, upload, editor, video library, galleries, trash) | 6–7 | ✅ Phase 6: upload, library, alt text in 7 languages, deletion blocked while in use (D-045). Editor, video, Trash: Phase 7. |
 | Payments & Finance (overview, methods, verification queues per method, PayPal transactions, refunds, revenue, outstanding, exports) | 9 | |
 | Marketing (coupons, discounts, featured tours, newsletter, campaigns, segments, banners) | 6–7 | Email campaigns require consent-based segments. |
 | SEO (overview, page/product/destination/blog SEO, redirects, broken links, image SEO, sitemap, robots, structured data) | 10 | |
-| Staff & Access (staff, users, roles, permissions, invitations, activity logs, login history) | 2 → 6 | ✅ Phase 2: staff list, invite, roles, suspend/reactivate, invitations, login history, activity log (tested). Role permission editor UI and customer user management: Phase 6. |
+| Staff & Access (staff, users, roles, permissions, invitations, activity logs, login history) | 2 → 6 | ✅ Phase 2: staff list, invite, roles, suspend/reactivate, invitations, login history, activity log. ✅ Phase 6: create, rename, delete custom roles and edit permissions (tested). |
 | Settings (general, company, languages, translations, currencies, payment config, SMTP, email templates, notifications, booking settings, PWA, backups, system health, cache, error logs, maintenance mode) | 6–10 | SMTP password and API secrets are environment-only; UI shows configured/not configured. |
 | In-dashboard notifications (new bookings, enquiries, payments awaiting verification, departures, cancellations, messages, alerts) | 6 | |
-| Reports (bookings, revenue, product, destination, customers, cancellations, payments, outstanding, staff activity) + CSV + print | 6 | |
+| Reports (bookings, revenue, product, destination, customers, cancellations, payments, outstanding, staff activity) + CSV + print | 6 | ✅ Phase 6: booking and revenue report by product, month, day, source, language, country or status, with CSV. Payment reports: Phase 9. |
 | Install App button (PWA) | 10 | Detects support / installed state; guidance where no native prompt. |
 
 ## 5. Multilingual (Phases 1, 3, 8)

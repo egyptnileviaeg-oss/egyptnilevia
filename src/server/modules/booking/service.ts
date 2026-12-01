@@ -13,6 +13,7 @@ import {
 import { queueEmail } from "@/server/modules/email/outbox";
 import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
 import { clientIp, normalizeEmail } from "@/server/modules/security/request";
+import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 import { earliestRequestDate, isBookable } from "./availability";
 import { localizedField } from "./catalog";
 import { blackoutDates, usesDepartures } from "./departures";
@@ -364,8 +365,10 @@ async function takeSeats(
 export async function createBooking(
   locale: Locale,
   raw: unknown,
-  ctx: { headers: Headers; customerId?: string | null; honeypot?: string; now?: Date },
+  ctx: { headers: Headers; customerId?: string | null; honeypot?: string; now?: Date; staff?: StaffActor },
 ): Promise<CreateResult> {
+  // Staff bookings (phone, email, walk-in) use the same rules and prices as the website (Phase 6).
+  if (ctx.staff) authorize(ctx.staff, "booking:create");
   if (ctx.honeypot) return { ok: false, error: "invalid" };
   const parsed = bookingSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "invalid" };
@@ -382,6 +385,7 @@ export async function createBooking(
     return { ok: false, error: "travellers" };
   }
   if (
+    !ctx.staff &&
     !(await consumeAll(
       [`booking:ip:${clientIp(ctx.headers)}`, `booking:email:${input.email}`],
       RATE_LIMITS.booking,
@@ -486,6 +490,8 @@ export async function createBooking(
             seatState,
             paymentDueAt,
             preferredPaymentMethod: input.paymentMethod ?? null,
+            source: ctx.staff ? "dashboard" : "web",
+            assignedStaffId: ctx.staff?.userId ?? null,
             lines: {
               create: r.quote.lines.map((l) => ({
                 kind: l.kind,
@@ -500,7 +506,13 @@ export async function createBooking(
             travellers: {
               create: input.travellers.map((tr) => ({ fullName: tr.fullName, paxType: tr.paxType })),
             },
-            events: { create: { type: "created", data: { status, seatState, source: "web" } } },
+            events: {
+              create: {
+                type: "created",
+                actorId: ctx.staff?.userId ?? null,
+                data: { status, seatState, source: ctx.staff ? "dashboard" : "web" },
+              },
+            },
           },
         });
         if (r.departure && seatState === "HELD" && holdUntil) {

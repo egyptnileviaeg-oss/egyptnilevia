@@ -790,6 +790,8 @@ const ar: Messages = {
         "booking.cancelled": "أُلغي الحجز {subject}",
         "support.reply": "رد جديد على طلبك {subject}",
         "review.received": "استلمنا تقييمك للحجز {subject}",
+        "review.published": "تم نشر تقييمك للحجز {subject}",
+        "review.rejected": "لم يُنشر تقييمك للحجز {subject}",
       },
       open: "فتح",
     },

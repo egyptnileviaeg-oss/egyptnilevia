@@ -822,6 +822,8 @@ const es: Messages = {
         "booking.cancelled": "La reserva {subject} se ha cancelado",
         "support.reply": "Nueva respuesta a tu solicitud {subject}",
         "review.received": "Hemos recibido tu opinión sobre la reserva {subject}",
+        "review.published": "Tu opinión sobre la reserva {subject} ya está publicada",
+        "review.rejected": "Tu opinión sobre la reserva {subject} no se ha publicado",
       },
       open: "Abrir",
     },

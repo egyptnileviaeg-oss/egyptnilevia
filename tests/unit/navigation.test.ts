@@ -39,14 +39,36 @@ describe("live dashboard navigation", () => {
     const hrefs = liveDashboardNav(new Set(["*"])).flatMap((g) => g.items.map((i) => i.href));
     expect(hrefs).toEqual([
       "/dashboard",
+      "/dashboard/reports",
       "/dashboard/bookings",
+      "/dashboard/bookings/new",
+      "/dashboard/bookings/departures",
+      "/dashboard/bookings?status=PENDING",
+      "/dashboard/bookings?status=CANCELLED",
+      "/dashboard/products?type=tour",
+      "/dashboard/products/new",
+      "/dashboard/categories",
+      "/dashboard/products?type=excursion",
+      "/dashboard/destinations",
+      "/dashboard/availability",
+      "/dashboard/reviews",
+      "/dashboard/customers",
       "/dashboard/enquiries",
       "/dashboard/support",
+      "/dashboard/media",
       "/dashboard/staff",
+      "/dashboard/staff/roles",
       "/dashboard/staff/invitations",
       "/dashboard/staff/activity",
       "/dashboard/staff/logins",
+      "/dashboard/settings",
     ]);
+    // Every live link has a page behind it.
+    const { existsSync } = await import("node:fs");
+    for (const href of hrefs) {
+      const path = href.split("?")[0].replace(/^\/dashboard/, "");
+      expect(existsSync(`src/app/dashboard/(app)${path}/page.tsx`), href).toBe(true);
+    }
   });
   it("uses permission keys from the RBAC catalogue", async () => {
     const { isPermission } = await import("@/server/modules/rbac/permissions");

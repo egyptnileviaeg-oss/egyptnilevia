@@ -13,12 +13,17 @@ const PAGE = 50;
 
 export async function listEnquiries(
   actor: StaffActor,
-  filter: { status?: string; type?: string; page?: number } = {},
+  filter: { status?: string; type?: string; page?: number; assigned?: string } = {},
 ) {
   authorize(actor, "enquiry:view");
   const status = ENQUIRY_STATUSES.find((s) => s === filter.status);
   const type = ENQUIRY_TYPES.find((s) => s === filter.type);
-  const where = { ...(status ? { status } : {}), ...(type ? { type } : {}) };
+  const assigned = filter.assigned === "me" ? actor.userId : filter.assigned === "none" ? null : undefined;
+  const where = {
+    ...(status ? { status } : {}),
+    ...(type ? { type } : {}),
+    ...(assigned !== undefined ? { assignedToId: assigned } : {}),
+  };
   const page = Math.max(1, filter.page ?? 1);
   const [rows, total, counts] = await Promise.all([
     db.enquiry.findMany({
@@ -35,6 +40,7 @@ export async function listEnquiries(
         subject: true,
         locale: true,
         createdAt: true,
+        assignedToId: true,
       },
     }),
     db.enquiry.count({ where }),
@@ -61,7 +67,9 @@ export async function getEnquiry(actor: StaffActor, id: string) {
     },
   });
   if (!e) return null;
-  const authorIds = [...new Set(e.notes.map((n) => n.authorId))];
+  const authorIds = [
+    ...new Set([...e.notes.map((n) => n.authorId), ...(e.assignedToId ? [e.assignedToId] : [])]),
+  ];
   const authors = await db.user.findMany({
     where: { id: { in: authorIds } },
     select: { id: true, name: true },
@@ -72,8 +80,16 @@ export async function getEnquiry(actor: StaffActor, id: string) {
     await db.enquiry.update({ where: { id }, data: { status: "OPEN" } });
     e.status = "OPEN";
   }
+  const converted = e.convertedBookingId
+    ? await db.booking.findUnique({
+        where: { id: e.convertedBookingId },
+        select: { id: true, reference: true },
+      })
+    : null;
   return {
     ...e,
+    assignedName: e.assignedToId ? (names.get(e.assignedToId) ?? "Former staff member") : null,
+    converted,
     notes: e.notes.map((n) => ({ ...n, author: names.get(n.authorId) ?? "Former staff member" })),
   };
 }
@@ -118,6 +134,92 @@ export async function addEnquiryNote(actor: StaffActor, id: string, body: string
         entityType: "Enquiry",
         entityId: id,
         after: { noteId: note.id },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+  });
+}
+
+export class EnquiryError extends Error {}
+
+/** Gives the enquiry to one staff member (or nobody). */
+export async function assignEnquiry(actor: StaffActor, id: string, staffId: string | null) {
+  authorize(actor, "enquiry:assign");
+  const e = await db.enquiry.findUnique({ where: { id }, select: { assignedToId: true, status: true } });
+  if (!e) throw new EnquiryError("This enquiry no longer exists.");
+  if (staffId) {
+    const ok = await db.staffProfile.count({
+      where: { userId: staffId, suspendedAt: null, user: { status: "ACTIVE" } },
+    });
+    if (!ok) throw new EnquiryError("Choose an active staff member.");
+  }
+  await db.$transaction(async (tx) => {
+    await tx.enquiry.update({
+      where: { id },
+      data: { assignedToId: staffId, ...(staffId && e.status === "NEW" ? { status: "OPEN" } : {}) },
+    });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "enquiry.assign",
+        entityType: "Enquiry",
+        entityId: id,
+        before: { assignedToId: e.assignedToId },
+        after: { assignedToId: staffId },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+  });
+}
+
+/** Active staff who can handle enquiries, for the assignment menu. */
+export async function enquiryHandlers(actor: StaffActor) {
+  authorize(actor, "enquiry:assign");
+  const profiles = await db.staffProfile.findMany({
+    where: { suspendedAt: null, user: { status: "ACTIVE" } },
+    select: {
+      user: { select: { id: true, name: true } },
+      roles: { select: { role: { select: { permissions: { select: { permission: true } } } } } },
+    },
+  });
+  return profiles
+    .filter((p) =>
+      p.roles.some((r) =>
+        r.role.permissions.some((x) => x.permission === "*" || x.permission === "enquiry:view"),
+      ),
+    )
+    .map((p) => ({ id: p.user.id, name: p.user.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Links a booking made from this enquiry: the enquiry becomes CONVERTED and the booking remembers where
+ * it came from. Called right after a staff booking is created from the enquiry.
+ */
+export async function convertEnquiry(actor: StaffActor, id: string, bookingId: string) {
+  authorize(actor, "enquiry:convert");
+  const e = await db.enquiry.findUnique({
+    where: { id },
+    select: { status: true, convertedBookingId: true },
+  });
+  if (!e) throw new EnquiryError("This enquiry no longer exists.");
+  if (e.convertedBookingId) throw new EnquiryError("This enquiry already led to a booking.");
+  const b = await db.booking.findUnique({ where: { id: bookingId }, select: { enquiryId: true } });
+  if (!b) throw new EnquiryError("This booking no longer exists.");
+  if (b.enquiryId) throw new EnquiryError("This booking already belongs to another enquiry.");
+  await db.$transaction(async (tx) => {
+    await tx.enquiry.update({ where: { id }, data: { status: "CONVERTED", convertedBookingId: bookingId } });
+    await tx.booking.update({ where: { id: bookingId }, data: { enquiryId: id } });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "enquiry.convert",
+        entityType: "Enquiry",
+        entityId: id,
+        before: { status: e.status },
+        after: { status: "CONVERTED", bookingId },
         ipAddress: actor.ipAddress,
       },
       tx,

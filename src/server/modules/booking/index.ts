@@ -20,6 +20,15 @@ export {
   type QuoteResult,
   type Selection,
 } from "./service";
-export { getBookingForStaff, listBookings } from "./staff";
+export {
+  assignableStaff,
+  bookingIdByReference,
+  getBookingForStaff,
+  listBookings,
+  productPickupPoints,
+  staffBookingOptions,
+  type BookingFilter,
+} from "./staff";
+export { assignBooking, BookingEditError, exportBookingsCsv, updateBookingDetails } from "./staff-edit";
 export { BOOKING_STATUSES, type BookingStatus } from "./status";
 export type { Quote, QuoteLine } from "./pricing";

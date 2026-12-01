@@ -13,6 +13,8 @@ export const NOTIFICATION_TYPES = [
   "booking.cancelled",
   "support.reply",
   "review.received",
+  "review.published",
+  "review.rejected",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
