@@ -1,9 +1,22 @@
 # Database Schema — Egypt Nilevia
 
-Status: **Phase 0 proposal.** This is the target model; it becomes `prisma/schema.prisma` through reviewed migrations starting in the database phase. Field lists are complete enough to review the design; minor fields (e.g. extra timestamps) may be added during implementation and will be recorded here.
+Status: **Implemented in Phase 2** as `prisma/schema.prisma` (the authoritative source) and the migration `prisma/migrations/20261201005158_init`. The listings below are the design; the implementation differs only as follows:
+
+**MySQL translation (D-027).** Provider `mysql` (MySQL 8 / MariaDB), tables in `snake_case` via `@@map`.
+| Design (PostgreSQL) | Implemented (MySQL) |
+|---|---|
+| `@db.Citext` emails | `VarChar(254)`, lowercased by `normalizeEmail()` before every write and lookup |
+| `String[]` | `Json` (for example `StaffInvitation.roleIds`, `PaymentMethod.acceptedCurrencies`) |
+| `searchVector tsvector` + `pg_trgm` | `@@fulltext` indexes on translation name/title/summary columns |
+| Long text | `@db.Text` / `@db.MediumText` |
+| `ExchangeRate` | Not created: USD only (D-028) |
+| pg-boss job schema | Not used; `email_log` is the email outbox (D-029) |
+
+**Added in Phase 2:** Better Auth tables (`session`, `account`, `verification`, `two_factor` with lockout counters, `rate_limit`), `rate_limit_bucket` (app rate limits), `email_log` (outbox), `login_event.reason`, `staff_invitation.revokedAt`, `user.status`/`deletedAt`.
+**CHECK constraints** (raw SQL at the end of the migration): `departure_seats_check` (0 ≤ reserved ≤ capacity), `review_rating_check` (1–5), `booking_amounts_check`, `payment_amount_check`, `refund_amount_check`, `price_tier_amount_check` (non-negative money).
 
 ## Conventions
-- PostgreSQL 16+, Prisma 7. IDs: `String @id @default(cuid(2))` unless noted. Every table has `createdAt`, `updatedAt` (omitted below for brevity).
+- Design written for PostgreSQL 16+; implemented on MySQL (see above). Prisma 7. IDs: `String @id @default(cuid(2))` unless noted. Every table has `createdAt`, `updatedAt` (omitted below for brevity).
 - **Money:** `Decimal @db.Decimal(14,2)` + `currency String @db.Char(3)`. Never floats (D-003).
 - **Translations:** `XxxTranslation` tables keyed `@@unique([xxxId, locale])` with `status TranslationStatus` (D-007).
 - **Soft delete** (`deletedAt`) only where recovery matters: media, products, articles, pages, users. Financial and booking records are never deleted; they are cancelled/voided.

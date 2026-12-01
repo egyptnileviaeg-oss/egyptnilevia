@@ -1,0 +1,440 @@
+/**
+ * Reference data seed (DATABASE_SCHEMA.md §12). Idempotent: safe to run on every deploy.
+ * Run: `npm run db:seed` (uses DATABASE_URL). Contains no customer data and no invented prices.
+ */
+import "dotenv/config";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { localeInfo, locales, type Locale } from "../src/i18n/config";
+import ar from "../src/i18n/messages/ar";
+import de from "../src/i18n/messages/de";
+import en, { type Messages } from "../src/i18n/messages/en";
+import es from "../src/i18n/messages/es";
+import it from "../src/i18n/messages/it";
+import ru from "../src/i18n/messages/ru";
+import zh from "../src/i18n/messages/zh";
+import { SYSTEM_ROLES } from "../src/server/modules/rbac/permissions";
+
+const messages: Record<Locale, Messages> = { en, ar, ru, it, de, zh, es };
+
+function client() {
+  const raw = process.env.DATABASE_URL;
+  if (!raw) throw new Error("DATABASE_URL is not set");
+  const url = new URL(raw.replace(/^mysql:/, "mariadb:"));
+  return new PrismaClient({
+    adapter: new PrismaMariaDb({
+      host: url.hostname,
+      port: Number(url.port || 3306),
+      user: decodeURIComponent(url.username),
+      password: decodeURIComponent(url.password),
+      database: url.pathname.slice(1),
+      connectionLimit: 2,
+      allowPublicKeyRetrieval: url.searchParams.get("allowPublicKeyRetrieval") === "true",
+    }),
+  });
+}
+
+type Names = Record<Locale, string>;
+
+/** Destination names (proper nouns, written per language). Descriptive copy is written in Phase 3. */
+const DESTINATIONS: Array<{ key: string; lat: string; lng: string; names: Names; slugs?: Partial<Names> }> = [
+  {
+    key: "cairo",
+    lat: "30.044420",
+    lng: "31.235712",
+    names: {
+      en: "Cairo",
+      ar: "القاهرة",
+      ru: "Каир",
+      it: "Il Cairo",
+      de: "Kairo",
+      zh: "开罗",
+      es: "El Cairo",
+    },
+    slugs: { it: "il-cairo", es: "el-cairo" },
+  },
+  {
+    key: "luxor",
+    lat: "25.687243",
+    lng: "32.639637",
+    names: { en: "Luxor", ar: "الأقصر", ru: "Луксор", it: "Luxor", de: "Luxor", zh: "卢克索", es: "Luxor" },
+  },
+  {
+    key: "aswan",
+    lat: "24.088938",
+    lng: "32.899829",
+    names: { en: "Aswan", ar: "أسوان", ru: "Асуан", it: "Assuan", de: "Assuan", zh: "阿斯旺", es: "Asuán" },
+    slugs: { it: "assuan", de: "assuan", es: "asuan" },
+  },
+  {
+    key: "alexandria",
+    lat: "31.200092",
+    lng: "29.918739",
+    names: {
+      en: "Alexandria",
+      ar: "الإسكندرية",
+      ru: "Александрия",
+      it: "Alessandria",
+      de: "Alexandria",
+      zh: "亚历山大",
+      es: "Alejandría",
+    },
+    slugs: { it: "alessandria", es: "alejandria" },
+  },
+  {
+    key: "hurghada",
+    lat: "27.257896",
+    lng: "33.811607",
+    names: {
+      en: "Hurghada",
+      ar: "الغردقة",
+      ru: "Хургада",
+      it: "Hurghada",
+      de: "Hurghada",
+      zh: "赫尔格达",
+      es: "Hurghada",
+    },
+  },
+  {
+    key: "marsa-alam",
+    lat: "25.065206",
+    lng: "34.891473",
+    names: {
+      en: "Marsa Alam",
+      ar: "مرسى علم",
+      ru: "Марса-Алам",
+      it: "Marsa Alam",
+      de: "Marsa Alam",
+      zh: "马萨阿拉姆",
+      es: "Marsa Alam",
+    },
+  },
+  {
+    key: "sharm-el-sheikh",
+    lat: "27.915817",
+    lng: "34.329950",
+    names: {
+      en: "Sharm El Sheikh",
+      ar: "شرم الشيخ",
+      ru: "Шарм-эль-Шейх",
+      it: "Sharm el-Sheikh",
+      de: "Scharm El-Scheich",
+      zh: "沙姆沙伊赫",
+      es: "Sharm el-Sheij",
+    },
+    slugs: { de: "scharm-el-scheich", es: "sharm-el-sheij" },
+  },
+  {
+    key: "el-gouna",
+    lat: "27.394530",
+    lng: "33.678360",
+    names: {
+      en: "El Gouna",
+      ar: "الجونة",
+      ru: "Эль-Гуна",
+      it: "El Gouna",
+      de: "El Gouna",
+      zh: "埃尔古纳",
+      es: "El Gouna",
+    },
+  },
+];
+
+/** Experience categories (original Egypt Nilevia wording, Q2). */
+const CATEGORIES: Array<{ key: string; appliesTo: string[]; names: Names; slugs: Names }> = [
+  {
+    key: "sea-and-islands",
+    appliesTo: ["EXCURSION", "TOUR"],
+    names: {
+      en: "Sea & Islands",
+      ar: "البحر والجزر",
+      ru: "Море и острова",
+      it: "Mare e isole",
+      de: "Meer & Inseln",
+      zh: "海洋与海岛",
+      es: "Mar e islas",
+    },
+    slugs: {
+      en: "sea-and-islands",
+      ar: "sea-and-islands",
+      ru: "more-i-ostrova",
+      it: "mare-e-isole",
+      de: "meer-und-inseln",
+      zh: "haiyang-yu-haidao",
+      es: "mar-e-islas",
+    },
+  },
+  {
+    key: "desert-adventures",
+    appliesTo: ["EXCURSION", "TOUR"],
+    names: {
+      en: "Desert Adventures",
+      ar: "مغامرات الصحراء",
+      ru: "Приключения в пустыне",
+      it: "Avventure nel deserto",
+      de: "Wüstenabenteuer",
+      zh: "沙漠探险",
+      es: "Aventuras en el desierto",
+    },
+    slugs: {
+      en: "desert-adventures",
+      ar: "desert-adventures",
+      ru: "priklyucheniya-v-pustyne",
+      it: "avventure-nel-deserto",
+      de: "wuestenabenteuer",
+      zh: "shamo-tanxian",
+      es: "aventuras-en-el-desierto",
+    },
+  },
+  {
+    key: "culture-and-heritage",
+    appliesTo: ["EXCURSION", "TOUR"],
+    names: {
+      en: "Culture & Heritage",
+      ar: "الثقافة والتراث",
+      ru: "Культура и наследие",
+      it: "Cultura e patrimonio",
+      de: "Kultur & Erbe",
+      zh: "文化与遗产",
+      es: "Cultura y patrimonio",
+    },
+    slugs: {
+      en: "culture-and-heritage",
+      ar: "culture-and-heritage",
+      ru: "kultura-i-nasledie",
+      it: "cultura-e-patrimonio",
+      de: "kultur-und-erbe",
+      zh: "wenhua-yu-yichan",
+      es: "cultura-y-patrimonio",
+    },
+  },
+  {
+    key: "relaxed-escapes",
+    appliesTo: ["EXCURSION", "TOUR"],
+    names: {
+      en: "Relaxed Escapes",
+      ar: "رحلات للاسترخاء",
+      ru: "Спокойный отдых",
+      it: "Fughe rilassanti",
+      de: "Entspannte Auszeiten",
+      zh: "悠闲时光",
+      es: "Escapadas relajadas",
+    },
+    slugs: {
+      en: "relaxed-escapes",
+      ar: "relaxed-escapes",
+      ru: "spokoynyy-otdykh",
+      it: "fughe-rilassanti",
+      de: "entspannte-auszeiten",
+      zh: "youxian-shiguang",
+      es: "escapadas-relajadas",
+    },
+  },
+];
+
+const slugify = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9؀-ۿЀ-ӿ一-鿿]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Header and footer menus mirror the Phase 1 typed config; Phase 3 renders from these rows. */
+function menus() {
+  const label = (pick: (m: Messages) => string) =>
+    Object.fromEntries(locales.map((l) => [l, { label: pick(messages[l]) }]));
+  return {
+    header: [
+      ["/", label((m) => m.nav.home)],
+      ["/tours", label((m) => m.nav.tours)],
+      ["/excursions", label((m) => m.nav.excursions)],
+      ["/destinations", label((m) => m.nav.destinations)],
+      ["/tailor-made-tours", label((m) => m.nav.tailorMade)],
+      ["/travel-guide", label((m) => m.nav.travelGuide)],
+      ["/about", label((m) => m.nav.about)],
+      ["/contact", label((m) => m.nav.contact)],
+    ],
+    footer_explore: [
+      ["/tours", label((m) => m.nav.tours)],
+      ["/excursions", label((m) => m.nav.excursions)],
+      ["/destinations", label((m) => m.nav.destinations)],
+      ["/tailor-made-tours", label((m) => m.nav.tailorMade)],
+      ["/travel-guide", label((m) => m.nav.travelGuide)],
+    ],
+    footer_company: [
+      ["/about", label((m) => m.footer.ourStory)],
+      ["/contact", label((m) => m.footer.contact)],
+      ["/heritage", label((m) => m.footer.heritage)],
+      ["/the-nile", label((m) => m.footer.nile)],
+      ["/deserts", label((m) => m.footer.deserts)],
+      ["/red-sea", label((m) => m.footer.redSea)],
+    ],
+    footer_support: [
+      ["/how-to-pay", label((m) => m.footer.howToPay)],
+      ["/track-booking", label((m) => m.footer.trackBooking)],
+      ["/saved", label((m) => m.footer.saved)],
+      ["/leave-a-review", label((m) => m.footer.leaveReview)],
+      ["/search", label((m) => m.footer.findExperience)],
+      ["/faq", label((m) => m.footer.faq)],
+    ],
+    footer_legal: [
+      ["/legal/privacy-policy", label((m) => m.footer.privacy)],
+      ["/legal/terms-of-service", label((m) => m.footer.terms)],
+      ["/legal/cookie-policy", label((m) => m.footer.cookies)],
+      ["/legal/disclaimer", label((m) => m.footer.disclaimer)],
+      ["/legal/refunds-and-cancellation", label((m) => m.footer.refunds)],
+    ],
+  } as const;
+}
+
+const ARTICLE_CATEGORIES = [
+  { key: "heritage", pick: (m: Messages) => m.footer.heritage },
+  { key: "the-nile", pick: (m: Messages) => m.footer.nile },
+  { key: "deserts", pick: (m: Messages) => m.footer.deserts },
+  { key: "red-sea", pick: (m: Messages) => m.footer.redSea },
+];
+
+async function main() {
+  const db = client();
+  try {
+    for (const [i, code] of locales.entries()) {
+      const info = localeInfo[code];
+      await db.locale.upsert({
+        where: { code },
+        create: { code, name: info.englishName, nativeName: info.nativeName, dir: info.dir, sortOrder: i },
+        update: { name: info.englishName, nativeName: info.nativeName, dir: info.dir, sortOrder: i },
+      });
+    }
+    // Q3: all prices and payments are in US dollars.
+    await db.currency.upsert({
+      where: { code: "USD" },
+      create: { code: "USD", symbol: "$", decimals: 2, enabled: true },
+      update: { enabled: true },
+    });
+
+    // System roles: created once; later permission edits made in the dashboard are kept (except Super Administrator).
+    for (const role of SYSTEM_ROLES) {
+      const existing = await db.role.findUnique({ where: { key: role.key } });
+      const saved = await db.role.upsert({
+        where: { key: role.key },
+        create: { key: role.key, name: role.name, description: role.description, isSystem: true },
+        update: { name: role.name, description: role.description, isSystem: true },
+      });
+      if (!existing || role.key === "super_admin") {
+        await db.rolePermission.deleteMany({ where: { roleId: saved.id } });
+        await db.rolePermission.createMany({
+          data: role.permissions.map((permission) => ({ roleId: saved.id, permission })),
+        });
+      }
+    }
+
+    for (const [i, d] of DESTINATIONS.entries()) {
+      const dest = await db.destination.upsert({
+        where: { key: d.key },
+        create: { key: d.key, latitude: d.lat, longitude: d.lng, sortOrder: i, status: "DRAFT" },
+        update: { latitude: d.lat, longitude: d.lng },
+      });
+      for (const locale of locales) {
+        const name = d.names[locale];
+        const slug = d.slugs?.[locale] ?? (["ar", "ru", "zh"].includes(locale) ? d.key : slugify(name));
+        await db.destinationTranslation.upsert({
+          where: { destinationId_locale: { destinationId: dest.id, locale } },
+          create: { destinationId: dest.id, locale, name, slug, status: "PUBLISHED" },
+          update: { name },
+        });
+      }
+    }
+
+    for (const [i, c] of CATEGORIES.entries()) {
+      const cat = await db.category.upsert({
+        where: { key: c.key },
+        create: { key: c.key, appliesTo: c.appliesTo, sortOrder: i },
+        update: { appliesTo: c.appliesTo, sortOrder: i },
+      });
+      for (const locale of locales) {
+        await db.categoryTranslation.upsert({
+          where: { categoryId_locale: { categoryId: cat.id, locale } },
+          create: {
+            categoryId: cat.id,
+            locale,
+            name: c.names[locale],
+            slug: c.slugs[locale],
+            status: "PUBLISHED",
+          },
+          update: { name: c.names[locale] },
+        });
+      }
+    }
+
+    for (const [i, a] of ARTICLE_CATEGORIES.entries()) {
+      const translations = Object.fromEntries(
+        locales.map((l) => [l, { name: a.pick(messages[l]), status: "PUBLISHED" }]),
+      );
+      await db.articleCategory.upsert({
+        where: { key: a.key },
+        create: { key: a.key, sortOrder: i, translations },
+        update: { translations },
+      });
+    }
+
+    for (const [key, items] of Object.entries(menus())) {
+      const menu = await db.navigationMenu.upsert({ where: { key }, create: { key }, update: {} });
+      // Menus are only seeded when empty, so staff edits are never overwritten.
+      if ((await db.navigationItem.count({ where: { menuId: menu.id } })) === 0) {
+        await db.navigationItem.createMany({
+          data: items.map(([target, translations], sortOrder) => ({
+            menuId: menu.id,
+            sortOrder,
+            linkType: "route",
+            target,
+            translations,
+          })),
+        });
+      }
+    }
+
+    // Payment methods exist but stay disabled until configured in Phase 9 (Q12). All accept USD only (Q3).
+    const methods = ["PAYPAL", "BANK_TRANSFER", "INSTAPAY", "VODAFONE_CASH", "CASH_ON_SITE"] as const;
+    for (const [i, code] of methods.entries()) {
+      await db.paymentMethod.upsert({
+        where: { code },
+        create: {
+          code,
+          enabled: false,
+          sortOrder: i,
+          acceptedCurrencies: ["USD"],
+          config: {},
+          translations: {},
+        },
+        update: {},
+      });
+    }
+
+    const settings: Record<string, unknown> = {
+      "booking.timezone": "Africa/Cairo",
+      "booking.currency": "USD",
+      "site.domain": "egyptnilevia.com",
+    };
+    for (const [key, value] of Object.entries(settings)) {
+      await db.companySetting.upsert({ where: { key }, create: { key, value: value as object }, update: {} });
+    }
+
+    const counts = {
+      locales: await db.locale.count(),
+      roles: await db.role.count(),
+      destinations: await db.destination.count(),
+      categories: await db.category.count(),
+      menus: await db.navigationMenu.count(),
+      paymentMethods: await db.paymentMethod.count(),
+    };
+    console.log("Seed complete:", counts);
+  } finally {
+    await db.$disconnect();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

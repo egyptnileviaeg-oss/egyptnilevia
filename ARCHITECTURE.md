@@ -4,6 +4,8 @@ Status: Phase 0 design. Decisions referenced as `D-0xx` are in `DECISIONS.md`.
 
 ## 1. System overview
 
+> **Update (Phase 2):** the owner chose Hostinger Cloud (D-027). The production shape is one Next.js app + MySQL; there is **no separate worker** — emails go through an outbox sent inline and retried by a cron-called endpoint (D-029). The diagram below is the original plan; read "PostgreSQL" as MySQL and "worker" as cron endpoints.
+
 ```mermaid
 flowchart LR
   subgraph Clients
@@ -212,6 +214,6 @@ Customer sees instructions + reference → uploads proof (private bucket) → `P
 
 ## 11. Testing architecture
 - **Unit (Vitest):** pricing, coupon rules, payment status derivation, availability rule expansion, permission resolution, slug/locale helpers.
-- **Integration (Vitest + real PostgreSQL via Docker/Testcontainers):** services against a migrated database, including concurrent booking tests (N parallel transactions for the last seats).
+- **Integration (Vitest + real MariaDB via Docker Compose, `npm run test:integration`):** services against a migrated database, including concurrent booking tests (N parallel transactions for the last seats).
 - **E2E (Playwright):** the 17 scenarios in the brief (Part 21), in at least `en` and `ar`, desktop + mobile viewport.
 - **CI (GitHub Actions):** typecheck, lint, unit, integration, i18n catalog completeness, Prisma migration check, build; E2E on PRs to `main`.

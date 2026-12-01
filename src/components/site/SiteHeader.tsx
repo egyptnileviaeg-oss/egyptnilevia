@@ -8,15 +8,13 @@ import { Logo } from "@/components/brand/Logo";
 import { Drawer } from "@/components/ui/Overlay";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
-import { CurrencyMenu, LanguageMenu } from "./HeaderControls";
+import { LanguageMenu } from "./HeaderControls";
 import type { NavLink } from "./navigation";
 
 export type HeaderLabels = {
   navLabel: string;
   home: string;
   language: string;
-  currency: string;
-  currencyNote: string;
   search: string;
   saved: string;
   login: string;
@@ -121,7 +119,6 @@ export function SiteHeader({
           </Link>
           <div className="hidden md:flex">
             <LanguageMenu locale={locale} label={labels.language} tone={tone} />
-            <CurrencyMenu label={labels.currency} note={labels.currencyNote} tone={tone} />
           </div>
           <Link
             href={`/${locale}/login`}
@@ -197,7 +194,6 @@ export function SiteHeader({
         </div>
         <div className="mt-8 flex items-center gap-2 border-t border-grey-200 pt-6 md:hidden">
           <LanguageMenu locale={locale} label={labels.language} tone="light" />
-          <CurrencyMenu label={labels.currency} note={labels.currencyNote} tone="light" />
         </div>
       </Drawer>
     </header>

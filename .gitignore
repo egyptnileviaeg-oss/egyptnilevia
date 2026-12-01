@@ -50,3 +50,4 @@ public/swe-worker-*.js
 .vercel
 .yarn/*
 next-env.d.ts
+src/generated/

@@ -1,0 +1,22 @@
+# Local development services (SETUP.md). Production uses Hostinger Cloud's MySQL/MariaDB and SMTP.
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: nilevia-root
+      MARIADB_DATABASE: nilevia
+      MARIADB_USER: nilevia
+      MARIADB_PASSWORD: nilevia
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports: ["3306:3306"]
+    volumes: ["db-data:/var/lib/mysql", "./docker/db-init:/docker-entrypoint-initdb.d:ro"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+  mail:
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
+
+volumes:
+  db-data:

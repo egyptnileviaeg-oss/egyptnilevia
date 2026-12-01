@@ -14,11 +14,15 @@ The platform stores customer personal data, booking and payment records, and sta
 | Secrets | Leakage via client bundle, logs, repo | Environment variables only; `server-only` imports; secret scanning in CI; never logged |
 
 ## 2. Authentication
-- Better Auth (D-004). Passwords hashed with a memory-hard algorithm (scrypt default; argon2id if available in the chosen build), min length 10, checked against a breached-password list (k-anonymity API or bundled list — decided in Phase 2).
-- Email verification required before booking from an account (guest checkout remains available with email confirmation of the booking).
-- Sessions: database-backed, `__Host-` prefixed cookie, `HttpOnly`, `Secure`, `SameSite=Lax`; 30-day sliding for customers, 12-hour absolute for staff; re-authentication for sensitive actions (role changes, payment config, refunds). Users can list and revoke sessions; staff suspension revokes all sessions immediately.
-- Staff: invitation-only (hashed single-use token, 72 h expiry), TOTP 2FA enforced at first login, backup codes.
-- Login history recorded (`LoginEvent`); repeated failures trigger progressive delays and an alert.
+Implemented in Phase 2 (`src/server/modules/auth/`), covered by integration and E2E tests.
+- Better Auth 1.7 (D-004). Passwords hashed with scrypt, length 10–128, and checked against Have I Been Pwned with the k-anonymity range API (only a 5-character hash prefix leaves the server; `AUTH_CHECK_BREACHED_PASSWORDS`).
+- Email verification is required before a customer can sign in; signing in unverified re-sends the link. Links expire after 24 hours; password-reset links after 1 hour and sign the user out everywhere.
+- No account enumeration: sign-up for an existing email and reset requests for unknown emails give the same answer as success. Staff emails on the customer sign-in behave like unknown emails.
+- Sessions: database-backed, cookie prefix `nlv` (`__Secure-nlv.*` when served over HTTPS), `HttpOnly`, `SameSite=Lax`. **Fixed lifetimes (D-031):** 30 days for customers, 12 hours for staff, enforced in the database hook and again on every dashboard request. Customers see their signed-in devices and can sign out one or all others; tokens never reach the page (revocation by session id). Suspending a staff member deletes all their sessions; suspended or deleted accounts can never get a session.
+- Staff: invitation-only (SHA-256-hashed single-use token, 72 h expiry, atomically claimed), **TOTP 2FA required before any dashboard page opens**, 10 single-use backup codes, a code at every sign-in (no trusted devices). The first Super Administrator is created with `npm run staff:create-super-admin`.
+- Rate limits (per IP and per email, stored in `rate_limit_bucket`, atomic under concurrency): sign-in 8 per 5 min, sign-up 5 per hour, password reset 5 per hour, two-factor 8 per 5 min, invitation acceptance 10 per hour, staff invitations 30 per hour. Better Auth's own limiter covers direct calls to `/api/auth/*`.
+- Account lockout: 10 failed sign-ins for one email within 15 minutes block further attempts; the 2FA plugin locks after 10 wrong codes for 15 minutes.
+- Login history (`login_event`) records every password and second-factor attempt with result, reason, IP and user agent; staff can review it under Staff & Access → Login history.
 
 ## 3. Authorization (RBAC)
 Permission keys `resource:action`. Actions: `view, create, edit, delete, publish, unpublish, approve, export, manage` (+ domain-specific such as `booking:confirm`, `booking:cancel`, `payment:verify`, `payment:refund`). Enforced inside service functions (`authorize()`), so every server action, route handler and job path is covered. Default roles (all editable except Super Administrator):
@@ -38,7 +42,7 @@ Permission keys `resource:action`. Actions: `view, create, edit, delete, publish
 | Sales Agent | Bookings create (dashboard) + view own, enquiries convert, customers view/create |
 | Read-only Staff | `*:view` on non-sensitive modules (no finance, no staff, no settings) |
 
-Rules: no one can grant permissions they do not hold; the last Super Administrator cannot be removed; every role/permission change is audited.
+Rules (implemented and tested in Phase 2): no one can grant permissions or roles they do not hold; the last active Super Administrator cannot be suspended or lose the role; staff cannot suspend themselves; every invitation, role change, suspension and reactivation is written to the audit log. `authorize()` also refuses any staff member without 2FA.
 
 ## 4. Input, output and request safety
 - Zod validation on every server action/route handler input; the same schemas drive client forms.
@@ -72,7 +76,7 @@ Service worker scope `/dashboard/`; never caches API responses, server action re
 - Admin-only features (backups, cache purge, maintenance mode) require `settings:manage` and re-authentication.
 
 ## 9. Operations
-- Backups: managed PostgreSQL with point-in-time recovery (≥ 7 days) + daily logical dump to a separate bucket (encrypted, 30-day retention); object storage versioning on media. Quarterly restore drill, documented in `DEPLOYMENT.md`.
+- Backups: Hostinger's daily MySQL backups plus a daily `mysqldump` to separate storage (to be confirmed against the Hostinger plan in Phase 11); previously planned: managed PostgreSQL with point-in-time recovery (≥ 7 days) + daily logical dump to a separate bucket (encrypted, 30-day retention); object storage versioning on media. Quarterly restore drill, documented in `DEPLOYMENT.md`.
 - Monitoring: error tracking with PII scrubbing, uptime checks, alert on failed jobs, webhook failures and repeated login failures.
 - Security dashboard (Phase 10): recent failed logins, active staff sessions, 2FA coverage, role changes, webhook failures, dependency alerts, backup status.
 - Incident response: contacts, severity levels and data-breach notification duties documented before launch (Phase 11).

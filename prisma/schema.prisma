@@ -1,0 +1,1551 @@
+// Egypt Nilevia data model (DATABASE_SCHEMA.md). MySQL 8 / MariaDB 10.6+ (Hostinger Cloud, D-027).
+// Conventions:
+// - Money: Decimal(14,2) + ISO currency (USD only today, D-028). Never floats.
+// - Emails are stored lowercased (no citext in MySQL); the app normalises on write.
+// - Lists that would be arrays in PostgreSQL are JSON arrays here.
+// - Long text uses @db.Text; plain String is VARCHAR(191).
+// - CHECK constraints are added in raw SQL at the end of the migrations (see prisma/migrations).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum UserKind {
+  CUSTOMER
+  STAFF
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum TranslationStatus {
+  DRAFT
+  IN_PROGRESS
+  NEEDS_REVIEW
+  PUBLISHED
+}
+
+enum PublishStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum ProductType {
+  TOUR
+  EXCURSION
+}
+
+enum BookingMode {
+  INSTANT
+  ON_REQUEST
+}
+
+enum PricingModel {
+  PER_PERSON
+  PER_GROUP
+  PRIVATE_FLAT
+}
+
+enum PaxType {
+  ADULT
+  CHILD
+  INFANT
+}
+
+enum DepartureStatus {
+  OPEN
+  CLOSED
+  BLOCKED
+  CANCELLED
+}
+
+enum RuleKind {
+  WEEKLY
+  DATE_RANGE
+  SPECIFIC_DATES
+}
+
+enum BookingStatus {
+  PENDING
+  AWAITING_PAYMENT
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  UNPAID
+  DEPOSIT_PAID
+  PARTIALLY_PAID
+  FULLY_PAID
+  REFUND_PENDING
+  PARTIALLY_REFUNDED
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethodCode {
+  PAYPAL
+  BANK_TRANSFER
+  INSTAPAY
+  VODAFONE_CASH
+  CASH_ON_SITE
+}
+
+enum PaymentRecordStatus {
+  CREATED
+  PENDING_VERIFICATION
+  COMPLETED
+  REJECTED
+  FAILED
+  VOIDED
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  COMPLETED
+  REJECTED
+}
+
+enum EnquiryType {
+  CONTACT
+  TAILOR_MADE
+  BOOKING
+  GENERAL
+}
+
+enum EnquiryStatus {
+  NEW
+  OPEN
+  IN_PROGRESS
+  REPLIED
+  CONVERTED
+  CLOSED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  HIDDEN
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum PageTemplate {
+  STANDARD
+  THEME
+  LEGAL
+  ABOUT
+  CONTACT
+  LANDING
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+// ───────────────────── 1. Identity and access ─────────────────────
+// User / Session / Account / Verification / TwoFactor / RateLimit follow Better Auth's schema (D-004).
+
+model User {
+  id               String     @id @default(cuid(2)) @db.VarChar(32)
+  kind             UserKind   @default(CUSTOMER)
+  email            String     @unique @db.VarChar(254)
+  emailVerified    Boolean    @default(false)
+  name             String     @db.VarChar(120)
+  image            String?    @db.VarChar(500)
+  status           UserStatus @default(ACTIVE)
+  preferredLocale  String     @default("en") @db.VarChar(8)
+  twoFactorEnabled Boolean    @default(false)
+  deletedAt        DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  twoFactors    TwoFactor[]
+  customer      CustomerProfile?
+  staff         StaffProfile?     @relation("StaffUser")
+  loginEvents   LoginEvent[]
+  auditEntries  AuditLog[]
+  favorites     Favorite[]
+  notifications Notification[]
+  bookings      Booking[]         @relation("BookingCustomer")
+
+  @@index([kind, status])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @db.VarChar(64)
+  userId    String   @db.VarChar(32)
+  token     String   @unique @db.VarChar(255)
+  expiresAt DateTime
+  ipAddress String?  @db.VarChar(64)
+  userAgent String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @db.VarChar(64)
+  userId                String    @db.VarChar(32)
+  accountId             String    @db.VarChar(255)
+  providerId            String    @db.VarChar(64)
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @db.VarChar(64)
+  identifier String   @db.VarChar(255)
+  value      String   @db.Text
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// TOTP secret and backup codes, encrypted by Better Auth with BETTER_AUTH_SECRET.
+model TwoFactor {
+  id                      String    @id @db.VarChar(64)
+  userId                  String    @db.VarChar(32)
+  secret                  String    @db.Text
+  backupCodes             String    @db.Text
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("two_factor")
+}
+
+model RateLimit {
+  id          String @id @db.VarChar(64)
+  key         String @unique @db.VarChar(255)
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}
+
+model CustomerProfile {
+  userId             String    @id @db.VarChar(32)
+  phone              String?   @db.VarChar(40)
+  country            String?   @db.Char(2)
+  dateOfBirth        DateTime? @db.Date
+  marketingConsentAt DateTime?
+  notes              String?   @db.Text // staff-only
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("customer_profile")
+}
+
+model StaffProfile {
+  userId      String            @id @db.VarChar(32)
+  jobTitle    String?           @db.VarChar(120)
+  phone       String?           @db.VarChar(40)
+  invitedById String?           @db.VarChar(32)
+  suspendedAt DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  user        User              @relation("StaffUser", fields: [userId], references: [id], onDelete: Cascade)
+  roles       StaffRole[]
+  invitations StaffInvitation[] @relation("InvitedBy")
+
+  @@map("staff_profile")
+}
+
+model Role {
+  id          String           @id @default(cuid(2)) @db.VarChar(32)
+  key         String           @unique @db.VarChar(64)
+  name        String           @db.VarChar(120)
+  description String?          @db.Text
+  isSystem    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  permissions RolePermission[]
+  staff       StaffRole[]
+
+  @@map("role")
+}
+
+model RolePermission {
+  roleId     String @db.VarChar(32)
+  permission String @db.VarChar(64) // "booking:confirm", "*"
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permission])
+  @@map("role_permission")
+}
+
+model StaffRole {
+  staffId String       @db.VarChar(32)
+  roleId  String       @db.VarChar(32)
+  staff   StaffProfile @relation(fields: [staffId], references: [userId], onDelete: Cascade)
+  role    Role         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@id([staffId, roleId])
+  @@index([roleId])
+  @@map("staff_role")
+}
+
+model StaffInvitation {
+  id          String        @id @default(cuid(2)) @db.VarChar(32)
+  email       String        @db.VarChar(254)
+  name        String?       @db.VarChar(120)
+  roleIds     Json // string[]
+  tokenHash   String        @unique @db.Char(64) // SHA-256 hex of the single-use token
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+  invitedById String?       @db.VarChar(32) // null when created by the bootstrap CLI
+  invitedBy   StaffProfile? @relation("InvitedBy", fields: [invitedById], references: [userId], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+
+  @@index([email])
+  @@map("staff_invitation")
+}
+
+model LoginEvent {
+  id        String   @id @default(cuid(2)) @db.VarChar(32)
+  userId    String?  @db.VarChar(32)
+  email     String   @db.VarChar(254)
+  success   Boolean
+  reason    String?  @db.VarChar(64)
+  ipAddress String?  @db.VarChar(64)
+  userAgent String?  @db.Text
+  at        DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, at])
+  @@index([email, at])
+  @@map("login_event")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid(2)) @db.VarChar(32)
+  actorId    String?  @db.VarChar(32)
+  action     String   @db.VarChar(64) // "staff.invite", "role.update"
+  entityType String   @db.VarChar(64)
+  entityId   String   @db.VarChar(64)
+  before     Json?
+  after      Json?
+  ipAddress  String?  @db.VarChar(64)
+  at         DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId, at])
+  @@map("audit_log")
+}
+
+// ───────────────────── 2. Localisation and currency ─────────────────────
+
+model Locale {
+  code       String  @id @db.VarChar(8)
+  name       String  @db.VarChar(64)
+  nativeName String  @db.VarChar(64)
+  dir        String  @default("ltr") @db.VarChar(3)
+  enabled    Boolean @default(true)
+  sortOrder  Int
+
+  @@map("locale")
+}
+
+model Currency {
+  code     String  @id @db.Char(3)
+  symbol   String  @db.VarChar(8)
+  decimals Int     @default(2)
+  enabled  Boolean @default(true)
+
+  @@map("currency")
+}
+
+// ───────────────────── 3. Catalogue ─────────────────────
+
+model Destination {
+  id              String                   @id @default(cuid(2)) @db.VarChar(32)
+  key             String                   @unique @db.VarChar(64)
+  heroAssetId     String?                  @db.VarChar(32)
+  latitude        Decimal?                 @db.Decimal(9, 6)
+  longitude       Decimal?                 @db.Decimal(9, 6)
+  sortOrder       Int                      @default(0)
+  status          PublishStatus            @default(DRAFT)
+  deletedAt       DateTime?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  heroAsset       MediaAsset?              @relation("DestinationHero", fields: [heroAssetId], references: [id], onDelete: SetNull)
+  translations    DestinationTranslation[]
+  highlights      DestinationHighlight[]
+  primaryProducts Product[]                @relation("PrimaryDestination")
+  products        ProductDestination[]
+  pickupPoints    PickupPoint[]
+
+  @@map("destination")
+}
+
+model DestinationTranslation {
+  id              String            @id @default(cuid(2)) @db.VarChar(32)
+  destinationId   String            @db.VarChar(32)
+  locale          String            @db.VarChar(8)
+  name            String            @db.VarChar(160)
+  slug            String            @db.VarChar(160)
+  intro           String?           @db.Text
+  body            Json? // Tiptap JSON
+  bestTimeToVisit String?           @db.Text
+  seoTitle        String?           @db.VarChar(160)
+  seoDescription  String?           @db.VarChar(320)
+  status          TranslationStatus @default(DRAFT)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  destination     Destination       @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@unique([destinationId, locale])
+  @@unique([locale, slug])
+  @@fulltext([name, intro])
+  @@map("destination_translation")
+}
+
+model DestinationHighlight {
+  id            String      @id @default(cuid(2)) @db.VarChar(32)
+  destinationId String      @db.VarChar(32)
+  assetId       String?     @db.VarChar(32)
+  sortOrder     Int         @default(0)
+  translations  Json // {locale:{title,text,status}}
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+  @@map("destination_highlight")
+}
+
+model Category {
+  id           String                @id @default(cuid(2)) @db.VarChar(32)
+  key          String                @unique @db.VarChar(64)
+  appliesTo    Json // ProductType[]
+  sortOrder    Int                   @default(0)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  translations CategoryTranslation[]
+  products     ProductCategory[]
+
+  @@map("category")
+}
+
+model CategoryTranslation {
+  id         String            @id @default(cuid(2)) @db.VarChar(32)
+  categoryId String            @db.VarChar(32)
+  locale     String            @db.VarChar(8)
+  name       String            @db.VarChar(160)
+  slug       String            @db.VarChar(160)
+  status     TranslationStatus @default(DRAFT)
+  category   Category          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+  @@unique([locale, slug])
+  @@map("category_translation")
+}
+
+model Product {
+  id                    String               @id @default(cuid(2)) @db.VarChar(32)
+  code                  String               @unique @db.VarChar(32) // "EXC-HRG-012"
+  type                  ProductType
+  bookingMode           BookingMode          @default(ON_REQUEST)
+  primaryDestinationId  String               @db.VarChar(32)
+  durationMinutes       Int?
+  durationDays          Int?
+  durationLabelOverride Boolean              @default(false)
+  baseCurrency          String               @default("USD") @db.Char(3)
+  pricingModel          PricingModel         @default(PER_PERSON)
+  minParticipants       Int                  @default(1)
+  maxParticipants       Int?
+  minAge                Int?
+  childAgeMin           Int                  @default(2)
+  childAgeMax           Int                  @default(11)
+  cutoffHours           Int                  @default(24)
+  depositType           DiscountType?
+  depositValue          Decimal?             @db.Decimal(14, 2)
+  coverAssetId          String?              @db.VarChar(32)
+  videoAssetIds         Json? // string[]
+  isFeatured            Boolean              @default(false)
+  featuredOrder         Int?
+  status                PublishStatus        @default(DRAFT)
+  publishedAt           DateTime?
+  deletedAt             DateTime?
+  needsReview           Boolean              @default(false)
+  provenance            Json?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  primaryDestination    Destination          @relation("PrimaryDestination", fields: [primaryDestinationId], references: [id], onDelete: Restrict)
+  coverAsset            MediaAsset?          @relation("ProductCover", fields: [coverAssetId], references: [id], onDelete: SetNull)
+  destinations          ProductDestination[]
+  categories            ProductCategory[]
+  translations          ProductTranslation[]
+  itinerary             ItineraryStop[]
+  priceTiers            PriceTier[]
+  options               ProductOption[]
+  pickupPoints          PickupPoint[]
+  gallery               ProductMedia[]
+  availabilityRules     AvailabilityRule[]
+  departures            Departure[]
+  blackoutDates         BlackoutDate[]
+  bookings              Booking[]
+  reviews               Review[]
+  favorites             Favorite[]
+  enquiries             Enquiry[]
+
+  @@index([type, status])
+  @@index([primaryDestinationId, status])
+  @@map("product")
+}
+
+model ProductDestination {
+  productId     String      @db.VarChar(32)
+  destinationId String      @db.VarChar(32)
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@id([productId, destinationId])
+  @@index([destinationId])
+  @@map("product_destination")
+}
+
+model ProductCategory {
+  productId  String   @db.VarChar(32)
+  categoryId String   @db.VarChar(32)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+  @@map("product_category")
+}
+
+model ProductTranslation {
+  id                      String            @id @default(cuid(2)) @db.VarChar(32)
+  productId               String            @db.VarChar(32)
+  locale                  String            @db.VarChar(8)
+  title                   String            @db.VarChar(200)
+  slug                    String            @db.VarChar(200)
+  summary                 String?           @db.Text
+  description             Json?
+  included                Json? // string[]
+  excluded                Json? // string[]
+  importantInfo           Json?
+  participantRequirements Json?
+  meetingInfo             String?           @db.Text
+  cancellationPolicy      Json?
+  seoTitle                String?           @db.VarChar(160)
+  seoDescription          String?           @db.VarChar(320)
+  ogAssetId               String?           @db.VarChar(32)
+  status                  TranslationStatus @default(DRAFT)
+  reviewedById            String?           @db.VarChar(32)
+  reviewedAt              DateTime?
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  product                 Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, locale])
+  @@unique([locale, slug])
+  @@fulltext([title, summary])
+  @@map("product_translation")
+}
+
+model ItineraryStop {
+  id           String  @id @default(cuid(2)) @db.VarChar(32)
+  productId    String  @db.VarChar(32)
+  dayNumber    Int?
+  sortOrder    Int     @default(0)
+  startTime    String? @db.VarChar(5) // "08:00" Africa/Cairo
+  assetId      String? @db.VarChar(32)
+  translations Json // {locale:{title,text,status}}
+  product      Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("itinerary_stop")
+}
+
+model ProductMedia {
+  productId String     @db.VarChar(32)
+  assetId   String     @db.VarChar(32)
+  sortOrder Int        @default(0)
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  asset     MediaAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@id([productId, assetId])
+  @@index([assetId])
+  @@map("product_media")
+}
+
+model PriceTier {
+  id           String    @id @default(cuid(2)) @db.VarChar(32)
+  productId    String    @db.VarChar(32)
+  label        String?   @db.VarChar(120)
+  validFrom    DateTime? @db.Date
+  validTo      DateTime? @db.Date
+  paxType      PaxType?
+  minGroupSize Int?
+  maxGroupSize Int?
+  amount       Decimal   @db.Decimal(14, 2)
+  currency     String    @default("USD") @db.Char(3)
+  priority     Int       @default(0)
+  product      Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, validFrom, validTo])
+  @@map("price_tier")
+}
+
+model ProductOption {
+  id           String       @id @default(cuid(2)) @db.VarChar(32)
+  productId    String       @db.VarChar(32)
+  pricingModel PricingModel
+  amount       Decimal      @db.Decimal(14, 2)
+  currency     String       @default("USD") @db.Char(3)
+  required     Boolean      @default(false)
+  maxQuantity  Int?
+  active       Boolean      @default(true)
+  sortOrder    Int          @default(0)
+  translations Json // {locale:{name,description,status}}
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_option")
+}
+
+model PickupPoint {
+  id                  String      @id @default(cuid(2)) @db.VarChar(32)
+  productId           String?     @db.VarChar(32)
+  destinationId       String      @db.VarChar(32)
+  name                String      @db.VarChar(200)
+  type                String      @db.VarChar(20) // hotel | meeting_point
+  pickupTimeOffsetMin Int?
+  extraFee            Decimal?    @db.Decimal(14, 2)
+  product             Product?    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  destination         Destination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  bookings            Booking[]
+
+  @@index([destinationId])
+  @@index([productId])
+  @@map("pickup_point")
+}
+
+model TaxFee {
+  id           String       @id @default(cuid(2)) @db.VarChar(32)
+  name         String       @db.VarChar(120)
+  kind         DiscountType
+  value        Decimal      @db.Decimal(14, 4)
+  appliesToAll Boolean      @default(true)
+  productIds   Json? // string[]
+  inclusive    Boolean      @default(true)
+  active       Boolean      @default(true)
+
+  @@map("tax_fee")
+}
+
+// ───────────────────── 4. Availability ─────────────────────
+
+model AvailabilityRule {
+  id            String      @id @default(cuid(2)) @db.VarChar(32)
+  productId     String      @db.VarChar(32)
+  kind          RuleKind
+  daysOfWeek    Json? // number[] 0–6, WEEKLY
+  dateFrom      DateTime?   @db.Date
+  dateTo        DateTime?   @db.Date
+  specificDates Json? // "YYYY-MM-DD"[]
+  startTimes    Json // "HH:mm"[] Africa/Cairo
+  capacity      Int
+  active        Boolean     @default(true)
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  departures    Departure[]
+
+  @@index([productId])
+  @@map("availability_rule")
+}
+
+/// seatsReserved + seatsHeld <= capacity is enforced by a CHECK constraint (raw SQL migration).
+model Departure {
+  id            String            @id @default(cuid(2)) @db.VarChar(32)
+  productId     String            @db.VarChar(32)
+  ruleId        String?           @db.VarChar(32)
+  startsAt      DateTime // UTC; displayed in Africa/Cairo
+  capacity      Int
+  seatsReserved Int               @default(0)
+  seatsHeld     Int               @default(0)
+  status        DepartureStatus   @default(OPEN)
+  isOverride    Boolean           @default(false)
+  note          String?           @db.Text
+  product       Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  rule          AvailabilityRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  bookings      Booking[]
+  holds         BookingHold[]
+
+  @@unique([productId, startsAt])
+  @@index([startsAt, status])
+  @@map("departure")
+}
+
+model BlackoutDate {
+  id        String   @id @default(cuid(2)) @db.VarChar(32)
+  productId String?  @db.VarChar(32) // null = all products
+  date      DateTime @db.Date
+  reason    String?  @db.VarChar(200)
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([date])
+  @@map("blackout_date")
+}
+
+// ───────────────────── 5. Bookings ─────────────────────
+
+model Booking {
+  id                 String             @id @default(cuid(2)) @db.VarChar(32)
+  reference          String             @unique @db.VarChar(20) // "NLV-7K3Q-92HD"
+  customerId         String?            @db.VarChar(32) // null for guest checkout
+  contactName        String             @db.VarChar(120)
+  contactEmail       String             @db.VarChar(254)
+  contactPhone       String?            @db.VarChar(40)
+  contactCountry     String?            @db.Char(2)
+  productId          String             @db.VarChar(32)
+  departureId        String?            @db.VarChar(32)
+  travelDate         DateTime           @db.Date
+  status             BookingStatus      @default(PENDING)
+  paymentStatus      PaymentStatus      @default(UNPAID)
+  productSnapshot    Json
+  currency           String             @default("USD") @db.Char(3)
+  subtotal           Decimal            @db.Decimal(14, 2)
+  discountTotal      Decimal            @default(0) @db.Decimal(14, 2)
+  taxTotal           Decimal            @default(0) @db.Decimal(14, 2)
+  total              Decimal            @db.Decimal(14, 2)
+  depositDue         Decimal?           @db.Decimal(14, 2)
+  amountPaid         Decimal            @default(0) @db.Decimal(14, 2)
+  amountRefunded     Decimal            @default(0) @db.Decimal(14, 2)
+  couponId           String?            @db.VarChar(32)
+  pickupPointId      String?            @db.VarChar(32)
+  pickupDetails      String?            @db.Text
+  customerNotes      String?            @db.Text
+  locale             String             @db.VarChar(8)
+  source             String             @default("web") @db.VarChar(20)
+  assignedStaffId    String?            @db.VarChar(32)
+  enquiryId          String?            @db.VarChar(32)
+  confirmedAt        DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?            @db.Text
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  customer           User?              @relation("BookingCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  product            Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  departure          Departure?         @relation(fields: [departureId], references: [id], onDelete: Restrict)
+  coupon             Coupon?            @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  pickupPoint        PickupPoint?       @relation(fields: [pickupPointId], references: [id], onDelete: SetNull)
+  lines              BookingLine[]
+  travellers         BookingTraveller[]
+  events             BookingEvent[]
+  notes              BookingNote[]
+  payments           Payment[]
+  refunds            Refund[]
+  holds              BookingHold[]
+  review             Review?
+  couponRedemption   CouponRedemption?
+
+  @@index([status, travelDate])
+  @@index([customerId])
+  @@index([contactEmail])
+  @@map("booking")
+}
+
+model BookingLine {
+  id         String   @id @default(cuid(2)) @db.VarChar(32)
+  bookingId  String   @db.VarChar(32)
+  kind       String   @db.VarChar(16) // PAX | OPTION | TAX | DISCOUNT | FEE
+  label      String   @db.VarChar(200)
+  paxType    PaxType?
+  quantity   Int
+  unitAmount Decimal  @db.Decimal(14, 2)
+  lineTotal  Decimal  @db.Decimal(14, 2)
+  refId      String?  @db.VarChar(32)
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@map("booking_line")
+}
+
+model BookingTraveller {
+  id             String    @id @default(cuid(2)) @db.VarChar(32)
+  bookingId      String    @db.VarChar(32)
+  paxType        PaxType
+  fullName       String    @db.VarChar(160)
+  nationality    String?   @db.Char(2)
+  dateOfBirth    DateTime? @db.Date
+  passportNumber String?   @db.Text // AES-256-GCM ciphertext; only if operationally required
+  booking        Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@map("booking_traveller")
+}
+
+model BookingHold {
+  id          String    @id @default(cuid(2)) @db.VarChar(32)
+  bookingId   String    @db.VarChar(32)
+  departureId String    @db.VarChar(32)
+  seats       Int
+  expiresAt   DateTime
+  releasedAt  DateTime?
+  booking     Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  departure   Departure @relation(fields: [departureId], references: [id], onDelete: Restrict)
+
+  @@index([expiresAt])
+  @@index([bookingId])
+  @@index([departureId])
+  @@map("booking_hold")
+}
+
+model BookingEvent {
+  id        String   @id @default(cuid(2)) @db.VarChar(32)
+  bookingId String   @db.VarChar(32)
+  actorId   String?  @db.VarChar(32)
+  type      String   @db.VarChar(40)
+  data      Json?
+  at        DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId, at])
+  @@map("booking_event")
+}
+
+model BookingNote {
+  id        String   @id @default(cuid(2)) @db.VarChar(32)
+  bookingId String   @db.VarChar(32)
+  authorId  String   @db.VarChar(32)
+  body      String   @db.Text
+  internal  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@map("booking_note")
+}
+
+// ───────────────────── 6. Payments ─────────────────────
+
+model PaymentMethod {
+  code               PaymentMethodCode @id
+  enabled            Boolean           @default(false)
+  sortOrder          Int               @default(0)
+  acceptedCurrencies Json // string[]
+  allowsDeposit      Boolean           @default(true)
+  config             Json // non-secret display config; PayPal secrets come from env only
+  translations       Json // {locale:{label,instructions,status}}
+
+  @@map("payment_method")
+}
+
+model Payment {
+  id                      String              @id @default(cuid(2)) @db.VarChar(32)
+  bookingId               String              @db.VarChar(32)
+  method                  PaymentMethodCode
+  status                  PaymentRecordStatus
+  amount                  Decimal             @db.Decimal(14, 2)
+  currency                String              @default("USD") @db.Char(3)
+  amountInBookingCurrency Decimal             @db.Decimal(14, 2)
+  fxRate                  Decimal?            @db.Decimal(18, 8)
+  providerOrderId         String?             @db.VarChar(64)
+  providerCaptureId       String?             @unique @db.VarChar(64)
+  customerReference       String?             @db.VarChar(120)
+  proofAssetId            String?             @db.VarChar(32)
+  verifiedById            String?             @db.VarChar(32)
+  verifiedAt              DateTime?
+  rejectionReason         String?             @db.Text
+  paidAt                  DateTime?
+  raw                     Json?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  booking                 Booking             @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  refunds                 Refund[]
+
+  @@index([status, method])
+  @@index([bookingId])
+  @@map("payment")
+}
+
+model Refund {
+  id               String       @id @default(cuid(2)) @db.VarChar(32)
+  paymentId        String       @db.VarChar(32)
+  bookingId        String       @db.VarChar(32)
+  amount           Decimal      @db.Decimal(14, 2)
+  currency         String       @default("USD") @db.Char(3)
+  reason           String       @db.Text
+  status           RefundStatus
+  providerRefundId String?      @unique @db.VarChar(64)
+  processedById    String?      @db.VarChar(32)
+  processedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  payment          Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  booking          Booking      @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@index([bookingId])
+  @@map("refund")
+}
+
+model WebhookEvent {
+  id          String    @id @db.VarChar(100) // provider event id
+  provider    String    @db.VarChar(32)
+  type        String    @db.VarChar(100)
+  payload     Json
+  processedAt DateTime?
+  error       String?   @db.Text
+  receivedAt  DateTime  @default(now())
+
+  @@map("webhook_event")
+}
+
+model Coupon {
+  id                 String             @id @default(cuid(2)) @db.VarChar(32)
+  code               String             @unique @db.VarChar(40) // stored uppercase
+  type               DiscountType
+  value              Decimal            @db.Decimal(14, 2)
+  currency           String?            @db.Char(3)
+  startsAt           DateTime?
+  endsAt             DateTime?
+  maxUses            Int?
+  maxUsesPerCustomer Int?
+  usedCount          Int                @default(0)
+  minBookingAmount   Decimal?           @db.Decimal(14, 2)
+  productIds         Json? // string[]
+  customerEmails     Json? // string[]
+  active             Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  bookings           Booking[]
+  redemptions        CouponRedemption[]
+
+  @@map("coupon")
+}
+
+model CouponRedemption {
+  id         String   @id @default(cuid(2)) @db.VarChar(32)
+  couponId   String   @db.VarChar(32)
+  bookingId  String   @unique @db.VarChar(32)
+  customerId String?  @db.VarChar(32)
+  at         DateTime @default(now())
+  coupon     Coupon   @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([couponId])
+  @@map("coupon_redemption")
+}
+
+// ───────────────────── 7. Customers, reviews, enquiries, notifications ─────────────────────
+
+model Favorite {
+  userId    String   @db.VarChar(32)
+  productId String   @db.VarChar(32)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+  @@index([productId])
+  @@map("favorite")
+}
+
+/// rating BETWEEN 1 AND 5 is enforced by a CHECK constraint (raw SQL migration).
+model Review {
+  id              String       @id @default(cuid(2)) @db.VarChar(32)
+  bookingId       String       @unique @db.VarChar(32)
+  productId       String       @db.VarChar(32)
+  customerId      String?      @db.VarChar(32)
+  displayName     String       @db.VarChar(120)
+  country         String?      @db.Char(2)
+  rating          Int
+  title           String?      @db.VarChar(200)
+  body            String       @db.Text
+  locale          String       @db.VarChar(8)
+  photoAssetId    String?      @db.VarChar(32)
+  status          ReviewStatus @default(PENDING)
+  moderatedById   String?      @db.VarChar(32)
+  moderatedAt     DateTime?
+  rejectionReason String?      @db.Text
+  createdAt       DateTime     @default(now())
+  booking         Booking      @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  product         Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  testimonials    Testimonial[]
+
+  @@index([productId, status])
+  @@map("review")
+}
+
+model Testimonial {
+  id        String        @id @default(cuid(2)) @db.VarChar(32)
+  reviewId  String?       @db.VarChar(32)
+  quote     String        @db.Text
+  author    String        @db.VarChar(120)
+  country   String?       @db.Char(2)
+  assetId   String?       @db.VarChar(32)
+  locale    String        @db.VarChar(8)
+  status    PublishStatus @default(DRAFT)
+  sortOrder Int           @default(0)
+  review    Review?       @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+
+  @@index([status, locale])
+  @@map("testimonial")
+}
+
+model Enquiry {
+  id                 String           @id @default(cuid(2)) @db.VarChar(32)
+  type               EnquiryType
+  status             EnquiryStatus    @default(NEW)
+  name               String           @db.VarChar(120)
+  email              String           @db.VarChar(254)
+  phone              String?          @db.VarChar(40)
+  country            String?          @db.Char(2)
+  preferredContact   String?          @db.VarChar(20)
+  subject            String?          @db.VarChar(200)
+  message            String?          @db.Text
+  sourcePage         String?          @db.VarChar(500)
+  locale             String           @db.VarChar(8)
+  productId          String?          @db.VarChar(32)
+  data               Json?
+  assignedToId       String?          @db.VarChar(32)
+  nextFollowUpAt     DateTime?
+  convertedBookingId String?          @db.VarChar(32)
+  consentAt          DateTime
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  product            Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
+  notes              EnquiryNote[]
+  messages           EnquiryMessage[]
+
+  @@index([status, type, createdAt])
+  @@index([email])
+  @@map("enquiry")
+}
+
+model EnquiryNote {
+  id        String   @id @default(cuid(2)) @db.VarChar(32)
+  enquiryId String   @db.VarChar(32)
+  authorId  String   @db.VarChar(32)
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([enquiryId])
+  @@map("enquiry_note")
+}
+
+model EnquiryMessage {
+  id             String   @id @default(cuid(2)) @db.VarChar(32)
+  enquiryId      String   @db.VarChar(32)
+  direction      String   @db.VarChar(10) // outbound | inbound
+  subject        String   @db.VarChar(200)
+  body           String   @db.Text
+  sentById       String?  @db.VarChar(32)
+  emailMessageId String?  @db.VarChar(255)
+  createdAt      DateTime @default(now())
+  enquiry        Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([enquiryId])
+  @@map("enquiry_message")
+}
+
+model SupportTicket {
+  id         String        @id @default(cuid(2)) @db.VarChar(32)
+  customerId String        @db.VarChar(32)
+  bookingId  String?       @db.VarChar(32)
+  subject    String        @db.VarChar(200)
+  status     EnquiryStatus @default(NEW)
+  messages   Json
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([customerId])
+  @@map("support_ticket")
+}
+
+model Notification {
+  id        String              @id @default(cuid(2)) @db.VarChar(32)
+  userId    String              @db.VarChar(32)
+  channel   NotificationChannel
+  type      String              @db.VarChar(64)
+  title     String              @db.VarChar(200)
+  body      String              @db.Text
+  link      String?             @db.VarChar(500)
+  readAt    DateTime?
+  createdAt DateTime            @default(now())
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notification")
+}
+
+model NewsletterSubscriber {
+  id                   String    @id @default(cuid(2)) @db.VarChar(32)
+  email                String    @unique @db.VarChar(254)
+  locale               String    @db.VarChar(8)
+  status               String    @db.VarChar(16) // pending | subscribed | unsubscribed
+  consentText          String    @db.Text
+  consentAt            DateTime
+  confirmedAt          DateTime?
+  unsubscribedAt       DateTime?
+  unsubscribeTokenHash String    @unique @db.Char(64)
+
+  @@map("newsletter_subscriber")
+}
+
+// ───────────────────── 8. Content (CMS) ─────────────────────
+
+model Page {
+  id                      String            @id @default(cuid(2)) @db.VarChar(32)
+  key                     String            @unique @db.VarChar(64)
+  template                PageTemplate
+  status                  PublishStatus     @default(DRAFT)
+  publishAt               DateTime?
+  heroAssetId             String?           @db.VarChar(32)
+  linkedArticleCategoryId String?           @db.VarChar(32)
+  deletedAt               DateTime?
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  translations            PageTranslation[]
+
+  @@map("page")
+}
+
+model PageTranslation {
+  id              String            @id @default(cuid(2)) @db.VarChar(32)
+  pageId          String            @db.VarChar(32)
+  locale          String            @db.VarChar(8)
+  title           String            @db.VarChar(200)
+  slug            String            @db.VarChar(200)
+  body            Json
+  seoTitle        String?           @db.VarChar(160)
+  seoDescription  String?           @db.VarChar(320)
+  status          TranslationStatus @default(DRAFT)
+  legalReviewedAt DateTime?
+  page            Page              @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, locale])
+  @@unique([locale, slug])
+  @@map("page_translation")
+}
+
+model HomepageSection {
+  id           String  @id @default(cuid(2)) @db.VarChar(32)
+  type         String  @db.VarChar(40)
+  sortOrder    Int
+  enabled      Boolean @default(true)
+  settings     Json
+  translations Json
+
+  @@index([sortOrder])
+  @@map("homepage_section")
+}
+
+model NavigationMenu {
+  id    String           @id @default(cuid(2)) @db.VarChar(32)
+  key   String           @unique @db.VarChar(64) // header | footer_explore | footer_company | footer_support | footer_legal
+  items NavigationItem[]
+
+  @@map("navigation_menu")
+}
+
+model NavigationItem {
+  id           String           @id @default(cuid(2)) @db.VarChar(32)
+  menuId       String           @db.VarChar(32)
+  parentId     String?          @db.VarChar(32)
+  sortOrder    Int              @default(0)
+  linkType     String           @db.VarChar(20) // route | page | product | destination | url
+  target       String           @db.VarChar(500)
+  translations Json // {locale:{label}}
+  visible      Boolean          @default(true)
+  menu         NavigationMenu   @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parent       NavigationItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children     NavigationItem[] @relation("NavTree")
+
+  @@index([menuId, sortOrder])
+  @@map("navigation_item")
+}
+
+model SocialLink {
+  id        String  @id @default(cuid(2)) @db.VarChar(32)
+  platform  String  @db.VarChar(32)
+  url       String  @db.VarChar(500)
+  sortOrder Int     @default(0)
+  enabled   Boolean @default(false)
+
+  @@map("social_link")
+}
+
+model CompanySetting {
+  key         String   @id @db.VarChar(64)
+  value       Json
+  updatedById String?  @db.VarChar(32)
+  updatedAt   DateTime @updatedAt
+
+  @@map("company_setting")
+}
+
+model Faq {
+  id           String          @id @default(cuid(2)) @db.VarChar(32)
+  group        String?         @db.VarChar(64)
+  sortOrder    Int             @default(0)
+  status       PublishStatus   @default(DRAFT)
+  translations Json // {locale:{q,a,status}}
+  assignments  FaqAssignment[]
+
+  @@map("faq")
+}
+
+model FaqAssignment {
+  faqId      String @db.VarChar(32)
+  entityType String @db.VarChar(20) // product | destination | page
+  entityId   String @db.VarChar(32)
+  faq        Faq    @relation(fields: [faqId], references: [id], onDelete: Cascade)
+
+  @@id([faqId, entityType, entityId])
+  @@index([entityType, entityId])
+  @@map("faq_assignment")
+}
+
+model ArticleCategory {
+  id           String    @id @default(cuid(2)) @db.VarChar(32)
+  key          String    @unique @db.VarChar(64)
+  heroAssetId  String?   @db.VarChar(32)
+  sortOrder    Int       @default(0)
+  translations Json
+  articles     Article[]
+
+  @@map("article_category")
+}
+
+model Tag {
+  id           String       @id @default(cuid(2)) @db.VarChar(32)
+  key          String       @unique @db.VarChar(64)
+  translations Json
+  articles     ArticleTag[]
+
+  @@map("tag")
+}
+
+model Author {
+  id            String    @id @default(cuid(2)) @db.VarChar(32)
+  userId        String?   @db.VarChar(32)
+  name          String    @db.VarChar(120)
+  bio           Json?
+  avatarAssetId String?   @db.VarChar(32)
+  articles      Article[]
+
+  @@map("author")
+}
+
+model Article {
+  id             String               @id @default(cuid(2)) @db.VarChar(32)
+  categoryId     String               @db.VarChar(32)
+  authorId       String?              @db.VarChar(32)
+  coverAssetId   String?              @db.VarChar(32)
+  status         PublishStatus        @default(DRAFT)
+  publishAt      DateTime?
+  publishedAt    DateTime?
+  isFeatured     Boolean              @default(false)
+  readingMinutes Int?
+  deletedAt      DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  category       ArticleCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  author         Author?              @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  translations   ArticleTranslation[]
+  tags           ArticleTag[]
+  related        ArticleRelation[]
+
+  @@index([status, publishedAt])
+  @@map("article")
+}
+
+model ArticleTranslation {
+  id             String            @id @default(cuid(2)) @db.VarChar(32)
+  articleId      String            @db.VarChar(32)
+  locale         String            @db.VarChar(8)
+  title          String            @db.VarChar(200)
+  slug           String            @db.VarChar(200)
+  excerpt        String?           @db.Text
+  body           Json
+  seoTitle       String?           @db.VarChar(160)
+  seoDescription String?           @db.VarChar(320)
+  status         TranslationStatus @default(DRAFT)
+  article        Article           @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, locale])
+  @@unique([locale, slug])
+  @@fulltext([title, excerpt])
+  @@map("article_translation")
+}
+
+model ArticleTag {
+  articleId String  @db.VarChar(32)
+  tagId     String  @db.VarChar(32)
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+  @@map("article_tag")
+}
+
+model ArticleRelation {
+  fromId  String  @db.VarChar(32)
+  toType  String  @db.VarChar(20) // article | product | destination
+  toId    String  @db.VarChar(32)
+  article Article @relation(fields: [fromId], references: [id], onDelete: Cascade)
+
+  @@id([fromId, toType, toId])
+  @@map("article_relation")
+}
+
+model Reel {
+  id            String        @id @default(cuid(2)) @db.VarChar(32)
+  videoAssetId  String?       @db.VarChar(32)
+  embedUrl      String?       @db.VarChar(500)
+  posterAssetId String?       @db.VarChar(32)
+  platform      String?       @db.VarChar(32)
+  socialUrl     String?       @db.VarChar(500)
+  sortOrder     Int           @default(0)
+  status        PublishStatus @default(DRAFT)
+  translations  Json
+
+  @@map("reel")
+}
+
+model Banner {
+  id           String        @id @default(cuid(2)) @db.VarChar(32)
+  placement    String        @db.VarChar(40)
+  assetId      String?       @db.VarChar(32)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  status       PublishStatus @default(DRAFT)
+  translations Json
+
+  @@map("banner")
+}
+
+// ───────────────────── 9. Media ─────────────────────
+
+model MediaFolder {
+  id       String        @id @default(cuid(2)) @db.VarChar(32)
+  parentId String?       @db.VarChar(32)
+  name     String        @db.VarChar(120)
+  parent   MediaFolder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children MediaFolder[] @relation("FolderTree")
+  assets   MediaAsset[]
+
+  @@map("media_folder")
+}
+
+model MediaAsset {
+  id               String         @id @default(cuid(2)) @db.VarChar(32)
+  kind             MediaKind
+  folderId         String?        @db.VarChar(32)
+  storageKey       String         @unique @db.VarChar(255)
+  bucket           String         @db.VarChar(16) // public | private
+  mimeType         String         @db.VarChar(100)
+  bytes            Int
+  width            Int?
+  height           Int?
+  durationSec      Decimal?       @db.Decimal(8, 2)
+  originalFilename String         @db.VarChar(255)
+  seoFilename      String?        @db.VarChar(255)
+  checksum         String         @db.Char(64)
+  focalX           Decimal?       @db.Decimal(5, 4)
+  focalY           Decimal?       @db.Decimal(5, 4)
+  crops            Json?
+  tags             Json? // string[]
+  uploadedById     String         @db.VarChar(32)
+  processingState  String         @default("pending") @db.VarChar(16)
+  videoSettings    Json?
+  deletedAt        DateTime?
+  translations     Json // {locale:{alt,title,caption,description}}
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  folder           MediaFolder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  variants         MediaVariant[]
+  usages           MediaUsage[]
+  productGallery   ProductMedia[]
+  productCovers    Product[]      @relation("ProductCover")
+  destinationHeros Destination[]  @relation("DestinationHero")
+
+  @@index([kind, deletedAt])
+  @@map("media_asset")
+}
+
+model MediaVariant {
+  id         String     @id @default(cuid(2)) @db.VarChar(32)
+  assetId    String     @db.VarChar(32)
+  preset     String     @db.VarChar(40)
+  format     String     @db.VarChar(10)
+  width      Int
+  height     Int
+  storageKey String     @unique @db.VarChar(255)
+  bytes      Int
+  asset      MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@map("media_variant")
+}
+
+model MediaUsage {
+  assetId    String     @db.VarChar(32)
+  entityType String     @db.VarChar(40)
+  entityId   String     @db.VarChar(32)
+  field      String     @db.VarChar(64)
+  asset      MediaAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@id([assetId, entityType, entityId, field])
+  @@index([entityType, entityId])
+  @@map("media_usage")
+}
+
+// ───────────────────── 10. SEO and system ─────────────────────
+
+model SeoOverride {
+  id             String  @id @default(cuid(2)) @db.VarChar(32)
+  entityType     String  @db.VarChar(40)
+  entityId       String  @db.VarChar(32)
+  locale         String  @db.VarChar(8)
+  title          String? @db.VarChar(160)
+  description    String? @db.VarChar(320)
+  canonicalUrl   String? @db.VarChar(500)
+  noindex        Boolean @default(false)
+  structuredData Json?
+
+  @@unique([entityType, entityId, locale])
+  @@map("seo_override")
+}
+
+model Redirect {
+  id         String  @id @default(cuid(2)) @db.VarChar(32)
+  fromPath   String  @unique @db.VarChar(500)
+  toPath     String  @db.VarChar(500)
+  statusCode Int     @default(301)
+  hits       Int     @default(0)
+  active     Boolean @default(true)
+
+  @@map("redirect")
+}
+
+model LinkCheck {
+  id         String   @id @default(cuid(2)) @db.VarChar(32)
+  sourceType String   @db.VarChar(40)
+  sourceId   String   @db.VarChar(32)
+  url        String   @db.VarChar(1000)
+  statusCode Int?
+  checkedAt  DateTime
+  ok         Boolean
+
+  @@index([ok, checkedAt])
+  @@map("link_check")
+}
+
+model EmailTemplate {
+  id      String            @id @default(cuid(2)) @db.VarChar(32)
+  key     String            @db.VarChar(64)
+  locale  String            @db.VarChar(8)
+  subject String            @db.VarChar(200)
+  body    String            @db.Text
+  status  TranslationStatus @default(DRAFT)
+
+  @@unique([key, locale])
+  @@map("email_template")
+}
+
+/// Outbox for transactional email: sent immediately, retried by the cron job on failure (D-029).
+model EmailLog {
+  id                String      @id @default(cuid(2)) @db.VarChar(32)
+  to                String      @db.VarChar(254)
+  templateKey       String      @db.VarChar(64)
+  locale            String      @db.VarChar(8)
+  subject           String      @db.VarChar(200)
+  html              String      @db.MediumText
+  text              String      @db.Text
+  bookingId         String?     @db.VarChar(32)
+  status            EmailStatus @default(QUEUED)
+  attempts          Int         @default(0)
+  providerMessageId String?     @db.VarChar(255)
+  error             String?     @db.Text
+  createdAt         DateTime    @default(now())
+  sentAt            DateTime?
+
+  @@index([status, createdAt])
+  @@map("email_log")
+}
+
+model SystemError {
+  id      String   @id @default(cuid(2)) @db.VarChar(32)
+  source  String   @db.VarChar(64)
+  message String   @db.Text
+  context Json?
+  at      DateTime @default(now())
+
+  @@index([at])
+  @@map("system_error")
+}
+
+/// App-level rate limits for non-auth endpoints (contact, enquiry, newsletter, uploads).
+model RateLimitBucket {
+  key     String   @id @db.VarChar(255)
+  count   Int
+  resetAt DateTime
+
+  @@map("rate_limit_bucket")
+}

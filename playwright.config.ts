@@ -20,6 +20,7 @@ export default defineConfig({
     command: `npx next start -p ${PORT}`,
     port: PORT,
     reuseExistingServer: !process.env.CI,
-    env: { ENABLE_DESIGN_PREVIEW: "true" },
+    // Account tests need the database and Mailpit (docker compose); links in emails must point here.
+    env: { ENABLE_DESIGN_PREVIEW: "true", APP_URL: `http://localhost:${PORT}` },
   },
 });

@@ -5,10 +5,10 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-01 |
-| Current phase | **Phase 1 — Brand Foundation and Design System** (complete, awaiting approval) |
-| Last verified checkpoint | Phase 1: build, typecheck, lint, 22 unit tests and 31 Playwright/axe tests passing (2026-12-01) |
-| Next phase | Phase 2 — Database and Authentication |
-| Application code | Next.js 16 app: locale routing, brand assets, design tokens, component library, header/footer, shells, design-system preview. No database yet. |
+| Current phase | **Phase 2 — Database and Authentication** (complete, awaiting approval) |
+| Last verified checkpoint | Phase 2: build (no secrets needed), typecheck, lint, unit, integration (MariaDB) and Playwright/axe tests passing (2026-12-01) |
+| Next phase | Phase 3 — Public Website (on real data) |
+| Application code | Next.js 16 app on MySQL (Prisma 7): locale routing, design system, customer accounts, staff dashboard with 2FA and roles, email outbox. Public content pages start in Phase 3. |
 
 ## 1. Repository audit (2026-12-01)
 
@@ -42,15 +42,15 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 
 | # | Question | Blocks | Working assumption until answered |
 |---|---|---|---|
-| Q1 | ~~Logo files~~ **Received 2026-12-01** as a 1280 px JPEG; all variants generated from it (`brand/README.md`). **Still needed: the vector original (SVG/AI/EPS/PDF)** for print, invoices and large banners. | Not blocking | Raster variants are used until the vector arrives. |
-| Q2 | **BENU content rights.** Is BENU TOURS affiliated with Egypt Nilevia, or do you have written permission to reuse its excursion text and images? Can you provide an export (CSV/JSON/spreadsheet) instead of scraping? | Blocker for content import (Phase 3b) | Import only an authorized export. Without it, the 44 excursions are recreated as editable drafts from facts you confirm, with original NILEVIA copy. |
-| Q3 | **Pricing and settlement currency.** Which currency do you price and charge in? Note: **PayPal does not support EGP**, so PayPal charges must be in USD, EUR or another supported currency. | Phase 4 / 9 | Each product has one base currency (default USD). EGP is supported for manual methods (bank, InstaPay, Vodafone Cash). Other currencies are display estimates only. |
+| Q1 | ~~Logo files~~ **Received 2026-12-01** as JPEGs (white and black backgrounds); all variants generated from them (`brand/README.md`). A vector original would help print, but the owner considers the logo delivered. | Closed | Raster variants are used. |
+| Q2 | ✅ **Answered 2026-12-01:** take ideas from BENU, all wording must be Egypt Nilevia's own (D-032). ~~**BENU content rights.** Is BENU TOURS affiliated with Egypt Nilevia, or do you have written permission to reuse its excursion text and images? Can you provide an export (CSV/JSON/spreadsheet) instead of scraping?~~ | Closed | No import. Products are written as original Egypt Nilevia content from facts the owner confirms. |
+| Q3 | ✅ **Answered 2026-12-01: US dollars** (D-028). ~~**Pricing and settlement currency.** Which currency do you price and charge in? Note: **PayPal does not support EGP**, so PayPal charges must be in USD, EUR or another supported currency.~~ | Closed | All prices and charges in USD. |
 | Q4 | **Instant booking vs request.** Should some products be instantly bookable against live availability, or are all bookings "request → confirm"? | Phase 4 | Supported per product: `INSTANT` or `ON_REQUEST`. Default `ON_REQUEST` until availability is managed. |
 | Q5 | **Deposits.** Deposit % or fixed amount, when the balance is due, and per-method rules. | Phase 9 | Configurable per product, default full payment. |
 | Q6 | **Company legal details** for invoices and footer: legal entity name, Ministry of Tourism licence number, tax registration, address, phone, WhatsApp. Are you required to issue ETA e-invoices / e-receipts? | Phase 9 (invoices), Phase 3 (footer) | Documents are issued as "booking receipts" / "pro-forma invoices" until tax requirements are confirmed. |
-| Q7 | **Translations.** Who provides Arabic, Russian, Italian, German, Chinese and Spanish copy? May AI-drafted translations be stored as *Draft / Needs Review* for a human reviewer? | Phase 8 | No automatic publishing of any machine or AI text. Untranslated content is shown as missing, never silently in English. |
+| Q7 | ✅ **Answered 2026-12-01:** no translators; the built-in translations are final (D-030). ~~**Translations.** Who provides Arabic, Russian, Italian, German, Chinese and Spanish copy? May AI-drafted translations be stored as *Draft / Needs Review* for a human reviewer?~~ | Closed | Claude writes all 7 languages; no Google Translate. |
 | Q8 | **Media.** Source and licence of the hero video and photography. | Phase 3 (hero) | Hero renders with a poster image; video is added once a licensed file exists. |
-| Q9 | **Hosting, domain and email.** Preferred host / budget, the production domain, and the email-sending domain or SMTP provider. | Phase 11 (Phase 2 needs SMTP for verification emails in staging) | Docker containers on a managed platform in an EU region, Cloudflare R2 for media, transactional SMTP provider (see `DEPLOYMENT.md`). |
+| Q9 | ✅ **Answered 2026-12-01:** domain egyptnilevia.com, Hostinger Cloud, MySQL (D-027). Still to confirm in Phase 11: MySQL and Node versions on the plan, SMTP mailbox. ~~**Hosting, domain and email.** Preferred host / budget, the production domain, and the email-sending domain or SMTP provider.~~ | Mostly closed | See `DEPLOYMENT.md` §2. |
 | Q10 | **Tours vs excursions.** Confirm: *Tours* are multi-day packages (e.g. Nile cruises, Cairo + Luxor), *Excursions* are day trips from a resort/city. | Phase 3 | One `Product` model with a `type` of `TOUR` or `EXCURSION`. |
 | Q11 | **Policies.** Cancellation and refund terms, child age bands, pickup zones/hotel lists, and legal page texts (to be reviewed by your lawyer). | Phase 4 / Phase 3 legal pages | Legal pages ship as unpublished drafts. Child = 2–11, infant = 0–1, configurable. |
 | Q12 | **Manual payment details:** bank account(s), InstaPay address, Vodafone Cash wallet number. | Phase 9 | Configured in the dashboard; the methods stay disabled until filled in. |
@@ -60,22 +60,23 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 
 1. ~~**Phase order in the brief builds the public website (Phase 2) before the database (Phase 3).**~~ The brief also forbids hardcoded/placeholder content. Building pages first would produce throwaway hardcoded pages. Resolved: database + auth now come before the public website (D-014, approved by owner 2026-12-01).
 2. **Translations, media and SEO are listed late (Phases 7, 8, 10) but every earlier table and page depends on them.** Their data model and routing are built in from Phase 1–3; the later phases deliver the management UIs.
-3. **PayPal and EGP** (Q3) — currency mismatch between catalogue prices and PayPal capture.
+3. ~~**PayPal and EGP**~~ — resolved: USD only (D-028).
 4. **Video weight** — a cinematic hero video can damage LCP. Mitigation in `ARCHITECTURE.md` §9.
-5. **Arabic and Chinese full-text search** — PostgreSQL has no built-in Arabic/Chinese stemming. Mitigation: `simple` configuration + trigram index; external search engine only if needed.
-6. **Content rights** (Q2) — legal risk if BENU material is reused without authorization.
+5. **Arabic and Chinese full-text search** — MySQL FULLTEXT has no Arabic stemming and needs the ngram parser for Chinese (D-027). Relevance is tested in Phase 3; an external engine only if needed.
+6. ~~**Content rights**~~ — resolved: original wording only (D-032).
+7. **Hostinger limits** — MySQL version (CHECK constraints need ≥ 8.0.16), Node 22 availability and outbound HTTPS must be confirmed before go-live (`DEPLOYMENT.md` §2).
 
 ## 5. Phase status
 
 | Phase | Status |
 |---|---|
 | 0 Discovery & Architecture | ✅ Complete — approved 2026-12-01 |
-| 1 Brand Foundation & Design System | ✅ Complete — awaiting owner approval |
-| 2 Database & Authentication | Not started |
+| 1 Brand Foundation & Design System | ✅ Complete — approved 2026-12-01 |
+| 2 Database & Authentication | ✅ Complete — awaiting owner approval |
 | 3–11 | Not started |
 
-## 6. UI translation review status (D-025)
+## 6. UI translation status (D-030)
 | Locale | UI strings | Status |
 |---|---|---|
 | en | Source | Published |
-| ar, ru, it, de, zh, es | Drafted by Claude (Phase 1) | **Needs Review** by a native speaker before launch |
+| ar, ru, it, de, zh, es | Written by Claude (Phases 1–2) | **Final** — owner decided no external review (D-030) |

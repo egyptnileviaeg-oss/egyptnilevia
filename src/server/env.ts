@@ -1,0 +1,45 @@
+import "server-only";
+import { z } from "zod";
+
+/**
+ * Server environment, validated on first use. Never import this from client code.
+ * Values documented in `.env.example`.
+ */
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  APP_URL: z.url().default("http://localhost:3000"),
+  DATABASE_URL: z
+    .string()
+    .regex(/^(mysql|mariadb):\/\//, "DATABASE_URL must be a mysql:// or mariadb:// URL"),
+  DATABASE_CONNECTION_LIMIT: z.coerce.number().int().min(1).max(50).default(5),
+  BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
+  SMTP_HOST: z.string().default("localhost"),
+  SMTP_PORT: z.coerce.number().int().default(1025),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  SMTP_SECURE: z.stringbool().default(false),
+  EMAIL_FROM: z.string().default("Egypt Nilevia <no-reply@egyptnilevia.com>"),
+  /** "smtp" sends real mail; "memory" keeps messages in-process (integration tests). */
+  EMAIL_TRANSPORT: z.enum(["smtp", "memory"]).default("smtp"),
+  /** Secret for cron endpoints (Hostinger cron calls them with `Authorization: Bearer <secret>`). */
+  CRON_SECRET: z.string().min(24).optional(),
+  /** Check new passwords against Have I Been Pwned (k-anonymity; only a 5-char hash prefix leaves the server). */
+  AUTH_CHECK_BREACHED_PASSWORDS: z.stringbool().default(true),
+  /** Proxy header that carries the client IP (Hostinger / Cloudflare). */
+  CLIENT_IP_HEADER: z.string().default("x-forwarded-for"),
+});
+
+export type Env = z.infer<typeof schema>;
+let cached: Env | undefined;
+
+export function env(): Env {
+  if (!cached) {
+    const parsed = schema.safeParse(process.env);
+    if (!parsed.success) {
+      const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+      throw new Error(`Invalid server environment: ${issues}`);
+    }
+    cached = parsed.data;
+  }
+  return cached;
+}

@@ -4,10 +4,24 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Phase 2: Database and Authentication (2026-12-01)
+- MySQL database (Prisma 7, MariaDB driver) for Hostinger Cloud (D-027): full schema of about 70 tables, one migration with CHECK constraints and FULLTEXT indexes, idempotent seed (locales, USD, 12 roles, 8 destinations and 4 original categories in 7 languages, menus, disabled payment methods).
+- Customer accounts in 7 languages: register, email verification, sign-in, sign-out, password reset, account settings with signed-in devices and revoke.
+- Staff access: invitation-only accounts, `npm run staff:create-super-admin`, mandatory TOTP two-factor with backup codes, 12-hour sessions, suspension, role assignment with escalation and last-Super-Administrator guards, audit log, login history.
+- Dashboard pages: overview, staff members, invitations, login history, activity log. The sidebar lists only pages that exist.
+- Security: rate limits per IP and email, account lockout, breached-password check, fixed session lifetimes (D-031), no account enumeration.
+- Email: branded verification, reset and invitation emails; outbox table with cron retry endpoint `/api/cron/email` (D-029).
+- Docker Compose (MariaDB 11.4, Mailpit); CI runs integration and E2E tests against MariaDB.
+- Tests: integration suite (auth, 2FA, RBAC, rate limits, constraints) and E2E for customer sign-up/verification and full staff onboarding.
+
+### Changed — Phase 2
+- Prices are US dollars only; the header currency switcher and estimate labels were removed (D-028).
+- Built-in translations are final (D-030, supersedes D-025).
+
 ### Added — Phase 1: Brand Foundation and Design System (2026-12-01)
 - Next.js 16.4 app (strict TypeScript 5.9, Tailwind CSS 4.3, React 19.3), Prettier, import-boundary lint rule, CI workflow.
 - Locale routing for en, ar, ru, it, de, zh, es via `proxy.ts` (cookie → Accept-Language → English), `lang`/`dir` per locale, `zh-Hans` tag, hreflang alternates on the homepage.
-- Typed UI string catalogs for 7 locales (non-English drafts need native review, D-025).
+- Typed UI string catalogs for 7 locales .
 - Logo variants, favicons and PWA icons generated from the supplied logo (`brand/`).
 - Design tokens, fonts (Cormorant Garamond, Inter, Cinzel, Cairo) and a 30-component accessible UI library on React Aria Components.
 - Site header (sticky/overlay, desktop nav, mobile drawer, language and currency preferences), footer, localized branded 404, homepage brand hero, customer-portal and dashboard shells, permission-filtered dashboard navigation registry.

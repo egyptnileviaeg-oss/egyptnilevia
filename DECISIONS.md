@@ -4,7 +4,7 @@ Each decision records context, the choice, alternatives considered and consequen
 
 ---
 
-## D-001 Greenfield monolith on Next.js App Router — Accepted
+## D-001 Greenfield monolith on Next.js App Router — Accepted (worker part superseded by D-029)
 **Context:** The repository was empty (see `PROJECT_STATE.md`). The brief prefers Next.js + TypeScript + PostgreSQL + Prisma.
 **Decision:** One Next.js application (modular monolith) serving the public site, customer portal, dashboard and APIs, plus one **worker process** from the same codebase for background jobs.
 **Alternatives:** Separate frontend + API service (more deployment and auth complexity for a small team); headless CMS + separate booking service (splits data that must stay transactional, e.g. bookings and availability).
@@ -14,7 +14,7 @@ Each decision records context, the choice, alternatives considered and consequen
 Exact versions pinned in `package.json`, verified by a passing build and test run on 2026-12-01: Next.js 16.4.6, React 19.3.0, Tailwind CSS 4.3.3 (via the `@tailwindcss/turbopack` loader the Next 16.4 scaffold uses), **TypeScript 5.9.3** (the version the Next.js 16.4 toolchain and typescript-eslint resolve to; TypeScript 7 is revisited later), react-aria-components 1.22.1, Vitest 5.1.2, Playwright 1.63.0, Node.js 22 LTS. Planned for later phases: Prisma 7.10 (**not** the 8.0 release candidate currently tagged `latest` on npm), Zod 4, React Hook Form 7, Better Auth 1.7, pg-boss 12, Serwist 9, Tiptap 3.
 Next.js 16 specifics adopted: `proxy.ts` (formerly middleware), Cache Components and partial prefetching (scaffold defaults), `next/root-params` for the locale.
 
-## D-003 PostgreSQL + Prisma, money as Decimal — Accepted
+## D-003 PostgreSQL + Prisma, money as Decimal — Accepted (database engine superseded by D-027; Decimal rule unchanged)
 Money columns are `Decimal(14,2)` (`@db.Decimal`) with an explicit ISO-4217 `currency` column alongside. Arithmetic in application code uses `Prisma.Decimal` (decimal.js). Floating point is never used for money. Exchange rates are `Decimal(18,8)`.
 
 ## D-004 Authentication: Better Auth with database sessions — Accepted
@@ -46,13 +46,13 @@ Staff define `AvailabilityRule`s (weekly patterns, seasonal ranges, specific dat
 ## D-010 Overbooking prevention — Accepted
 Seats are reserved with a single conditional `UPDATE departure SET seats_reserved = seats_reserved + :n WHERE id = :id AND status = 'OPEN' AND seats_reserved + :n <= capacity` inside the booking transaction; zero rows updated means sold out. A `CHECK (seats_reserved <= capacity)` constraint is the last line of defence. Unpaid holds expire (`BookingHold.expiresAt`) and a job releases them. Tested with parallel booking attempts in Phase 5.
 
-## D-011 Background jobs: pg-boss on PostgreSQL — Accepted
+## D-011 Background jobs: pg-boss on PostgreSQL — Superseded by D-029
 Jobs (emails, image variants, departure generation, hold expiry, sitemap rebuild, reminders, exports) run on pg-boss in the worker process. Reason: no extra infrastructure (Redis) needed; jobs can be enqueued in the same transaction as the business write (transactional outbox). Revisit if throughput demands it.
 
 ## D-012 Media: S3-compatible storage with pre-generated variants — Accepted
 Originals uploaded directly to object storage via short-lived presigned URLs after server-side authorization; the server then validates the real file type (magic bytes), size and dimensions before the asset becomes usable. Crop, focal point and rotation are stored as **non-destructive metadata**; a worker (sharp) generates AVIF/WebP/JPEG variants per usage ratio and width. Delivery through a CDN with a custom `next/image` loader. Default provider: Cloudflare R2 (no egress fees), MinIO locally. **Video:** no server-side transcoding in v1. Admins upload web-optimised MP4 (H.264) + optional WebM + poster; size/type/duration validated. A managed video service (e.g. Cloudflare Stream, Mux) can be added later behind the same `VideoAsset` model.
 
-## D-013 Search: PostgreSQL full-text + trigram — Accepted
+## D-013 Search: PostgreSQL full-text + trigram — Superseded by D-027 (MySQL FULLTEXT indexes)
 Generated `tsvector` columns on translation tables (`simple` config for ar/zh, language configs where PostgreSQL has them) plus `pg_trgm` for fuzzy matching and Chinese substrings. Sufficient for a catalogue of hundreds of products and articles. An external engine (Meilisearch/Typesense) is only introduced if relevance testing in Phase 2 shows it is needed.
 
 ## D-014 Revised phase order — **Accepted** (owner approved 2026-12-01)
@@ -68,7 +68,7 @@ Each product has `bookingMode = INSTANT | ON_REQUEST`. `INSTANT` reserves seats 
 - **Bank transfer, InstaPay, Vodafone Cash:** manual methods. Customer receives instructions + a unique payment reference, uploads proof; finance staff verify or reject with a reason. No automated InstaPay or Vodafone Cash integration is claimed.
 - **Payment status is derived** from the ledger of verified `Payment` and `Refund` records against the booking total, never set by hand.
 
-## D-017 Email — Accepted
+## D-017 Email — Accepted (delivery mechanism updated by D-029)
 SMTP via Nodemailer, sent from the job queue (never inline in a request). Templates stored per locale in the database (subject + body in a restricted Markdown/variable syntax), wrapped in a code-owned branded layout (React Email). Variables are whitelisted per template type and HTML-escaped.
 
 ## D-018 Rich text — Accepted
@@ -77,7 +77,7 @@ Tiptap editor; content stored as ProseMirror JSON; rendered to HTML on the serve
 ## D-019 PWA scope — Accepted
 Serwist service worker scoped to `/dashboard/`. Precache static assets and the offline page; network-only for `/api/*`, server actions and any authenticated HTML/data. **No offline write queue in v1** — queued offline actions are only added for explicitly safe operations after Phase 10 review.
 
-## D-020 Hosting baseline — Proposed (pending Q9)
+## D-020 Hosting baseline — Superseded by D-027 (owner chose Hostinger Cloud)
 Docker image deployed as `web` (≥ 2 instances) + `worker` on a managed container platform in an EU region (Frankfurt), managed PostgreSQL 16+ with point-in-time recovery, Cloudflare in front (CDN, WAF, DNS), R2 for media, a transactional SMTP provider. Serverless-only hosting (e.g. Vercel alone) is not chosen because the worker needs a long-running process; it remains possible for `web` with the worker hosted elsewhere.
 
 ## D-021 Phase 0 setup scope — Accepted
@@ -92,8 +92,33 @@ One dependency provides accessible, RTL-aware and locale-aware behaviour for eve
 ## D-024 No i18n library for UI strings — Accepted
 Next.js 16's `next/root-params` gives every server component the current locale without prop drilling, so the platform owns a small typed catalog loader instead of adding next-intl. Client components receive the strings they need as props. Fewer dependencies, no client bundle cost, full compatibility with Cache Components. Revisit if ICU plural rules become necessary (the `Intl.PluralRules` API can be added to `src/i18n/format.ts`).
 
-## D-025 UI string translations are drafts until reviewed — Accepted
+## D-025 UI string translations are drafts until reviewed — Superseded by D-030
 The Arabic, Russian, Italian, German, Chinese and Spanish UI strings in Phase 1 (navigation, footer, buttons) were drafted by Claude, not by native speakers. They are tracked as **Needs Review** in `PROJECT_STATE.md` and must be reviewed before launch. Dynamic content (tours, articles) follows the status workflow in D-007.
 
 ## D-026 Design-system preview route — Accepted
 `/{locale}/design-system` shows every token, logo variant and component for review and is the target of automated accessibility tests. It returns 404 in production unless the build sets `ENABLE_DESIGN_PREVIEW=true`, and is `noindex`.
+
+## D-027 MySQL on Hostinger Cloud — Accepted (owner, 2026-12-01)
+**Context:** The owner confirmed the domain `egyptnilevia.com` and hosting on **Hostinger Cloud**, which offers MySQL/MariaDB but not PostgreSQL, and runs Node.js apps without a separate long-running worker. Asked to choose, the owner picked "Hostinger Cloud with MySQL".
+**Decision:** Prisma 7 with the `mysql` provider and the `@prisma/adapter-mariadb` driver (works with MySQL 8 and MariaDB 10.6+). Local development and CI use MariaDB 11.4 in Docker. Translations of the PostgreSQL design: string arrays → `Json`, `citext` emails → lowercased `VarChar(254)` normalised in code, `tsvector` search → `@@fulltext` indexes, long text → `@db.Text`/`MediumText`. CHECK constraints (seats, ratings, amounts) are added in the migration SQL and enforced by MySQL 8.0.16+ / MariaDB.
+**Consequences:** Arabic and Chinese search uses MySQL FULLTEXT (ngram parser for Chinese if needed) instead of trigram matching. The exact MySQL version on the Hostinger plan must be confirmed before deployment (CHECK constraints need MySQL ≥ 8.0.16).
+
+## D-028 Prices and charges in US dollars only — Accepted (owner, 2026-12-01, Q3)
+All products are priced and charged in USD. The header currency switcher and the "converted estimate" display were removed; the `Currency` table holds only USD, payment methods accept USD. `Decimal(14,2)` money with an explicit currency column stays (D-003), so another currency can be added later without a schema change.
+
+## D-029 Email outbox and cron instead of a worker — Accepted
+**Context:** Hostinger Cloud has no separate worker process (D-027).
+**Decision:** Every email is first written to `email_log` (status `QUEUED`) and then sent immediately within the request. If sending fails, the row stays queued and `POST /api/cron/email` (protected by `Authorization: Bearer $CRON_SECRET`, compared in constant time) retries rows older than two minutes, up to five attempts. Hostinger's cron calls the endpoint every few minutes. Later scheduled work (hold expiry, reminders, sitemap) follows the same cron-endpoint pattern.
+**Consequences:** No Redis or job daemon to operate. A request that sends mail waits for SMTP (about a second); acceptable for verification, reset and invitation emails.
+
+## D-030 Claude-written translations are final — Accepted (owner, 2026-12-01, Q7)
+The owner decided: no external translators; the translations built into the site are final. UI strings for ar, ru, it, de, zh, es are written by Claude as complete, natural translations (never machine-translated with Google Translate) and published without a separate review step. The translation status workflow (D-007) still applies to database content edited later by staff.
+
+## D-031 Fixed session lifetimes — Accepted
+Better Auth's sliding refresh is disabled (`disableSessionRefresh`). Customer sessions last 30 days from sign-in; staff sessions last 12 hours from sign-in (set when the session is created and re-checked on every dashboard request). Signing in again starts a new session. Reason: the staff 12-hour cap must be absolute, and one setting covers both.
+
+## D-032 BENU is a source of ideas only — Accepted (owner, 2026-12-01, Q2)
+The owner's instruction: take ideas from BENU but all wording must be Egypt Nilevia's own. No BENU text or images are copied or scraped. Structure (for example the four experience types) informs our own original categories: *Sea & Islands*, *Desert Adventures*, *Culture & Heritage*, *Relaxed Escapes*.
+
+## D-033 Staff dashboard language — Accepted
+The dashboard is in English only (staff-facing). Customer-facing pages and emails are in all 7 languages. Staff emails (invitation, staff password reset) are English.

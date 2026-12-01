@@ -30,8 +30,6 @@ export async function SiteChrome({
           navLabel: t.nav.label,
           home: t.nav.home,
           language: t.header.language,
-          currency: t.header.currency,
-          currencyNote: t.common.estimateNote,
           search: t.header.search,
           saved: t.header.saved,
           login: t.header.login,

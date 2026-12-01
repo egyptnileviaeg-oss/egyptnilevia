@@ -3,7 +3,6 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 
 export const LOCALE_COOKIE = "NEXT_LOCALE";
-export const CURRENCY_COOKIE = "NLV_CURRENCY";
 
 /** Metadata for each supported locale. `hreflang` uses BCP 47 tags (zh = Simplified Chinese). */
 export const localeInfo: Record<
@@ -27,10 +26,5 @@ export function localeDir(locale: Locale): "ltr" | "rtl" {
   return localeInfo[locale].dir;
 }
 
-/** Display currencies offered in the header selector. Charges use each product's base currency (D-003, Q3). */
-export const displayCurrencies = ["USD", "EUR", "GBP", "EGP"] as const;
-export type DisplayCurrency = (typeof displayCurrencies)[number];
-export const defaultCurrency: DisplayCurrency = "USD";
-export function isDisplayCurrency(value: string | undefined | null): value is DisplayCurrency {
-  return !!value && (displayCurrencies as readonly string[]).includes(value);
-}
+/** All prices and charges are in US dollars (DECISIONS D-028). */
+export const SITE_CURRENCY = "USD";

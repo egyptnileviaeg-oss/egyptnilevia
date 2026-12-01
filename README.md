@@ -2,10 +2,11 @@
 
 Premium multilingual tourism website, booking engine and tour-operator management platform for **EGYPT NILEVIA**.
 
-**Status:** Phase 1 (brand foundation and design system) complete, awaiting approval — see [`PROJECT_STATE.md`](PROJECT_STATE.md).
+**Status:** Phase 2 (database and authentication) complete, awaiting approval — see [`PROJECT_STATE.md`](PROJECT_STATE.md). Setup: [`SETUP.md`](SETUP.md).
 
 ```bash
-npm ci
+docker compose up -d   # MariaDB + Mailpit
+npm ci && npm run db:deploy && npm run db:seed
 npm run dev            # http://localhost:3000 → redirects to /en (or your browser language)
 # component preview: http://localhost:3000/en/design-system
 ```
@@ -25,5 +26,5 @@ npm run dev            # http://localhost:3000 → redirects to /en (or your bro
 | [SETUP.md](SETUP.md) | Developer setup |
 | [CHANGELOG.md](CHANGELOG.md) | Change history |
 
-## Stack (planned)
-Next.js (App Router) · TypeScript (strict) · Tailwind CSS · PostgreSQL · Prisma · Better Auth · Zod · React Hook Form · React Aria Components · pg-boss · S3-compatible storage · Serwist (PWA) · Vitest · Playwright.
+## Stack
+Next.js 16 (App Router) · TypeScript (strict) · Tailwind CSS 4 · MySQL / MariaDB · Prisma 7 · Better Auth · Zod · React Aria Components · Nodemailer · Vitest · Playwright. Planned: React Hook Form, Serwist (PWA). Hosting: Hostinger Cloud, egyptnilevia.com.

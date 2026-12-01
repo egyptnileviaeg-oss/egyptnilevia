@@ -32,3 +32,22 @@ describe("dashboard navigation filtering", () => {
     expect(new Set(items.map((i) => i.href)).size).toBe(items.length);
   });
 });
+
+describe("live dashboard navigation", () => {
+  it("only links to sections that exist", async () => {
+    const { liveDashboardNav } = await import("@/lib/dashboard/navigation");
+    const hrefs = liveDashboardNav(new Set(["*"])).flatMap((g) => g.items.map((i) => i.href));
+    expect(hrefs).toEqual([
+      "/dashboard",
+      "/dashboard/staff",
+      "/dashboard/staff/invitations",
+      "/dashboard/staff/activity",
+      "/dashboard/staff/logins",
+    ]);
+  });
+  it("uses permission keys from the RBAC catalogue", async () => {
+    const { isPermission } = await import("@/server/modules/rbac/permissions");
+    for (const item of dashboardNav.flatMap((g) => g.items))
+      expect(isPermission(item.permission), item.permission).toBe(true);
+  });
+});
