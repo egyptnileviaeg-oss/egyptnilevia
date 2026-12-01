@@ -16,6 +16,12 @@ import { getArticle } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/travel-guide/[slug]">;
 
+/**
+ * Blocking route (D-035): the record is looked up before anything streams, so an unknown or
+ * unpublished slug answers with a real 404 status instead of a 200 with a noindex tag.
+ */
+export const instant = false;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await getMessages();
   const { slug } = await params;
@@ -31,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Props) {
   const { locale, t } = await getMessages();
+  if (!(await getArticle(locale, decodeURIComponent((await params).slug)))) notFound();
   return (
     <Suspense fallback={<PageSkeleton />}>
       <Article params={params} locale={locale} t={t} />

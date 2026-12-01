@@ -78,6 +78,7 @@ export async function CmsPage({
 export function ThemeRoute({ theme }: { theme: ThemeKey }) {
   return async function Theme() {
     const { locale, t } = await getMessages();
+    if (!(await getPage(locale, theme))) notFound();
     return (
       <Suspense fallback={<PageSkeleton />}>
         <ThemeContent theme={theme} locale={locale} t={t} />

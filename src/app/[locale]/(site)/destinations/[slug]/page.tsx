@@ -17,6 +17,12 @@ import { getDestination, getDestinations } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/destinations/[slug]">;
 
+/**
+ * Blocking route (D-035): the record is looked up before anything streams, so an unknown or
+ * unpublished slug answers with a real 404 status instead of a 200 with a noindex tag.
+ */
+export const instant = false;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await getMessages();
   const { slug } = await params;
@@ -32,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DestinationPage({ params }: Props) {
   const { locale, t } = await getMessages();
+  if (!(await getDestination(locale, decodeURIComponent((await params).slug)))) notFound();
   return (
     <Suspense fallback={<Skeleton className="h-[60vh] w-full" />}>
       <Destination locale={locale} t={t} params={params} />

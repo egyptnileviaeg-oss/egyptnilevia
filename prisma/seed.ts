@@ -13,9 +13,67 @@ import es from "../src/i18n/messages/es";
 import it from "../src/i18n/messages/it";
 import ru from "../src/i18n/messages/ru";
 import zh from "../src/i18n/messages/zh";
+import { richTextFromLines } from "../src/lib/content/rich-text";
 import { SYSTEM_ROLES } from "../src/server/modules/rbac/permissions";
+import contentAr from "./content/ar";
+import contentDe from "./content/de";
+import contentEn from "./content/en";
+import contentEs from "./content/es";
+import contentIt from "./content/it";
+import contentRu from "./content/ru";
+import type { SeedContent } from "./content/types";
+import contentZh from "./content/zh";
 
 const messages: Record<Locale, Messages> = { en, ar, ru, it, de, zh, es };
+const content: Record<Locale, SeedContent> = {
+  en: contentEn,
+  ar: contentAr,
+  ru: contentRu,
+  it: contentIt,
+  de: contentDe,
+  zh: contentZh,
+  es: contentEs,
+};
+const perLocale = <T>(pick: (c: SeedContent, m: Messages) => T) =>
+  Object.fromEntries(locales.map((l) => [l, pick(content[l], messages[l])]));
+
+/** Homepage sections in display order. "why_us" waits for the owner's own facts, so it is seeded disabled. */
+function homepageSections() {
+  return [
+    {
+      type: "hero",
+      settings: {},
+      translations: perLocale((_, m) => ({
+        eyebrow: m.home.eyebrow,
+        title: m.home.heroTitle,
+        body: m.home.heroBody,
+        primaryLabel: m.home.ctaExplore,
+        primaryHref: "/tours",
+        secondaryLabel: m.home.ctaDesign,
+        secondaryHref: "/tailor-made-tours",
+      })),
+    },
+    { type: "intro", settings: {}, translations: perLocale((c) => c.home.intro) },
+    { type: "featured_tours", settings: { limit: 3 }, translations: perLocale((c) => c.home.featuredTours) },
+    { type: "destinations", settings: { limit: 4, keys: ["cairo", "luxor", "aswan", "hurghada"] }, translations: perLocale((c) => c.home.destinations) },
+    { type: "featured_excursions", settings: { limit: 3 }, translations: perLocale((c) => c.home.featuredExcursions) },
+    { type: "experiences", settings: {}, translations: perLocale((c) => c.home.experiences) },
+    { type: "why_us", settings: {}, translations: {}, enabled: false },
+    { type: "reviews", settings: {}, translations: perLocale((c) => c.home.reviews) },
+    { type: "tailor_made_cta", settings: {}, translations: perLocale((c) => c.home.tailorMade) },
+    { type: "journal", settings: {}, translations: perLocale((c) => c.home.journal) },
+    { type: "newsletter", settings: {}, translations: perLocale(() => ({})) },
+  ];
+}
+
+const PAGES = [
+  { key: "about", template: "ABOUT" },
+  { key: "how-to-pay", template: "STANDARD" },
+  { key: "heritage", template: "THEME" },
+  { key: "the-nile", template: "THEME" },
+  { key: "deserts", template: "THEME" },
+  { key: "red-sea", template: "THEME" },
+] as const;
 
 function client() {
   const raw = process.env.DATABASE_URL;
@@ -335,14 +393,29 @@ async function main() {
         create: { key: d.key, latitude: d.lat, longitude: d.lng, sortOrder: i, status: "DRAFT" },
         update: { latitude: d.lat, longitude: d.lng },
       });
+      let wroteCopy = false;
       for (const locale of locales) {
         const name = d.names[locale];
         const slug = d.slugs?.[locale] ?? (["ar", "ru", "zh"].includes(locale) ? d.key : slugify(name));
+        const copy = content[locale].destinations[d.key as keyof SeedContent["destinations"]];
+        const existing = await db.destinationTranslation.findUnique({
+          where: { destinationId_locale: { destinationId: dest.id, locale } },
+          select: { intro: true },
+        });
+        // Descriptive copy is written once; later dashboard edits are never overwritten.
+        const text = existing?.intro
+          ? {}
+          : { intro: copy.intro, bestTimeToVisit: copy.bestTime, body: richTextFromLines(copy.body) };
+        if (!existing?.intro) wroteCopy = true;
         await db.destinationTranslation.upsert({
           where: { destinationId_locale: { destinationId: dest.id, locale } },
-          create: { destinationId: dest.id, locale, name, slug, status: "PUBLISHED" },
-          update: { name },
+          create: { destinationId: dest.id, locale, name, slug, status: "PUBLISHED", ...text },
+          update: { name, ...text },
         });
+      }
+      // Published once, in the run that first writes its copy; if staff later unpublish it, it stays unpublished.
+      if (wroteCopy && dest.status === "DRAFT") {
+        await db.destination.update({ where: { id: dest.id }, data: { status: "PUBLISHED" } });
       }
     }
 
@@ -368,8 +441,19 @@ async function main() {
     }
 
     for (const [i, a] of ARTICLE_CATEGORIES.entries()) {
+      const existing = await db.articleCategory.findUnique({ where: { key: a.key } });
+      const current = (existing?.translations ?? {}) as Record<string, Record<string, string>>;
+      // Names follow the UI catalog; descriptions are only filled in when missing (staff edits are kept).
       const translations = Object.fromEntries(
-        locales.map((l) => [l, { name: a.pick(messages[l]), status: "PUBLISHED" }]),
+        locales.map((l) => [
+          l,
+          {
+            ...current[l],
+            name: a.pick(messages[l]),
+            description: current[l]?.description ?? content[l].articleCategories[a.key as keyof SeedContent["articleCategories"]],
+            status: "PUBLISHED",
+          },
+        ]),
       );
       await db.articleCategory.upsert({
         where: { key: a.key },
@@ -392,6 +476,42 @@ async function main() {
           })),
         });
       }
+    }
+
+    if ((await db.homepageSection.count()) === 0) {
+      await db.homepageSection.createMany({
+        data: homepageSections().map((section, sortOrder) => ({
+          type: section.type,
+          sortOrder,
+          enabled: section.enabled ?? true,
+          settings: section.settings,
+          translations: section.translations,
+        })),
+      });
+    }
+
+    for (const p of PAGES) {
+      if (await db.page.findUnique({ where: { key: p.key } })) continue; // created once, then edited in the dashboard
+      await db.page.create({
+        data: {
+          key: p.key,
+          template: p.template,
+          status: "PUBLISHED",
+          translations: {
+            create: locales.map((locale) => {
+              const copy = content[locale].pages[p.key];
+              return {
+                locale,
+                title: copy.title,
+                slug: p.key,
+                body: richTextFromLines(copy.body),
+                seoDescription: copy.description,
+                status: "PUBLISHED" as const,
+              };
+            }),
+          },
+        },
+      });
     }
 
     // Payment methods exist but stay disabled until configured in Phase 9 (Q12). All accept USD only (Q3).
@@ -426,6 +546,8 @@ async function main() {
       destinations: await db.destination.count(),
       categories: await db.category.count(),
       menus: await db.navigationMenu.count(),
+      homepageSections: await db.homepageSection.count(),
+      pages: await db.page.count(),
       paymentMethods: await db.paymentMethod.count(),
     };
     console.log("Seed complete:", counts);

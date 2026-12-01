@@ -6,7 +6,6 @@ import { intlLocale } from "@/components/public/format";
 import { Skeleton } from "@/components/ui/States";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
-import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
 import { countryOptions } from "@/lib/countries";
 import { sameInAll } from "@/lib/seo";
@@ -48,7 +47,7 @@ async function Form({ locale, t }: { locale: Locale; t: Messages }) {
       countries={countryOptions(intlLocale(locale))}
       labels={{
         stepsLabel: tm.stepsLabel,
-        stepCount: (current, total) => interpolate(tm.stepCount, { current, total }),
+        stepCount: tm.stepCount,
         steps: [tm.steps.personal, tm.steps.trip, tm.steps.travellers, tm.steps.preferences, tm.steps.budget],
         name: t.contact.name,
         email: t.contact.emailField,

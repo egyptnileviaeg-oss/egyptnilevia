@@ -9,7 +9,8 @@ import { ConsentBox, describedBy, Field, FormAlert, Honeypot, inputClass, Submit
 type Option = { value: string; label: string };
 export type TailorMadeLabels = {
   stepsLabel: string;
-  stepCount: (current: number, total: number) => string;
+  /** "Step {current} of {total}" */
+  stepCount: string;
   steps: [string, string, string, string, string];
   name: string;
   email: string;
@@ -199,7 +200,7 @@ export function TailorMadeForm({
           ))}
         </ol>
       </nav>
-      <p className="text-sm text-grey-500">{labels.stepCount(step + 1, labels.steps.length)}</p>
+      <p className="text-sm text-grey-500">{labels.stepCount.replace("{current}", String(step + 1)).replace("{total}", String(labels.steps.length))}</p>
       <h2 ref={headingRef} tabIndex={-1} className="mt-1 mb-6 font-display text-3xl text-navy-900 outline-none">
         {labels.steps[step]}
       </h2>
