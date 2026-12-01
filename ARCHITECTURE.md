@@ -139,7 +139,7 @@ Lint rule (eslint `no-restricted-imports` / boundaries): `src/app` and `src/comp
 | `/partners` | reserved, deferred (Q13) |
 
 ### Customer portal (`/{locale}/customer/…`, auth = CUSTOMER, `noindex`)
-`dashboard`, `profile`, `bookings`, `bookings/[reference]`, `payments`, `favorites`, `reviews`, `notifications`, `support`, `settings`.
+As built in Phase 5: `` (overview), `bookings`, `bookings/[reference]`, `payments`, `reviews`, `support`, `support/new`, `support/[reference]`, `notifications`, `profile`, `settings` (Security). Saved experiences stay at `/{locale}/saved`. Two-step sign-in: `/{locale}/login/verify`. Detail pages check ownership in `proxy.ts` before rendering, so another customer's reference answers 404. Every query filters by `customerId` (`src/server/modules/customer/`).
 
 ### Dashboard (`/dashboard/…`, auth = STAFF + 2FA, `noindex`, PWA scope)
 Mirrors the brief's sidebar groups: Overview, Bookings, Tours & Excursions, Customers, Content, Media, Payments & Finance, Marketing, SEO, Staff & Access, Settings. Each route declares its required permission; the sidebar is generated from the same route registry, filtered by the user's permissions.
@@ -149,6 +149,7 @@ Mirrors the brief's sidebar groups: Overview, Bookings, Tours & Excursions, Cust
 - `webhooks/paypal` — signature-verified, idempotent.
 - `uploads/presign`, `uploads/complete` — authorized, validated.
 - `bookings/track` — rate-limited lookup.
+- `account/export` — the signed-in customer's own data as a JSON download (GET, session only, 5 per hour).
 - `availability?product=&from=&to=` — open departures or request dates for the booking calendar (GET, at most 62 days, no cache).
 - `cron/email`, `cron/bookings` (every 5 minutes: request holds, unpaid bookings, trip days), `cron/departures` (daily: create departures from rules) — POST with `Authorization: Bearer CRON_SECRET`.
 - `exports/*` — CSV streams, permission `*:export`.

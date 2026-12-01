@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { localeFromPathname, negotiateLocale } from "@/i18n/negotiate";
+import { matchPortalRoute, portalRecordVisible } from "@/server/modules/customer/exists";
 import { detailExists, matchDetailRoute } from "@/server/modules/public/exists";
 
 /**
@@ -27,6 +28,8 @@ export async function proxy(request: NextRequest) {
  * Detail pages stream from a prerendered shell, so their status is fixed at 200 once rendering starts.
  * An address whose record does not exist (or is not published in this language) is rewritten to the
  * localized 404 page here, before rendering, so it answers with a real 404 status (D-035).
+ * Customer portal detail pages (a booking or support request) get the same treatment for records that
+ * are not the signed-in customer's own.
  * If the check itself fails (database unavailable), the request continues and the page decides.
  */
 async function missingDetail(
@@ -34,10 +37,13 @@ async function missingDetail(
   locale: NonNullable<ReturnType<typeof localeFromPathname>>,
 ) {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
-  const route = matchDetailRoute(request.nextUrl.pathname.split("/").filter(Boolean).slice(1));
-  if (!route) return null;
+  const segments = request.nextUrl.pathname.split("/").filter(Boolean).slice(1);
+  const route = matchDetailRoute(segments);
+  const portal = route ? null : matchPortalRoute(segments);
+  if (!route && !portal) return null;
   try {
-    if (await detailExists(locale, route)) return null;
+    if (route ? await detailExists(locale, route) : await portalRecordVisible(request.headers, portal!))
+      return null;
   } catch {
     return null;
   }

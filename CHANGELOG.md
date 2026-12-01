@@ -4,6 +4,21 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Phase 5: Customer Portal (2026-12-01)
+- Customer account (`/{locale}/customer/…`) in 7 languages: overview, my bookings, booking detail with price lines, payments and history, printable summary, payments, reviews, support, notifications, profile and security.
+- Guest bookings made with the same confirmed email join the account (D-043).
+- Support requests (general, booking question, cancellation request, account deletion) with replies; staff Customer Support inbox in the dashboard with replies, status and search; customers get an account notification and an email in their language (D-044).
+- Reviews for completed bookings, one per booking, waiting for moderation.
+- Notifications for booking emails, support replies and received reviews, with unread count in the account menu.
+- Profile with phone, country and language; data export as a JSON download (`/api/account/export`); deletion request.
+- Security: password change (signs out other devices), optional two-step sign-in with backup codes, second step at sign-in (`/{locale}/login/verify`).
+- Real 404 for a booking or support request that is not the signed-in customer's own (checked in `proxy.ts` before rendering).
+- Tests: 12 portal integration tests (ownership, claiming, notifications, support flow and permissions, reviews, profile, export, proxy check) and an E2E customer journey with axe.
+
+### Changed — Phase 5
+- After email confirmation and sign-in, customers land on the account overview instead of the settings page; the settings page is now Security.
+- Money in the account is always shown with two decimals.
+
 ### Added — Phase 4: Booking & Availability Engine (2026-12-01)
 - Availability: weekly, date-range and specific-date rules with start times and capacity; a daily job creates departures 400 days ahead and keeps staff overrides; blackout dates; cut-off hours; public availability API for the calendar.
 - Pricing on the server only: adult, child and infant prices, seasonal and group tiers, private prices, extras, pickup fees, taxes, coupons and deposit.

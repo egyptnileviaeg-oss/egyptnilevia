@@ -12,7 +12,7 @@ import { authErrorKey, type AuthErrorKey } from "./errors";
  * Customer account use cases behind the localized auth pages. Server actions call these with the
  * request headers; every function applies its own rate limit before touching Better Auth.
  */
-export type AuthResult = { ok: true } | { ok: false; error: AuthErrorKey };
+export type AuthResult = { ok: true; twoFactor?: boolean } | { ok: false; error: AuthErrorKey };
 
 const email = z.email().max(254).transform(normalizeEmail);
 const password = z.string().min(1).max(128);
@@ -23,7 +23,7 @@ async function userKind(emailValue: string) {
 }
 
 /** Where the confirmation link lands; the same for the sign-up email and the one re-sent at sign-in. */
-const verifiedCallback = (locale: Locale) => `/${locale}/customer/settings?verified=1`;
+const verifiedCallback = (locale: Locale) => `/${locale}/customer?verified=1`;
 
 export async function customerSignIn(
   raw: { email: unknown; password: unknown },
@@ -40,11 +40,12 @@ export async function customerSignIn(
   // Staff use the dashboard sign-in (with 2FA); here a staff email behaves like an unknown one.
   if ((await userKind(e)) === "STAFF") return { ok: false, error: "invalidCredentials" };
   try {
-    await getAuth().api.signInEmail({
+    const result = await getAuth().api.signInEmail({
       body: { email: e, password: p, callbackURL: verifiedCallback(locale) },
       headers,
     });
-    return { ok: true };
+    // Customers who turned on two-step sign-in finish with a code (`/login/verify`).
+    return { ok: true, twoFactor: "twoFactorRedirect" in result && !!result.twoFactorRedirect };
   } catch (error) {
     return { ok: false, error: authErrorKey(error) };
   }

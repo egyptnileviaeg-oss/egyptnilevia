@@ -41,6 +41,7 @@ describe("live dashboard navigation", () => {
       "/dashboard",
       "/dashboard/bookings",
       "/dashboard/enquiries",
+      "/dashboard/support",
       "/dashboard/staff",
       "/dashboard/staff/invitations",
       "/dashboard/staff/activity",

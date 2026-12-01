@@ -157,3 +157,13 @@ Confirmation and unsubscribe links open a page with a button; the change happens
 
 ## D-042 What makes a product bookable online — Accepted
 A product shows **Book now** (instant) or **Request to book** (on request) only when it has a price and either open departures (instant or on request) or, for on-request products without departures, any date from the cut-off onwards. Otherwise the product page offers the enquiry form, as before. Request bookings hold places for `booking.requestHoldHours` (48); if staff have not answered by then the places are released and the request stays open, and confirming it later takes places again (or reports that the date is full). A coupon use is counted inside the booking transaction and released on cancellation. The booking pages need JavaScript (the calendar and live price); without it the page still offers the enquiry form.
+
+## D-043 Guest bookings join the account with the same confirmed email — Accepted
+**Context:** Many travellers book as guests first and create an account later, or book while signed out.
+**Decision:** When a customer with a **verified** email opens their account overview or bookings list, guest bookings (no account) whose contact email matches are linked to the account. Unverified accounts claim nothing, and a booking already linked to an account is never moved. Bookings made while signed in are linked at once.
+**Consequences:** One indexed update on those two pages. Someone who controls a mailbox sees the bookings made with it, which is the same trust Track Booking already places in the email address.
+
+## D-044 Support requests, cancellations and deletion are handled by staff — Accepted
+**Context:** The brief asks for support tickets, cancellation from the account and a deletion request; cancellation and refund terms are still open (Q11), and some records must be kept by law (Q6).
+**Decision:** Customers send support requests of four kinds: general, about a booking, cancellation request and account deletion request. A cancellation request never cancels anything by itself: staff reply with the conditions and cancel from the booking page. There is at most one open cancellation request per booking and one open deletion request per account. Staff answer in Dashboard → Customer Support (`support:view`, `support:reply`); a reply notifies the customer in the account and by email in their language. Data export is self-service (JSON).
+**Consequences:** No automatic refunds or deletions before the policies are confirmed. Currency stays USD only (Q3), so the account shows a fixed currency instead of a switcher. The printable booking summary is labelled as not a tax invoice until Q6 is answered. Two-step sign-in is optional for customers (required for staff).

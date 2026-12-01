@@ -104,9 +104,17 @@ Note: header/footer link sets are rendered from a typed config in this phase and
 - ⏸ Entering products, prices and availability: the product editor is Phase 6. Online payment: Phase 9 (D-041)
 **Exit:** met — 12 parallel bookings for 3 places: exactly 3 succeed; 22 pricing/availability/status unit tests; 16 booking integration tests; booking E2E with axe in English and Arabic. Totals: unit 57, integration 58, E2E 128 passed.
 
-## Phase 5 — Customer Portal
+## Phase 5 — Customer Portal ✅ (awaiting approval)
 Dashboard, profile, bookings list/detail, payments, favourites, reviews (completed bookings only), notifications, support tickets, language/currency preferences, security (sessions, password, 2FA optional).
-**Exit:** E2E customer journeys; cross-customer access tests return 404.
+- [x] Account overview, bookings (upcoming and past), booking detail with price lines, payments and history, printable summary
+- [x] Payments page (balances and recorded payments), saved experiences linked from the account
+- [x] Reviews for completed bookings only, one per booking, moderated before publishing
+- [x] Notifications for booking changes, support replies and reviews; support requests with replies; staff Customer Support inbox (D-044)
+- [x] Profile (name, phone, country, language), USD fixed (Q3), data export (JSON) and deletion request
+- [x] Security: password change, optional two-step sign-in with backup codes, signed-in devices; second step at sign-in
+- [x] Guest bookings join the account with the same confirmed email (D-043)
+- ⏸ Online payment and PDF receipts/invoices: Phase 9 (Q5, Q6)
+**Exit:** met — E2E customer journey (sign-up → booking → detail → support request and reply → notifications → profile → data download → security) with axe; another customer's booking answers 404 (E2E and integration); 12 portal integration tests. Totals: unit 57, integration 70, E2E 130 passed.
 
 ## Phase 6 — Administration Dashboard
 Overview metrics from real queries with date filters; bookings (list, filters, detail, edit permitted fields, confirm, cancel, assign, notes, export, print); tours/excursions editor incl. availability and pricing; destinations; customers; enquiries inbox with assignment and conversion to booking; staff, roles, permissions, invitations, activity and login history; reports with CSV export; settings. Core media upload/selection pulled forward for product editing.

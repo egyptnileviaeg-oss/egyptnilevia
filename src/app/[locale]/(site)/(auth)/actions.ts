@@ -12,6 +12,7 @@ import {
   requestPasswordReset,
   resetPassword,
 } from "@/server/modules/auth/customer-auth";
+import { verifyMySecondFactor } from "@/server/modules/customer/security";
 
 export type AuthFormState =
   | { status: "idle" }
@@ -29,7 +30,21 @@ export async function signInAction(_: AuthFormState, form: FormData): Promise<Au
   const email = String(form.get("email") ?? "");
   const result = await customerSignIn({ email, password: form.get("password") }, locale, await headers());
   if (!result.ok) return { status: "error", message: t.auth.errors[result.error], email };
-  redirect(safeNextPath(String(form.get("next") ?? ""), `/${locale}/`, `/${locale}/customer/settings`));
+  const next = safeNextPath(String(form.get("next") ?? ""), `/${locale}/`, `/${locale}/customer`);
+  if (result.twoFactor) redirect(`/${locale}/login/verify?next=${encodeURIComponent(next)}`);
+  redirect(next);
+}
+
+export async function verifySignInAction(_: AuthFormState, form: FormData): Promise<AuthFormState> {
+  const locale = localeFrom(form);
+  const t = await loadMessages(locale);
+  const method = form.get("method") === "backup" ? "backup" : "totp";
+  const result = await verifyMySecondFactor(await headers(), { code: form.get("code"), method });
+  if (!result.ok) {
+    if (result.error === "expired") redirect(`/${locale}/login?expired=1`);
+    return { status: "error", message: t.portal.security.errors[result.error] };
+  }
+  redirect(safeNextPath(String(form.get("next") ?? ""), `/${locale}/`, `/${locale}/customer`));
 }
 
 export async function signUpAction(_: AuthFormState, form: FormData): Promise<AuthFormState> {
