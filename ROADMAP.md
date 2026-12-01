@@ -37,19 +37,21 @@ If the owner prefers the original order, phases 2 and 3 swap back and the public
 - [x] Repository hygiene files (`.gitignore`, `.editorconfig`, `.env.example`, `README.md`)
 **Exit:** documents reviewed and approved by owner.
 
-## Phase 1 — Brand Foundation & Design System
-- Next.js 16 scaffold (strict TS, Tailwind 4, ESLint, Prettier), versions verified by build (D-002)
-- Folder structure and import-boundary lint rules (`ARCHITECTURE.md` §2–3)
-- next-intl with 7 locales, `/{locale}` routing, `dir` handling, message catalogs with completeness test
-- Logo integration: SVG optimisation, light/dark variants, icon mark, favicons, PWA icon set (from supplied files only)
-- Fonts via `next/font` (serif display + sans + Cairo), Chinese system stack
-- Design tokens (colour, type scale, spacing, radius, motion) in Tailwind theme
-- Component library: Button, Link, Input, Textarea, Select, Combobox, Checkbox, Radio, DatePicker, Modal, Drawer, Dropdown, Tooltip, Toast, Table, Tabs, Pagination, Badge/Status, EmptyState, Skeleton, ErrorState, ConfirmDialog, FileUploader shell, ImageSelector shell
-- Header (desktop + mobile, sticky, accessible menus, language/currency selectors), Footer, page shells for public / customer / dashboard
-- Component preview route (dev only) + Playwright visual and axe accessibility checks in `en` and `ar`
-- CI pipeline (typecheck, lint, unit, build)
-**Exit:** components pass axe checks; header/footer verified at 360/768/1280/1920 px in LTR and RTL; CI green.
-Note: header/footer link sets are rendered from a typed config in this phase and switched to `NavigationMenu` records in Phase 2/3 — documented, not hidden.
+## Phase 1 — Brand Foundation & Design System ✅ (awaiting approval)
+- [x] Next.js 16.4 scaffold (strict TS, Tailwind 4, ESLint, Prettier), versions verified by build (D-002)
+- [x] Folder structure and import-boundary lint rule (`ARCHITECTURE.md` §2–3)
+- [x] 7 locales with `/{locale}` routing (`proxy.ts`), `lang`/`dir` handling, typed UI catalogs with completeness test (D-024)
+- [x] Logo integration from the supplied JPEG: transparent full/reversed/mono lockups, mark, wordmark, favicons, PWA icon set (`brand/README.md`). Vector original still requested.
+- [x] Fonts via `next/font`: Cormorant Garamond (display), Inter (UI), Cinzel (caps labels), Cairo (Arabic); Chinese system stack
+- [x] Design tokens (colour sampled from logo, type scale, spacing, radius, motion) in `src/app/globals.css`
+- [x] Component library (`src/components/ui/`): Button/ButtonLink, TextField, Select, ComboBox, Checkbox(Group), RadioGroup, Switch, DatePicker, NumberField, Modal, Drawer, ConfirmDialog (typed confirmation), Menu, Tooltip, Toast, Alert, Tabs, Breadcrumbs, Pagination, Stepper, StatusPill, Badge, EmptyState, ErrorState, Skeleton, DataTable, FileDropZone, Price
+- [x] Header (desktop + mobile drawer, sticky/overlay, language and currency selectors), Footer, customer and dashboard shells (dashboard nav filtered by permission)
+- [x] Design-system preview route (D-026)
+- [x] Tests: 22 unit tests; 31 Playwright tests (axe WCAG 2.2 AA on 7 pages × desktop/mobile, locale routing, RTL, 404, header behaviour)
+- [x] CI workflow (`.github/workflows/ci.yml`)
+- [ ] ImageSelector — moved to Phase 6–7, because it needs the media library to select from (no non-functional shell)
+**Exit:** met — see the Phase 1 report in `CHANGELOG.md`.
+Note: header/footer link sets are rendered from a typed config in this phase and switched to `NavigationMenu` records in Phase 3. Routes the links point to (tours, about, …) return the branded 404 until they are built in Phase 3.
 
 ## Phase 2 — Database & Authentication
 - Prisma schema + migrations for the full model in `DATABASE_SCHEMA.md` (all domains, so later phases add logic not tables)

@@ -1,0 +1,5 @@
+*.md
+package-lock.json
+public/
+brand/source/
+.next/

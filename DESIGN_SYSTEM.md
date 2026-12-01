@@ -1,6 +1,6 @@
 # Design System — Egypt Nilevia
 
-Status: **Phase 0 plan.** Final colour values are sampled from the supplied logo files in Phase 1 (Q1). Values below are working tokens to be calibrated, not final brand colours.
+Status: **Implemented in Phase 1.** Tokens live in `src/app/globals.css`; every component is shown at `/{locale}/design-system` (D-026). Navy and gold are sampled from the supplied logo (`brand/README.md`).
 
 ## 1. Principles
 1. **Premium through restraint.** Typography, photography, composition and whitespace carry the brand — not ornament.
@@ -14,25 +14,26 @@ Status: **Phase 0 plan.** Final colour values are sampled from the supplied logo
 - Never recreate the logo with live text, re-typeset the wordmark, stretch, recolour outside the defined variants, add effects, or place on busy imagery without a scrim.
 - Variants prepared in Phase 1 from the original artwork: full-colour (light surfaces), reversed (white/off-white wordmark for navy and photography), single-colour navy, icon mark (boat + circle) for favicon, PWA icons, social avatars.
 - Clear space: at least the height of the "E" in EGYPT on all sides. Minimum width: 120 px full lockup, 24 px icon mark.
+- Header uses the wordmark crop (D-022); footer uses the full reversed lockup.
 - Placements: header, footer, loading state (subtle, ≤ 600 ms, only if a load is perceptible), customer portal, dashboard sidebar, email templates (hosted PNG @2x), booking confirmations, receipts/invoices (vector in PDF), PWA icons (maskable + any).
 
-## 3. Colour tokens (working values)
+## 3. Colour tokens
 
-| Token | Working value | Use |
+| Token | Value | Use |
 |---|---|---|
-| `navy-950` | `#0B1B2E` | Deepest surfaces, footer, hero scrims |
-| `navy-900` | `#10243D` | Primary brand colour, headings on light, primary buttons |
-| `navy-700` | `#1E3A5C` | Hover states, dashboard sidebar active |
+| `navy-950` | `#00142B` | Deepest surfaces, footer, hero scrims |
+| `navy-900` | `#011F42` (logo navy) | Primary brand colour, headings on light, primary buttons |
+| `navy-700` | `#1A3D69` | Hover states, dashboard sidebar active |
 | `blue-500` | `#3A6A93` | Restrained secondary blue: links, focus ring, charts |
 | `blue-100` | `#E3ECF4` | Info backgrounds, selected rows |
 | `white` | `#FFFFFF` | Base surface |
 | `ivory-50` | `#FAF7F2` | Warm off-white editorial sections |
 | `grey-100` | `#F2F3F5` | Very light neutral, dashboard canvas |
 | `grey-300` | `#D5D9DF` | Borders, dividers |
-| `grey-500` | `#6B7380` | Secondary text (AA on white at ≥ 16 px) |
+| `grey-500` | `#5F6773` | Secondary text (AA on white at ≥ 16 px) |
 | `charcoal-900` | `#1C1F24` | Body text |
-| `gold-500` | sampled from logo | Accent only (see principle 3) |
-| `success / warning / danger` | `#2F7A55` / `#A86B12` / `#B3261E` | Status only, always paired with text/icon |
+| `gold-500` | `#BF8B34` (logo gold) | Accent only (see principle 3) |
+| `success / warning / danger` | `#2F7A55` / `#8F5A0C` / `#B3261E` | Status only, always paired with text/icon |
 
 Semantic aliases (`--color-surface`, `--color-text`, `--color-primary`, `--color-border`, `--color-focus`, `--color-status-*`) are what components use; raw palette values are not used directly in components. Dark surfaces (footer, hero overlays, optional dashboard dark mode) map the same semantic tokens. All text/background pairs are checked with an automated contrast test.
 
@@ -40,9 +41,9 @@ Semantic aliases (`--color-surface`, `--color-text`, `--color-primary`, `--color
 
 | Role | Latin & Cyrillic | Arabic | Chinese |
 |---|---|---|---|
-| Display / headlines (≥ 32 px) | **Cormorant Garamond** (high-contrast editorial serif, Latin + Cyrillic) — candidate; compare with *Cinzel*, *Playfair Display*, *Bodoni Moda* against the logo in Phase 1 | **Cairo** (600–800) | System serif stack: `"Songti SC", "Noto Serif SC", serif` |
+| Display / headlines (≥ 32 px) | **Cormorant Garamond** (high-contrast editorial serif, Latin + Cyrillic) — chosen in Phase 1 as the best match for the logo's flared classical capitals that still has lowercase and Cyrillic | **Cairo** (600–800) | System serif stack: `"Songti SC", "Noto Serif SC", serif` |
 | Small caps labels / eyebrows | **Cinzel** — closest to the logo's lettering, but it has **no lowercase and no Cyrillic**, so it is limited to short uppercase Latin labels; Russian falls back to Cormorant small caps | Cairo 600, letter-spacing 0 | Sans stack, no tracking |
-| UI, body, forms, tables | **Inter** (or *Manrope*; decided in Phase 1) — Latin + Cyrillic, tabular numerals for prices and tables | **Cairo** (400–600) | `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif` |
+| UI, body, forms, tables | **Inter** (chosen in Phase 1) — Latin + Cyrillic, tabular numerals for prices and tables | **Cairo** (400–600) | `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif` |
 
 - Loaded with `next/font` (self-hosted, `display: swap`, subset per script, preloaded only for the active locale's script). Chinese uses system fonts to avoid multi-megabyte web fonts.
 - Serif is never used for paragraphs, forms, tables or the dashboard (dashboard is sans throughout; serif only for the page title in the customer portal).
@@ -71,7 +72,7 @@ One outline icon set (Lucide, tree-shaken), 1.5 px stroke, `currentColor`. Direc
 
 ## 9. Components (Phase 1 library)
 Button (primary navy, secondary outline, tertiary text link; sizes S/M/L), IconButton, Link, Input, Textarea, Select, Combobox, Checkbox, Radio, Switch, DatePicker / DateRangePicker (locale-aware, Africa/Cairo), NumberStepper (pax), Modal, Drawer, Dropdown/Menu, Tooltip, Toast, Table (sortable, sticky header, responsive card mode, RTL), Tabs, Breadcrumbs, Pagination, Badge, StatusPill (booking/payment/translation statuses), Avatar, EmptyState, Skeleton, ErrorState, ConfirmDialog (with typed confirmation for destructive actions), FileUploader (drag-and-drop, progress, validation), ImageSelector (library picker with usage preset), PriceDisplay (Decimal + currency + "estimate" label), Stepper (booking and tailor-made flows).
-Primitives built on accessible headless behaviour (Radix UI primitives or React Aria — chosen in Phase 1 by bundle size and RTL support), styled with Tailwind tokens.
+Primitives built on React Aria Components (D-023), styled with Tailwind tokens. ImageSelector is built with the media library (Phase 6–7).
 
 ## 10. Experience-specific guidance
 | | Public website | Customer portal | Dashboard |

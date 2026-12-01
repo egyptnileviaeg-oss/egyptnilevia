@@ -62,7 +62,7 @@ Lint rule (eslint `no-restricted-imports` / boundaries): `src/app` and `src/comp
 │   ├── migrations/
 │   └── seed/                    # roles, permissions, locales, currencies, 8 destinations
 ├── public/                      # static brand assets, PWA icons, fonts if self-hosted
-├── messages/                    # UI string catalogs: en.json, ar.json, … (next-intl)
+├── brand/                       # logo source + variant generator (see brand/README.md)
 ├── src/
 │   ├── app/
 │   │   ├── [locale]/
@@ -107,9 +107,9 @@ Lint rule (eslint `no-restricted-imports` / boundaries): `src/app` and `src/comp
 │   │       ├── reporting/      # aggregates, exports
 │   │       └── settings/
 │   ├── lib/
-│   ├── i18n/                   # next-intl config, locale list, direction helpers
+│   ├── i18n/                   # locale config, negotiation, typed UI catalogs (messages/*.ts), formatting
 │   ├── worker.ts               # worker entrypoint
-│   └── middleware.ts           # locale negotiation, redirects table, security headers
+│   └── proxy.ts                # Next 16 "proxy" (ex-middleware): locale negotiation; later redirects table, security headers
 ├── tests/
 │   ├── unit/  integration/  e2e/
 └── docs at repository root (*.md)

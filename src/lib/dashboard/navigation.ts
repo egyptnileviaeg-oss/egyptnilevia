@@ -1,0 +1,139 @@
+/**
+ * Dashboard navigation registry (ARCHITECTURE.md §4). Each entry declares the permission needed to see it.
+ * The same permission is enforced on the server for the route and its actions (Phase 2+); hiding
+ * an item here is a convenience, never the protection.
+ * Labels are English until dashboard translations land in Phase 8.
+ */
+export type DashboardNavItem = { label: string; href: string; permission: string };
+export type DashboardNavGroup = { label: string; items: DashboardNavItem[] };
+
+const d = (path: string) => `/dashboard${path}`;
+
+export const dashboardNav: DashboardNavGroup[] = [
+  {
+    label: "Overview",
+    items: [
+      { label: "Overview", href: d(""), permission: "dashboard:view" },
+      { label: "Analytics", href: d("/analytics"), permission: "report:view" },
+      { label: "Reports", href: d("/reports"), permission: "report:view" },
+      { label: "Activity Feed", href: d("/activity"), permission: "audit:view" },
+    ],
+  },
+  {
+    label: "Bookings",
+    items: [
+      { label: "All Bookings", href: d("/bookings"), permission: "booking:view" },
+      { label: "New Booking", href: d("/bookings/new"), permission: "booking:create" },
+      { label: "Booking Calendar", href: d("/bookings/calendar"), permission: "booking:view" },
+      { label: "Upcoming Departures", href: d("/bookings/departures"), permission: "booking:view" },
+      { label: "Pending Confirmations", href: d("/bookings/pending"), permission: "booking:confirm" },
+      { label: "Cancelled Bookings", href: d("/bookings/cancelled"), permission: "booking:view" },
+      { label: "Refunds", href: d("/bookings/refunds"), permission: "payment:refund" },
+      { label: "Booking Requests", href: d("/bookings/requests"), permission: "booking:view" },
+    ],
+  },
+  {
+    label: "Tours & Excursions",
+    items: [
+      { label: "All Tours", href: d("/products?type=tour"), permission: "product:view" },
+      { label: "Add New Tour", href: d("/products/new"), permission: "product:create" },
+      { label: "Tour Categories", href: d("/categories"), permission: "product:edit" },
+      { label: "Excursions", href: d("/products?type=excursion"), permission: "product:view" },
+      { label: "Destinations", href: d("/destinations"), permission: "destination:view" },
+      { label: "Tour Availability", href: d("/availability"), permission: "availability:view" },
+      { label: "Seasonal Pricing", href: d("/pricing"), permission: "product:edit" },
+      { label: "Tour Options & Extras", href: d("/options"), permission: "product:edit" },
+      { label: "Tour Reviews", href: d("/reviews"), permission: "review:view" },
+    ],
+  },
+  {
+    label: "Customers",
+    items: [
+      { label: "All Customers", href: d("/customers"), permission: "customer:view" },
+      { label: "Customer Enquiries", href: d("/enquiries"), permission: "enquiry:view" },
+      { label: "Reviews & Ratings", href: d("/reviews/moderation"), permission: "review:approve" },
+      { label: "Saved Experiences", href: d("/customers/favorites"), permission: "customer:view" },
+      { label: "Customer Support", href: d("/support"), permission: "support:view" },
+    ],
+  },
+  {
+    label: "Content",
+    items: [
+      { label: "Homepage Builder", href: d("/content/homepage"), permission: "content:edit" },
+      { label: "Website Pages", href: d("/content/pages"), permission: "content:view" },
+      { label: "Navigation Menus", href: d("/content/navigation"), permission: "content:edit" },
+      { label: "Blogs", href: d("/content/articles"), permission: "content:view" },
+      { label: "Testimonials", href: d("/content/testimonials"), permission: "content:view" },
+      { label: "FAQs", href: d("/content/faqs"), permission: "content:view" },
+      { label: "Reels & Videos", href: d("/content/reels"), permission: "content:view" },
+      { label: "Legal Pages", href: d("/content/legal"), permission: "content:view" },
+    ],
+  },
+  {
+    label: "Media",
+    items: [
+      { label: "Media Library", href: d("/media"), permission: "media:view" },
+      { label: "Video Library", href: d("/media/videos"), permission: "media:view" },
+      { label: "Trash", href: d("/media/trash"), permission: "media:delete" },
+    ],
+  },
+  {
+    label: "Payments & Finance",
+    items: [
+      { label: "Payment Overview", href: d("/payments"), permission: "payment:view" },
+      { label: "Payment Verification", href: d("/payments/verification"), permission: "payment:verify" },
+      { label: "Refund Management", href: d("/payments/refunds"), permission: "payment:refund" },
+      { label: "Outstanding Balances", href: d("/payments/outstanding"), permission: "payment:view" },
+      { label: "Revenue Reports", href: d("/payments/revenue"), permission: "finance:view" },
+    ],
+  },
+  {
+    label: "Marketing",
+    items: [
+      { label: "Coupons", href: d("/marketing/coupons"), permission: "marketing:view" },
+      { label: "Featured Tours", href: d("/marketing/featured"), permission: "marketing:edit" },
+      { label: "Newsletter", href: d("/marketing/newsletter"), permission: "marketing:view" },
+      { label: "Promotional Banners", href: d("/marketing/banners"), permission: "marketing:view" },
+    ],
+  },
+  {
+    label: "SEO",
+    items: [
+      { label: "SEO Overview", href: d("/seo"), permission: "seo:view" },
+      { label: "Redirect Manager", href: d("/seo/redirects"), permission: "seo:edit" },
+      { label: "Broken Links", href: d("/seo/links"), permission: "seo:view" },
+    ],
+  },
+  {
+    label: "Staff & Access",
+    items: [
+      { label: "Staff Members", href: d("/staff"), permission: "staff:view" },
+      { label: "Roles & Permissions", href: d("/staff/roles"), permission: "role:manage" },
+      { label: "Invitations", href: d("/staff/invitations"), permission: "staff:create" },
+      { label: "Activity Logs", href: d("/staff/activity"), permission: "audit:view" },
+      { label: "Login History", href: d("/staff/logins"), permission: "audit:view" },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      { label: "General Settings", href: d("/settings"), permission: "settings:manage" },
+      {
+        label: "Languages & Translations",
+        href: d("/settings/translations"),
+        permission: "translation:view",
+      },
+      { label: "Payment Configuration", href: d("/settings/payments"), permission: "settings:manage" },
+      { label: "Email Templates", href: d("/settings/emails"), permission: "settings:manage" },
+      { label: "System Health", href: d("/settings/health"), permission: "settings:manage" },
+    ],
+  },
+];
+
+/** Returns only the groups/items the user may see. `*` grants everything. */
+export function visibleDashboardNav(permissions: ReadonlySet<string>): DashboardNavGroup[] {
+  const can = (p: string) => permissions.has("*") || permissions.has(p);
+  return dashboardNav
+    .map((g) => ({ ...g, items: g.items.filter((i) => can(i.permission)) }))
+    .filter((g) => g.items.length > 0);
+}

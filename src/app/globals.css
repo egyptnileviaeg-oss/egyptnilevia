@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+/*
+ * Egypt Nilevia design tokens (DESIGN_SYSTEM.md).
+ * Navy and gold are sampled from the supplied logo artwork (navy #011F42, gold #BF8B34).
+ * Gold is an accent only: never a background, gradient, button or card fill.
+ */
+@theme {
+  --color-navy-950: #00142b;
+  --color-navy-900: #011f42;
+  --color-navy-800: #0b2d57;
+  --color-navy-700: #1a3d69;
+  --color-blue-600: #2f5a85;
+  --color-blue-500: #3a6a93;
+  --color-blue-100: #e3ecf4;
+  --color-ivory-50: #faf7f2;
+  --color-ivory-100: #f3eee5;
+  --color-grey-50: #f7f8f9;
+  --color-grey-100: #f2f3f5;
+  --color-grey-200: #e6e8eb;
+  --color-grey-300: #d5d9df;
+  --color-grey-500: #5f6773;
+  --color-grey-700: #3c434d;
+  --color-charcoal-900: #1c1f24;
+  --color-gold-500: #bf8b34;
+  --color-gold-400: #d4a653;
+  --color-success-600: #2f7a55;
+  --color-success-50: #e8f3ed;
+  --color-warning-600: #8f5a0c;
+  --color-warning-50: #fbf1e1;
+  --color-danger-600: #b3261e;
+  --color-danger-50: #fbeaea;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-caps: var(--font-cinzel), var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+
+  --ease-brand: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --radius-control: 6px;
+}
+
+/* Semantic tokens: components use these, not raw palette values. */
+:root {
+  --surface: var(--color-white);
+  --surface-muted: var(--color-ivory-50);
+  --surface-canvas: var(--color-grey-100);
+  --surface-inverse: var(--color-navy-950);
+  --text: var(--color-charcoal-900);
+  --text-muted: var(--color-grey-500);
+  --text-inverse: var(--color-ivory-50);
+  --primary: var(--color-navy-900);
+  --primary-hover: var(--color-navy-700);
+  --border: var(--color-grey-300);
+  --focus: var(--color-blue-500);
+  --accent: var(--color-gold-500);
+}
+
+/* Arabic uses Cairo for display and body. Chinese uses system CJK stacks (no multi-MB web fonts). */
+html:lang(ar) {
+  --font-display: var(--font-arabic);
+  --font-caps: var(--font-arabic);
+  --font-sans: var(--font-arabic);
+}
+html:lang(zh) {
+  --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif;
+  --font-caps: var(--font-sans);
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+/* Cinzel has no Cyrillic glyphs: Russian caps labels fall back to Cormorant. */
+html:lang(ru) {
+  --font-caps: var(--font-cormorant), Georgia, serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  html:lang(ar) body {
+    line-height: 1.75;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-blue-100);
+    color: var(--color-navy-900);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .eyebrow {
+    font-family: var(--font-caps);
+    font-size: 0.75rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  html:lang(ar) .eyebrow,
+  html:lang(zh) .eyebrow {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.875rem;
+  }
+  .container-page {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .container-page {
+      padding-inline: 3rem;
+    }
+  }
+}
+
+@utility text-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);
+  line-height: 1.02;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+@utility text-display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4rem);
+  line-height: 1.08;
+  font-weight: 500;
+}
+@utility text-display-md {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem);
+  line-height: 1.15;
+  font-weight: 500;
+}
