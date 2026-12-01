@@ -14,6 +14,7 @@ import it from "../src/i18n/messages/it";
 import ru from "../src/i18n/messages/ru";
 import zh from "../src/i18n/messages/zh";
 import { richTextFromLines } from "../src/lib/content/rich-text";
+import { importCatalog } from "./catalog/import";
 import { SYSTEM_ROLES } from "../src/server/modules/rbac/permissions";
 import contentAr from "./content/ar";
 import contentDe from "./content/de";
@@ -560,6 +561,7 @@ async function main() {
       pages: await db.page.count(),
       paymentMethods: await db.paymentMethod.count(),
     };
+    console.log("Starter catalogue products added:", await importCatalog(db));
     console.log("Seed complete:", counts);
   } finally {
     await db.$disconnect();

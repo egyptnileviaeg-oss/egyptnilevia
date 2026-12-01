@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Starter catalogue (2026-12-02)
+- 22 tours and 43 excursions in 7 languages with original descriptions, itineraries and inclusions, each under its departure city (D-058). USD prices where the source showed them; otherwise "price on request". Photos to be added by the owner.
+
 ### Added — Phase 9: Payments & Finance (2026-12-01)
 - PayPal Orders v2 (sandbox or live by `PAYPAL_ENV`): server-side order and capture, verified webhooks stored once, refunds through PayPal (D-053).
 - Pay page for every booking (`/{locale}/pay/{reference}?k=…`) in 7 languages: deposit or full balance, PayPal, transfer details with receipt upload or transaction number, payment history and a printable receipt (D-054, D-056).
