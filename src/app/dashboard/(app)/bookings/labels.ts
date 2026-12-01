@@ -25,6 +25,13 @@ export const EVENT_LABEL: Record<string, string> = {
   hold_expired: "Hold expired, places released",
   started: "Travel started",
   completed: "Completed",
+  paid_confirmed: "Confirmed: payment received",
+  payment_submitted: "Traveller sent payment details",
+  payment_approved: "Payment approved",
+  payment_rejected: "Payment rejected",
+  payment_recorded: "Payment recorded by staff",
+  refund: "Refund",
+  refunded: "Refunded in full",
 };
 
 export const cairo = new Intl.DateTimeFormat("en-GB", {

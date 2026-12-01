@@ -3,13 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FileDropZone } from "@/components/ui/FileDropZone";
+import { saveMetaAction } from "./actions";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic", "image/heif"];
+const VIDEO = ["video/mp4", "video/webm"];
 
 type Result = { name: string; ok: boolean; message: string };
 
-/** Uploads images one by one to `/api/media/upload`; the server checks every file again. */
-export function Uploader({ maxMb, onUploaded }: { maxMb: number; onUploaded?: (ids: string[]) => void }) {
+/** Uploads files one by one to `/api/media/upload`; the server checks every file again. */
+export function Uploader({
+  maxMb,
+  onUploaded,
+  video = false,
+  folderId,
+}: {
+  maxMb: number;
+  onUploaded?: (ids: string[]) => void;
+  video?: boolean;
+  folderId?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [results, setResults] = useState<Result[]>([]);
@@ -21,7 +33,7 @@ export function Uploader({ maxMb, onUploaded }: { maxMb: number; onUploaded?: (i
       const body = new FormData();
       body.set("file", file);
       try {
-        const res = await fetch("/api/media/upload", { method: "POST", body });
+        const res = await fetch(`/api/media/upload${video ? "?kind=video" : ""}`, { method: "POST", body });
         const json = (await res.json().catch(() => ({}))) as {
           id?: string;
           duplicate?: boolean;
@@ -29,6 +41,7 @@ export function Uploader({ maxMb, onUploaded }: { maxMb: number; onUploaded?: (i
         };
         if (res.ok && json.id) {
           ids.push(json.id);
+          if (folderId) await saveMetaAction(json.id, { folderId, tags: "" });
           done.push({
             name: file.name,
             ok: true,
@@ -49,10 +62,14 @@ export function Uploader({ maxMb, onUploaded }: { maxMb: number; onUploaded?: (i
   return (
     <div className="flex flex-col gap-2">
       <FileDropZone
-        label="Drop photos here"
-        hint={`JPEG, PNG, WebP, AVIF or HEIC, up to ${maxMb} MB each, at least 320 × 200 pixels. Photos are converted to WebP in several sizes.`}
-        browseLabel="Choose photos"
-        accept={ACCEPT}
+        label={video ? "Drop videos here" : "Drop photos here"}
+        hint={
+          video
+            ? `MP4 or WebM, up to ${maxMb} MB each.`
+            : `JPEG, PNG, WebP, AVIF or HEIC, up to ${maxMb} MB each, at least 320 × 200 pixels. Photos are converted to WebP in several sizes.`
+        }
+        browseLabel={video ? "Choose videos" : "Choose photos"}
+        accept={video ? VIDEO : ACCEPT}
         maxBytes={maxMb * 1024 * 1024}
         multiple
         onFiles={upload}
@@ -61,7 +78,10 @@ export function Uploader({ maxMb, onUploaded }: { maxMb: number; onUploaded?: (i
             bad.map((b) => ({
               name: b.file.name,
               ok: false,
-              message: b.reason === "size" ? `larger than ${maxMb} MB` : "not a supported image type",
+              message:
+                b.reason === "size"
+                  ? `larger than ${maxMb} MB`
+                  : `not a supported ${video ? "video" : "image"} type`,
             })),
           )
         }

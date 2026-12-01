@@ -28,13 +28,20 @@ export function pickTranslation<T extends Json>(value: unknown, locale: Locale):
 }
 
 const published = { status: "PUBLISHED" as const, deletedAt: null };
-const asset = { select: { storageKey: true, bucket: true, translations: true, width: true, height: true } };
+const asset = {
+  select: { storageKey: true, bucket: true, translations: true, width: true, height: true, focalX: true, focalY: true },
+};
 
-function image(ref: (MediaRef & { translations: unknown }) | null | undefined, locale: Locale) {
+type ImageRef = MediaRef & { translations: unknown; focalX?: unknown; focalY?: unknown };
+function image(ref: ImageRef | null | undefined, locale: Locale) {
   const url = mediaUrl(ref);
   if (!url || !ref) return null;
   const alt = pickTranslation<{ alt?: string }>(ref.translations, locale)?.alt ?? "";
-  return { url, alt, width: ref.width ?? null, height: ref.height ?? null };
+  // Focal point chosen in the media library keeps the subject in view when the photo is cropped to fit.
+  const fx = ref.focalX == null ? null : Number(ref.focalX);
+  const fy = ref.focalY == null ? null : Number(ref.focalY);
+  const position = fx !== null && fy !== null ? `${Math.round(fx * 100)}% ${Math.round(fy * 100)}%` : null;
+  return { url, alt, width: ref.width ?? null, height: ref.height ?? null, position };
 }
 export type PublicImage = NonNullable<ReturnType<typeof image>>;
 
@@ -538,7 +545,10 @@ export async function readArticle(locale: Locale, slug: string) {
 export async function readEnabledPaymentMethods(locale: Locale) {
   const rows = await db.paymentMethod.findMany({ where: { enabled: true }, orderBy: { sortOrder: "asc" } });
   return rows.flatMap((m) => {
-    const t = pickTranslation<{ label?: string; instructions?: string }>(m.translations, locale);
+    // Payment details fall back to English, like the booking form and the pay page.
+    const t =
+      pickTranslation<{ label?: string; instructions?: string }>(m.translations, locale) ??
+      pickTranslation<{ label?: string; instructions?: string }>(m.translations, "en");
     return t?.label ? [{ code: m.code, label: t.label, instructions: t.instructions ?? "" }] : [];
   });
 }
@@ -589,4 +599,71 @@ export async function readSitemapEntries() {
         .filter((l) => locales.includes(l)),
     })),
   };
+}
+
+// ───────────── Testimonials, reels and banners (Phase 7) ─────────────
+
+export type TestimonialCard = { id: string; quote: string; author: string; country: string | null; image: PublicImage | null };
+
+export async function readTestimonials(locale: Locale, take = 6): Promise<TestimonialCard[]> {
+  const rows = await db.testimonial.findMany({
+    where: { status: "PUBLISHED", locale },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    take,
+  });
+  const ids = rows.flatMap((r) => (r.assetId ? [r.assetId] : []));
+  const found = ids.length
+    ? await db.mediaAsset.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, ...asset.select } })
+    : [];
+  const map = new Map(found.map((a) => [a.id, a]));
+  return rows.map((r) => ({
+    id: r.id,
+    quote: r.quote,
+    author: r.author,
+    country: r.country,
+    image: r.assetId ? image(map.get(r.assetId), locale) : null,
+  }));
+}
+
+export type ReelCard = { id: string; title: string; poster: PublicImage | null; video: string | null; embed: string | null; socialUrl: string | null };
+
+export async function readReels(locale: Locale, take = 6, embedFor: (url: string) => string | null): Promise<ReelCard[]> {
+  const rows = await db.reel.findMany({ where: { status: "PUBLISHED" }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: take * 2 });
+  const ids = rows.flatMap((r) => [r.posterAssetId, r.videoAssetId].filter((x): x is string => !!x));
+  const found = ids.length
+    ? await db.mediaAsset.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, mimeType: true, ...asset.select } })
+    : [];
+  const map = new Map(found.map((a) => [a.id, a]));
+  return rows
+    .flatMap((r) => {
+      const title = pickTranslation<{ title?: string }>(r.translations, locale)?.title;
+      if (!title) return [];
+      const video = r.videoAssetId ? mediaUrl(map.get(r.videoAssetId)) : null;
+      const embed = r.embedUrl ? embedFor(r.embedUrl) : null;
+      if (!video && !embed) return [];
+      return [{ id: r.id, title, poster: r.posterAssetId ? image(map.get(r.posterAssetId), locale) : null, video, embed, socialUrl: r.socialUrl }];
+    })
+    .slice(0, take);
+}
+
+export type BannerView = { id: string; text: string; linkLabel: string | null; href: string | null };
+
+/** The newest published banner whose dates include today (UTC dates, inclusive). */
+export async function readBanner(locale: Locale): Promise<BannerView | null> {
+  const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+  const rows = await db.banner.findMany({
+    where: {
+      status: "PUBLISHED",
+      placement: "top",
+      AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: today } }] }, { OR: [{ endsAt: null }, { endsAt: { gte: today } }] }],
+    },
+    orderBy: { id: "desc" },
+  });
+  for (const b of rows) {
+    const t = pickTranslation<{ text?: string; linkLabel?: string; href?: string }>(b.translations, locale);
+    if (!t?.text) continue;
+    const href = t.href ? (t.href.startsWith("/") ? `/${locale}${t.href}` : t.href) : null;
+    return { id: b.id, text: t.text, linkLabel: t.linkLabel && href ? t.linkLabel : null, href };
+  }
+  return null;
 }

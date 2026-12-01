@@ -13,20 +13,30 @@ export type RichDoc = { type: "doc"; content: RichBlock[] };
 
 /**
  * Builds a document from plain lines, for seeded copy: "## " starts a heading, "### " a subheading,
- * consecutive "- " lines form a bullet list, every other line is a paragraph. `**bold**` is supported.
+ * consecutive "- " lines form a bullet list, every other line is a paragraph. `**bold**`, `*italic*` and
+ * `[text](/path or https://…)` links are supported.
  */
 export function richTextFromLines(lines: string[]): RichDoc {
   const content: RichBlock[] = [];
   let list: { type: "listItem"; content: RichBlock[] }[] | null = null;
   const inline = (text: string): RichInline[] =>
     text
-      .split(/(\*\*[^*]+\*\*)/)
+      .split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\)|\*[^*\s][^*]*\*)/)
       .filter(Boolean)
-      .map((part) =>
-        part.startsWith("**") && part.endsWith("**")
-          ? { type: "text", text: part.slice(2, -2), marks: [{ type: "bold" }] }
-          : { type: "text", text: part },
-      );
+      .map((part): RichInline => {
+        if (part.startsWith("**") && part.endsWith("**"))
+          return { type: "text", text: part.slice(2, -2), marks: [{ type: "bold" }] };
+        const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+        if (link) {
+          const href = safeHref(link[2]);
+          return href
+            ? { type: "text", text: link[1]!, marks: [{ type: "link", attrs: { href } }] }
+            : { type: "text", text: link[1]! };
+        }
+        if (part.length > 2 && part.startsWith("*") && part.endsWith("*"))
+          return { type: "text", text: part.slice(1, -1), marks: [{ type: "italic" }] };
+        return { type: "text", text: part };
+      });
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
@@ -75,14 +85,20 @@ export function safeHref(href: unknown): string | null {
 }
 
 /** The editable plain form of a document: the inverse of `richTextFromLines` (dashboard text areas). */
+function markText(i: { text: string; marks?: RichMark[] }): string {
+  let out = i.text;
+  for (const m of i.marks ?? []) {
+    if (m.type === "bold") out = `**${out}**`;
+    else if (m.type === "italic") out = `*${out}*`;
+    else if (m.type === "link") out = `[${out}](${m.attrs.href})`;
+  }
+  return out;
+}
+
 export function richTextToLines(doc: unknown): string {
   if (!doc || typeof doc !== "object" || !Array.isArray((doc as RichDoc).content)) return "";
   const inline = (content: RichInline[] | undefined) =>
-    (content ?? [])
-      .map((i) =>
-        i.type === "hardBreak" ? " " : i.marks?.some((m) => m.type === "bold") ? `**${i.text}**` : i.text,
-      )
-      .join("");
+    (content ?? []).map((i) => (i.type === "hardBreak" ? " " : markText(i))).join("");
   const out: string[] = [];
   for (const block of (doc as RichDoc).content) {
     if (block.type === "paragraph") out.push(inline(block.content));

@@ -1,4 +1,5 @@
 import "server-only";
+import { payToken } from "@/server/modules/payments/token";
 import type { Locale } from "@/i18n/config";
 import { db } from "@/server/db";
 import { localizedField } from "@/server/modules/booking/catalog";
@@ -152,7 +153,13 @@ export async function getMyBooking(userId: string, reference: string) {
     amountPaid: b.amountPaid.toFixed(2),
     amountRefunded: b.amountRefunded.toFixed(2),
     /** What is still to pay (exact decimal arithmetic; "0.00" or negative means nothing is due). */
-    balance: b.total.minus(b.amountPaid).toFixed(2),
+    balance: b.total.minus(b.amountPaid.minus(b.amountRefunded)).toFixed(2),
+    /** Pay page key while something can be paid. */
+    payKey:
+      ["AWAITING_PAYMENT", "CONFIRMED", "IN_PROGRESS"].includes(b.status) &&
+      b.total.minus(b.amountPaid.minus(b.amountRefunded)).gt(0)
+        ? payToken(b.reference)
+        : null,
     createdAt: b.createdAt,
     confirmedAt: b.confirmedAt,
     cancelledAt: b.cancelledAt,
@@ -183,9 +190,11 @@ const CUSTOMER_EVENTS = new Set([
   "payment_expired",
   "started",
   "completed",
+  "paid_confirmed",
+  "refunded",
 ]);
 
-/** Payments across all of the customer's bookings, newest first (records arrive with Phase 9). */
+/** Payments across all of the customer's bookings, newest first. */
 export async function listMyPayments(userId: string) {
   const [payments, bookings] = await Promise.all([
     db.payment.findMany({
@@ -214,6 +223,7 @@ export async function listMyPayments(userId: string) {
         status: true,
         total: true,
         amountPaid: true,
+        amountRefunded: true,
         currency: true,
         travelDate: true,
         paymentDueAt: true,
@@ -232,8 +242,9 @@ export async function listMyPayments(userId: string) {
         travelDate: dateOnly(b.travelDate),
         currency: b.currency,
         total: b.total.toFixed(2),
-        paid: b.amountPaid.toFixed(2),
-        due: b.total.minus(b.amountPaid).toFixed(2),
+        paid: b.amountPaid.minus(b.amountRefunded).toFixed(2),
+        due: b.total.minus(b.amountPaid.minus(b.amountRefunded)).toFixed(2),
+        payKey: b.status === "PENDING" ? null : payToken(b.reference),
         paymentDueAt: b.paymentDueAt,
         method: b.preferredPaymentMethod,
       }))

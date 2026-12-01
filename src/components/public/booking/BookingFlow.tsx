@@ -206,7 +206,19 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
         </dl>
         <p className="mt-6 text-sm text-grey-700">{t.doneKeep}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href={links.track} className="inline-flex h-12 items-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700">
+          {done.payPath && (
+            <a href={done.payPath} className="inline-flex h-12 items-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700">
+              {t.payNow}
+            </a>
+          )}
+          <Link
+            href={links.track}
+            className={
+              done.payPath
+                ? "inline-flex h-12 items-center rounded-[2px] border border-navy-900 px-6 text-sm font-medium text-navy-900 hover:bg-white"
+                : "inline-flex h-12 items-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700"
+            }
+          >
             {t.doneTrack}
           </Link>
           <Link href={links.more} className="inline-flex h-12 items-center rounded-[2px] border border-navy-900 px-6 text-sm font-medium text-navy-900 hover:bg-white">

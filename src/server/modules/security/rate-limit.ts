@@ -20,6 +20,7 @@ export const RATE_LIMITS = {
   dataExport: { limit: 5, windowSeconds: 3600 },
   passwordChange: { limit: 5, windowSeconds: 900 },
   mediaUpload: { limit: 120, windowSeconds: 600 },
+  payment: { limit: 12, windowSeconds: 3600 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /**

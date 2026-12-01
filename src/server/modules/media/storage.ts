@@ -45,3 +45,19 @@ export async function readStoredFile(key: string): Promise<Buffer | null> {
 export async function removeFolder(prefix: string): Promise<void> {
   await rm(resolveKey(prefix), { recursive: true, force: true });
 }
+
+/** Size and a byte-range stream of a stored file (videos are served in ranges), or null. */
+export async function statStoredFile(key: string): Promise<{ size: number; full: string } | null> {
+  if (!isSafeKey(key)) return null;
+  try {
+    const full = resolveKey(key);
+    const s = await stat(full);
+    return s.isFile() ? { size: s.size, full } : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function removeFile(key: string): Promise<void> {
+  await rm(resolveKey(key), { force: true });
+}

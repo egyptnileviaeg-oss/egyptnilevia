@@ -196,3 +196,46 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - Hostinger's MariaDB 11.8 sessions came up with client and connection collations that disagree (11.x maps utf8mb4 to `utf8mb4_uca1400_ai_ci` by default), so every `LIKE` failed with error 1267 and public pages did not load. Each pooled connection now runs `SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci`, the tables' collation (`src/server/db.ts`). Reproduced and verified on MariaDB 11.8.9.
 
 **Consequences:** The staging database is a real Hostinger MySQL database and can become production in Phase 11 or be replaced. The Phase 11 go-live keeps the same build command and drops `SITE_NOINDEX`.
+
+## D-051 Content collections, media Trash and scheduled articles — Accepted
+**Context:** Phase 7 gives staff the homepage, pages, articles, FAQs, testimonials, reels, banners, menus and the media library without code changes.
+**Decision:**
+- Small content types (FAQs, testimonials, reels, banners, menu links, travel-guide categories, tags, authors) share one editor; each keeps its texts as per-language JSON. A language counts as published only when its required fields are filled (D-007).
+- Photos and videos record where they are used (`media_usage` plus covers, galleries and heroes). A file in use cannot go to the Trash; the Trash can be emptied by staff with `media:delete`.
+- Crops and rotations make a new version from the stored original, so earlier edits never degrade the image; the focal point sets how photos are cropped on the website.
+- Videos (MP4 or WebM, recognised by their first bytes) are stored like photos and served with byte ranges; size limit `MEDIA_MAX_VIDEO_MB` (default 100). Reels may instead embed YouTube (privacy-enhanced domain) or Vimeo.
+- Scheduled articles are published by the existing `/api/cron/bookings` job, which then refreshes the website.
+**Consequences:** No new cron entry on Hostinger. Large video libraries should move to a CDN later (Phase 10 review).
+
+## D-052 Email wording stays in code; the dashboard previews it — Accepted
+**Context:** Phase 8 asks for localized email templates and evaluates editable UI strings.
+**Decision:** Customer emails are written in all 7 languages in code and reviewed in Settings → Email templates, which renders every email in every language in a sandboxed frame. Staff do not edit email or interface wording in the dashboard: edits there would bypass review and could break placeholders or right-to-left layout. Content that changes often (pages, articles, FAQs, homepage) is already editable per language.
+**Consequences:** Changing an email's wording is a code change with tests. The translation manager covers database content, not interface strings.
+
+## D-053 PayPal keys in the environment; online payment off until set — Accepted
+**Context:** Phase 9 adds PayPal (Orders v2) next to the manual methods (bank transfer, InstaPay, Vodafone Cash, cash on site).
+**Decision:**
+- `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID` and `PAYPAL_ENV` (`sandbox` or `live`) live only in the hosting environment. PayPal cannot be switched on in Settings → Payments until the keys exist.
+- The server creates the order (amount worked out on the server: the deposit or the balance) and captures it when the traveller returns. A payment counts only after PayPal reports the capture as COMPLETED. The webhook (`/api/webhooks/paypal`, each delivery verified with PayPal and stored once in `webhook_event`) completes payments when the traveller never returns, and records refunds or reversals made in the PayPal account.
+- Refunds of PayPal payments go back through PayPal. For the other methods, staff send the money themselves and then record the refund.
+**Consequences:** Sandbox first, live by changing two variables. No card data touches the website.
+
+## D-054 Pay links without an account — Accepted
+**Context:** Most travellers book as guests (D-043) and must be able to pay later.
+**Decision:** Each booking has a pay page `/{locale}/pay/{reference}?k={key}`. The key is an HMAC of the reference with the server secret, so only the emailed link (or Track Booking after reference and email match, or the customer account) opens it. The page shows what is owed, offers the deposit or the full balance, PayPal, and the transfer details with a form for a receipt or transaction number. It is never indexed and sends no referrer.
+**Consequences:** Rotating `BETTER_AUTH_SECRET` invalidates old pay links; travellers can still reach the page through Track Booking.
+
+## D-055 Payment status comes only from payment records — Accepted (deposit rule is a working assumption, Q5)
+**Context:** Payments arrive from several channels and may be checked, rejected or refunded later.
+**Decision:**
+- `amountPaid`, `amountRefunded` and `paymentStatus` are recomputed from the payment and refund records in the same transaction as every change (row lock on the booking). Only received payments and completed refunds count.
+- A booking waiting for payment is confirmed when the deposit (set per product) or, without a deposit, the full total is received. Held places then become reserved.
+- A transfer the traveller reported keeps the booking from being cancelled at the payment deadline until staff approve or reject it. Approving counts the money; rejecting emails the traveller the reason.
+- Transfer receipts are stored privately (`proofs/` in the media folder, never served publicly) and opened only by staff with `payment:view`.
+- A cancelled booking whose money is fully refunded becomes Refunded.
+**Consequences:** Payment numbers cannot drift from the records. Deposits stay off unless a product has one (Q5 default: full payment).
+
+## D-056 Receipts are printable pages, not generated PDFs — Accepted (until Q6)
+**Context:** The brief mentions PDF receipts and invoices. Server-side PDFs would need embedded fonts for Arabic, Chinese and Cyrillic, and tax-invoice rules are still open (Q6).
+**Decision:** The receipt is a page (`/{locale}/pay/{reference}/receipt`) that the browser prints or saves as PDF in the traveller's language. It lists received payments and refunds and says it is not a tax invoice. Finance exports every payment and refund as CSV for the accountant.
+**Consequences:** If ETA e-invoices are required (Q6), invoices are added as a separate document with the company's legal details.

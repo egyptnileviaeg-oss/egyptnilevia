@@ -21,8 +21,11 @@ import {
   getHomepageSections,
   getLatestReviews,
   getProductCards,
+  getReels,
+  getTestimonials,
   type HomepageSectionView,
 } from "@/server/modules/public";
+import { MediaFrame } from "@/components/public/Media";
 import { getHeroMedia } from "@/server/modules/public/hero";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -280,6 +283,83 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
                 <p className="mt-4 text-sm text-grey-500">
                   {r.displayName}
                   {r.productTitle && <> · {interpolate(t.home.reviewFor, { title: r.productTitle })}</>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
+    case "testimonials": {
+      const items = await getTestimonials(locale, Number(s.settings.limit ?? 3));
+      if (items.length === 0) return null;
+      return (
+        <section className="bg-ivory-50 py-16 lg:py-24">
+          <div className="container-page">
+            <SectionHeading title={c.title} intro={c.intro} />
+            <ul className="mt-10 grid gap-6 md:grid-cols-3">
+              {items.map((it) => (
+                <li key={it.id} className="flex flex-col gap-4 border border-grey-200 bg-white p-6">
+                  <blockquote className="text-lg text-charcoal-900">“{it.quote}”</blockquote>
+                  <p className="mt-auto flex items-center gap-3 text-sm text-grey-500">
+                    {it.image && (
+                      <MediaFrame image={it.image} sizes="40px" className="size-10 shrink-0 rounded-full" />
+                    )}
+                    <span>
+                      {it.author}
+                      {it.country && <> · {it.country}</>}
+                    </span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+    }
+    case "reels": {
+      const reels = await getReels(locale, Number(s.settings.limit ?? 3));
+      if (reels.length === 0) return null;
+      return (
+        <section className="container-page py-16 lg:py-24">
+          <SectionHeading title={c.title} intro={c.intro} />
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {reels.map((r) => (
+              <li key={r.id} className="flex flex-col gap-3">
+                <div className="relative aspect-[9/16] overflow-hidden bg-navy-900 sm:aspect-[4/5]">
+                  {r.video ? (
+                    <video
+                      controls
+                      preload="none"
+                      playsInline
+                      poster={r.poster?.url}
+                      className="absolute inset-0 size-full object-cover"
+                      aria-label={r.title}
+                    >
+                      <source src={r.video} />
+                    </video>
+                  ) : (
+                    <iframe
+                      src={r.embed!}
+                      title={r.title}
+                      loading="lazy"
+                      allow="encrypted-media; picture-in-picture; fullscreen"
+                      className="absolute inset-0 size-full"
+                    />
+                  )}
+                </div>
+                <p className="font-medium text-navy-900">
+                  {r.socialUrl ? (
+                    <a
+                      href={r.socialUrl}
+                      rel="noopener noreferrer"
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {r.title}
+                    </a>
+                  ) : (
+                    r.title
+                  )}
                 </p>
               </li>
             ))}

@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import { localeInfo, locales } from "@/i18n/config";
+import { requireStaff } from "@/server/modules/auth/session";
+import { getPaymentSettings, METHOD_LABEL } from "@/server/modules/payments";
+import { hasPermission } from "@/server/modules/rbac/permissions";
+import { NoAccess } from "../../NoAccess";
+import { PageHeader } from "../../ui";
+import { MethodForm, PrepaymentForm } from "./PaymentSettingsForms";
+
+export const metadata: Metadata = { title: "Payment configuration" };
+
+export default async function PaymentSettingsPage() {
+  const { actor } = await requireStaff();
+  if (!hasPermission(actor.permissions, "settings:manage")) return <NoAccess />;
+  const s = await getPaymentSettings(actor);
+  const langs = locales.map((l) => ({ code: l, name: localeInfo[l].englishName }));
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Payment configuration"
+        description="Choose how travellers can pay and write the payment details in each language. Amounts are in USD."
+      />
+      <section className="rounded-[6px] border border-grey-200 bg-white p-5 text-sm">
+        <h2 className="text-base font-semibold text-navy-900">PayPal connection</h2>
+        {s.paypal.configured ? (
+          <p className="mt-2">
+            Connected to PayPal{" "}
+            <strong>{s.paypal.env === "live" ? "live (real money)" : "sandbox (test money only)"}</strong>.{" "}
+            {s.paypal.webhook
+              ? "Webhook notifications are verified."
+              : "Webhook id missing: add PAYPAL_WEBHOOK_ID so payments finish even when a traveller closes the browser."}
+          </p>
+        ) : (
+          <p className="mt-2">
+            Not connected. Set PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET and PAYPAL_WEBHOOK_ID in the hosting
+            environment (see DEPLOYMENT.md); PayPal can be switched on here afterwards.
+          </p>
+        )}
+      </section>
+      <PrepaymentForm value={s.requirePrepayment} />
+      {s.methods.map((m) => (
+        <MethodForm
+          key={m.code}
+          method={m}
+          name={METHOD_LABEL[m.code]}
+          langs={langs}
+          paypalReady={s.paypal.configured}
+        />
+      ))}
+    </div>
+  );
+}

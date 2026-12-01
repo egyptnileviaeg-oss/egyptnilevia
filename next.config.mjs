@@ -8,6 +8,8 @@
 const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Travellers send transfer receipts through a server action (PAYMENT_PROOF_MAX_MB, at most 9 MB).
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   // Staging sites set SITE_NOINDEX=true so search engines never index them (DEPLOYMENT.md).
   async headers() {
     if (process.env.SITE_NOINDEX !== "true") return [];

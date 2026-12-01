@@ -21,6 +21,7 @@ export type TrackLabels = {
   paid: string;
   statuses: Record<string, string>;
   paymentStatuses: Record<string, string>;
+  payNow: string;
 };
 
 export function TrackForm({ locale, labels }: { locale: Locale; labels: TrackLabels }) {
@@ -65,6 +66,14 @@ export function TrackForm({ locale, labels }: { locale: Locale; labels: TrackLab
             <Row label={labels.total} value={money(state.booking.total, state.booking.currency)} />
             <Row label={labels.paid} value={money(state.booking.amountPaid, state.booking.currency)} />
           </dl>
+          {state.booking.payKey && (
+            <a
+              href={`/${locale}/pay/${state.booking.reference}?k=${state.booking.payKey}`}
+              className="mt-6 inline-flex h-12 items-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700"
+            >
+              {labels.payNow}
+            </a>
+          )}
         </section>
       )}
     </div>

@@ -31,6 +31,16 @@ const schema = z.object({
   MEDIA_ROOT: z.string().default("storage/media"),
   /** Largest accepted upload, in megabytes. */
   MEDIA_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(100).default(15),
+  /** Largest accepted video upload, in megabytes. */
+  MEDIA_MAX_VIDEO_MB: z.coerce.number().int().min(1).max(500).default(100),
+  /** PayPal REST app (Orders v2). Online payment stays off until both are set (D-053). */
+  PAYPAL_CLIENT_ID: z.string().min(10).optional(),
+  PAYPAL_CLIENT_SECRET: z.string().min(10).optional(),
+  /** Webhook id from the PayPal app; webhooks are rejected while it is missing. */
+  PAYPAL_WEBHOOK_ID: z.string().min(5).optional(),
+  PAYPAL_ENV: z.enum(["sandbox", "live"]).default("sandbox"),
+  /** Largest payment proof (photo or PDF of a transfer receipt), in megabytes. */
+  PAYMENT_PROOF_MAX_MB: z.coerce.number().int().min(1).max(9).default(8),
 });
 
 export type Env = z.infer<typeof schema>;

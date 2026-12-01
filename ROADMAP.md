@@ -130,15 +130,22 @@ Dashboard, profile, bookings list/detail, payments, favourites, reviews (complet
 Scope: Overview metrics from real queries with date filters; bookings (list, filters, detail, edit permitted fields, confirm, cancel, assign, notes, export, print); tours/excursions editor incl. availability and pricing; destinations; customers; enquiries inbox with assignment and conversion to booking; staff, roles, permissions, invitations, activity and login history; reports with CSV export; settings. Core media upload/selection pulled forward for product editing.
 **Exit:** each module tested with an allowed role and a denied role at the server-action level.
 
-## Phase 7 — CMS & Media Management
+## Phase 7 — CMS & Media Management ✅ (awaiting approval)
 Homepage builder (ordering, featured selections), pages, navigation menus, blog with Tiptap (drafts, preview, schedule), categories/tags/authors, testimonials, FAQs, reels, banners, social links, contact info, legal pages; media library (folders, tags, search, bulk upload), image editor (crop presets, focal point, rotate, alt/caption/SEO filename), variants, usage tracking, safe delete + Trash, video library; content quality report.
 **Exit:** owner can change every homepage image, product cover, and publish an article with no code change (E2E).
 
-## Phase 8 — Multilingual System
+## Phase 8 — Multilingual System ✅ (awaiting approval)
 Translation management module (source/target compare, status workflow, missing-translation filters), completeness dashboards, localized email templates, full RTL review of public + customer + dashboard, Chinese typography review, UI-string override evaluation.
 **Exit:** E2E in all 7 locales; missing translations flagged and never presented as complete.
 
-## Phase 9 — Payments & Finance
+## Phase 9 — Payments & Finance ✅ (awaiting approval)
+- [x] PayPal Orders v2 with server capture, verified idempotent webhooks and refunds (D-053)
+- [x] Pay page and printable receipt in 7 languages; manual methods with private receipts, approve and reject (D-054, D-056)
+- [x] Deposits and balances; ledger-derived payment status; automatic confirmation when paid (D-055)
+- [x] Dashboard: overview, verification, outstanding, refunds, revenue with CSV, payments on each booking, payment settings
+- ⏸ Live PayPal keys, bank, InstaPay and Vodafone Cash details (Q12) and tax invoices (Q6) need the owner
+**Exit:** met — PayPal capture, webhook (including repeats) and refund integration tests against a fake PayPal API; manual approve and reject flows; 4 ledger unit tests. Totals: unit 66, integration 98, E2E 244 passed.
+
 PayPal (sandbox → live), manual methods with proof upload and verification, deposits/balances, refunds, reconciliation views, receipts/invoices (PDF), finance reports and exports.
 **Exit:** PayPal sandbox capture + webhook + refund tests; manual approve/reject flows; ledger-derived payment status tests.
 

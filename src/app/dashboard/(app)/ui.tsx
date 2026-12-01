@@ -29,7 +29,7 @@ export const secondaryLink =
 export const tableWrap = "overflow-x-auto rounded-[6px] border border-grey-200 bg-white";
 export const th = "px-4 py-3 text-start font-medium";
 export const td = "px-4 py-2.5";
-export const inlineLink = "text-blue-600 underline-offset-2 hover:underline";
+export const inlineLink = "text-blue-600 underline underline-offset-2 hover:text-navy-900";
 
 export function FilterTabs({
   label,

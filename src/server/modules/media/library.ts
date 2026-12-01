@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
 import sharp from "sharp";
 import { z } from "zod";
 import { locales } from "@/i18n/config";
@@ -7,6 +8,7 @@ import { db } from "@/server/db";
 import { env } from "@/server/env";
 import { audit } from "@/server/modules/audit/audit";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
+import { hasPermission } from "@/server/modules/rbac/permissions";
 import { putFile, removeFolder } from "./storage";
 import { mediaUrl } from "./urls";
 
@@ -142,14 +144,26 @@ export async function uploadImage(
 
 const PAGE = 48;
 
-export async function listMedia(actor: StaffActor, filter: { q?: string; page?: number } = {}) {
-  authorize(actor, "media:view");
+export type MediaFilter = {
+  q?: string;
+  page?: number;
+  kind?: "IMAGE" | "VIDEO";
+  folderId?: string;
+  tag?: string;
+  trash?: boolean;
+};
+
+export async function listMedia(actor: StaffActor, filter: MediaFilter = {}) {
+  authorize(actor, filter.trash ? "media:delete" : "media:view");
   const q = filter.q?.trim().slice(0, 100);
-  const where = {
-    kind: "IMAGE" as const,
-    deletedAt: null,
+  const tag = filter.tag?.trim().toLowerCase().slice(0, 40);
+  const where: Prisma.MediaAssetWhereInput = {
+    kind: filter.kind ?? "IMAGE",
+    deletedAt: filter.trash ? { not: null } : null,
     processingState: "ready",
-    ...(q ? { originalFilename: { contains: q } } : {}),
+    ...(q ? { OR: [{ originalFilename: { contains: q } }, { seoFilename: { contains: q } }] } : {}),
+    ...(filter.folderId ? { folderId: filter.folderId === "none" ? null : filter.folderId } : {}),
+    ...(tag ? { tags: { array_contains: tag } } : {}),
   };
   const page = Math.max(1, filter.page ?? 1);
   const [rows, total] = await Promise.all([
@@ -168,8 +182,16 @@ export async function listMedia(actor: StaffActor, filter: { q?: string; page?: 
         originalFilename: true,
         translations: true,
         createdAt: true,
+        deletedAt: true,
+        mimeType: true,
+        folderId: true,
+        tags: true,
+        focalX: true,
+        focalY: true,
         variants: { select: { storageKey: true, width: true }, orderBy: { width: "asc" } },
-        _count: { select: { productGallery: true, productCovers: true, destinationHeros: true } },
+        _count: {
+          select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true },
+        },
       },
     }),
     db.mediaAsset.count({ where }),
@@ -190,8 +212,14 @@ export async function listMedia(actor: StaffActor, filter: { q?: string; page?: 
         bytes: r.bytes,
         filename: r.originalFilename,
         alt: Object.fromEntries(locales.map((l) => [l, alt[l]?.alt ?? ""])) as Record<string, string>,
-        uses: r._count.productGallery + r._count.productCovers + r._count.destinationHeros,
+        uses: r._count.productGallery + r._count.productCovers + r._count.destinationHeros + r._count.usages,
         createdAt: r.createdAt,
+        deletedAt: r.deletedAt,
+        mimeType: r.mimeType,
+        folderId: r.folderId,
+        tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
+        focalX: r.focalX === null ? 0.5 : Number(r.focalX),
+        focalY: r.focalY === null ? 0.5 : Number(r.focalY),
       };
     }),
   };
@@ -220,11 +248,11 @@ export async function updateMediaAlt(actor: StaffActor, id: string, raw: unknown
   });
 }
 
-/** Deletes an image that nothing uses (product photo, product cover, destination photo). */
+/** Deletes a file for good: it must be unused (product photos, destination photos, any recorded usage). */
 export async function deleteMedia(actor: StaffActor, id: string) {
   authorize(actor, "media:delete");
   const a = await db.mediaAsset.findFirst({
-    where: { id, deletedAt: null },
+    where: { id },
     select: {
       storageKey: true,
       _count: { select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true } },
@@ -243,3 +271,27 @@ export async function deleteMedia(actor: StaffActor, id: string) {
     ipAddress: actor.ipAddress,
   });
 }
+
+/** Newest ready files for the pickers in content editors (images, or videos with their poster). */
+export async function listPickerMedia(actor: StaffActor, kind: "IMAGE" | "VIDEO" = "IMAGE") {
+  if (!hasPermission(actor.permissions, "media:view")) return [];
+  const rows = await db.mediaAsset.findMany({
+    where: { kind, deletedAt: null, processingState: "ready" },
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    select: {
+      id: true,
+      storageKey: true,
+      bucket: true,
+      originalFilename: true,
+      variants: { select: { storageKey: true }, orderBy: { width: "asc" }, take: 1 },
+    },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    filename: r.originalFilename,
+    url: mediaUrl(r)!,
+    thumbUrl: mediaUrl({ storageKey: (r.variants[0] ?? r).storageKey, bucket: r.bucket })!,
+  }));
+}
+export type PickerMedia = Awaited<ReturnType<typeof listPickerMedia>>[number];
