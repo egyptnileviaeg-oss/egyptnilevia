@@ -27,11 +27,17 @@ export default async function ContactPage({ searchParams }: PageProps<"/[locale]
       />
       <div className="container-page grid gap-12 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:py-16">
         <section aria-labelledby="form-title">
-          <h2 id="form-title" className="font-display text-3xl text-navy-900">{t.contact.formTitle}</h2>
+          <h2 id="form-title" className="font-display text-3xl text-navy-900">
+            {t.contact.formTitle}
+          </h2>
           <div className="mt-6">
             <Suspense fallback={<Skeleton className="h-96 w-full" />}>
               {searchParams.then((sp) => (
-                <Form locale={locale} t={t} code={typeof sp.product === "string" ? sp.product.slice(0, 32) : undefined} />
+                <Form
+                  locale={locale}
+                  t={t}
+                  code={typeof sp.product === "string" ? sp.product.slice(0, 32) : undefined}
+                />
               ))}
             </Suspense>
           </div>
@@ -78,24 +84,39 @@ async function Details({ locale, t }: { locale: Locale; t: Messages }) {
   const c = await getCompany(locale);
   type Row = { label: string; value: ReactElement | string };
   const candidates: (Row | null)[] = [
-    c.phone ? { label: t.contact.phone, value: <a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`} dir="ltr">{c.phone}</a> } : null,
-    c.whatsapp ? {
-      label: t.contact.whatsapp,
-      value: (
-        <a href={`https://wa.me/${c.whatsapp.replace(/[^\d]/g, "")}`} rel="noopener noreferrer" dir="ltr">
-          {c.whatsapp}
-        </a>
-      ),
-    } : null,
+    c.phone
+      ? {
+          label: t.contact.phone,
+          value: (
+            <a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`} dir="ltr">
+              {c.phone}
+            </a>
+          ),
+        }
+      : null,
+    c.whatsapp
+      ? {
+          label: t.contact.whatsapp,
+          value: (
+            <a href={`https://wa.me/${c.whatsapp.replace(/[^\d]/g, "")}`} rel="noopener noreferrer" dir="ltr">
+              {c.whatsapp}
+            </a>
+          ),
+        }
+      : null,
     c.email ? { label: t.contact.email, value: <a href={`mailto:${c.email}`}>{c.email}</a> } : null,
-    c.address ? { label: t.contact.address, value: <span className="whitespace-pre-line">{c.address}</span> } : null,
+    c.address
+      ? { label: t.contact.address, value: <span className="whitespace-pre-line">{c.address}</span> }
+      : null,
     c.licence ? { label: t.contact.licence, value: c.licence } : null,
   ];
   const rows = candidates.filter((r): r is Row => r !== null);
   if (rows.length === 0) return null;
   return (
     <aside aria-labelledby="details-title" className="self-start border-s-2 border-gold-500 ps-6">
-      <h2 id="details-title" className="font-display text-3xl text-navy-900">{t.contact.detailsTitle}</h2>
+      <h2 id="details-title" className="font-display text-3xl text-navy-900">
+        {t.contact.detailsTitle}
+      </h2>
       <dl className="mt-6 space-y-4">
         {rows.map((r) => (
           <div key={r.label}>

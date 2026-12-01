@@ -103,12 +103,12 @@ export function TailorMadeForm({
     }
   }, []);
 
-  // After a server-side validation error, open the first step with a problem.
-  useEffect(() => {
-    if (!f) return;
-    const first = Math.min(...Object.keys(f).map((k) => FIELD_STEP[k] ?? 4));
-    setStep(first);
-  }, [f]);
+  // After a server-side validation error, open the first step with a problem (state adjusted while rendering).
+  const [shownErrors, setShownErrors] = useState(f);
+  if (f !== shownErrors) {
+    setShownErrors(f);
+    if (f) setStep(Math.min(...Object.keys(f).map((k) => FIELD_STEP[k] ?? 4)));
+  }
 
   useEffect(() => {
     if (state.status === "success") {

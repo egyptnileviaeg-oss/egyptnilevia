@@ -28,7 +28,8 @@ const DATA_LABELS: Record<string, string> = {
   accessibility: "Accessibility or dietary needs",
 };
 
-const show = (v: unknown) => (Array.isArray(v) ? v.join(", ") : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v));
+const show = (v: unknown) =>
+  Array.isArray(v) ? v.join(", ") : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v);
 
 export default async function EnquiryPage({ params }: PageProps<"/dashboard/enquiries/[id]">) {
   const { actor } = await requireStaff();
@@ -37,7 +38,12 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
   const e = await getEnquiry(actor, id);
   if (!e) notFound();
   const canEdit = hasPermission(actor.permissions, "enquiry:edit");
-  const data = e.data && typeof e.data === "object" && !Array.isArray(e.data) ? Object.entries(e.data).filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)) : [];
+  const data =
+    e.data && typeof e.data === "object" && !Array.isArray(e.data)
+      ? Object.entries(e.data).filter(
+          ([, v]) => v !== null && v !== "" && !(Array.isArray(v) && v.length === 0),
+        )
+      : [];
   const facts: [string, string | null][] = [
     ["Received (Cairo)", when.format(e.createdAt)],
     ["Type", TYPE_LABEL[e.type]],
@@ -57,7 +63,9 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-navy-900">{e.subject ?? `${TYPE_LABEL[e.type]} from ${e.name}`}</h1>
+          <h1 className="text-2xl font-semibold text-navy-900">
+            {e.subject ?? `${TYPE_LABEL[e.type]} from ${e.name}`}
+          </h1>
           <p className="mt-1 text-grey-500">{e.name}</p>
         </div>
         {canEdit ? (
@@ -65,7 +73,11 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
             <input type="hidden" name="id" value={e.id} />
             <label className="flex flex-col gap-1 text-sm">
               Status
-              <select name="status" defaultValue={e.status} className="rounded-[4px] border border-grey-300 px-2.5 py-2">
+              <select
+                name="status"
+                defaultValue={e.status}
+                className="rounded-[4px] border border-grey-300 px-2.5 py-2"
+              >
                 {ENQUIRY_STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {STATUS_LABEL[s]}
@@ -73,7 +85,10 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
                 ))}
               </select>
             </label>
-            <button type="submit" className="rounded-[4px] border border-navy-900 px-3 py-2 text-sm text-navy-900">
+            <button
+              type="submit"
+              className="rounded-[4px] border border-navy-900 px-3 py-2 text-sm text-navy-900"
+            >
               Update
             </button>
           </form>
@@ -94,7 +109,10 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
               ))}
             </dl>
           )}
-          <a href={`mailto:${e.email}`} className="mt-6 inline-block rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white">
+          <a
+            href={`mailto:${e.email}`}
+            className="mt-6 inline-block rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white"
+          >
             Reply by email
           </a>
         </section>
@@ -123,7 +141,9 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
             </li>
           ))}
         </ul>
-        {e.notes.length === 0 && <p className="mt-2 text-sm text-grey-500">No notes yet. Customers never see notes.</p>}
+        {e.notes.length === 0 && (
+          <p className="mt-2 text-sm text-grey-500">No notes yet. Customers never see notes.</p>
+        )}
         {canEdit && (
           <div className="mt-5">
             <NoteForm id={e.id} />

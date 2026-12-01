@@ -43,7 +43,8 @@ const de: SeedContent = {
   },
   destinations: {
     cairo: {
-      intro: "Die Hauptstadt am Nil, mit den Pyramiden von Gizeh am Stadtrand und tausend Jahren islamischer und koptischer Geschichte in ihren Altstadtvierteln.",
+      intro:
+        "Die Hauptstadt am Nil, mit den Pyramiden von Gizeh am Stadtrand und tausend Jahren islamischer und koptischer Geschichte in ihren Altstadtvierteln.",
       bestTime: "Oktober bis April, wenn die Tage warm und die Abende kühl sind.",
       body: [
         "Die meisten Ägyptenreisen beginnen in Kairo. Vom Plateau von Gizeh blicken die Pyramiden und die Große Sphinx auf die Stadt, und die Nekropolen von Sakkara und Dahschur liegen nur eine kurze Fahrt weiter südlich.",
@@ -52,8 +53,10 @@ const de: SeedContent = {
       ],
     },
     luxor: {
-      intro: "Das antike Theben: Tempel säumen das Ostufer, und die Königsgräber liegen in den Hügeln des Westufers.",
-      bestTime: "Oktober bis April. Sommernachmittage sind sehr heiß, daher beginnen Besichtigungen früh am Tag.",
+      intro:
+        "Das antike Theben: Tempel säumen das Ostufer, und die Königsgräber liegen in den Hügeln des Westufers.",
+      bestTime:
+        "Oktober bis April. Sommernachmittage sind sehr heiß, daher beginnen Besichtigungen früh am Tag.",
       body: [
         "Am Ostufer wurden die Tempel von Karnak und Luxor über viele Jahrhunderte errichtet und erweitert. Ein Gang durch die Säulen des großen Saals von Karnak gehört zu den eindrucksvollsten Momenten jeder Ägyptenreise.",
         "Auf der anderen Flussseite gehören das Tal der Könige, der Tempel der Hatschepsut und die Memnonkolosse zur Welt des Jenseits. In der Morgendämmerung steigen Heißluftballons über Felder und Wüstenhügel auf.",
@@ -61,7 +64,8 @@ const de: SeedContent = {
       ],
     },
     aswan: {
-      intro: "Die ruhigste Stadt am Nil, umgeben von Graniteilanden, nubischen Dörfern und den goldenen Dünen des Westufers.",
+      intro:
+        "Die ruhigste Stadt am Nil, umgeben von Graniteilanden, nubischen Dörfern und den goldenen Dünen des Westufers.",
       bestTime: "November bis Februar, die mildesten Monate im Süden.",
       body: [
         "In Assuan verengt sich der Fluss zwischen Felsen und Inseln. Am schönsten erlebt man ihn am späten Nachmittag auf einer Feluke unter Segeln.",
@@ -70,7 +74,8 @@ const de: SeedContent = {
       ],
     },
     alexandria: {
-      intro: "Ägyptens Stadt am Mittelmeer, gegründet von Alexander dem Großen, mit Meeresbrise, langer Uferpromenade und Schichten griechischer, römischer und moderner Geschichte.",
+      intro:
+        "Ägyptens Stadt am Mittelmeer, gegründet von Alexander dem Großen, mit Meeresbrise, langer Uferpromenade und Schichten griechischer, römischer und moderner Geschichte.",
       bestTime: "April bis Juni und September bis November. Der Sommer ist warm, aber frischer als im Süden.",
       body: [
         "Alexandria blickt aufs Meer, nicht in die Wüste. Die Zitadelle von Qaitbay steht dort, wo sich einst der berühmte Leuchtturm erhob, und die Bibliotheca Alexandrina lässt die Erinnerung an die antike Bibliothek aufleben.",
@@ -79,8 +84,10 @@ const de: SeedContent = {
       ],
     },
     hurghada: {
-      intro: "Der bekannteste Badeort am Roten Meer, mit Riffen eine kurze Bootsfahrt vor der Küste und den Bergen der Ostwüste im Hinterland.",
-      bestTime: "Ganzjährig. Frühling und Herbst sind am angenehmsten; das Meer ist von Juli bis Oktober am wärmsten.",
+      intro:
+        "Der bekannteste Badeort am Roten Meer, mit Riffen eine kurze Bootsfahrt vor der Küste und den Bergen der Ostwüste im Hinterland.",
+      bestTime:
+        "Ganzjährig. Frühling und Herbst sind am angenehmsten; das Meer ist von Juli bis Oktober am wärmsten.",
       body: [
         "Hurghada zieht sich mit Resorts, Marina und Altstadt an der Küste entlang. Die eigentliche Attraktion liegt vor der Küste: Korallenriffe und Inseln wie Giftun, die man per Boot für einen Tag zum Schnorcheln oder Tauchen erreicht.",
         "Im Landesinneren locken Jeep- und Quad-Safaris, Beduinencamps und sternklare Nächte.",
@@ -88,7 +95,8 @@ const de: SeedContent = {
       ],
     },
     "marsa-alam": {
-      intro: "Das ruhigere, südliche Rote Meer, bekannt für unberührte Riffe, Meeresschildkröten und Delfine.",
+      intro:
+        "Das ruhigere, südliche Rote Meer, bekannt für unberührte Riffe, Meeresschildkröten und Delfine.",
       bestTime: "Ganzjährig. Am angenehmsten sind März bis Mai und September bis November.",
       body: [
         "Südlich von Hurghada geht es in Marsa Alam gelassener zu, und es sind weniger Boote unterwegs. Viele Riffe erreicht man direkt vom Strand.",
@@ -97,7 +105,8 @@ const de: SeedContent = {
       ],
     },
     "sharm-el-sheikh": {
-      intro: "An der Südspitze des Sinai, zwischen den Riffen von Ras Mohammed und den roten Bergen der Halbinsel.",
+      intro:
+        "An der Südspitze des Sinai, zwischen den Riffen von Ras Mohammed und den roten Bergen der Halbinsel.",
       bestTime: "Ganzjährig. Wintertage sind sonnig und mild; der Sommer ist heiß und ideal fürs Wasser.",
       body: [
         "Sharm el-Sheikh ist Ausgangspunkt für einige der berühmtesten Unterwasserlandschaften des Roten Meeres, darunter die geschützten Riffe des Nationalparks Ras Mohammed und die Straße von Tiran.",
@@ -106,8 +115,10 @@ const de: SeedContent = {
       ],
     },
     "el-gouna": {
-      intro: "Eine Lagunenstadt am Roten Meer, erbaut auf Inseln und Kanälen, mit Marina, Stränden und beständigem Wind zum Kitesurfen.",
-      bestTime: "Ganzjährig. Wind zum Kitesurfen weht fast das ganze Jahr, am stärksten vom Frühling bis zum Herbst.",
+      intro:
+        "Eine Lagunenstadt am Roten Meer, erbaut auf Inseln und Kanälen, mit Marina, Stränden und beständigem Wind zum Kitesurfen.",
+      bestTime:
+        "Ganzjährig. Wind zum Kitesurfen weht fast das ganze Jahr, am stärksten vom Frühling bis zum Herbst.",
       body: [
         "Nördlich von Hurghada liegt El Gouna, ein ruhiger Ort aus Lagunen, Brücken und kleinen Hotels. Boote verbinden die Viertel mit dem Zentrum.",
         "Auf den flachen Lagunen sind Kitesurfen und Segeln beliebt, und Riffe und Inseln liegen nur eine kurze Bootsfahrt entfernt.",
@@ -150,7 +161,8 @@ const de: SeedContent = {
     },
     "the-nile": {
       title: "Der Nil",
-      description: "Unterwegs auf dem Fluss, der Ägypten geschaffen hat – mit Kreuzfahrtschiff, Dahabiya oder Feluke.",
+      description:
+        "Unterwegs auf dem Fluss, der Ägypten geschaffen hat – mit Kreuzfahrtschiff, Dahabiya oder Feluke.",
       body: [
         "Ohne den Nil gäbe es kein Ägypten. Der Fluss zog ein grünes Band durch die Wüste, und jede Epoche baute ihre Tempel und Städte an seinen Ufern.",
         "Die klassische Route zwischen Luxor und Assuan führt an den Tempeln von Edfu und Kom Ombo vorbei. Man bereist sie auf einem Kreuzfahrtschiff, auf einer traditionellen Segel-Dahabiya oder, für kurze Strecken, auf einer Feluke.",

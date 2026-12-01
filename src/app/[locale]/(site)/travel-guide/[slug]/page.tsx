@@ -81,17 +81,25 @@ async function Article({ params, locale, t }: { params: Props["params"]; locale:
         <div className="container-page max-w-4xl py-10 lg:py-14">
           <Breadcrumbs
             label={t.site.breadcrumb}
-            items={[{ href: base, label: t.nav.home }, { href: `${base}/travel-guide`, label: t.guide.title }, { label: a.title }]}
+            items={[
+              { href: base, label: t.nav.home },
+              { href: `${base}/travel-guide`, label: t.guide.title },
+              { label: a.title },
+            ]}
           />
-          {a.category && <p className="eyebrow mt-8 text-gold-700">{a.category.name}</p>}
+          {a.category && <p className="eyebrow text-gold-700 mt-8">{a.category.name}</p>}
           <h1 className="mt-4 text-display-lg text-balance text-navy-900">{a.title}</h1>
           {a.excerpt && <p className="mt-5 text-lg leading-relaxed text-grey-700">{a.excerpt}</p>}
           <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-grey-500">
             {a.author && <span>{interpolate(t.guide.byAuthor, { author: a.author })}</span>}
             {a.publishedAt && (
-              <time dateTime={a.publishedAt}>{interpolate(t.guide.publishedOn, { date: formatDate(a.publishedAt, locale) })}</time>
+              <time dateTime={a.publishedAt}>
+                {interpolate(t.guide.publishedOn, { date: formatDate(a.publishedAt, locale) })}
+              </time>
             )}
-            {a.readingMinutes && <span>{interpolate(t.guide.readingTime, { minutes: a.readingMinutes })}</span>}
+            {a.readingMinutes && (
+              <span>{interpolate(t.guide.readingTime, { minutes: a.readingMinutes })}</span>
+            )}
           </p>
         </div>
       </header>
@@ -102,7 +110,10 @@ async function Article({ params, locale, t }: { params: Props["params"]; locale:
             <h2 className="text-sm font-medium text-grey-500">{t.guide.tags}</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
               {a.tags.map((tag) => (
-                <li key={tag} className="rounded-full border border-grey-300 px-3 py-1 text-sm text-charcoal-900">
+                <li
+                  key={tag}
+                  className="rounded-full border border-grey-300 px-3 py-1 text-sm text-charcoal-900"
+                >
                   {tag}
                 </li>
               ))}
@@ -113,7 +124,7 @@ async function Article({ params, locale, t }: { params: Props["params"]; locale:
       {a.related.length > 0 && (
         <section aria-labelledby="related" className="bg-ivory-50 py-14 lg:py-20">
           <div className="container-page">
-            <h2 id="related" className="font-display text-display-md text-navy-900">
+            <h2 id="related" className="text-display-md font-display text-navy-900">
               {t.guide.related}
             </h2>
             <ul className="mt-8 grid grid-cols-1 gap-10 md:grid-cols-3">

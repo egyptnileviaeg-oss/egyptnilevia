@@ -38,7 +38,7 @@ async function HowToPay({ locale, t }: { locale: Locale; t: Messages }) {
       />
       <div className="container-page max-w-3xl py-12 lg:py-16">
         {page && <RichText doc={page.body} />}
-        <h2 className="mt-12 font-display text-display-md text-navy-900">{t.pages.howToPayMethods}</h2>
+        <h2 className="mt-12 text-display-md font-display text-navy-900">{t.pages.howToPayMethods}</h2>
         {methods.length > 0 ? (
           <ul className="mt-6 divide-y divide-grey-200 border-y border-grey-200">
             {methods.map((m) => (

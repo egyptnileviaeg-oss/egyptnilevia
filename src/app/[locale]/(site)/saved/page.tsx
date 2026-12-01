@@ -48,7 +48,9 @@ async function SavedList({ locale, t }: { locale: Locale; t: Messages }) {
         className="border border-grey-200"
         action={
           <div className="flex flex-wrap justify-center gap-3">
-            <ButtonLink href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/saved`)}`}>{t.header.login}</ButtonLink>
+            <ButtonLink href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/saved`)}`}>
+              {t.header.login}
+            </ButtonLink>
             <ButtonLink href={`/${locale}/register`} variant="secondary">
               {t.header.register}
             </ButtonLink>

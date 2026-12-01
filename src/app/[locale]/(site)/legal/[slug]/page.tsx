@@ -66,7 +66,11 @@ async function Legal({ params, locale, t }: { params: Props["params"]; locale: L
   const title = page?.title ?? label(slug, t);
   return (
     <>
-      <PageHeader crumbLabel={t.site.breadcrumb} crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: title }]} title={title} />
+      <PageHeader
+        crumbLabel={t.site.breadcrumb}
+        crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: title }]}
+        title={title}
+      />
       <div className="container-page max-w-3xl py-12 lg:py-16">
         {page ? (
           <RichText doc={page.body} />

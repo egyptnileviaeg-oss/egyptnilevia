@@ -43,7 +43,8 @@ const en: SeedContent = {
   },
   destinations: {
     cairo: {
-      intro: "The capital on the Nile, with the pyramids of Giza at its edge and a thousand years of Islamic and Coptic history in its old quarters.",
+      intro:
+        "The capital on the Nile, with the pyramids of Giza at its edge and a thousand years of Islamic and Coptic history in its old quarters.",
       bestTime: "October to April, when days are warm and evenings are cool.",
       body: [
         "Most journeys through Egypt begin in Cairo. On the plateau of Giza the pyramids and the Great Sphinx overlook the city, and the necropolises of Saqqara and Dahshur lie a short drive to the south.",
@@ -52,7 +53,8 @@ const en: SeedContent = {
       ],
     },
     luxor: {
-      intro: "Ancient Thebes, where temples line the east bank and the royal tombs are cut into the hills of the west.",
+      intro:
+        "Ancient Thebes, where temples line the east bank and the royal tombs are cut into the hills of the west.",
       bestTime: "October to April. Summer afternoons are very hot, so visits start early in the day.",
       body: [
         "On the east bank, the temples of Karnak and Luxor were built and enlarged over many centuries. Walking among the columns of Karnak's great hall is one of the defining moments of any trip to Egypt.",
@@ -61,7 +63,8 @@ const en: SeedContent = {
       ],
     },
     aswan: {
-      intro: "The calmest city on the Nile, framed by granite islands, Nubian villages and the golden dunes of the west bank.",
+      intro:
+        "The calmest city on the Nile, framed by granite islands, Nubian villages and the golden dunes of the west bank.",
       bestTime: "November to February, the mildest months of the year in the south.",
       body: [
         "In Aswan the river narrows between rocks and islands, and the best way to see it is from a felucca under sail in the late afternoon.",
@@ -70,7 +73,8 @@ const en: SeedContent = {
       ],
     },
     alexandria: {
-      intro: "Egypt's Mediterranean city, founded by Alexander the Great, with sea breezes, a long corniche and layers of Greek, Roman and modern history.",
+      intro:
+        "Egypt's Mediterranean city, founded by Alexander the Great, with sea breezes, a long corniche and layers of Greek, Roman and modern history.",
       bestTime: "April to June and September to November. Summer is warm but fresher than the south.",
       body: [
         "Alexandria faces the sea rather than the desert. The Citadel of Qaitbay stands where the famous lighthouse once rose, and the Bibliotheca Alexandrina revives the memory of the ancient library.",
@@ -79,7 +83,8 @@ const en: SeedContent = {
       ],
     },
     hurghada: {
-      intro: "The Red Sea's best-known resort, with reefs a short boat ride from shore and the mountains of the Eastern Desert behind.",
+      intro:
+        "The Red Sea's best-known resort, with reefs a short boat ride from shore and the mountains of the Eastern Desert behind.",
       bestTime: "All year. Spring and autumn are the most pleasant; the sea is warmest from July to October.",
       body: [
         "Hurghada stretches along the coast with resorts, a marina and an old town. Its real attraction lies offshore: coral reefs and islands such as Giftun, reached by boat for a day of snorkelling or diving.",
@@ -97,7 +102,8 @@ const en: SeedContent = {
       ],
     },
     "sharm-el-sheikh": {
-      intro: "At the southern tip of Sinai, between the reefs of Ras Mohammed and the red mountains of the peninsula.",
+      intro:
+        "At the southern tip of Sinai, between the reefs of Ras Mohammed and the red mountains of the peninsula.",
       bestTime: "All year. Winter days are sunny and mild; summer is hot and ideal for the water.",
       body: [
         "Sharm el-Sheikh is a base for some of the Red Sea's most celebrated underwater landscapes, including the protected reefs of Ras Mohammed National Park and the Strait of Tiran.",
@@ -106,7 +112,8 @@ const en: SeedContent = {
       ],
     },
     "el-gouna": {
-      intro: "A lagoon town on the Red Sea, built across islands and canals, with a marina, beaches and steady winds for kitesurfing.",
+      intro:
+        "A lagoon town on the Red Sea, built across islands and canals, with a marina, beaches and steady winds for kitesurfing.",
       bestTime: "All year. Wind for kitesurfing blows most of the year, strongest from spring to autumn.",
       body: [
         "North of Hurghada, El Gouna is a car-light town of lagoons, bridges and small hotels. Boats link its districts and the downtown area.",
@@ -159,7 +166,8 @@ const en: SeedContent = {
     },
     deserts: {
       title: "Deserts & Oases",
-      description: "The Western Desert's oases and white chalk formations, and safaris in the Eastern Desert.",
+      description:
+        "The Western Desert's oases and white chalk formations, and safaris in the Eastern Desert.",
       body: [
         "More than nine tenths of Egypt is desert, and it is far from empty. In the Western Desert, the oases of Bahariya and Siwa are islands of palm groves and springs.",
         "Between them lie the Black and White Deserts, where wind has shaped chalk into extraordinary forms. A night under the stars is often the highlight of the trip.",

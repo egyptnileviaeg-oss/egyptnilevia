@@ -30,7 +30,9 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/dashbo
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold text-navy-900">Customer enquiries</h1>
-        <p className="mt-1 text-grey-500">Messages and tailor-made requests sent from the website, newest first.</p>
+        <p className="mt-1 text-grey-500">
+          Messages and tailor-made requests sent from the website, newest first.
+        </p>
       </div>
       <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
         {tab(undefined, "All")}
@@ -53,7 +55,10 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/dashbo
               <tr key={e.id} className={e.status === "NEW" ? "font-medium" : undefined}>
                 <td className="px-4 py-2.5 tabular-nums">{when.format(e.createdAt)}</td>
                 <td className="px-4 py-2.5">
-                  <Link href={`/dashboard/enquiries/${e.id}`} className="text-blue-600 underline-offset-2 hover:underline">
+                  <Link
+                    href={`/dashboard/enquiries/${e.id}`}
+                    className="text-blue-600 underline-offset-2 hover:underline"
+                  >
                     {e.name}
                   </Link>
                   <span className="block text-grey-500">{e.email}</span>
@@ -70,11 +75,23 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/dashbo
       </div>
       {list.pages > 1 && (
         <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
-          {list.page > 1 && <Link href={`/dashboard/enquiries?${new URLSearchParams({ ...(status ? { status } : {}), page: String(list.page - 1) })}`}>Previous</Link>}
+          {list.page > 1 && (
+            <Link
+              href={`/dashboard/enquiries?${new URLSearchParams({ ...(status ? { status } : {}), page: String(list.page - 1) })}`}
+            >
+              Previous
+            </Link>
+          )}
           <span>
             Page {list.page} of {list.pages}
           </span>
-          {list.page < list.pages && <Link href={`/dashboard/enquiries?${new URLSearchParams({ ...(status ? { status } : {}), page: String(list.page + 1) })}`}>Next</Link>}
+          {list.page < list.pages && (
+            <Link
+              href={`/dashboard/enquiries?${new URLSearchParams({ ...(status ? { status } : {}), page: String(list.page + 1) })}`}
+            >
+              Next
+            </Link>
+          )}
         </nav>
       )}
     </div>

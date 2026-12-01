@@ -8,7 +8,11 @@ import { sameInAll } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.catalog.toursTitle, description: t.catalog.toursIntro, alternates: sameInAll(locale, "/tours") };
+  return {
+    title: t.catalog.toursTitle,
+    description: t.catalog.toursIntro,
+    alternates: sameInAll(locale, "/tours"),
+  };
 }
 
 export default async function CataloguePage({ searchParams }: PageProps<"/[locale]/tours">) {

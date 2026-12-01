@@ -43,7 +43,17 @@ export default async function TravelGuidePage({ searchParams }: Props) {
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
-async function Articles({ locale, t, category, page }: { locale: Locale; t: Messages; category: string; page: number }) {
+async function Articles({
+  locale,
+  t,
+  category,
+  page,
+}: {
+  locale: Locale;
+  t: Messages;
+  category: string;
+  page: number;
+}) {
   const [categories, all] = await Promise.all([getArticleCategories(locale), getArticleCards(locale)]);
   const active = categories.find((c) => c.key === category);
   const list = active ? all.filter((a) => a.categoryKey === active.key) : all;
@@ -73,7 +83,9 @@ async function Articles({ locale, t, category, page }: { locale: Locale; t: Mess
                     aria-current={selected ? "page" : undefined}
                     className={cn(
                       "inline-flex h-10 items-center rounded-full border px-4 text-sm transition-colors",
-                      selected ? "border-navy-900 bg-navy-900 text-ivory-50" : "border-grey-300 text-charcoal-900 hover:border-navy-900",
+                      selected
+                        ? "border-navy-900 bg-navy-900 text-ivory-50"
+                        : "border-grey-300 text-charcoal-900 hover:border-navy-900",
                     )}
                   >
                     {c.name}
@@ -86,7 +98,12 @@ async function Articles({ locale, t, category, page }: { locale: Locale; t: Mess
       )}
       {active?.description && <p className="mt-6 max-w-3xl text-grey-700">{active.description}</p>}
       {shown.length === 0 ? (
-        <EmptyState icon={BookOpen} title={t.guide.emptyTitle} description={t.guide.emptyBody} className="mt-10 border border-grey-200" />
+        <EmptyState
+          icon={BookOpen}
+          title={t.guide.emptyTitle}
+          description={t.guide.emptyBody}
+          className="mt-10 border border-grey-200"
+        />
       ) : (
         <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((a) => (

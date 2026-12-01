@@ -55,8 +55,16 @@ function homepageSections() {
     },
     { type: "intro", settings: {}, translations: perLocale((c) => c.home.intro) },
     { type: "featured_tours", settings: { limit: 3 }, translations: perLocale((c) => c.home.featuredTours) },
-    { type: "destinations", settings: { limit: 4, keys: ["cairo", "luxor", "aswan", "hurghada"] }, translations: perLocale((c) => c.home.destinations) },
-    { type: "featured_excursions", settings: { limit: 3 }, translations: perLocale((c) => c.home.featuredExcursions) },
+    {
+      type: "destinations",
+      settings: { limit: 4, keys: ["cairo", "luxor", "aswan", "hurghada"] },
+      translations: perLocale((c) => c.home.destinations),
+    },
+    {
+      type: "featured_excursions",
+      settings: { limit: 3 },
+      translations: perLocale((c) => c.home.featuredExcursions),
+    },
     { type: "experiences", settings: {}, translations: perLocale((c) => c.home.experiences) },
     { type: "why_us", settings: {}, translations: {}, enabled: false },
     { type: "reviews", settings: {}, translations: perLocale((c) => c.home.reviews) },
@@ -450,7 +458,9 @@ async function main() {
           {
             ...current[l],
             name: a.pick(messages[l]),
-            description: current[l]?.description ?? content[l].articleCategories[a.key as keyof SeedContent["articleCategories"]],
+            description:
+              current[l]?.description ??
+              content[l].articleCategories[a.key as keyof SeedContent["articleCategories"]],
             status: "PUBLISHED",
           },
         ]),

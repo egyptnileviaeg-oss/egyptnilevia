@@ -24,17 +24,18 @@ const copy: Record<Locale, PublicCopy> = {
       "We read every enquiry personally and will reply by your preferred contact method, usually within one working day.",
     enquiryAction: "Visit Egypt Nilevia",
     newsletterSubject: "Please confirm your subscription",
-    newsletterIntro: "Thank you for your interest in the Egypt Nilevia newsletter. Please confirm your subscription.",
+    newsletterIntro:
+      "Thank you for your interest in the Egypt Nilevia newsletter. Please confirm your subscription.",
     newsletterAction: "Confirm subscription",
-    newsletterIgnore: "If you did not ask to subscribe, ignore this email and you will not hear from us again.",
+    newsletterIgnore:
+      "If you did not ask to subscribe, ignore this email and you will not hear from us again.",
     unsubscribeNote: "You can unsubscribe at any time with the link in every newsletter.",
     signoff: "The Egypt Nilevia team",
   },
   ar: {
     enquirySubject: "تلقّينا استفسارك",
     enquiryIntro: "شكرًا لتواصلك مع إيجيبت نيليفيا. وصلت رسالتك إلى فريق الرحلات لدينا.",
-    enquiryNext:
-      "نقرأ كل استفسار بعناية، وسنرد عليك عبر وسيلة التواصل التي اخترتها، عادةً خلال يوم عمل واحد.",
+    enquiryNext: "نقرأ كل استفسار بعناية، وسنرد عليك عبر وسيلة التواصل التي اخترتها، عادةً خلال يوم عمل واحد.",
     enquiryAction: "زيارة إيجيبت نيليفيا",
     newsletterSubject: "يُرجى تأكيد اشتراكك",
     newsletterIntro: "شكرًا لاهتمامك بالنشرة البريدية لإيجيبت نيليفيا. يُرجى تأكيد اشتراكك.",
@@ -52,13 +53,15 @@ const copy: Record<Locale, PublicCopy> = {
     newsletterSubject: "Подтвердите подписку",
     newsletterIntro: "Спасибо за интерес к рассылке Egypt Nilevia. Пожалуйста, подтвердите подписку.",
     newsletterAction: "Подтвердить подписку",
-    newsletterIgnore: "Если вы не подписывались, просто проигнорируйте это письмо — больше мы вам не напишем.",
+    newsletterIgnore:
+      "Если вы не подписывались, просто проигнорируйте это письмо — больше мы вам не напишем.",
     unsubscribeNote: "Отписаться можно в любой момент по ссылке в каждом письме рассылки.",
     signoff: "Команда Egypt Nilevia",
   },
   it: {
     enquirySubject: "Abbiamo ricevuto la tua richiesta",
-    enquiryIntro: "Grazie per aver scritto a Egypt Nilevia. Il tuo messaggio è arrivato al nostro team di viaggio.",
+    enquiryIntro:
+      "Grazie per aver scritto a Egypt Nilevia. Il tuo messaggio è arrivato al nostro team di viaggio.",
     enquiryNext:
       "Leggiamo personalmente ogni richiesta e ti risponderemo con il mezzo che preferisci, di solito entro un giorno lavorativo.",
     enquiryAction: "Visita Egypt Nilevia",
@@ -71,12 +74,14 @@ const copy: Record<Locale, PublicCopy> = {
   },
   de: {
     enquirySubject: "Wir haben Ihre Anfrage erhalten",
-    enquiryIntro: "Vielen Dank für Ihre Nachricht an Egypt Nilevia. Sie ist bei unserem Reiseteam angekommen.",
+    enquiryIntro:
+      "Vielen Dank für Ihre Nachricht an Egypt Nilevia. Sie ist bei unserem Reiseteam angekommen.",
     enquiryNext:
       "Wir lesen jede Anfrage persönlich und antworten Ihnen auf dem gewünschten Weg, in der Regel innerhalb eines Werktags.",
     enquiryAction: "Egypt Nilevia besuchen",
     newsletterSubject: "Bitte bestätigen Sie Ihr Abonnement",
-    newsletterIntro: "Danke für Ihr Interesse am Newsletter von Egypt Nilevia. Bitte bestätigen Sie Ihr Abonnement.",
+    newsletterIntro:
+      "Danke für Ihr Interesse am Newsletter von Egypt Nilevia. Bitte bestätigen Sie Ihr Abonnement.",
     newsletterAction: "Abonnement bestätigen",
     newsletterIgnore:
       "Wenn Sie sich nicht angemeldet haben, ignorieren Sie diese E-Mail. Sie erhalten dann keine weiteren Nachrichten.",
@@ -97,7 +102,8 @@ const copy: Record<Locale, PublicCopy> = {
   },
   es: {
     enquirySubject: "Hemos recibido tu consulta",
-    enquiryIntro: "Gracias por escribir a Egypt Nilevia. Tu mensaje ya está en manos de nuestro equipo de viajes.",
+    enquiryIntro:
+      "Gracias por escribir a Egypt Nilevia. Tu mensaje ya está en manos de nuestro equipo de viajes.",
     enquiryNext:
       "Leemos cada consulta personalmente y te responderemos por el medio que prefieras, normalmente en un día laborable.",
     enquiryAction: "Visitar Egypt Nilevia",

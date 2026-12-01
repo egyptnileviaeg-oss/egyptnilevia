@@ -105,7 +105,8 @@ const en = {
     toursIntro:
       "Journeys of several days that link Egypt's great places: Cairo and Giza, the temples of Upper Egypt and the Red Sea coast.",
     excursionsTitle: "Excursions",
-    excursionsIntro: "Day trips from Egypt's cities and Red Sea resorts, from the desert and the reefs to the monuments.",
+    excursionsIntro:
+      "Day trips from Egypt's cities and Red Sea resorts, from the desert and the reefs to the monuments.",
     filters: "Filters",
     keyword: "Keyword",
     destination: "Destination",
@@ -209,14 +210,16 @@ const en = {
     reviewTitle: "Leave a review",
     reviewBody:
       "Reviews on Egypt Nilevia come only from travellers who took the trip. After your experience, you will receive an email with a personal link to share your opinion.",
-    reviewQuestion: "Travelled with us and have not received the link? Write to us with your booking reference.",
+    reviewQuestion:
+      "Travelled with us and have not received the link? Write to us with your booking reference.",
     legalPending:
       "This document is being finalised and will be published here after its legal review. If you have a question about it in the meantime, please contact us.",
     themeExplore: "Explore the theme",
   },
   contact: {
     title: "Contact us",
-    intro: "Questions, ideas or a trip already in mind: write to us and our travel team will reply personally.",
+    intro:
+      "Questions, ideas or a trip already in mind: write to us and our travel team will reply personally.",
     formTitle: "Send us a message",
     detailsTitle: "Contact details",
     phone: "Phone",
@@ -239,7 +242,8 @@ const en = {
     sentBody: "We have emailed you a confirmation and will reply soon, usually within one working day.",
   },
   forms: {
-    consent: "I agree that Egypt Nilevia may use these details to answer my enquiry, as described in the privacy policy.",
+    consent:
+      "I agree that Egypt Nilevia may use these details to answer my enquiry, as described in the privacy policy.",
     sending: "Sending…",
     required: "This field is required.",
     tooShort: "Please write a little more.",
@@ -275,7 +279,13 @@ const en = {
     children: "Children (2–11)",
     infants: "Infants (under 2)",
     travellerStyle: "Who is travelling?",
-    styles: { couple: "A couple", family: "A family", friends: "Friends", solo: "On my own", group: "A group" },
+    styles: {
+      couple: "A couple",
+      family: "A family",
+      friends: "Friends",
+      solo: "On my own",
+      group: "A group",
+    },
     interests: "What interests you?",
     comfort: "Accommodation",
     comforts: { comfort: "Comfortable", superior: "Superior", luxury: "Luxury" },
@@ -380,7 +390,8 @@ const en = {
     unsubscribeBody: "Press the button and we will stop sending you our newsletter.",
     unsubscribeButton: "Unsubscribe",
     invalidTitle: "This link is not valid",
-    invalidBody: "It may have expired or been used already. You can subscribe again from the footer of any page.",
+    invalidBody:
+      "It may have expired or been used already. You can subscribe again from the footer of any page.",
   },
   notFound: {
     title: "Page not found",

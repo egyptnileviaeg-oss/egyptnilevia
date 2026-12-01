@@ -3,6 +3,9 @@ import { db } from "@/server/db";
 import type { Locale } from "@/i18n/config";
 import { locales } from "@/i18n/config";
 import { mediaUrl, type MediaRef } from "@/server/modules/media/urls";
+import { fromPrice } from "./catalogue";
+
+export { applyCatalogueFilters, fromPrice, PAGE_SIZE, type CatalogueFilters } from "./catalogue";
 
 /**
  * Read models for the public website. Every query returns only published records whose translation in
@@ -223,21 +226,6 @@ export type ProductCard = {
 };
 
 /** Lowest current adult (or general) price; tiers outside their validity window are ignored. */
-export function fromPrice(
-  tiers: { amount: { toString(): string }; paxType: string | null; validFrom: Date | null; validTo: Date | null }[],
-  today = new Date(),
-): string | null {
-  const day = today.toISOString().slice(0, 10);
-  const current = tiers.filter(
-    (t) =>
-      (t.paxType === null || t.paxType === "ADULT") &&
-      (!t.validFrom || t.validFrom.toISOString().slice(0, 10) <= day) &&
-      (!t.validTo || t.validTo.toISOString().slice(0, 10) >= day),
-  );
-  if (current.length === 0) return null;
-  return current.map((t) => t.amount.toString()).sort((a, b) => Number(a) - Number(b))[0];
-}
-
 export async function readProductCards(locale: Locale): Promise<ProductCard[]> {
   const rows = await db.product.findMany({
     where: productVisible(locale),
@@ -273,64 +261,6 @@ export async function readProductCards(locale: Locale): Promise<ProductCard[]> {
       publishedAt: p.publishedAt?.toISOString() ?? null,
     };
   });
-}
-
-export type CatalogueFilters = {
-  type: "TOUR" | "EXCURSION";
-  q?: string;
-  destination?: string;
-  category?: string;
-  duration?: "half-day" | "full-day" | "multi-day";
-  minPrice?: number;
-  maxPrice?: number;
-  sort?: "recommended" | "price-asc" | "price-desc" | "newest";
-  page?: number;
-};
-export const PAGE_SIZE = 12;
-
-function durationBucket(p: ProductCard): CatalogueFilters["duration"] | null {
-  if (p.durationDays && p.durationDays > 1) return "multi-day";
-  if (p.durationMinutes != null) return p.durationMinutes <= 300 ? "half-day" : "full-day";
-  if (p.durationDays === 1) return "full-day";
-  return null;
-}
-
-/** Filtering, sorting and paging over the cached card list (the catalogue is hundreds of items, not millions). */
-export function applyCatalogueFilters(cards: ProductCard[], f: CatalogueFilters) {
-  const q = f.q?.trim().toLocaleLowerCase();
-  let list = cards.filter(
-    (p) =>
-      p.type === f.type &&
-      (!f.destination || p.destinationKeys.includes(f.destination)) &&
-      (!f.category || p.categoryKeys.includes(f.category)) &&
-      (!f.duration || durationBucket(p) === f.duration) &&
-      (f.minPrice == null || (p.fromPrice != null && Number(p.fromPrice) >= f.minPrice)) &&
-      (f.maxPrice == null || (p.fromPrice != null && Number(p.fromPrice) <= f.maxPrice)) &&
-      (!q || `${p.title} ${p.summary ?? ""}`.toLocaleLowerCase().includes(q)),
-  );
-  const price = (p: ProductCard) => (p.fromPrice == null ? Number.POSITIVE_INFINITY : Number(p.fromPrice));
-  switch (f.sort) {
-    case "price-asc":
-      list = list.sort((a, b) => price(a) - price(b));
-      break;
-    case "price-desc":
-      list = list.sort((a, b) => (b.fromPrice == null ? -1 : 0) || price(b) - price(a));
-      break;
-    case "newest":
-      list = list.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
-      break;
-    default:
-      list = list.sort(
-        (a, b) =>
-          Number(b.isFeatured) - Number(a.isFeatured) ||
-          (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999) ||
-          a.title.localeCompare(b.title),
-      );
-  }
-  const total = list.length;
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const page = Math.min(Math.max(1, f.page ?? 1), pages);
-  return { items: list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total, page, pages };
 }
 
 export async function readProduct(locale: Locale, type: "TOUR" | "EXCURSION", slug: string) {

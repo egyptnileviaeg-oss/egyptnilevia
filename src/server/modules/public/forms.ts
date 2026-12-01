@@ -149,7 +149,8 @@ export async function submitTailorMade(raw: unknown, ctx: EnquiryContext): Promi
     db.destination.findMany({ where: { key: { in: v.destinations } }, select: { key: true } }),
     db.category.findMany({ where: { key: { in: v.interests } }, select: { key: true } }),
   ]);
-  const { name, email: e, phone, country: c, preferredContact: pc, notes, consent: _consent, ...trip } = v;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- consent is recorded as consentAt, not stored in data
+  const { name, email: e, phone, country: c, preferredContact: pc, notes, consent, ...trip } = v;
   const enquiry = await db.enquiry.create({
     data: {
       type: "TAILOR_MADE",
@@ -164,8 +165,9 @@ export async function submitTailorMade(raw: unknown, ctx: EnquiryContext): Promi
       consentAt: new Date(),
       data: {
         ...trip,
-        destinations: destinations.map((d) => d.key),
-        interests: categories.map((x) => x.key),
+        // In the visitor's order, without duplicates.
+        destinations: [...new Set(v.destinations)].filter((k) => destinations.some((d) => d.key === k)),
+        interests: [...new Set(v.interests)].filter((k) => categories.some((c) => c.key === k)),
       },
     },
   });

@@ -6,7 +6,11 @@ import { sameInAll } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.track.title, description: t.track.intro, alternates: sameInAll(locale, "/track-booking") };
+  return {
+    title: t.track.title,
+    description: t.track.intro,
+    alternates: sameInAll(locale, "/track-booking"),
+  };
 }
 
 export default async function TrackBookingPage() {

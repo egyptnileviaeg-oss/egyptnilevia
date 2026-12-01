@@ -3,7 +3,13 @@ import type { ReactNode } from "react";
 import { safeHref } from "@/lib/content/rich-text";
 import { cn } from "@/lib/cn";
 
-type Node = { type?: unknown; text?: unknown; attrs?: Record<string, unknown>; marks?: unknown; content?: unknown };
+type Node = {
+  type?: unknown;
+  text?: unknown;
+  attrs?: Record<string, unknown>;
+  marks?: unknown;
+  content?: unknown;
+};
 
 function inline(nodes: unknown, keyPrefix: string): ReactNode[] {
   if (!Array.isArray(nodes)) return [];
@@ -74,7 +80,9 @@ export function RichText({ doc, className }: { doc: unknown; className?: string 
   const content = (doc as Node | null)?.content;
   if (!Array.isArray(content) || content.length === 0) return null;
   return (
-    <div className={cn("space-y-5 text-[1.05rem] leading-relaxed text-charcoal-900 [&_li>p]:inline", className)}>
+    <div
+      className={cn("space-y-5 text-[1.05rem] leading-relaxed text-charcoal-900 [&_li>p]:inline", className)}
+    >
       {blocks(content, "rt")}
     </div>
   );

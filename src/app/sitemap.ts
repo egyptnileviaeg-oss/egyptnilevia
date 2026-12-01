@@ -31,9 +31,27 @@ function byGroup<T extends { group: string; locale: Locale }>(rows: T[], path: (
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const e = await getSitemapEntries();
-  const fixed = ["", "/tours", "/excursions", "/destinations", "/tailor-made-tours", "/travel-guide", "/contact", "/faq", "/how-to-pay", "/track-booking", "/leave-a-review"];
+  const fixed = [
+    "",
+    "/tours",
+    "/excursions",
+    "/destinations",
+    "/tailor-made-tours",
+    "/travel-guide",
+    "/contact",
+    "/faq",
+    "/how-to-pay",
+    "/track-booking",
+    "/leave-a-review",
+  ];
   const pageRoute = (key: string, template: string) =>
-    template === "LEGAL" ? (LEGAL_SLUGS.find((s) => `legal-${s}` === key) ? `/legal/${key.slice(6)}` : null) : ["about", "heritage", "the-nile", "deserts", "red-sea"].includes(key) ? `/${key}` : null;
+    template === "LEGAL"
+      ? LEGAL_SLUGS.find((s) => `legal-${s}` === key)
+        ? `/legal/${key.slice(6)}`
+        : null
+      : ["about", "heritage", "the-nile", "deserts", "red-sea"].includes(key)
+        ? `/${key}`
+        : null;
   return [
     ...fixed.flatMap((s) => group(all(s))),
     ...e.pages.flatMap((p) => {
@@ -41,10 +59,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (!route || p.locales.length === 0) return [];
       return group(Object.fromEntries(p.locales.map((l) => [l, `/${l}${route}`])), p.updatedAt);
     }),
-    ...byGroup(e.destinations, (r) => `/${r.locale}/destinations/${r.slug}`).flatMap((g) => group(g.paths, g.rows[0].updatedAt)),
-    ...byGroup(e.products, (r) => `/${r.locale}/${r.type === "TOUR" ? "tours" : "excursions"}/${r.slug}`).flatMap((g) =>
+    ...byGroup(e.destinations, (r) => `/${r.locale}/destinations/${r.slug}`).flatMap((g) =>
       group(g.paths, g.rows[0].updatedAt),
     ),
-    ...byGroup(e.articles, (r) => `/${r.locale}/travel-guide/${r.slug}`).flatMap((g) => group(g.paths, g.rows[0].updatedAt)),
+    ...byGroup(
+      e.products,
+      (r) => `/${r.locale}/${r.type === "TOUR" ? "tours" : "excursions"}/${r.slug}`,
+    ).flatMap((g) => group(g.paths, g.rows[0].updatedAt)),
+    ...byGroup(e.articles, (r) => `/${r.locale}/travel-guide/${r.slug}`).flatMap((g) =>
+      group(g.paths, g.rows[0].updatedAt),
+    ),
   ];
 }

@@ -26,7 +26,16 @@ export async function listEnquiries(
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * PAGE,
       take: PAGE,
-      select: { id: true, type: true, status: true, name: true, email: true, subject: true, locale: true, createdAt: true },
+      select: {
+        id: true,
+        type: true,
+        status: true,
+        name: true,
+        email: true,
+        subject: true,
+        locale: true,
+        createdAt: true,
+      },
     }),
     db.enquiry.count({ where }),
     db.enquiry.groupBy({ by: ["status"], _count: { _all: true } }),
@@ -36,7 +45,9 @@ export async function listEnquiries(
     total,
     page,
     pages: Math.max(1, Math.ceil(total / PAGE)),
-    counts: Object.fromEntries(counts.map((c) => [c.status, c._count._all])) as Partial<Record<EnquiryStatusValue, number>>,
+    counts: Object.fromEntries(counts.map((c) => [c.status, c._count._all])) as Partial<
+      Record<EnquiryStatusValue, number>
+    >,
   };
 }
 
@@ -51,14 +62,20 @@ export async function getEnquiry(actor: StaffActor, id: string) {
   });
   if (!e) return null;
   const authorIds = [...new Set(e.notes.map((n) => n.authorId))];
-  const authors = await db.user.findMany({ where: { id: { in: authorIds } }, select: { id: true, name: true } });
+  const authors = await db.user.findMany({
+    where: { id: { in: authorIds } },
+    select: { id: true, name: true },
+  });
   const names = new Map(authors.map((a) => [a.id, a.name]));
   // Opening a new enquiry marks it as seen.
   if (e.status === "NEW" && actor.permissions.has("enquiry:edit")) {
     await db.enquiry.update({ where: { id }, data: { status: "OPEN" } });
     e.status = "OPEN";
   }
-  return { ...e, notes: e.notes.map((n) => ({ ...n, author: names.get(n.authorId) ?? "Former staff member" })) };
+  return {
+    ...e,
+    notes: e.notes.map((n) => ({ ...n, author: names.get(n.authorId) ?? "Former staff member" })),
+  };
 }
 
 export async function setEnquiryStatus(actor: StaffActor, id: string, status: string) {
@@ -69,7 +86,15 @@ export async function setEnquiryStatus(actor: StaffActor, id: string, status: st
     if (before.status === next) return;
     await tx.enquiry.update({ where: { id }, data: { status: next } });
     await audit(
-      { actorId: actor.userId, action: "enquiry.set_status", entityType: "Enquiry", entityId: id, before: { status: before.status }, after: { status: next }, ipAddress: actor.ipAddress },
+      {
+        actorId: actor.userId,
+        action: "enquiry.set_status",
+        entityType: "Enquiry",
+        entityId: id,
+        before: { status: before.status },
+        after: { status: next },
+        ipAddress: actor.ipAddress,
+      },
       tx,
     );
   });
@@ -77,10 +102,25 @@ export async function setEnquiryStatus(actor: StaffActor, id: string, status: st
 
 export async function addEnquiryNote(actor: StaffActor, id: string, body: string) {
   authorize(actor, "enquiry:edit");
-  const text = z.string().trim().min(1, "Write a note first.").max(5000, "Notes are limited to 5,000 characters.").parse(body);
+  const text = z
+    .string()
+    .trim()
+    .min(1, "Write a note first.")
+    .max(5000, "Notes are limited to 5,000 characters.")
+    .parse(body);
   await db.$transaction(async (tx) => {
     await tx.enquiry.findUniqueOrThrow({ where: { id }, select: { id: true } });
     const note = await tx.enquiryNote.create({ data: { enquiryId: id, authorId: actor.userId, body: text } });
-    await audit({ actorId: actor.userId, action: "enquiry.add_note", entityType: "Enquiry", entityId: id, after: { noteId: note.id }, ipAddress: actor.ipAddress }, tx);
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "enquiry.add_note",
+        entityType: "Enquiry",
+        entityId: id,
+        after: { noteId: note.id },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
   });
 }

@@ -18,14 +18,22 @@ type Props = PageProps<"/[locale]/search">;
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
   // Result pages are not indexed; the search form page itself is.
-  return { title: t.search.title, alternates: sameInAll(locale, "/search"), robots: { index: false, follow: true } };
+  return {
+    title: t.search.title,
+    alternates: sameInAll(locale, "/search"),
+    robots: { index: false, follow: true },
+  };
 }
 
 export default async function SearchPage({ searchParams }: Props) {
   const { locale, t } = await getMessages();
   return (
     <>
-      <PageHeader crumbLabel={t.site.breadcrumb} crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.search.title }]} title={t.search.title}>
+      <PageHeader
+        crumbLabel={t.site.breadcrumb}
+        crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.search.title }]}
+        title={t.search.title}
+      >
         <Suspense fallback={<SearchForm locale={locale} t={t} />}>
           {searchParams.then((sp) => (
             <SearchForm locale={locale} t={t} q={one(sp.q)} />
@@ -47,7 +55,12 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 function SearchForm({ locale, t, q = "" }: { locale: Locale; t: Messages; q?: string }) {
   return (
-    <form role="search" action={`/${locale}/search`} method="get" className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
+    <form
+      role="search"
+      action={`/${locale}/search`}
+      method="get"
+      className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row"
+    >
       <label htmlFor="search-q" className="sr-only">
         {t.search.label}
       </label>
@@ -135,11 +148,21 @@ async function Results({ locale, t, q }: { locale: Locale; t: Messages; q: strin
   );
 }
 
-function Group({ id, title, show, children }: { id: string; title: string; show: boolean; children: ReactNode }) {
+function Group({
+  id,
+  title,
+  show,
+  children,
+}: {
+  id: string;
+  title: string;
+  show: boolean;
+  children: ReactNode;
+}) {
   if (!show) return null;
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="font-display text-display-md text-navy-900">
+      <h2 id={id} className="text-display-md font-display text-navy-900">
         {title}
       </h2>
       <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>

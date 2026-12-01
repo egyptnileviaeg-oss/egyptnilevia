@@ -14,7 +14,8 @@ const it: SeedContent = {
     },
     featuredExcursions: {
       title: "Escursioni in giornata",
-      intro: "Gite di mezza giornata e di un giorno intero da Il Cairo, Luxor, Assuan e dalle località del Mar Rosso.",
+      intro:
+        "Gite di mezza giornata e di un giorno intero da Il Cairo, Luxor, Assuan e dalle località del Mar Rosso.",
       linkLabel: "Tutte le escursioni",
     },
     destinations: {
@@ -43,7 +44,8 @@ const it: SeedContent = {
   },
   destinations: {
     cairo: {
-      intro: "La capitale sul Nilo, con le piramidi di Giza ai suoi margini e mille anni di storia islamica e copta nei quartieri antichi.",
+      intro:
+        "La capitale sul Nilo, con le piramidi di Giza ai suoi margini e mille anni di storia islamica e copta nei quartieri antichi.",
       bestTime: "Da ottobre ad aprile, quando le giornate sono calde e le serate fresche.",
       body: [
         "La maggior parte dei viaggi in Egitto comincia dal Cairo. Dall'altopiano di Giza le piramidi e la Grande Sfinge dominano la città, e le necropoli di Saqqara e Dahshur si trovano poco più a sud.",
@@ -52,8 +54,10 @@ const it: SeedContent = {
       ],
     },
     luxor: {
-      intro: "L'antica Tebe, dove i templi si allineano sulla riva orientale e le tombe dei re sono scavate nelle colline di quella occidentale.",
-      bestTime: "Da ottobre ad aprile. I pomeriggi estivi sono molto caldi, quindi le visite iniziano presto.",
+      intro:
+        "L'antica Tebe, dove i templi si allineano sulla riva orientale e le tombe dei re sono scavate nelle colline di quella occidentale.",
+      bestTime:
+        "Da ottobre ad aprile. I pomeriggi estivi sono molto caldi, quindi le visite iniziano presto.",
       body: [
         "Sulla riva orientale, i templi di Karnak e di Luxor furono costruiti e ampliati nel corso di molti secoli. Camminare tra le colonne della grande sala di Karnak è uno dei momenti più intensi di un viaggio in Egitto.",
         "Sull'altra sponda, la Valle dei Re, il tempio di Hatshepsut e i Colossi di Memnone appartengono al mondo dell'aldilà. All'alba, le mongolfiere si alzano sopra i campi e le colline del deserto.",
@@ -61,7 +65,8 @@ const it: SeedContent = {
       ],
     },
     aswan: {
-      intro: "La città più tranquilla del Nilo, tra isole di granito, villaggi nubiani e le dune dorate della riva occidentale.",
+      intro:
+        "La città più tranquilla del Nilo, tra isole di granito, villaggi nubiani e le dune dorate della riva occidentale.",
       bestTime: "Da novembre a febbraio, i mesi più miti dell'anno nel sud.",
       body: [
         "Ad Assuan il fiume si stringe tra rocce e isole, e il modo migliore per ammirarlo è a bordo di una feluca a vela nel tardo pomeriggio.",
@@ -70,7 +75,8 @@ const it: SeedContent = {
       ],
     },
     alexandria: {
-      intro: "La città mediterranea d'Egitto, fondata da Alessandro Magno, tra brezza marina, un lungo lungomare e strati di storia greca, romana e moderna.",
+      intro:
+        "La città mediterranea d'Egitto, fondata da Alessandro Magno, tra brezza marina, un lungo lungomare e strati di storia greca, romana e moderna.",
       bestTime: "Da aprile a giugno e da settembre a novembre. L'estate è calda ma più fresca che al sud.",
       body: [
         "Alessandria guarda il mare, non il deserto. La Cittadella di Qaitbay sorge dove un tempo si ergeva il celebre faro, e la Bibliotheca Alexandrina fa rivivere il ricordo dell'antica biblioteca.",
@@ -79,8 +85,10 @@ const it: SeedContent = {
       ],
     },
     hurghada: {
-      intro: "La località più conosciuta del Mar Rosso, con barriere coralline a pochi minuti di barca e le montagne del Deserto Orientale alle spalle.",
-      bestTime: "Tutto l'anno. Primavera e autunno sono le stagioni più piacevoli; il mare è più caldo da luglio a ottobre.",
+      intro:
+        "La località più conosciuta del Mar Rosso, con barriere coralline a pochi minuti di barca e le montagne del Deserto Orientale alle spalle.",
+      bestTime:
+        "Tutto l'anno. Primavera e autunno sono le stagioni più piacevoli; il mare è più caldo da luglio a ottobre.",
       body: [
         "Hurghada si estende lungo la costa con resort, un porto turistico e una città vecchia. Il vero richiamo è al largo: barriere coralline e isole come Giftun, da raggiungere in barca per una giornata di snorkeling o immersioni.",
         "Nell'entroterra il deserto offre safari in jeep e in quad, campi beduini e notti stellate.",
@@ -88,7 +96,8 @@ const it: SeedContent = {
       ],
     },
     "marsa-alam": {
-      intro: "Il Mar Rosso meridionale, più tranquillo, noto per le barriere intatte, le tartarughe marine e i delfini.",
+      intro:
+        "Il Mar Rosso meridionale, più tranquillo, noto per le barriere intatte, le tartarughe marine e i delfini.",
       bestTime: "Tutto l'anno. I mesi più piacevoli vanno da marzo a maggio e da settembre a novembre.",
       body: [
         "A sud di Hurghada, Marsa Alam ha un ritmo più lento e meno barche in acqua. Molte barriere si raggiungono direttamente dalla spiaggia.",
@@ -97,8 +106,10 @@ const it: SeedContent = {
       ],
     },
     "sharm-el-sheikh": {
-      intro: "All'estremità meridionale del Sinai, tra le barriere di Ras Mohammed e le montagne rosse della penisola.",
-      bestTime: "Tutto l'anno. In inverno le giornate sono soleggiate e miti; l'estate è calda e perfetta per il mare.",
+      intro:
+        "All'estremità meridionale del Sinai, tra le barriere di Ras Mohammed e le montagne rosse della penisola.",
+      bestTime:
+        "Tutto l'anno. In inverno le giornate sono soleggiate e miti; l'estate è calda e perfetta per il mare.",
       body: [
         "Sharm el-Sheikh è la base per alcuni dei paesaggi sottomarini più celebri del Mar Rosso, tra cui le barriere protette del Parco Nazionale di Ras Mohammed e lo Stretto di Tiran.",
         "Lontano dall'acqua, le montagne del Sinai invitano a salire di notte sul Monte Sinai per vedere l'alba, seguita dalla visita al Monastero di Santa Caterina.",
@@ -106,8 +117,10 @@ const it: SeedContent = {
       ],
     },
     "el-gouna": {
-      intro: "Una città di lagune sul Mar Rosso, costruita tra isole e canali, con porto turistico, spiagge e vento costante per il kitesurf.",
-      bestTime: "Tutto l'anno. Il vento per il kitesurf soffia gran parte dell'anno, più forte dalla primavera all'autunno.",
+      intro:
+        "Una città di lagune sul Mar Rosso, costruita tra isole e canali, con porto turistico, spiagge e vento costante per il kitesurf.",
+      bestTime:
+        "Tutto l'anno. Il vento per il kitesurf soffia gran parte dell'anno, più forte dalla primavera all'autunno.",
       body: [
         "A nord di Hurghada, El Gouna è una cittadina tranquilla di lagune, ponti e piccoli hotel. Le barche collegano i quartieri e il centro.",
         "Kitesurf e vela sono molto praticati nelle lagune poco profonde, e barriere e isole sono a breve distanza in barca.",
@@ -159,7 +172,8 @@ const it: SeedContent = {
     },
     deserts: {
       title: "Deserti e oasi",
-      description: "Le oasi e le formazioni di gesso bianco del Deserto Occidentale e i safari nel Deserto Orientale.",
+      description:
+        "Le oasi e le formazioni di gesso bianco del Deserto Occidentale e i safari nel Deserto Orientale.",
       body: [
         "Oltre nove decimi dell'Egitto sono deserto, tutt'altro che vuoto. Nel Deserto Occidentale le oasi di Bahariya e Siwa sono isole di palmeti e sorgenti.",
         "Tra di esse si stendono il Deserto Nero e il Deserto Bianco, dove il vento ha scolpito il gesso in forme straordinarie. Una notte sotto le stelle è spesso il momento più bello del viaggio.",
@@ -168,7 +182,8 @@ const it: SeedContent = {
     },
     "red-sea": {
       title: "Le barriere del Mar Rosso",
-      description: "Barriere coralline, isole e vita marina lungo la costa egiziana del Mar Rosso e nel Sinai meridionale.",
+      description:
+        "Barriere coralline, isole e vita marina lungo la costa egiziana del Mar Rosso e nel Sinai meridionale.",
       body: [
         "Il Mar Rosso egiziano è uno dei luoghi più belli al mondo per snorkeling e immersioni. Acque calde e limpide e barriere coralline si trovano vicino alla riva per centinaia di chilometri di costa.",
         "Intorno a Hurghada ed El Gouna, le barche raggiungono isole e barriere in pochi minuti. Più a sud, Marsa Alam è più tranquilla e nota per tartarughe e delfini. Nel Sinai, il Parco Nazionale di Ras Mohammed protegge alcune delle barriere più celebri in assoluto.",

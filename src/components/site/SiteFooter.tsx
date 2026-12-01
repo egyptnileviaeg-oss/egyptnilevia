@@ -74,11 +74,18 @@ export function SiteFooter({
 
 function FooterContact({ company, t }: { company: CompanyInfo; t: Messages }) {
   const lines = [
-    company.address && { key: "address", node: <span className="whitespace-pre-line">{company.address}</span> },
+    company.address && {
+      key: "address",
+      node: <span className="whitespace-pre-line">{company.address}</span>,
+    },
     company.phone && {
       key: "phone",
       node: (
-        <a href={`tel:${company.phone.replace(/[^+\d]/g, "")}`} className="hover:text-white hover:underline" dir="ltr">
+        <a
+          href={`tel:${company.phone.replace(/[^+\d]/g, "")}`}
+          className="hover:text-white hover:underline"
+          dir="ltr"
+        >
           {company.phone}
         </a>
       ),
@@ -107,7 +114,11 @@ function FooterContact({ company, t }: { company: CompanyInfo; t: Messages }) {
         <ul className="flex flex-wrap gap-3" aria-label={t.footer.social}>
           {company.social.map((s) => (
             <li key={s.url}>
-              <a href={s.url} rel="noopener noreferrer" className="capitalize hover:text-white hover:underline">
+              <a
+                href={s.url}
+                rel="noopener noreferrer"
+                className="capitalize hover:text-white hover:underline"
+              >
                 {s.platform}
               </a>
             </li>

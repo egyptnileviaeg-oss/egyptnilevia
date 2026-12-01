@@ -107,7 +107,8 @@ const de: Messages = {
     toursIntro:
       "Mehrtägige Reisen zu den großen Orten Ägyptens: Kairo und Gizeh, die Tempel Oberägyptens und die Küste des Roten Meeres.",
     excursionsTitle: "Ausflüge",
-    excursionsIntro: "Tagesausflüge ab Ägyptens Städten und den Urlaubsorten am Roten Meer – in die Wüste, zu den Riffen und zu den Monumenten.",
+    excursionsIntro:
+      "Tagesausflüge ab Ägyptens Städten und den Urlaubsorten am Roten Meer – in die Wüste, zu den Riffen und zu den Monumenten.",
     filters: "Filter",
     keyword: "Suchbegriff",
     destination: "Reiseziel",
@@ -131,9 +132,11 @@ const de: Messages = {
     results: "{count} Erlebnisse gefunden",
     resultsOne: "1 Erlebnis gefunden",
     emptyTitle: "Keine Erlebnisse passen zu diesen Filtern",
-    emptyBody: "Entfernen Sie einen Filter oder erzählen Sie uns, was Ihnen vorschwebt – wir gestalten es für Sie.",
+    emptyBody:
+      "Entfernen Sie einen Filter oder erzählen Sie uns, was Ihnen vorschwebt – wir gestalten es für Sie.",
     noneYetTitle: "Diese Auswahl ist in Vorbereitung",
-    noneYetBody: "Unsere ersten Erlebnisse entstehen gerade. Sagen Sie uns, was Sie gerne unternehmen möchten, und wir planen es mit Ihnen.",
+    noneYetBody:
+      "Unsere ersten Erlebnisse entstehen gerade. Sagen Sie uns, was Sie gerne unternehmen möchten, und wir planen es mit Ihnen.",
     planWithUs: "Mit uns planen",
   },
   product: {
@@ -162,7 +165,8 @@ const de: Messages = {
     experience: "Erlebnis",
     photos: "Fotos",
     enquireTitle: "Fragen zu diesem Erlebnis",
-    enquireBody: "Nennen Sie uns Ihr Wunschdatum und die Gruppengröße. Wir antworten mit der Verfügbarkeit und einem bestätigten Preis in US-Dollar.",
+    enquireBody:
+      "Nennen Sie uns Ihr Wunschdatum und die Gruppengröße. Wir antworten mit der Verfügbarkeit und einem bestätigten Preis in US-Dollar.",
     enquireButton: "Anfrage senden",
     save: "Auf meine Liste",
     saved: "Auf meiner Liste",
@@ -186,7 +190,8 @@ const de: Messages = {
     themes: "Themen",
     all: "Alle Artikel",
     emptyTitle: "Unsere ersten Geschichten sind unterwegs",
-    emptyBody: "Entdecken Sie inzwischen die Themen unten oder fragen Sie uns alles rund um Ihre Ägyptenreise.",
+    emptyBody:
+      "Entdecken Sie inzwischen die Themen unten oder fragen Sie uns alles rund um Ihre Ägyptenreise.",
     readingTime: "{minutes} Min. Lesezeit",
     byAuthor: "Von {author}",
     publishedOn: "Veröffentlicht am {date}",
@@ -209,14 +214,16 @@ const de: Messages = {
     reviewTitle: "Bewertung abgeben",
     reviewBody:
       "Bewertungen bei Egypt Nilevia stammen nur von Gästen, die die Reise tatsächlich gemacht haben. Nach Ihrem Erlebnis erhalten Sie eine E-Mail mit einem persönlichen Link für Ihre Meinung.",
-    reviewQuestion: "Sie sind mit uns gereist und haben keinen Link erhalten? Schreiben Sie uns mit Ihrer Buchungsnummer.",
+    reviewQuestion:
+      "Sie sind mit uns gereist und haben keinen Link erhalten? Schreiben Sie uns mit Ihrer Buchungsnummer.",
     legalPending:
       "Dieses Dokument wird derzeit fertiggestellt und nach der rechtlichen Prüfung hier veröffentlicht. Wenn Sie bis dahin eine Frage dazu haben, kontaktieren Sie uns bitte.",
     themeExplore: "Thema entdecken",
   },
   contact: {
     title: "Kontakt",
-    intro: "Fragen, Ideen oder schon eine Reise im Kopf? Schreiben Sie uns – unser Reiseteam antwortet persönlich.",
+    intro:
+      "Fragen, Ideen oder schon eine Reise im Kopf? Schreiben Sie uns – unser Reiseteam antwortet persönlich.",
     formTitle: "Schreiben Sie uns",
     detailsTitle: "Kontaktdaten",
     phone: "Telefon",
@@ -236,10 +243,12 @@ const de: Messages = {
     message: "Ihre Nachricht",
     send: "Nachricht senden",
     sentTitle: "Vielen Dank, Ihre Nachricht wurde gesendet",
-    sentBody: "Wir haben Ihnen eine Bestätigung per E-Mail geschickt und antworten bald, in der Regel innerhalb eines Werktags.",
+    sentBody:
+      "Wir haben Ihnen eine Bestätigung per E-Mail geschickt und antworten bald, in der Regel innerhalb eines Werktags.",
   },
   forms: {
-    consent: "Ich bin damit einverstanden, dass Egypt Nilevia diese Angaben zur Beantwortung meiner Anfrage verwendet, wie in der Datenschutzerklärung beschrieben.",
+    consent:
+      "Ich bin damit einverstanden, dass Egypt Nilevia diese Angaben zur Beantwortung meiner Anfrage verwendet, wie in der Datenschutzerklärung beschrieben.",
     sending: "Wird gesendet…",
     required: "Dieses Feld ist erforderlich.",
     tooShort: "Bitte schreiben Sie etwas ausführlicher.",
@@ -254,7 +263,8 @@ const de: Messages = {
   },
   tailorMade: {
     title: "Individuelle Reisen",
-    intro: "Erzählen Sie uns, wie Sie gerne reisen, und wir gestalten eine Reise rund um Sie. Das dauert etwa drei Minuten und ist unverbindlich.",
+    intro:
+      "Erzählen Sie uns, wie Sie gerne reisen, und wir gestalten eine Reise rund um Sie. Das dauert etwa drei Minuten und ist unverbindlich.",
     stepsLabel: "Schritte der Anfrage",
     stepCount: "Schritt {current} von {total}",
     steps: {
@@ -274,7 +284,13 @@ const de: Messages = {
     children: "Kinder (2–11)",
     infants: "Kleinkinder (unter 2)",
     travellerStyle: "Wer reist?",
-    styles: { couple: "Ein Paar", family: "Eine Familie", friends: "Freunde", solo: "Ich allein", group: "Eine Gruppe" },
+    styles: {
+      couple: "Ein Paar",
+      family: "Eine Familie",
+      friends: "Freunde",
+      solo: "Ich allein",
+      group: "Eine Gruppe",
+    },
     interests: "Was interessiert Sie?",
     comfort: "Unterkunft",
     comforts: { comfort: "Komfortabel", superior: "Gehoben", luxury: "Luxus" },
@@ -308,7 +324,8 @@ const de: Messages = {
     prompt: "Geben Sie ein Reiseziel, eine Aktivität oder einen Ort ein, den Sie sehen möchten.",
     results: "{count} Ergebnisse für „{query}“",
     noResults: "Keine Ergebnisse für „{query}“",
-    noResultsBody: "Versuchen Sie ein anderes Wort, stöbern Sie in unseren Reisezielen oder sagen Sie uns, was Sie suchen.",
+    noResultsBody:
+      "Versuchen Sie ein anderes Wort, stöbern Sie in unseren Reisezielen oder sagen Sie uns, was Sie suchen.",
     groupTours: "Rundreisen",
     groupExcursions: "Ausflüge",
     groupDestinations: "Reiseziele",
@@ -316,11 +333,14 @@ const de: Messages = {
   },
   saved: {
     title: "Gespeicherte Erlebnisse",
-    intro: "Ihre Auswahl an Rundreisen und Ausflügen, auf jedem Gerät verfügbar, auf dem Sie angemeldet sind.",
+    intro:
+      "Ihre Auswahl an Rundreisen und Ausflügen, auf jedem Gerät verfügbar, auf dem Sie angemeldet sind.",
     signInTitle: "Melden Sie sich an, um Ihre gespeicherten Erlebnisse zu sehen",
-    signInBody: "Erstellen Sie ein kostenloses Konto oder melden Sie sich an, um Erlebnisse zu speichern und später wiederzufinden.",
+    signInBody:
+      "Erstellen Sie ein kostenloses Konto oder melden Sie sich an, um Erlebnisse zu speichern und später wiederzufinden.",
     emptyTitle: "Ihre Liste ist leer",
-    emptyBody: "Tippen Sie bei einer Rundreise oder einem Ausflug auf „Auf meine Liste“, um ihn hier zu sammeln.",
+    emptyBody:
+      "Tippen Sie bei einer Rundreise oder einem Ausflug auf „Auf meine Liste“, um ihn hier zu sammeln.",
     browse: "Ausflüge ansehen",
     remove: "Entfernen",
   },
@@ -331,7 +351,8 @@ const de: Messages = {
     referenceHint: "Zum Beispiel NLV-7K3Q-92HD, aus Ihrer Bestätigungs-E-Mail.",
     email: "E-Mail-Adresse",
     submit: "Buchung finden",
-    notFound: "Wir konnten keine Buchung mit diesen Angaben finden. Prüfen Sie die Nummer in Ihrer Bestätigungs-E-Mail oder kontaktieren Sie uns.",
+    notFound:
+      "Wir konnten keine Buchung mit diesen Angaben finden. Prüfen Sie die Nummer in Ihrer Bestätigungs-E-Mail oder kontaktieren Sie uns.",
     resultTitle: "Buchung {reference}",
     experience: "Erlebnis",
     travelDate: "Reisedatum",
@@ -376,9 +397,11 @@ const de: Messages = {
     unsubscribeBody: "Klicken Sie auf die Schaltfläche, und wir senden Ihnen keinen Newsletter mehr.",
     unsubscribeButton: "Abmelden",
     unsubscribedTitle: "Sie wurden abgemeldet",
-    unsubscribedBody: "Sie erhalten unseren Newsletter nicht mehr. Sie können sich jederzeit wieder anmelden.",
+    unsubscribedBody:
+      "Sie erhalten unseren Newsletter nicht mehr. Sie können sich jederzeit wieder anmelden.",
     invalidTitle: "Dieser Link ist ungültig",
-    invalidBody: "Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Sie können sich in der Fußzeile jeder Seite erneut anmelden.",
+    invalidBody:
+      "Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Sie können sich in der Fußzeile jeder Seite erneut anmelden.",
   },
   notFound: {
     title: "Seite nicht gefunden",

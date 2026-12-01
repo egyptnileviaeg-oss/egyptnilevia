@@ -35,7 +35,9 @@ export async function SiteChrome({
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
-      <Suspense fallback={<SiteFooter locale={locale} t={t} year={COPYRIGHT_YEAR} groups={[]} company={null} />}>
+      <Suspense
+        fallback={<SiteFooter locale={locale} t={t} year={COPYRIGHT_YEAR} groups={[]} company={null} />}
+      >
         <FooterWithMenus locale={locale} t={t} />
       </Suspense>
     </ToastProvider>

@@ -8,7 +8,11 @@ import { sameInAll } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.catalog.excursionsTitle, description: t.catalog.excursionsIntro, alternates: sameInAll(locale, "/excursions") };
+  return {
+    title: t.catalog.excursionsTitle,
+    description: t.catalog.excursionsIntro,
+    alternates: sameInAll(locale, "/excursions"),
+  };
 }
 
 export default async function CataloguePage({ searchParams }: PageProps<"/[locale]/excursions">) {
@@ -24,7 +28,12 @@ export default async function CataloguePage({ searchParams }: PageProps<"/[local
       <section className="container-page py-12 lg:py-16">
         <Suspense fallback={<Skeleton className="h-96 w-full" />}>
           {searchParams.then((sp) => (
-            <Catalogue locale={locale} t={t} filters={parseFilters("EXCURSION", sp)} path={`/${locale}/excursions`} />
+            <Catalogue
+              locale={locale}
+              t={t}
+              filters={parseFilters("EXCURSION", sp)}
+              path={`/${locale}/excursions`}
+            />
           ))}
         </Suspense>
       </section>

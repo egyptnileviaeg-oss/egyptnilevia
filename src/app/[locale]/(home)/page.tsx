@@ -81,7 +81,10 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
       return (
         <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-navy-950 text-ivory-50">
           <HeroVideo poster={media.poster} video={media.video} />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/90 via-navy-950/40 to-navy-950/30" />
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/90 via-navy-950/40 to-navy-950/30"
+          />
           <div className="container-page pt-40 pb-16 lg:pb-24">
             <div className="max-w-4xl">
               {c.eyebrow && (
@@ -91,7 +94,9 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
                 </p>
               )}
               <h1 className="text-display-xl text-balance">{c.title}</h1>
-              {c.body && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory-50/85 lg:text-xl">{c.body}</p>}
+              {c.body && (
+                <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory-50/85 lg:text-xl">{c.body}</p>
+              )}
               <div className="mt-10 flex flex-wrap gap-4">
                 {c.primaryLabel && (
                   <ButtonLink href={`${base}${c.primaryHref ?? "/tours"}`} variant="light" size="lg">
@@ -99,22 +104,36 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
                   </ButtonLink>
                 )}
                 {c.secondaryLabel && (
-                  <ButtonLink href={`${base}${c.secondaryHref ?? "/tailor-made-tours"}`} variant="inverse" size="lg">
+                  <ButtonLink
+                    href={`${base}${c.secondaryHref ?? "/tailor-made-tours"}`}
+                    variant="inverse"
+                    size="lg"
+                  >
                     {c.secondaryLabel}
                   </ButtonLink>
                 )}
               </div>
-              <form role="search" action={`${base}/search`} method="get" className="mt-10 flex max-w-xl border border-ivory-50/30 bg-white/10 backdrop-blur-sm">
-                <label htmlFor="hero-q" className="sr-only">{t.home.searchLabel}</label>
+              <form
+                role="search"
+                action={`${base}/search`}
+                method="get"
+                className="mt-10 flex max-w-xl border border-ivory-50/30 bg-white/10 backdrop-blur-sm"
+              >
+                <label htmlFor="hero-q" className="sr-only">
+                  {t.home.searchLabel}
+                </label>
                 <input
                   id="hero-q"
                   name="q"
                   type="search"
                   maxLength={100}
                   placeholder={t.home.searchPlaceholder}
-                  className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-ivory-50 outline-none placeholder:text-ivory-50/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ivory-50"
+                  className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-ivory-50 outline-none placeholder:text-ivory-50/70 focus-visible:ring-2 focus-visible:ring-ivory-50 focus-visible:ring-inset"
                 />
-                <button type="submit" className="flex items-center gap-2 bg-ivory-50 px-5 text-sm font-medium text-navy-900 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory-50">
+                <button
+                  type="submit"
+                  className="flex items-center gap-2 bg-ivory-50 px-5 text-sm font-medium text-navy-900 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory-50"
+                >
                   <Search aria-hidden className="size-4" />
                   {t.home.searchButton}
                 </button>
@@ -140,16 +159,26 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
       const limit = Number(s.settings.limit ?? 3);
       const cards = (await getProductCards(locale))
         .filter((p) => p.type === type)
-        .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999))
+        .sort(
+          (a, b) =>
+            Number(b.isFeatured) - Number(a.isFeatured) ||
+            (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999),
+        )
         .slice(0, limit);
       if (cards.length === 0) return null;
       const href = `${base}/${type === "TOUR" ? "tours" : "excursions"}`;
       return (
         <section className="container-page py-16 lg:py-20">
-          <SectionHeading title={c.title} intro={c.intro} link={c.linkLabel ? { href, label: c.linkLabel } : undefined} />
+          <SectionHeading
+            title={c.title}
+            intro={c.intro}
+            link={c.linkLabel ? { href, label: c.linkLabel } : undefined}
+          />
           <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((p) => (
-              <li key={p.id}><ProductCard p={p} locale={locale} t={t} /></li>
+              <li key={p.id}>
+                <ProductCard p={p} locale={locale} t={t} />
+              </li>
             ))}
           </ul>
         </section>
@@ -158,15 +187,23 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
     case "destinations": {
       const keys = Array.isArray(s.settings.keys) ? (s.settings.keys as string[]) : [];
       const all = await getDestinations(locale);
-      const list = (keys.length ? keys.map((k) => all.find((d) => d.key === k)).filter((d) => !!d) : all).slice(0, Number(s.settings.limit ?? 4));
+      const list = (
+        keys.length ? keys.map((k) => all.find((d) => d.key === k)).filter((d) => !!d) : all
+      ).slice(0, Number(s.settings.limit ?? 4));
       if (list.length === 0) return null;
       return (
         <section className="bg-ivory-50 py-16 lg:py-24">
           <div className="container-page">
-            <SectionHeading title={c.title} intro={c.intro} link={c.linkLabel ? { href: `${base}/destinations`, label: c.linkLabel } : undefined} />
+            <SectionHeading
+              title={c.title}
+              intro={c.intro}
+              link={c.linkLabel ? { href: `${base}/destinations`, label: c.linkLabel } : undefined}
+            />
             <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
               {list.map((d, i) => (
-                <li key={d.id}><DestinationCard d={d} locale={locale} t={t} index={i} /></li>
+                <li key={d.id}>
+                  <DestinationCard d={d} locale={locale} t={t} index={i} />
+                </li>
               ))}
             </ul>
           </div>
@@ -182,9 +219,14 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
           <ul className="mt-10 grid gap-px border border-grey-200 bg-grey-200 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((cat, i) => (
               <li key={cat.key} className="bg-white">
-                <Link href={`${base}/excursions?category=${cat.key}`} className="group flex h-full flex-col gap-6 p-8 outline-none hover:bg-ivory-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
+                <Link
+                  href={`${base}/excursions?category=${cat.key}`}
+                  className="group flex h-full flex-col gap-6 p-8 outline-none hover:bg-ivory-50 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
+                >
                   <span className="eyebrow text-gold-700">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display text-3xl text-navy-900 group-hover:underline">{cat.name}</span>
+                  <span className="font-display text-3xl text-navy-900 group-hover:underline">
+                    {cat.name}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -193,7 +235,9 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
       );
     }
     case "why_us": {
-      const items = [1, 2, 3, 4].flatMap((n) => (c[`item${n}Title`] ? [{ title: c[`item${n}Title`], body: c[`item${n}Body`] ?? "" }] : []));
+      const items = [1, 2, 3, 4].flatMap((n) =>
+        c[`item${n}Title`] ? [{ title: c[`item${n}Title`], body: c[`item${n}Body`] ?? "" }] : [],
+      );
       if (items.length === 0) return null;
       return (
         <section className="bg-navy-950 py-16 text-ivory-50 lg:py-24">
@@ -220,9 +264,16 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {reviews.slice(0, 3).map((r) => (
               <li key={r.id} className="border border-grey-200 p-6">
-                <p className="flex gap-0.5" aria-label={interpolate(t.home.ratingOutOf, { rating: r.rating })}>
+                <p
+                  className="flex gap-0.5"
+                  aria-label={interpolate(t.home.ratingOutOf, { rating: r.rating })}
+                >
                   {Array.from({ length: 5 }, (_, i) => (
-                    <Star key={i} aria-hidden className={`size-4 ${i < r.rating ? "fill-gold-500 text-gold-500" : "text-grey-300"}`} />
+                    <Star
+                      key={i}
+                      aria-hidden
+                      className={`size-4 ${i < r.rating ? "fill-gold-500 text-gold-500" : "text-grey-300"}`}
+                    />
                   ))}
                 </p>
                 <blockquote className="mt-4 line-clamp-6 text-charcoal-900">{r.body}</blockquote>
@@ -257,11 +308,20 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
       if (articles.length === 0) return null;
       return (
         <section className="container-page py-16 lg:py-24">
-          <SectionHeading title={c.title} intro={c.intro} link={c.linkLabel ? { href: `${base}/travel-guide`, label: c.linkLabel } : undefined} />
+          <SectionHeading
+            title={c.title}
+            intro={c.intro}
+            link={c.linkLabel ? { href: `${base}/travel-guide`, label: c.linkLabel } : undefined}
+          />
           <ul className="mt-10 grid gap-10 md:grid-cols-3">
             {articles.slice(0, 3).map((a) => (
               <li key={a.id}>
-                <ArticleCard a={a} locale={locale} t={t} category={cats.find((x) => x.key === a.categoryKey)?.name} />
+                <ArticleCard
+                  a={a}
+                  locale={locale}
+                  t={t}
+                  category={cats.find((x) => x.key === a.categoryKey)?.name}
+                />
               </li>
             ))}
           </ul>
@@ -299,7 +359,15 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
   }
 }
 
-function SectionHeading({ title, intro, link }: { title?: string; intro?: string; link?: { href: string; label: string } }) {
+function SectionHeading({
+  title,
+  intro,
+  link,
+}: {
+  title?: string;
+  intro?: string;
+  link?: { href: string; label: string };
+}) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl">
@@ -307,7 +375,10 @@ function SectionHeading({ title, intro, link }: { title?: string; intro?: string
         {intro && <p className="mt-3 text-grey-700">{intro}</p>}
       </div>
       {link && (
-        <Link href={link.href} className="shrink-0 text-sm font-medium text-navy-900 underline underline-offset-4 hover:text-blue-600">
+        <Link
+          href={link.href}
+          className="shrink-0 text-sm font-medium text-navy-900 underline underline-offset-4 hover:text-blue-600"
+        >
           {link.label}
         </Link>
       )}
@@ -326,10 +397,16 @@ function HeroShell({ t, locale }: { t: Messages; locale: Locale }) {
             {t.home.eyebrow}
           </p>
           <h1 className="text-display-xl text-balance">{t.home.heroTitle}</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory-50/85 lg:text-xl">{t.home.heroBody}</p>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory-50/85 lg:text-xl">
+            {t.home.heroBody}
+          </p>
           <div className="mt-10 flex flex-wrap gap-4">
-            <ButtonLink href={`/${locale}/tours`} variant="light" size="lg">{t.home.ctaExplore}</ButtonLink>
-            <ButtonLink href={`/${locale}/tailor-made-tours`} variant="inverse" size="lg">{t.home.ctaDesign}</ButtonLink>
+            <ButtonLink href={`/${locale}/tours`} variant="light" size="lg">
+              {t.home.ctaExplore}
+            </ButtonLink>
+            <ButtonLink href={`/${locale}/tailor-made-tours`} variant="inverse" size="lg">
+              {t.home.ctaDesign}
+            </ButtonLink>
           </div>
         </div>
       </div>

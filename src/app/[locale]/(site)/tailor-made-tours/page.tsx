@@ -14,7 +14,11 @@ import { BUDGETS, COMFORT_LEVELS, PACES, TRAVELLER_STYLES } from "@/server/modul
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.tailorMade.title, description: t.tailorMade.intro, alternates: sameInAll(locale, "/tailor-made-tours") };
+  return {
+    title: t.tailorMade.title,
+    description: t.tailorMade.intro,
+    alternates: sameInAll(locale, "/tailor-made-tours"),
+  };
 }
 
 export default async function TailorMadePage() {

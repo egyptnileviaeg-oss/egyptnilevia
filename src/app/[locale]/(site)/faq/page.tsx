@@ -46,7 +46,14 @@ export default async function FaqPage() {
 async function Faqs({ locale, t }: { locale: Locale; t: Messages }) {
   const items = await getFaqs(locale);
   if (items.length === 0) {
-    return <EmptyState icon={MessageCircleQuestion} title={t.pages.faqEmptyTitle} description={t.pages.faqEmptyBody} className="border border-grey-200" />;
+    return (
+      <EmptyState
+        icon={MessageCircleQuestion}
+        title={t.pages.faqEmptyTitle}
+        description={t.pages.faqEmptyBody}
+        className="border border-grey-200"
+      />
+    );
   }
   return (
     <>
@@ -54,7 +61,11 @@ async function Faqs({ locale, t }: { locale: Locale; t: Messages }) {
         data={{
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: items.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+          mainEntity: items.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer },
+          })),
         }}
       />
       <FaqList items={items} />

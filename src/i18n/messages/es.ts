@@ -106,7 +106,8 @@ const es: Messages = {
     toursIntro:
       "Viajes de varios días que enlazan los grandes lugares de Egipto: El Cairo y Guiza, los templos del Alto Egipto y la costa del mar Rojo.",
     excursionsTitle: "Excursiones",
-    excursionsIntro: "Excursiones de un día desde las ciudades de Egipto y los destinos del mar Rojo: el desierto, los arrecifes y los monumentos.",
+    excursionsIntro:
+      "Excursiones de un día desde las ciudades de Egipto y los destinos del mar Rojo: el desierto, los arrecifes y los monumentos.",
     filters: "Filtros",
     keyword: "Palabra clave",
     destination: "Destino",
@@ -132,7 +133,8 @@ const es: Messages = {
     emptyTitle: "Ninguna experiencia coincide con estos filtros",
     emptyBody: "Prueba a quitar un filtro o cuéntanos qué tienes en mente y lo diseñaremos para ti.",
     noneYetTitle: "Esta colección está en preparación",
-    noneYetBody: "Estamos escribiendo ahora nuestras primeras experiencias. Cuéntanos qué te gustaría hacer y lo planificaremos contigo.",
+    noneYetBody:
+      "Estamos escribiendo ahora nuestras primeras experiencias. Cuéntanos qué te gustaría hacer y lo planificaremos contigo.",
     planWithUs: "Planifícalo con nosotros",
   },
   product: {
@@ -161,7 +163,8 @@ const es: Messages = {
     experience: "Experiencia",
     photos: "Fotos",
     enquireTitle: "Pregunta por esta experiencia",
-    enquireBody: "Indícanos la fecha que prefieres y el número de personas. Te responderemos con la disponibilidad y un precio confirmado en dólares estadounidenses.",
+    enquireBody:
+      "Indícanos la fecha que prefieres y el número de personas. Te responderemos con la disponibilidad y un precio confirmado en dólares estadounidenses.",
     enquireButton: "Enviar consulta",
     save: "Guardar en mi lista",
     saved: "Guardada en mi lista",
@@ -185,7 +188,8 @@ const es: Messages = {
     themes: "Temas",
     all: "Todos los artículos",
     emptyTitle: "Nuestras primeras historias están en camino",
-    emptyBody: "Mientras tanto, explora los temas de abajo o pregúntanos lo que quieras sobre viajar a Egipto.",
+    emptyBody:
+      "Mientras tanto, explora los temas de abajo o pregúntanos lo que quieras sobre viajar a Egipto.",
     readingTime: "{minutes} min de lectura",
     byAuthor: "Por {author}",
     publishedOn: "Publicado el {date}",
@@ -215,7 +219,8 @@ const es: Messages = {
   },
   contact: {
     title: "Contacto",
-    intro: "Preguntas, ideas o un viaje ya en mente: escríbenos y nuestro equipo de viajes te responderá personalmente.",
+    intro:
+      "Preguntas, ideas o un viaje ya en mente: escríbenos y nuestro equipo de viajes te responderá personalmente.",
     formTitle: "Envíanos un mensaje",
     detailsTitle: "Datos de contacto",
     phone: "Teléfono",
@@ -235,10 +240,12 @@ const es: Messages = {
     message: "Tu mensaje",
     send: "Enviar mensaje",
     sentTitle: "Gracias, tu mensaje se ha enviado",
-    sentBody: "Te hemos enviado una confirmación por correo y te responderemos pronto, normalmente en un día laborable.",
+    sentBody:
+      "Te hemos enviado una confirmación por correo y te responderemos pronto, normalmente en un día laborable.",
   },
   forms: {
-    consent: "Acepto que Egypt Nilevia use estos datos para responder a mi consulta, tal como se describe en la política de privacidad.",
+    consent:
+      "Acepto que Egypt Nilevia use estos datos para responder a mi consulta, tal como se describe en la política de privacidad.",
     sending: "Enviando…",
     required: "Este campo es obligatorio.",
     tooShort: "Escribe un poco más, por favor.",
@@ -253,7 +260,8 @@ const es: Messages = {
   },
   tailorMade: {
     title: "Viajes a medida",
-    intro: "Cuéntanos cómo te gusta viajar y diseñaremos un viaje en torno a ti. Lleva unos tres minutos y no implica ningún compromiso.",
+    intro:
+      "Cuéntanos cómo te gusta viajar y diseñaremos un viaje en torno a ti. Lleva unos tres minutos y no implica ningún compromiso.",
     stepsLabel: "Pasos de la solicitud",
     stepCount: "Paso {current} de {total}",
     steps: {
@@ -273,7 +281,13 @@ const es: Messages = {
     children: "Niños (2–11)",
     infants: "Bebés (menores de 2)",
     travellerStyle: "¿Quién viaja?",
-    styles: { couple: "Una pareja", family: "Una familia", friends: "Amigos", solo: "Yo solo/a", group: "Un grupo" },
+    styles: {
+      couple: "Una pareja",
+      family: "Una familia",
+      friends: "Amigos",
+      solo: "Yo solo/a",
+      group: "Un grupo",
+    },
     interests: "¿Qué te interesa?",
     comfort: "Alojamiento",
     comforts: { comfort: "Confortable", superior: "Superior", luxury: "Lujo" },
@@ -315,9 +329,11 @@ const es: Messages = {
   },
   saved: {
     title: "Experiencias guardadas",
-    intro: "Tu selección de circuitos y excursiones, disponible en cualquier dispositivo donde inicies sesión.",
+    intro:
+      "Tu selección de circuitos y excursiones, disponible en cualquier dispositivo donde inicies sesión.",
     signInTitle: "Inicia sesión para ver tus experiencias guardadas",
-    signInBody: "Crea una cuenta gratuita o inicia sesión para guardar experiencias y encontrarlas más tarde.",
+    signInBody:
+      "Crea una cuenta gratuita o inicia sesión para guardar experiencias y encontrarlas más tarde.",
     emptyTitle: "Tu lista está vacía",
     emptyBody: "Toca «Guardar en mi lista» en cualquier circuito o excursión para tenerlo aquí.",
     browse: "Ver excursiones",
@@ -330,7 +346,8 @@ const es: Messages = {
     referenceHint: "Por ejemplo NLV-7K3Q-92HD, en tu correo de confirmación.",
     email: "Correo electrónico",
     submit: "Buscar reserva",
-    notFound: "No encontramos ninguna reserva con estos datos. Revisa el código en tu correo de confirmación o contáctanos.",
+    notFound:
+      "No encontramos ninguna reserva con estos datos. Revisa el código en tu correo de confirmación o contáctanos.",
     resultTitle: "Reserva {reference}",
     experience: "Experiencia",
     travelDate: "Fecha del viaje",
@@ -377,7 +394,8 @@ const es: Messages = {
     unsubscribedTitle: "Te has dado de baja",
     unsubscribedBody: "Ya no recibirás nuestro boletín. Puedes volver a suscribirte cuando quieras.",
     invalidTitle: "Este enlace no es válido",
-    invalidBody: "Puede que haya caducado o que ya se haya usado. Puedes volver a suscribirte desde el pie de cualquier página.",
+    invalidBody:
+      "Puede que haya caducado o que ya se haya usado. Puedes volver a suscribirte desde el pie de cualquier página.",
   },
   notFound: {
     title: "Página no encontrada",

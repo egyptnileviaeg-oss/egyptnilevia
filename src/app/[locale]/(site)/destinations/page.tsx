@@ -11,7 +11,11 @@ import { getDestinations } from "@/server/modules/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.destinations.title, description: t.destinations.intro, alternates: sameInAll(locale, "/destinations") };
+  return {
+    title: t.destinations.title,
+    description: t.destinations.intro,
+    alternates: sameInAll(locale, "/destinations"),
+  };
 }
 
 export default async function DestinationsPage() {

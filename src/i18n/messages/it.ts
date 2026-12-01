@@ -106,7 +106,8 @@ const it: Messages = {
     toursIntro:
       "Viaggi di più giorni che collegano i grandi luoghi dell'Egitto: Il Cairo e Giza, i templi dell'Alto Egitto e la costa del Mar Rosso.",
     excursionsTitle: "Escursioni",
-    excursionsIntro: "Gite in giornata dalle città egiziane e dalle località del Mar Rosso, dal deserto alle barriere coralline ai monumenti.",
+    excursionsIntro:
+      "Gite in giornata dalle città egiziane e dalle località del Mar Rosso, dal deserto alle barriere coralline ai monumenti.",
     filters: "Filtri",
     keyword: "Parola chiave",
     destination: "Destinazione",
@@ -132,7 +133,8 @@ const it: Messages = {
     emptyTitle: "Nessuna esperienza corrisponde a questi filtri",
     emptyBody: "Prova a rimuovere un filtro, oppure raccontaci cosa hai in mente e lo progetteremo per te.",
     noneYetTitle: "Questa raccolta è in preparazione",
-    noneYetBody: "Stiamo scrivendo ora le nostre prime esperienze. Dicci cosa ti piacerebbe fare e lo pianificheremo insieme.",
+    noneYetBody:
+      "Stiamo scrivendo ora le nostre prime esperienze. Dicci cosa ti piacerebbe fare e lo pianificheremo insieme.",
     planWithUs: "Pianificalo con noi",
   },
   product: {
@@ -161,7 +163,8 @@ const it: Messages = {
     experience: "Esperienza",
     photos: "Foto",
     enquireTitle: "Chiedi informazioni su questa esperienza",
-    enquireBody: "Indicaci la data preferita e il numero di partecipanti. Ti risponderemo con la disponibilità e un prezzo confermato in dollari statunitensi.",
+    enquireBody:
+      "Indicaci la data preferita e il numero di partecipanti. Ti risponderemo con la disponibilità e un prezzo confermato in dollari statunitensi.",
     enquireButton: "Invia una richiesta",
     save: "Salva nella mia lista",
     saved: "Salvata nella mia lista",
@@ -175,7 +178,8 @@ const it: Messages = {
     highlights: "Da non perdere",
     toursHere: "Tour che includono {name}",
     excursionsHere: "Escursioni nella destinazione {name}",
-    nothingYet: "Le esperienze nella destinazione {name} sono in preparazione. Chiedici e organizzeremo la tua visita.",
+    nothingYet:
+      "Le esperienze nella destinazione {name} sono in preparazione. Chiedici e organizzeremo la tua visita.",
     explore: "Scopri {name}",
     other: "Altre destinazioni",
   },
@@ -208,7 +212,8 @@ const it: Messages = {
     reviewTitle: "Lascia una recensione",
     reviewBody:
       "Le recensioni su Egypt Nilevia provengono solo da viaggiatori che hanno fatto il viaggio. Dopo la tua esperienza riceverai un'email con un link personale per condividere la tua opinione.",
-    reviewQuestion: "Hai viaggiato con noi e non hai ricevuto il link? Scrivici indicando il codice di prenotazione.",
+    reviewQuestion:
+      "Hai viaggiato con noi e non hai ricevuto il link? Scrivici indicando il codice di prenotazione.",
     legalPending:
       "Questo documento è in fase di completamento e sarà pubblicato qui dopo la revisione legale. Se nel frattempo hai una domanda, contattaci.",
     themeExplore: "Esplora il tema",
@@ -235,10 +240,12 @@ const it: Messages = {
     message: "Il tuo messaggio",
     send: "Invia messaggio",
     sentTitle: "Grazie, il tuo messaggio è stato inviato",
-    sentBody: "Ti abbiamo inviato un'email di conferma e ti risponderemo presto, di solito entro un giorno lavorativo.",
+    sentBody:
+      "Ti abbiamo inviato un'email di conferma e ti risponderemo presto, di solito entro un giorno lavorativo.",
   },
   forms: {
-    consent: "Accetto che Egypt Nilevia utilizzi questi dati per rispondere alla mia richiesta, come descritto nell'informativa sulla privacy.",
+    consent:
+      "Accetto che Egypt Nilevia utilizzi questi dati per rispondere alla mia richiesta, come descritto nell'informativa sulla privacy.",
     sending: "Invio in corso…",
     required: "Campo obbligatorio.",
     tooShort: "Scrivi qualcosa in più, per favore.",
@@ -253,7 +260,8 @@ const it: Messages = {
   },
   tailorMade: {
     title: "Viaggi su misura",
-    intro: "Raccontaci come ti piace viaggiare e progetteremo un viaggio attorno a te. Servono circa tre minuti, senza alcun impegno.",
+    intro:
+      "Raccontaci come ti piace viaggiare e progetteremo un viaggio attorno a te. Servono circa tre minuti, senza alcun impegno.",
     stepsLabel: "Passaggi della richiesta",
     stepCount: "Passaggio {current} di {total}",
     steps: {
@@ -273,7 +281,13 @@ const it: Messages = {
     children: "Bambini (2–11)",
     infants: "Neonati (sotto i 2 anni)",
     travellerStyle: "Chi viaggia?",
-    styles: { couple: "Una coppia", family: "Una famiglia", friends: "Amici", solo: "Da solo/a", group: "Un gruppo" },
+    styles: {
+      couple: "Una coppia",
+      family: "Una famiglia",
+      friends: "Amici",
+      solo: "Da solo/a",
+      group: "Un gruppo",
+    },
     interests: "Cosa ti interessa?",
     comfort: "Sistemazione",
     comforts: { comfort: "Confortevole", superior: "Superior", luxury: "Lusso" },
@@ -307,7 +321,8 @@ const it: Messages = {
     prompt: "Scrivi una destinazione, un'attività o un luogo che vorresti vedere.",
     results: "{count} risultati per «{query}»",
     noResults: "Nessun risultato per «{query}»",
-    noResultsBody: "Prova con un'altra parola, sfoglia le nostre destinazioni o raccontaci cosa stai cercando.",
+    noResultsBody:
+      "Prova con un'altra parola, sfoglia le nostre destinazioni o raccontaci cosa stai cercando.",
     groupTours: "Tour",
     groupExcursions: "Escursioni",
     groupDestinations: "Destinazioni",
@@ -330,7 +345,8 @@ const it: Messages = {
     referenceHint: "Ad esempio NLV-7K3Q-92HD, nell'email di conferma.",
     email: "Indirizzo email",
     submit: "Trova prenotazione",
-    notFound: "Non abbiamo trovato una prenotazione con questi dati. Controlla il codice nell'email di conferma o contattaci.",
+    notFound:
+      "Non abbiamo trovato una prenotazione con questi dati. Controlla il codice nell'email di conferma o contattaci.",
     resultTitle: "Prenotazione {reference}",
     experience: "Esperienza",
     travelDate: "Data del viaggio",
@@ -363,7 +379,8 @@ const it: Messages = {
     title: "Lettere dal Nilo",
     body: "Di tanto in tanto: nuovi viaggi, le stagioni migliori per partire e racconti dall'Egitto. Niente spam, e puoi andartene con un clic.",
     email: "Il tuo indirizzo email",
-    consent: "Desidero ricevere la newsletter di Egypt Nilevia. Posso annullare l'iscrizione in qualsiasi momento.",
+    consent:
+      "Desidero ricevere la newsletter di Egypt Nilevia. Posso annullare l'iscrizione in qualsiasi momento.",
     subscribe: "Iscriviti",
     sent: "Quasi fatto: conferma con il link che ti abbiamo appena inviato via email.",
     confirmedTitle: "Iscrizione completata",
@@ -375,9 +392,11 @@ const it: Messages = {
     unsubscribeBody: "Premi il pulsante e smetteremo di inviarti la nostra newsletter.",
     unsubscribeButton: "Annulla iscrizione",
     unsubscribedTitle: "Iscrizione annullata",
-    unsubscribedBody: "Non riceverai più la nostra newsletter. Puoi iscriverti di nuovo in qualsiasi momento.",
+    unsubscribedBody:
+      "Non riceverai più la nostra newsletter. Puoi iscriverti di nuovo in qualsiasi momento.",
     invalidTitle: "Questo link non è valido",
-    invalidBody: "Potrebbe essere scaduto o già stato usato. Puoi iscriverti di nuovo dal piè di pagina di qualsiasi pagina.",
+    invalidBody:
+      "Potrebbe essere scaduto o già stato usato. Puoi iscriverti di nuovo dal piè di pagina di qualsiasi pagina.",
   },
   notFound: {
     title: "Pagina non trovata",

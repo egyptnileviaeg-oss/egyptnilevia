@@ -39,8 +39,10 @@ export function richTextFromLines(lines: string[]): RichDoc {
       content.push({ type: "bulletList", content: list });
       list = null;
     }
-    if (line.startsWith("### ")) content.push({ type: "heading", attrs: { level: 3 }, content: inline(line.slice(4)) });
-    else if (line.startsWith("## ")) content.push({ type: "heading", attrs: { level: 2 }, content: inline(line.slice(3)) });
+    if (line.startsWith("### "))
+      content.push({ type: "heading", attrs: { level: 3 }, content: inline(line.slice(4)) });
+    else if (line.startsWith("## "))
+      content.push({ type: "heading", attrs: { level: 2 }, content: inline(line.slice(3)) });
     else content.push({ type: "paragraph", content: inline(line) });
   }
   if (list) content.push({ type: "bulletList", content: list });

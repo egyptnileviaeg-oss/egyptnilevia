@@ -7,7 +7,10 @@ type Props = PageProps<"/[locale]/newsletter/confirm">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
-  return { title: { title: t.newsletter.confirmTitle, body: t.newsletter.confirmBody }.title, robots: { index: false, follow: false } };
+  return {
+    title: { title: t.newsletter.confirmTitle, body: t.newsletter.confirmBody }.title,
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function NewsletterConfirmPage({ searchParams }: Props) {
@@ -23,7 +26,11 @@ export default async function NewsletterConfirmPage({ searchParams }: Props) {
     <div className="container-page max-w-2xl py-16 lg:py-24">
       <Suspense>
         {searchParams.then((sp) => (
-          <NewsletterTokenForm mode="confirm" token={typeof sp.token === "string" ? sp.token : ""} labels={labels} />
+          <NewsletterTokenForm
+            mode="confirm"
+            token={typeof sp.token === "string" ? sp.token : ""}
+            labels={labels}
+          />
         ))}
       </Suspense>
     </div>

@@ -70,7 +70,12 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: t.nav.home, item: siteUrl(base) },
-            { "@type": "ListItem", position: 2, name: t.destinations.title, item: siteUrl(`${base}/destinations`) },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: t.destinations.title,
+              item: siteUrl(`${base}/destinations`),
+            },
             { "@type": "ListItem", position: 3, name: d.name },
           ],
         }}
@@ -81,7 +86,11 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
           <div className="[&_a]:text-ivory-50/80 [&_li]:text-ivory-50/80 [&_span]:text-ivory-50">
             <Breadcrumbs
               label={t.site.breadcrumb}
-              items={[{ href: base, label: t.nav.home }, { href: `${base}/destinations`, label: t.destinations.title }, { label: d.name }]}
+              items={[
+                { href: base, label: t.nav.home },
+                { href: `${base}/destinations`, label: t.destinations.title },
+                { label: d.name },
+              ]}
             />
           </div>
           <h1 className="mt-6 text-display-xl">{d.name}</h1>
@@ -134,7 +143,9 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
       {d.tours.length === 0 && d.excursions.length === 0 && (
         <section className="container-page pb-16">
           <div className="flex flex-col items-start gap-5 border border-grey-200 bg-ivory-50 p-8 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-2xl text-grey-700">{interpolate(t.destinations.nothingYet, { name: d.name })}</p>
+            <p className="max-w-2xl text-grey-700">
+              {interpolate(t.destinations.nothingYet, { name: d.name })}
+            </p>
             <ButtonLink href={`${base}/tailor-made-tours`}>{t.catalog.planWithUs}</ButtonLink>
           </div>
         </section>

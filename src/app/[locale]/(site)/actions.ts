@@ -98,7 +98,12 @@ export async function tailorMadeAction(_: PublicFormState, form: FormData): Prom
       notes: str(form, "notes"),
       consent: form.get("consent") === "on",
     },
-    { locale, headers: await headers(), sourcePage: `/${locale}/tailor-made-tours`, honeypot: str(form, "website") },
+    {
+      locale,
+      headers: await headers(),
+      sourcePage: `/${locale}/tailor-made-tours`,
+      honeypot: str(form, "website"),
+    },
   );
   return toState(result, t);
 }
@@ -115,16 +120,20 @@ export async function newsletterAction(_: PublicFormState, form: FormData): Prom
 }
 
 export type TrackState =
-  | { status: "idle" }
-  | { status: "found"; booking: TrackedBooking }
-  | { status: "error"; message: string };
+  { status: "idle" } | { status: "found"; booking: TrackedBooking } | { status: "error"; message: string };
 
 export async function trackAction(_: TrackState, form: FormData): Promise<TrackState> {
   const locale = localeOf(form);
   const t = await loadMessages(locale);
-  const result = await trackBooking({ reference: str(form, "reference"), email: str(form, "email") }, await headers());
+  const result = await trackBooking(
+    { reference: str(form, "reference"), email: str(form, "email") },
+    await headers(),
+  );
   if (!result.ok) {
-    return { status: "error", message: result.error === "tooManyRequests" ? t.forms.tooManyRequests : t.track.notFound };
+    return {
+      status: "error",
+      message: result.error === "tooManyRequests" ? t.forms.tooManyRequests : t.track.notFound,
+    };
   }
   if (!result.booking) return { status: "error", message: t.track.notFound };
   return { status: "found", booking: result.booking };
@@ -136,8 +145,12 @@ export type NewsletterTokenState = { status: "idle" } | { status: "done" } | { s
  * Confirming and unsubscribing happen on a button press, not on opening the link, so that mail
  * scanners that prefetch links cannot subscribe or unsubscribe anyone.
  */
-export async function newsletterTokenAction(_: NewsletterTokenState, form: FormData): Promise<NewsletterTokenState> {
+export async function newsletterTokenAction(
+  _: NewsletterTokenState,
+  form: FormData,
+): Promise<NewsletterTokenState> {
   const token = str(form, "token") ?? "";
-  const ok = form.get("mode") === "unsubscribe" ? await unsubscribeNewsletter(token) : await confirmNewsletter(token);
+  const ok =
+    form.get("mode") === "unsubscribe" ? await unsubscribeNewsletter(token) : await confirmNewsletter(token);
   return { status: ok ? "done" : "invalid" };
 }

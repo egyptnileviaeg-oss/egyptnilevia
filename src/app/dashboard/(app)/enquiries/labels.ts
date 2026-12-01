@@ -14,4 +14,8 @@ export const TYPE_LABEL: Record<string, string> = {
   GENERAL: "General",
 };
 
-export const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" });
+export const when = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Africa/Cairo",
+});

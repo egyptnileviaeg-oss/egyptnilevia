@@ -202,7 +202,8 @@ const zh: Messages = {
     howToPayMethods: "付款方式",
     howToPayNone: "在线支付将与在线预订同时开通。在此之前，我们会在确认行程后与每位旅客单独商定付款细节。",
     reviewTitle: "发表评价",
-    reviewBody: "Egypt Nilevia 上的评价仅来自实际参加行程的旅客。旅程结束后，您会收到一封附有个人专属链接的邮件，用于分享您的感受。",
+    reviewBody:
+      "Egypt Nilevia 上的评价仅来自实际参加行程的旅客。旅程结束后，您会收到一封附有个人专属链接的邮件，用于分享您的感受。",
     reviewQuestion: "与我们同行却没有收到链接？请附上预订编号给我们留言。",
     legalPending: "本文件正在完善中，将在完成法律审核后在此发布。如有疑问，请联系我们。",
     themeExplore: "探索该主题",
