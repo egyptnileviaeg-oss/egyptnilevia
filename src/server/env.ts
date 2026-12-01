@@ -31,6 +31,8 @@ const schema = z.object({
   MEDIA_ROOT: z.string().default("storage/media"),
   /** Largest accepted upload, in megabytes. */
   MEDIA_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(100).default(15),
+  /** Largest accepted video upload, in megabytes. */
+  MEDIA_MAX_VIDEO_MB: z.coerce.number().int().min(1).max(500).default(100),
 });
 
 export type Env = z.infer<typeof schema>;

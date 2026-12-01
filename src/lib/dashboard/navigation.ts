@@ -75,22 +75,21 @@ export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Content",
     items: [
-      { label: "Homepage Builder", href: d("/content/homepage"), permission: "content:edit" },
-      { label: "Website Pages", href: d("/content/pages"), permission: "content:view" },
-      { label: "Navigation Menus", href: d("/content/navigation"), permission: "content:edit" },
-      { label: "Blogs", href: d("/content/articles"), permission: "content:view" },
-      { label: "Testimonials", href: d("/content/testimonials"), permission: "content:view" },
-      { label: "FAQs", href: d("/content/faqs"), permission: "content:view" },
-      { label: "Reels & Videos", href: d("/content/reels"), permission: "content:view" },
-      { label: "Legal Pages", href: d("/content/legal"), permission: "content:view" },
+      { label: "Homepage Builder", href: d("/content/homepage"), permission: "content:view", ready: true },
+      { label: "Website Pages", href: d("/content/pages"), permission: "content:view", ready: true },
+      { label: "Navigation Menus", href: d("/content/navigation"), permission: "content:view", ready: true },
+      { label: "Blogs", href: d("/content/articles"), permission: "content:view", ready: true },
+      { label: "Testimonials", href: d("/content/testimonials"), permission: "content:view", ready: true },
+      { label: "FAQs", href: d("/content/faqs"), permission: "content:view", ready: true },
+      { label: "Reels & Videos", href: d("/content/reels"), permission: "content:view", ready: true },
     ],
   },
   {
     label: "Media",
     items: [
       { label: "Media Library", href: d("/media"), permission: "media:view", ready: true },
-      { label: "Video Library", href: d("/media/videos"), permission: "media:view" },
-      { label: "Trash", href: d("/media/trash"), permission: "media:delete" },
+      { label: "Video Library", href: d("/media/videos"), permission: "media:view", ready: true },
+      { label: "Trash", href: d("/media/trash"), permission: "media:delete", ready: true },
     ],
   },
   {
@@ -109,7 +108,7 @@ export const dashboardNav: DashboardNavGroup[] = [
       { label: "Coupons", href: d("/marketing/coupons"), permission: "marketing:view" },
       { label: "Featured Tours", href: d("/marketing/featured"), permission: "marketing:edit" },
       { label: "Newsletter", href: d("/marketing/newsletter"), permission: "marketing:view" },
-      { label: "Promotional Banners", href: d("/marketing/banners"), permission: "marketing:view" },
+      { label: "Promotional Banners", href: d("/marketing/banners"), permission: "marketing:view", ready: true },
     ],
   },
   {

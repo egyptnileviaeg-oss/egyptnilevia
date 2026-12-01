@@ -1,19 +1,45 @@
-import { readStoredFile } from "@/server/modules/media/storage";
+import { createReadStream } from "node:fs";
+import { Readable } from "node:stream";
+import { readStoredFile, statStoredFile } from "@/server/modules/media/storage";
 
 /**
- * Serves uploaded media from disk (D-045). Keys are content-addressed per asset, so files never change
- * and can be cached for a year. Only `.webp` images under `images/` are served.
+ * Serves uploaded media from disk (D-045). Keys are content-addressed per asset version, so files never
+ * change and can be cached for a year. Only `.webp` images under `images/` and `.mp4`/`.webm` videos
+ * under `videos/` are served; videos support byte ranges so browsers can seek.
  */
-export async function GET(_: Request, { params }: RouteContext<"/media/[...key]">) {
+const HEADERS = { "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" };
+
+export async function GET(request: Request, { params }: RouteContext<"/media/[...key]">) {
   const key = (await params).key.join("/");
-  if (!/^images\/[a-z0-9]+\/[a-z0-9-]+\.webp$/.test(key)) return new Response("Not found", { status: 404 });
-  const data = await readStoredFile(key);
-  if (!data) return new Response("Not found", { status: 404 });
-  return new Response(new Uint8Array(data), {
+  if (/^images\/[a-z0-9]+\/[a-z0-9-]+\.webp$/.test(key)) {
+    const data = await readStoredFile(key);
+    if (!data) return new Response("Not found", { status: 404 });
+    return new Response(new Uint8Array(data), { headers: { ...HEADERS, "Content-Type": "image/webp" } });
+  }
+  const video = key.match(/^videos\/[a-z0-9]+\/[a-z0-9-]+\.(mp4|webm)$/);
+  if (!video) return new Response("Not found", { status: 404 });
+  const file = await statStoredFile(key);
+  if (!file) return new Response("Not found", { status: 404 });
+  const type = video[1] === "mp4" ? "video/mp4" : "video/webm";
+  const range = request.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
+  let start = 0;
+  let end = file.size - 1;
+  if (range) {
+    if (range[1]) start = Number(range[1]);
+    if (range[2]) end = Math.min(Number(range[2]), file.size - 1);
+    if (!range[1] && range[2]) start = Math.max(0, file.size - Number(range[2]));
+    if (start > end || start >= file.size)
+      return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${file.size}` } });
+  }
+  const stream = Readable.toWeb(createReadStream(file.full, { start, end })) as ReadableStream;
+  return new Response(stream, {
+    status: range ? 206 : 200,
     headers: {
-      "Content-Type": "image/webp",
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
+      ...HEADERS,
+      "Content-Type": type,
+      "Accept-Ranges": "bytes",
+      "Content-Length": String(end - start + 1),
+      ...(range ? { "Content-Range": `bytes ${start}-${end}/${file.size}` } : {}),
     },
   });
 }

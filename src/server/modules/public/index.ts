@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
+import { embedFor } from "@/lib/content/embed";
 import * as q from "./queries";
 
 /**
@@ -119,7 +120,29 @@ function live<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
   };
 }
 
+async function testimonials(locale: Locale, take: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readTestimonials(locale, take);
+}
+async function reels(locale: Locale, take: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readReels(locale, take, embedFor);
+}
+async function banner(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readBanner(locale);
+}
+
 export const getMenus = live(menus);
+export const getTestimonials = live(testimonials);
+export const getReels = live(reels);
+export const getBanner = live(banner);
 export const getCompany = live(company);
 export const getDestinations = live(destinations);
 export const getDestination = live(destination);
@@ -140,6 +163,9 @@ export { applyCatalogueFilters, PAGE_SIZE } from "./queries";
 export type {
   ArticleCard,
   ArticleCategoryView,
+  BannerView,
+  ReelCard,
+  TestimonialCard,
   CatalogueFilters,
   CategoryOption,
   CompanyInfo,

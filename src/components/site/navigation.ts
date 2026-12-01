@@ -1,11 +1,11 @@
 import type { Messages } from "@/i18n/messages/en";
-import type { NavLink } from "@/server/modules/public";
+import type { BannerView, NavLink } from "@/server/modules/public";
 
 /**
  * Menus are `NavigationMenu` records (seeded from the Phase 1 config, edited in the dashboard).
  * The footer group headings stay in the UI catalog, keyed by menu.
  */
-export type { NavLink };
+export type { BannerView, NavLink };
 
 export const FOOTER_MENUS = ["footer_explore", "footer_company", "footer_support", "footer_legal"] as const;
 

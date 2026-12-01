@@ -9,7 +9,7 @@ import { Drawer } from "@/components/ui/Overlay";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
 import { LanguageMenu } from "./HeaderControls";
-import type { NavLink } from "./navigation";
+import type { BannerView, NavLink } from "./navigation";
 
 export type HeaderLabels = {
   navLabel: string;
@@ -34,11 +34,13 @@ export function SiteHeader({
   links,
   labels,
   overlay = false,
+  banner = null,
 }: {
   locale: Locale;
   links: NavLink[];
   labels: HeaderLabels;
   overlay?: boolean;
+  banner?: BannerView | null;
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -71,6 +73,19 @@ export function SiteHeader({
           : "border-b border-grey-200 bg-white/95 backdrop-blur-sm",
       )}
     >
+      {banner && (
+        <p className="bg-gold-500 px-4 py-2 text-center text-sm text-navy-950">
+          {banner.text}
+          {banner.href && banner.linkLabel && (
+            <>
+              {" "}
+              <a href={banner.href} className="font-medium underline underline-offset-2">
+                {banner.linkLabel}
+              </a>
+            </>
+          )}
+        </p>
+      )}
       <div className="container-page flex h-18 items-center gap-6 lg:h-20">
         <Link
           href={`/${locale}`}

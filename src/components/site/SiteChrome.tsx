@@ -3,7 +3,7 @@ import { ToastProvider } from "@/components/ui/Feedback";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { getCompany, getMenus } from "@/server/modules/public";
+import { getBanner, getCompany, getMenus } from "@/server/modules/public";
 import { FOOTER_MENUS, footerTitle } from "./navigation";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader, type HeaderLabels } from "./SiteHeader";
@@ -53,8 +53,8 @@ async function HeaderWithMenu({
   overlay: boolean;
   labels: HeaderLabels;
 }) {
-  const menus = await getMenus(locale);
-  return <SiteHeader locale={locale} overlay={overlay} links={menus.header ?? []} labels={labels} />;
+  const [menus, banner] = await Promise.all([getMenus(locale), getBanner(locale)]);
+  return <SiteHeader locale={locale} overlay={overlay} links={menus.header ?? []} labels={labels} banner={banner} />;
 }
 
 async function FooterWithMenus({ locale, t }: { locale: Locale; t: Messages }) {
