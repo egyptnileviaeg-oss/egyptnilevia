@@ -37,7 +37,7 @@ If the owner prefers the original order, phases 2 and 3 swap back and the public
 - [x] Repository hygiene files (`.gitignore`, `.editorconfig`, `.env.example`, `README.md`)
 **Exit:** documents reviewed and approved by owner.
 
-## Phase 1 — Brand Foundation & Design System ✅ (awaiting approval)
+## Phase 1 — Brand Foundation & Design System ✅ (approved)
 - [x] Next.js 16.4 scaffold (strict TS, Tailwind 4, ESLint, Prettier), versions verified by build (D-002)
 - [x] Folder structure and import-boundary lint rule (`ARCHITECTURE.md` §2–3)
 - [x] 7 locales with `/{locale}` routing (`proxy.ts`), `lang`/`dir` handling, typed UI catalogs with completeness test (D-024)
@@ -53,17 +53,20 @@ If the owner prefers the original order, phases 2 and 3 swap back and the public
 **Exit:** met — see the Phase 1 report in `CHANGELOG.md`.
 Note: header/footer link sets are rendered from a typed config in this phase and switched to `NavigationMenu` records in Phase 3. Routes the links point to (tours, about, …) return the branded 404 until they are built in Phase 3.
 
-## Phase 2 — Database & Authentication
-- Prisma schema + migrations for the full model in `DATABASE_SCHEMA.md` (all domains, so later phases add logic not tables)
-- Raw-SQL migrations: CHECK constraints, generated search vectors, trigram indexes
-- Seed: locales, currencies, roles/permissions, destinations, categories, menus, payment methods (disabled)
-- Better Auth: customer registration, email verification, login, logout, password reset, session list + revoke
-- Staff: invitation flow, mandatory TOTP 2FA, suspension
-- RBAC: permission constants, `authorize()`, route registry permissions, audit logging helper
-- Rate limiting on auth and public form endpoints
-- SMTP + email job (verification and reset emails only)
-- Local dev stack via Docker Compose (Postgres, MinIO, Mailpit)
-**Exit:** integration tests for auth, RBAC denials, customer data isolation, session revocation; migrations apply cleanly from zero.
+## Phase 2 — Database & Authentication ✅ (awaiting approval)
+- [x] Prisma 7 schema + migration for the full model (about 70 tables) on **MySQL** (D-027)
+- [x] CHECK constraints and FULLTEXT indexes in the migration
+- [x] Idempotent seed: 7 locales, USD, 12 roles with permissions, 8 destinations and 4 original categories in 7 languages, 4 article categories, 5 menus, 5 payment methods (disabled), company settings
+- [x] Customer accounts: register, email verification, sign-in, sign-out, password reset, signed-in devices with revoke (7 languages)
+- [x] Staff: invitation flow, first Super Administrator script, mandatory TOTP 2FA with backup codes, 12-hour sessions, suspension/reactivation, role assignment
+- [x] RBAC: permission catalogue, `authorize()`, escalation guard, last-Super-Administrator guard, audit log
+- [x] Dashboard pages: overview, staff members, invitations, login history, activity log (only built pages appear in the sidebar)
+- [x] Rate limits, account lockout, login history
+- [x] SMTP email outbox + cron retry endpoint (D-029), branded verification/reset/invitation emails
+- [x] USD-only prices; currency switcher removed (D-028)
+- [x] Docker Compose (MariaDB, Mailpit); CI runs integration and E2E tests against MariaDB
+- ⏸ Customer data isolation tests move to Phase 5 (no customer-owned records such as bookings exist yet); MinIO moves to Phase 7 (media)
+**Exit:** met — integration tests for auth, 2FA, RBAC denials, escalation, session revocation, lockout and rate limits; migrations apply from zero on every integration run.
 
 ## Phase 3 — Public Website
 - Homepage: all 13 sections rendered from `HomepageSection` (seeded), cinematic hero with poster-first video loading

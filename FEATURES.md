@@ -9,7 +9,7 @@ A feature is only marked ✅ when it works against the database, enforces permis
 
 | Feature | Phase | Status | Notes |
 |---|---|---|---|
-| Header: 8 main links, language & currency selectors, search, saved, login/register/account, booking access | 1 → 3 | 🟨 | Phase 1 done: responsive header, drawer, working language/currency preferences (tested). | Links from `NavigationMenu` (Phase 3). Sticky, keyboard-accessible, mobile drawer. |
+| Header: 8 main links, language selector, search, saved, login/register/account, booking access | 1 → 3 | 🟨 | Phase 1–2 done: responsive header, drawer, language preference, account icon (signed-in customers go to their account). Currency selector removed, USD only (D-028). Links from `NavigationMenu` (Phase 3). |
 | Homepage hero: video + poster + editable copy + 2 CTAs + discovery search | 3 | ⬜ | Poster is LCP; video lazy (ARCHITECTURE §9). |
 | Homepage: intro, 3 featured tours, 3 featured excursions, 3 destinations, experiences, why-us, reviews, reels, tailor-made CTA, journal, newsletter | 3 | ⬜ | Each a `HomepageSection`; selections and order chosen in the dashboard. Reviews only from approved `Review`s; section hidden if none exist. No invented awards. |
 | Footer: Explore, Company, Customer Support, Legal, social links, contact, copyright, cookie preferences | 1 → 3 | 🟨 | Phase 1 done: link groups, logo, copyright. Social links, contact details and the consent control arrive with their data in Phase 3. |
@@ -61,6 +61,8 @@ PENDING ──confirm──▶ AWAITING_PAYMENT ──paid per rules──▶ CO
 - Payment status (`UNPAID … REFUNDED`, `FAILED`) is derived from the payment ledger (D-016).
 
 ## 3. Customer portal (Phase 5)
+**Done in Phase 2 (✅ tested):** registration, email verification, sign-in, sign-out, password recovery, account settings with signed-in devices and revoke, in 7 languages.
+
 Registration, verification, login, password recovery, profile & personal details, country/contact, booking history, upcoming trips, booking detail & tracking, payment history, downloadable receipts/invoices, saved experiences, reviews for completed bookings, support requests, notifications, language & currency preference, account security (sessions, password, optional 2FA), account data export and deletion request. Customers can only ever read their own records (enforced in queries by `customerId`, tested).
 
 ## 4. Administration dashboard (Phases 6–10)
@@ -77,7 +79,7 @@ Sidebar groups and modules follow the brief exactly (Overview, Bookings, Tours &
 | Payments & Finance (overview, methods, verification queues per method, PayPal transactions, refunds, revenue, outstanding, exports) | 9 | |
 | Marketing (coupons, discounts, featured tours, newsletter, campaigns, segments, banners) | 6–7 | Email campaigns require consent-based segments. |
 | SEO (overview, page/product/destination/blog SEO, redirects, broken links, image SEO, sitemap, robots, structured data) | 10 | |
-| Staff & Access (staff, users, roles, permissions, invitations, activity logs, login history) | 2 → 6 | |
+| Staff & Access (staff, users, roles, permissions, invitations, activity logs, login history) | 2 → 6 | ✅ Phase 2: staff list, invite, roles, suspend/reactivate, invitations, login history, activity log (tested). Role permission editor UI and customer user management: Phase 6. |
 | Settings (general, company, languages, translations, currencies, payment config, SMTP, email templates, notifications, booking settings, PWA, backups, system health, cache, error logs, maintenance mode) | 6–10 | SMTP password and API secrets are environment-only; UI shows configured/not configured. |
 | In-dashboard notifications (new bookings, enquiries, payments awaiting verification, departures, cancellations, messages, alerts) | 6 | |
 | Reports (bookings, revenue, product, destination, customers, cancellations, payments, outstanding, staff activity) + CSV + print | 6 | |
@@ -97,10 +99,10 @@ Tracked in `tests/e2e` from Phase 2 onward; each maps to a phase exit:
 
 | # | Scenario | Phase |
 |---|---|---|
-| 1–2 | Customer registers; verifies account | 2 |
+| 1–2 | Customer registers; verifies account | 2 ✅ (`tests/e2e/accounts.spec.ts`) |
 | 3–6 | Books available tour; availability decreases; no overbooking under concurrency; correct status | 4 |
 | 7–8 | Finance verifies manual payment; booking status updates | 9 |
-| 9 | Unauthorized staff blocked | 2 / 6 |
+| 9 | Unauthorized staff blocked | 2 ✅ (`tests/integration/rbac.test.ts`) / 6 |
 | 10 | Customer cannot access another customer's booking | 5 |
 | 11–14 | Admin edits tour, replaces cover image, publishes blog, changes homepage featured content | 6–7 |
 | 15–16 | Arabic RTL; missing translations identified | 8 |

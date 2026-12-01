@@ -13,8 +13,14 @@ const eslintConfig = defineConfig([
         "error",
         {
           patterns: [
-            { group: ["@prisma/*", "**/generated/prisma*"], message: "Use a service in src/server/modules instead." },
-            { group: ["@/server/db", "@/server/db/*"], message: "Use a service in src/server/modules instead." },
+            {
+              group: ["@prisma/*", "**/generated/prisma*"],
+              message: "Use a service in src/server/modules instead.",
+            },
+            {
+              group: ["@/server/db", "@/server/db/*"],
+              message: "Use a service in src/server/modules instead.",
+            },
           ],
         },
       ],

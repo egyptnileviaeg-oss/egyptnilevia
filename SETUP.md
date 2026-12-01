@@ -1,58 +1,54 @@
 # Setup — Egypt Nilevia
 
-Status: Phase 1. The commands under "Run the app" work now; database commands become valid in Phase 2.
-
-## Run the app (Phase 1)
-```bash
-npm ci
-npm run dev                  # http://localhost:3000 → /en (or your browser language)
-npm run typecheck && npm run lint && npm test
-npm run build:preview        # production build with the design-system preview enabled
-npm run test:e2e             # starts `next start` on :3100 and runs Playwright + axe
-```
-Design-system preview: http://localhost:3000/en/design-system (and `/ar/design-system` for RTL).
-If Playwright browsers are missing locally: `npx playwright install chromium`.
+Status: Phase 2. Everything below works now.
 
 ## Prerequisites
-- Node.js 22 LTS and npm (version pinned via `engines` and `.nvmrc` in Phase 1)
-- Docker Desktop / Docker Engine with Compose (local PostgreSQL, MinIO, Mailpit)
+- Node.js 22 LTS and npm (`.nvmrc`)
+- Docker Engine / Docker Desktop with Compose (local MariaDB and Mailpit)
 - Git
 
-## First-time setup (valid from Phase 2)
+## First-time setup
 ```bash
 git clone https://github.com/egyptnileviaeg-oss/egyptnilevia.git
 cd egyptnilevia
-cp .env.example .env.local          # fill in values; never commit .env*
-docker compose up -d                # postgres:16, minio, mailpit
-npm ci
-npx prisma migrate dev              # apply migrations
-npm run db:seed                     # locales, currencies, roles, destinations, menus
-npm run dev                         # web on http://localhost:3000
-npm run worker:dev                  # background jobs (separate terminal)
+cp .env.example .env.local          # set BETTER_AUTH_SECRET and CRON_SECRET; never commit .env*
+docker compose up -d                # mariadb:11.4 (+ nilevia_test, nilevia_shadow) and mailpit
+npm ci                              # also generates the Prisma client
+npm run db:deploy                   # apply migrations
+npm run db:seed                     # locales, USD, roles, destinations, categories, menus, payment methods
+npm run dev                         # http://localhost:3000 → /en (or your browser language)
 ```
-Local services: Mailpit UI at http://localhost:8025 (all outgoing email is captured), MinIO console at http://localhost:9001.
+Mailpit (every outgoing email is captured): http://localhost:8025.
+The Prisma CLI reads `DATABASE_URL` from `.env` (`mysql://nilevia:nilevia@localhost:3306/nilevia`); the app reads `.env.local` first.
 
-## Creating the first Super Administrator (Phase 2)
+## Creating the first Super Administrator
 ```bash
 npm run staff:create-super-admin -- --email you@example.com
 ```
-Prints a one-time invitation link; 2FA setup is required on first login.
+Prints a one-time invitation link (72 hours). Open it, choose a name and password, sign in at `/dashboard/sign-in` and set up two-factor authentication with an authenticator app. Further staff are invited from Dashboard → Staff & Access.
 
-## Common scripts (✓ = available now)
+## Common scripts
 | Script | Purpose |
 |---|---|
-| ✓ `npm run dev` / `build` / `build:preview` / `start` | Next.js |
-| `npm run worker:dev` (Phase 2) | Job worker with reload |
-| ✓ `npm run lint` / `typecheck` / `format` | Code quality |
-| ✓ `npm test` | Unit tests (Vitest) |
-| `npm run test:integration` (Phase 2) | Integration tests against Docker PostgreSQL |
-| ✓ `npm run test:e2e` | Playwright E2E + accessibility |
-| ✓ `npm run i18n:check` | Fail on missing/empty UI strings or placeholder mismatches |
-| `npm run db:migrate` / `db:seed` / `db:studio` (Phase 2) | Prisma |
-| ✓ `npm run brand:logos` | Regenerate logo variants from `brand/source/` |
+| `npm run dev` / `build` / `build:preview` / `start` | Next.js (the build needs no secrets or database) |
+| `npm run lint` / `typecheck` / `format` | Code quality |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:integration` | Integration tests: recreates `nilevia_test`, applies all migrations from zero, seeds, then tests auth, 2FA, RBAC, rate limits and constraints |
+| `npm run test:e2e` | Playwright E2E + axe on a production build (`npm run build:preview` first; needs `docker compose up`) |
+| `npm run i18n:check` | Fail on missing/empty UI strings or placeholder mismatches |
+| `npm run db:migrate` | Create a new migration in development (`prisma migrate dev`, uses `nilevia_shadow`) |
+| `npm run db:deploy` / `db:seed` / `db:studio` | Apply migrations / seed (idempotent) / browse data |
+| `npm run staff:create-super-admin` | First Super Administrator invitation |
+| `npm run brand:logos` | Regenerate logo variants from `brand/source/` |
 
-## PayPal sandbox
-Create a sandbox app at developer.paypal.com, set `PAYPAL_ENV=sandbox`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and register a webhook to `<public-url>/api/webhooks/paypal` (use a tunnel such as `cloudflared` locally) to obtain `PAYPAL_WEBHOOK_ID`.
+## Scheduled jobs locally
+Failed emails are retried by `POST /api/cron/email` (D-029):
+```bash
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/email
+```
+
+## PayPal sandbox (Phase 9)
+Create a sandbox app at developer.paypal.com, set `PAYPAL_ENV=sandbox`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and register a webhook to `<public-url>/api/webhooks/paypal` to obtain `PAYPAL_WEBHOOK_ID`.
 
 ## Conventions
 - Branches: `feature/<short-name>`, `fix/<short-name>`; PRs into `main`.

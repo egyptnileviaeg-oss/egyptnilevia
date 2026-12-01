@@ -333,8 +333,8 @@ export function DesignSystemGallery({
             <StatusPill tone="danger">Cancelled</StatusPill>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <Alert tone="info" title="Prices in other currencies">
-              {t.common.estimateNote}
+            <Alert tone="info" title="Prices">
+              All prices and charges are in US dollars.
             </Alert>
             <Alert tone="error" title="Payment rejected">
               The transfer reference did not match. Please upload a new receipt.
@@ -360,14 +360,7 @@ export function DesignSystemGallery({
             </div>
           </div>
           <p className="mt-6 text-lg text-navy-900">
-            <Price amount="1250.50" currency="USD" locale={intlLocale} /> ·{" "}
-            <Price
-              amount="61234.75"
-              currency="EGP"
-              locale={intlLocale}
-              isEstimate
-              estimateLabel={t.common.estimateNote}
-            />
+            <Price amount="1250.50" currency="USD" locale={intlLocale} />
           </p>
         </Section>
 

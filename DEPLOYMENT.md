@@ -1,16 +1,27 @@
 # Deployment — Egypt Nilevia
 
-Status: **Phase 0 plan.** Hosting provider, domain and email provider await owner input (Q9). Nothing is deployed yet.
+Status: **Phase 2.** Owner confirmed (Q9): domain **egyptnilevia.com**, hosting **Hostinger Cloud** with MySQL (D-027). Nothing is deployed yet; the go-live steps run in Phase 11.
 
 ## 1. Environments
 | Environment | Purpose | Data | Payments |
 |---|---|---|---|
-| Local | Development | Seed data, Docker Compose (Postgres, MinIO, Mailpit) | PayPal sandbox |
+| Local | Development | Seed data, Docker Compose (MariaDB, Mailpit) | PayPal sandbox |
 | Preview (per PR, optional) | Review UI changes | Seed data, isolated database branch | Sandbox |
 | Staging | Pre-release QA, owner acceptance | Anonymised or seed data, never real customer data | Sandbox |
 | Production | Live | Real data | PayPal live |
 
-## 2. Target topology (D-020, pending Q9)
+## 2. Hostinger Cloud topology (D-027, D-029)
+- **Node.js web app** on Hostinger Cloud: build with `npm ci && npm run build`, start with `npm start`. The build needs no secrets or database.
+- **MySQL** on the same Hostinger account (MySQL ≥ 8.0.16 or MariaDB ≥ 10.6, utf8mb4). `DATABASE_URL=mysql://user:password@host:3306/db`; keep `DATABASE_CONNECTION_LIMIT` low (5) on shared plans. Migrations: `npm run db:deploy` as a release step, then `npm run db:seed` once.
+- **Cron** (hPanel → Advanced → Cron Jobs), every 5 minutes: `curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://egyptnilevia.com/api/cron/email`.
+- **Email:** Hostinger mailbox SMTP (or another SMTP provider) for `no-reply@egyptnilevia.com`, with SPF, DKIM and DMARC records.
+- **Environment variables:** as listed in `.env.example`; `APP_URL=https://egyptnilevia.com`, a fresh `BETTER_AUTH_SECRET` and `CRON_SECRET`, `CLIENT_IP_HEADER` set to the header Hostinger's proxy (or Cloudflare: `cf-connecting-ip`) uses for the visitor IP.
+- **Media storage** (Phase 7) is decided then: Hostinger disk or an S3-compatible bucket.
+- Optional: Cloudflare in front for CDN and WAF.
+
+To confirm with Hostinger before go-live: the exact MySQL version, the Node.js version offered (22 LTS needed), and whether the plan allows outbound HTTPS (for PayPal and the breached-password check).
+
+### Previous plan (superseded)
 - **Container image** built by GitHub Actions, pushed to a registry, run as two services:
   - `web` — `node server.js` (Next.js standalone output), ≥ 2 instances behind the platform load balancer, health check `/api/health/ready`.
   - `worker` — `node worker.js`, 1 instance (pg-boss handles locking; can scale to 2).

@@ -71,13 +71,9 @@ test.describe("header", () => {
     expect(cookies.find((c) => c.name === "NEXT_LOCALE")?.value).toBe("de");
   });
 
-  test("currency preference persists across reloads", async ({ page, isMobile }) => {
-    test.skip(isMobile, "desktop control");
+  test("header offers no currency switcher (all prices are in US dollars)", async ({ page }) => {
     await page.goto("/en");
-    await page.getByRole("button", { name: /^Currency:/ }).click();
-    await page.getByRole("menuitemradio", { name: "EUR" }).click();
-    await page.reload();
-    await expect(page.getByRole("button", { name: "Currency: EUR" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Currency:/ })).toHaveCount(0);
   });
 
   test("mobile menu opens as a dialog, traps focus and closes with Escape", async ({ page, isMobile }) => {

@@ -3,8 +3,9 @@
  * The same permission is enforced on the server for the route and its actions (Phase 2+); hiding
  * an item here is a convenience, never the protection.
  * Labels are English until dashboard translations land in Phase 8.
+ * `ready` marks sections that exist; the live sidebar shows only those (no links to unbuilt pages).
  */
-export type DashboardNavItem = { label: string; href: string; permission: string };
+export type DashboardNavItem = { label: string; href: string; permission: string; ready?: boolean };
 export type DashboardNavGroup = { label: string; items: DashboardNavItem[] };
 
 const d = (path: string) => `/dashboard${path}`;
@@ -13,7 +14,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Overview",
     items: [
-      { label: "Overview", href: d(""), permission: "dashboard:view" },
+      { label: "Overview", href: d(""), permission: "dashboard:view", ready: true },
       { label: "Analytics", href: d("/analytics"), permission: "report:view" },
       { label: "Reports", href: d("/reports"), permission: "report:view" },
       { label: "Activity Feed", href: d("/activity"), permission: "audit:view" },
@@ -107,11 +108,11 @@ export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Staff & Access",
     items: [
-      { label: "Staff Members", href: d("/staff"), permission: "staff:view" },
+      { label: "Staff Members", href: d("/staff"), permission: "staff:view", ready: true },
       { label: "Roles & Permissions", href: d("/staff/roles"), permission: "role:manage" },
-      { label: "Invitations", href: d("/staff/invitations"), permission: "staff:create" },
-      { label: "Activity Logs", href: d("/staff/activity"), permission: "audit:view" },
-      { label: "Login History", href: d("/staff/logins"), permission: "audit:view" },
+      { label: "Invitations", href: d("/staff/invitations"), permission: "staff:create", ready: true },
+      { label: "Activity Logs", href: d("/staff/activity"), permission: "audit:view", ready: true },
+      { label: "Login History", href: d("/staff/logins"), permission: "audit:view", ready: true },
     ],
   },
   {
@@ -135,5 +136,12 @@ export function visibleDashboardNav(permissions: ReadonlySet<string>): Dashboard
   const can = (p: string) => permissions.has("*") || permissions.has(p);
   return dashboardNav
     .map((g) => ({ ...g, items: g.items.filter((i) => can(i.permission)) }))
+    .filter((g) => g.items.length > 0);
+}
+
+/** The sidebar actually rendered in the dashboard: permitted and already built. */
+export function liveDashboardNav(permissions: ReadonlySet<string>): DashboardNavGroup[] {
+  return visibleDashboardNav(permissions)
+    .map((g) => ({ ...g, items: g.items.filter((i) => i.ready) }))
     .filter((g) => g.items.length > 0);
 }
