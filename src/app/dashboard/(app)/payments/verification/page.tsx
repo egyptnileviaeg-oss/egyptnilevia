@@ -27,7 +27,7 @@ export default async function VerificationPage() {
         {manual.map((p) => (
           <li
             key={p.id}
-            className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-[1fr_auto]"
+            className="grid gap-4 rounded-xl border border-grey-200 bg-white p-5 shadow-card md:grid-cols-[1fr_auto]"
           >
             <div className="flex flex-col gap-1 text-sm">
               <p className="text-base font-medium text-admin-900">

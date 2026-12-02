@@ -32,7 +32,7 @@ async function StaffFrame({ children }: { children: React.ReactNode }) {
         <form action={signOutAction}>
           <button
             type="submit"
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-[0.84rem] text-danger-600 hover:bg-danger-50"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[0.84rem] font-medium text-danger-600 transition-colors hover:bg-danger-50"
           >
             <LogOut aria-hidden className="size-4" />
             Sign out

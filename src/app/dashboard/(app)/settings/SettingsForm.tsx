@@ -90,7 +90,7 @@ export function SettingsForm({ s }: { s: Settings }) {
         );
       }}
     >
-      <fieldset className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-2">
+      <fieldset className="grid gap-4 rounded-xl border border-grey-200 bg-white p-5 shadow-card md:grid-cols-2">
         <legend className="px-1 text-lg font-semibold text-admin-900">Company details</legend>
         <p className={`${hintText} md:col-span-2`}>
           Shown in the website footer and on the contact page. Empty fields are left out.
@@ -105,7 +105,7 @@ export function SettingsForm({ s }: { s: Settings }) {
         })}
         {field("address", "Office address", s.company.address, { max: 500, rows: 3 })}
       </fieldset>
-      <fieldset className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-2">
+      <fieldset className="grid gap-4 rounded-xl border border-grey-200 bg-white p-5 shadow-card md:grid-cols-2">
         <legend className="px-1 text-lg font-semibold text-admin-900">Social networks</legend>
         {s.social.map((x) => (
           <div key={x.platform} className="flex flex-col gap-1">
@@ -128,7 +128,7 @@ export function SettingsForm({ s }: { s: Settings }) {
           </div>
         ))}
       </fieldset>
-      <fieldset className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-2">
+      <fieldset className="grid gap-4 rounded-xl border border-grey-200 bg-white p-5 shadow-card md:grid-cols-2">
         <legend className="px-1 text-lg font-semibold text-admin-900">Staff notices</legend>
         {field("enquiryEmail", "Email for new enquiries", s.enquiryEmail, { type: "email", max: 254 })}
         {field("bookingEmail", "Email for new bookings", s.bookingEmail, {
@@ -137,7 +137,7 @@ export function SettingsForm({ s }: { s: Settings }) {
           hint: "Leave empty to use the enquiries address.",
         })}
       </fieldset>
-      <fieldset className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-3">
+      <fieldset className="grid gap-4 rounded-xl border border-grey-200 bg-white p-5 shadow-card md:grid-cols-3">
         <legend className="px-1 text-lg font-semibold text-admin-900">Bookings</legend>
         {field("requestHoldHours", "Hours a request keeps its places", s.requestHoldHours, {
           type: "number",

@@ -107,7 +107,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
       {(canAssign || canConvert || e.converted) && (
         <section
           aria-label="Handling"
-          className="flex flex-wrap items-end gap-6 rounded-lg border border-grey-200 bg-white p-5"
+          className="flex flex-wrap items-end gap-6 rounded-xl border border-grey-200 bg-white p-5 shadow-card"
         >
           {canAssign && (
             <AssignForm
@@ -141,7 +141,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
         </section>
       )}
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <section className="rounded-lg border border-grey-200 bg-white p-5">
+        <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
           {e.message && <p className="whitespace-pre-line text-charcoal-900">{e.message}</p>}
           {data.length > 0 && (
             <dl className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -160,7 +160,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
             Reply by email
           </a>
         </section>
-        <section className="rounded-lg border border-grey-200 bg-white p-5">
+        <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
           <dl className="space-y-3 text-sm">
             {facts
               .filter((f): f is [string, string] => !!f[1])
@@ -173,7 +173,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
           </dl>
         </section>
       </div>
-      <section className="rounded-lg border border-grey-200 bg-white p-5">
+      <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
         <h2 className="font-semibold text-admin-900">Internal notes</h2>
         <ul className="mt-3 space-y-3">
           {e.notes.map((n) => (

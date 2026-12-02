@@ -26,7 +26,7 @@ export function BulkAssign({ staff }: { staff: { id: string; name: string }[] })
     <form
       id={BULK_FORM}
       action={action}
-      className="flex flex-wrap items-end gap-2 rounded-lg border border-grey-200 bg-white p-3 text-sm"
+      className="flex flex-wrap items-end gap-2 rounded-xl border border-grey-200 bg-white p-3 text-sm shadow-card"
     >
       <span className="me-auto self-center text-grey-700">Ticked bookings on this page:</span>
       <button type="button" className={secondaryLink} onClick={() => tickAll(true)}>

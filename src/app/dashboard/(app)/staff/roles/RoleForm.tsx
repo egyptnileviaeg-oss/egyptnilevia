@@ -38,7 +38,7 @@ export function RoleForm({
   return (
     <form
       aria-label={role ? `Role ${role.name}` : "New role"}
-      className="flex flex-col gap-4 rounded-lg border border-grey-200 bg-white p-5"
+      className="flex flex-col gap-4 rounded-xl border border-grey-200 bg-white p-5 shadow-card"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);

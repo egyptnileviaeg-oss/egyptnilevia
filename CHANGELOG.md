@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Changed — Dashboard visual polish (2026-12-02)
+- New dashboard palette (navy, royal blue, soft blue, teal, mint, lavender, ivory) and soft shadows; no gold.
+- Richer sidebar with tinted group icons and a clear current-page marker, in both expanded and collapsed states; frosted header.
+- Metric cards with coloured icon chips and hover lift on Overview and Analytics; all panels share one card style.
+- Refined buttons, inputs, tables (header band, striped rows, hover), menus, drag-and-drop areas and filter tabs. Motion is off when the device asks for reduced motion.
+
 ### Fixed — Dashboard redesign R9–R10: responsive pass and audit (2026-12-02)
 - Wide tables no longer push dashboard pages sideways on phones; analytics tables are keyboard scrollable.
 - New browser test opens every sidebar page and a detail page of each kind, on desktop (accessibility rules) and on a phone (no sideways scroll). Audit report in DASHBOARD_AUDIT.md.

@@ -20,7 +20,7 @@ export default async function PaymentSettingsPage() {
         title="Payment configuration"
         description="Choose how travellers can pay and write the payment details in each language. Amounts are in USD."
       />
-      <section className="rounded-lg border border-grey-200 bg-white p-5 text-sm">
+      <section className="rounded-xl border border-grey-200 bg-white p-5 text-sm shadow-card">
         <h2 className="text-base font-semibold text-admin-900">PayPal connection</h2>
         {s.paypal.configured ? (
           <p className="mt-2">

@@ -40,10 +40,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/dashboar
           <span className={labelText}>To</span>
           <input type="date" name="to" defaultValue={r.to} className={inputClass} />
         </label>
-        <button
-          type="submit"
-          className="h-10 rounded-md border border-admin-900 px-4 text-sm text-admin-900"
-        >
+        <button type="submit" className="h-10 rounded-md border border-admin-900 px-4 text-sm text-admin-900">
           Show
         </button>
       </form>

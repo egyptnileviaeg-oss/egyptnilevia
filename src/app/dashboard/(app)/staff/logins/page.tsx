@@ -24,7 +24,7 @@ export default async function LoginHistoryPage() {
         <h1 className="text-2xl font-semibold text-admin-900">Login history</h1>
         <p className="mt-1 text-grey-500">The latest 100 sign-in attempts for staff and customer accounts.</p>
       </div>
-      <div className="relative overflow-x-auto rounded-lg border border-grey-200 bg-white">
+      <div className="relative overflow-x-auto rounded-xl border border-grey-200 bg-white shadow-card">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
             <tr>

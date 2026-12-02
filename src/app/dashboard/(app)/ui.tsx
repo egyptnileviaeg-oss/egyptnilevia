@@ -1,3 +1,4 @@
+import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -14,8 +15,12 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[1.4rem] leading-tight font-semibold text-admin-900">{title}</h1>
-        {description && <p className="mt-1 max-w-3xl text-[0.875rem] text-grey-500">{description}</p>}
+        <h1 className="text-[1.6rem] leading-tight font-semibold tracking-[-0.01em] text-admin-900">
+          {title}
+        </h1>
+        {description && (
+          <p className="mt-1.5 max-w-3xl text-[0.9rem] leading-relaxed text-[#5a6b80]">{description}</p>
+        )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -23,13 +28,13 @@ export function PageHeader({
 }
 
 export const primaryLink =
-  "inline-flex h-9 items-center gap-1.5 rounded-md bg-admin-900 px-3.5 text-[0.84rem] font-medium text-white hover:bg-admin-800";
+  "inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-b from-admin-royal to-admin-900 px-4 text-[0.84rem] font-medium text-white shadow-[0_1px_2px_rgb(6_27_53/0.2),inset_0_1px_0_rgb(255_255_255/0.12)] hover:-translate-y-px hover:shadow-lift active:translate-y-0";
 export const secondaryLink =
-  "inline-flex h-9 items-center gap-1.5 rounded-md border border-grey-300 bg-white px-3.5 text-[0.84rem] font-medium text-admin-900 hover:bg-grey-50";
+  "inline-flex h-9 items-center gap-1.5 rounded-lg border border-grey-300 bg-white px-3.5 text-[0.84rem] font-medium text-admin-900 shadow-card hover:border-admin-royal/40 hover:bg-admin-soft active:bg-admin-sky";
 export const tableWrap =
-  "relative overflow-x-auto rounded-lg border border-grey-200 bg-white [&_thead]:bg-grey-50 [&_thead]:text-xs [&_thead]:text-grey-500 [&_tbody_tr]:border-t [&_tbody_tr]:border-grey-200 [&_tbody_tr:hover]:bg-admin-canvas";
-export const th = "px-4 py-2.5 text-start font-medium whitespace-nowrap";
-export const td = "px-4 py-3 align-middle";
+  "relative overflow-x-auto rounded-xl border border-grey-200 bg-white shadow-card [&_thead]:text-grey-500 [&_tbody_tr]:border-t [&_tbody_tr]:border-grey-200/70";
+export const th = "px-4 py-3 text-start font-semibold whitespace-nowrap";
+export const td = "px-4 py-3.5 align-middle";
 export const inlineLink = "text-blue-600 underline underline-offset-2 hover:text-admin-900";
 
 export function FilterTabs({
@@ -58,10 +63,14 @@ export function FilterTabs({
             key={o.value ?? "all"}
             href={qs ? `${base}?${qs}` : base}
             aria-current={current === o.value ? "page" : undefined}
-            className="rounded-md border border-grey-200 bg-white px-3 py-1.5 text-[0.82rem] text-grey-700 hover:border-grey-300 aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white"
+            className="rounded-full border border-grey-200 bg-white px-3.5 py-1.5 text-[0.82rem] text-grey-700 shadow-card hover:border-admin-royal/40 hover:bg-admin-soft hover:text-admin-900 aria-[current=page]:border-admin-royal aria-[current=page]:bg-admin-royal aria-[current=page]:text-white aria-[current=page]:shadow-none"
           >
             {o.label}
-            {o.count ? <span className="ms-1.5 tabular-nums">{o.count}</span> : null}
+            {o.count ? (
+              <span className="ms-1.5 rounded-full bg-current/10 px-1.5 text-[0.72rem] font-semibold tabular-nums">
+                {o.count}
+              </span>
+            ) : null}
           </Link>
         );
       })}
@@ -141,4 +150,60 @@ export function SearchForm({
 
 export function str(v: string | string[] | undefined): string | undefined {
   return typeof v === "string" && v ? v : undefined;
+}
+
+/** Shared card surface for dashboard panels. */
+export const card = "rounded-xl border border-grey-200 bg-white shadow-card";
+
+const TONES = {
+  blue: "bg-admin-soft text-admin-royal",
+  teal: "bg-admin-mint text-admin-teal-ink",
+  violet: "bg-admin-lavender text-admin-violet",
+  ivory: "bg-admin-ivory text-admin-900",
+} as const;
+export type Tone = keyof typeof TONES;
+
+/** Metric tile with a tinted icon chip; the whole tile is the link when `href` is given. */
+export function StatTile({
+  label,
+  value,
+  hint,
+  href,
+  icon: Icon,
+  tone = "blue",
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: string;
+  href?: string;
+  icon: LucideIcon;
+  tone?: Tone;
+}) {
+  return (
+    <div
+      className={`${card} relative p-4 ${href ? "transition focus-within:ring-2 focus-within:ring-admin-royal hover:-translate-y-0.5 hover:border-admin-royal/40 hover:shadow-lift" : ""}`}
+    >
+      <dt className="flex items-center gap-3 text-[0.82rem] text-grey-500">
+        <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-xl ${TONES[tone]}`}>
+          <Icon className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          {href ? (
+            <Link href={href} className="after:absolute after:inset-0 focus:outline-none">
+              {label}
+            </Link>
+          ) : (
+            label
+          )}
+        </span>
+        {href && (
+          <ArrowUpRight aria-hidden className="size-4 shrink-0 self-start text-grey-500 rtl:-scale-x-100" />
+        )}
+      </dt>
+      <dd className="mt-3">
+        <span className="block text-2xl font-semibold text-admin-900 tabular-nums">{value}</span>
+        {hint && <span className="mt-0.5 block text-xs text-grey-500">{hint}</span>}
+      </dd>
+    </div>
+  );
 }

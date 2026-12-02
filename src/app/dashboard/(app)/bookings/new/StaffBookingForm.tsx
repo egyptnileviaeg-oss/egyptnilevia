@@ -77,7 +77,7 @@ export function StaffBookingForm({
 
   return (
     <form
-      className="flex max-w-3xl flex-col gap-6 rounded-lg border border-grey-200 bg-white p-6"
+      className="flex max-w-3xl flex-col gap-6 rounded-xl border border-grey-200 bg-white p-6 shadow-card"
       onSubmit={(e) => {
         e.preventDefault();
         if (!product) return;

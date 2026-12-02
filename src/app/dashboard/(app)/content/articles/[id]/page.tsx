@@ -69,7 +69,7 @@ export default async function EditArticle({
             publishAt={a.publishAt}
             canPublish={can("content:publish")}
           />
-          <section className="rounded-lg border border-grey-200 bg-white p-4">
+          <section className="rounded-xl border border-grey-200 bg-white p-4 shadow-card">
             <h2 className="mb-3 font-medium text-admin-900">Settings</h2>
             <ArticleSettingsForm a={a} options={options} images={images} canEdit={can("content:edit")} />
           </section>

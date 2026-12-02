@@ -73,7 +73,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
       </div>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-6">
-          <section className="rounded-lg border border-grey-200 bg-white p-5">
+          <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
             <h2 className="font-semibold text-admin-900">Price</h2>
             <table className="mt-3 w-full text-sm">
               <tbody className="divide-y divide-grey-200">
@@ -105,7 +105,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
                 </p>
               ))}
           </section>
-          <section className="rounded-lg border border-grey-200 bg-white p-5">
+          <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
             <h2 className="font-semibold text-admin-900">Travellers</h2>
             <ul className="mt-3 space-y-1 text-sm">
               {b.travellers.map((t) => (
@@ -121,7 +121,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
               </>
             )}
           </section>
-          <section className="rounded-lg border border-grey-200 bg-white p-5">
+          <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
             <h2 className="font-semibold text-admin-900">History</h2>
             <ol className="mt-3 space-y-2 text-sm">
               {b.events.map((e) => (
@@ -132,7 +132,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
               ))}
             </ol>
           </section>
-          <section className="rounded-lg border border-grey-200 bg-white p-5">
+          <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
             <h2 className="font-semibold text-admin-900">Internal notes</h2>
             <ul className="mt-3 space-y-3">
               {b.notes.map((n) => (
@@ -155,7 +155,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
           </section>
         </div>
         <div className="flex flex-col gap-6">
-          <section className="rounded-lg border border-grey-200 bg-white p-5">
+          <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
             <dl className="space-y-3 text-sm">
               {facts
                 .filter((f): f is [string, string] => !!f[1])
@@ -168,7 +168,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
             </dl>
           </section>
           {(canEdit || assignedName) && (
-            <section className="flex flex-col gap-5 rounded-lg border border-grey-200 bg-white p-5">
+            <section className="flex flex-col gap-5 rounded-xl border border-grey-200 bg-white p-5 shadow-card">
               <h2 className="font-semibold text-admin-900">Handling</h2>
               {canEdit ? (
                 <AssignForm
@@ -203,7 +203,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
           )}
           <BookingPayments actor={actor} bookingId={b.id} status={b.status} />
           {open && (can("booking:confirm") || can("booking:cancel")) && (
-            <section className="flex flex-col gap-5 rounded-lg border border-grey-200 bg-white p-5">
+            <section className="flex flex-col gap-5 rounded-xl border border-grey-200 bg-white p-5 shadow-card">
               <h2 className="font-semibold text-admin-900">Actions</h2>
               {can("booking:confirm") && b.status !== "CONFIRMED" && (
                 <ConfirmForm

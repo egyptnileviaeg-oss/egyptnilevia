@@ -249,3 +249,8 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 **Context:** The owner asked for a full dashboard redesign (navy #061B35/#102B4C, #F5F7FA canvas, grouped collapsible sidebar, richer header, complete actions in every module).
 **Decision:** Admin colours are separate tokens (`admin-900`, `admin-800`, `admin-canvas`) so the public site is untouched. The shell (DashboardShell, DashboardNavList) and the shared page parts in `dashboard/(app)/ui.tsx` were restyled first so every page inherits the look; module work follows in phases R3–R10. The sidebar collapse preference is kept in localStorage; the header "Create" menu lists only real creation pages the user may open. Features not yet built stay off the menus (ROADMAP).
 **Consequences:** A module is only marked done when its missing actions exist and are tested, not when its look changes.
+
+## D-060 Dashboard visual polish through scoped tokens and shared parts — Accepted (2026-12-02)
+- **Context:** The owner asked for a premium look on every dashboard page (navy, royal blue, soft blue, sky, teal, mint, lavender, ivory; no gold) with no change to layout or behaviour.
+- **Decision:** Add the palette and two shadows as Tailwind tokens, put dashboard-wide rules (tables, inputs, menus, drop areas, focus rings, reduced motion) in one `@layer components` block scoped to `.admin-ui`, and restyle the shared dashboard parts (`ui.tsx`, `form-bits.tsx`, shell, sidebar). A new `StatTile` gives metric cards a tinted icon chip. Public-site components are untouched.
+- **Consequences:** One place to tune the look; pages pick it up without edits. Rules scoped to `.admin-ui` cannot leak to the public site.

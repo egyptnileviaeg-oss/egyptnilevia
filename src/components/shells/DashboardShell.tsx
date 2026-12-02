@@ -89,10 +89,10 @@ export function DashboardShell({
     .toUpperCase();
 
   return (
-    <div className="flex min-h-[640px] bg-admin-canvas text-sm text-charcoal-900 print:bg-white">
+    <div className="admin-ui flex min-h-[640px] text-sm text-charcoal-900 print:bg-white">
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col bg-admin-900 text-white transition-[width] lg:flex print:hidden",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col bg-[linear-gradient(180deg,#061b35_0%,#0a2647_60%,#0d2e57_100%)] text-white shadow-[4px_0_24px_-12px_rgb(6_27_53/0.5)] transition-[width] duration-200 lg:flex print:hidden",
           collapsed ? "w-[68px]" : "w-64",
         )}
       >
@@ -118,14 +118,14 @@ export function DashboardShell({
           <button
             type="button"
             aria-label="Close menu"
-            className="absolute inset-0 bg-admin-900/50"
+            className="absolute inset-0 bg-admin-900/50 backdrop-blur-[2px]"
             onClick={() => setDrawer(false)}
           />
           <aside
             role="dialog"
             aria-modal="true"
             aria-label="Dashboard menu"
-            className="relative flex h-full w-72 max-w-[85vw] flex-col bg-admin-900 text-white"
+            className="relative flex h-full w-72 max-w-[85vw] flex-col bg-[linear-gradient(180deg,#061b35_0%,#0d2e57_100%)] text-white shadow-lift"
           >
             <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
               <Logo variant="wordmark-reversed" height={22} alt="Egypt Nilevia" />
@@ -144,12 +144,12 @@ export function DashboardShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-grey-200 bg-white px-4 sm:px-6 print:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-admin-sky/70 bg-white/85 px-4 backdrop-blur-md sm:px-6 print:hidden">
           <button
             type="button"
             aria-label="Open menu"
             onClick={() => setDrawer(true)}
-            className="rounded-md p-2 text-grey-700 hover:bg-grey-100 lg:hidden"
+            className="rounded-lg p-2 text-grey-700 hover:bg-admin-soft hover:text-admin-royal lg:hidden"
           >
             <MenuIcon aria-hidden className="size-5" />
           </button>
@@ -158,7 +158,7 @@ export function DashboardShell({
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-pressed={collapsed}
             onClick={toggleCollapsed}
-            className="hidden rounded-md p-2 text-grey-700 hover:bg-grey-100 lg:block"
+            className="hidden rounded-lg p-2 text-grey-700 hover:bg-admin-soft hover:text-admin-royal lg:block"
           >
             {collapsed ? (
               <PanelLeftOpen aria-hidden className="size-5 rtl:-scale-x-100" />
@@ -176,13 +176,13 @@ export function DashboardShell({
                   return (
                     <li key={`${c.label}-${i}`} className="flex items-center gap-1.5">
                       {c.href && !last ? (
-                        <Link href={c.href} className="hover:text-admin-900 hover:underline">
+                        <Link href={c.href} className="hover:text-admin-royal">
                           {c.label}
                         </Link>
                       ) : (
                         <span
                           aria-current={last ? "page" : undefined}
-                          className={cn(last && "text-admin-900")}
+                          className={cn(last && "font-medium text-admin-900")}
                         >
                           {c.label}
                         </span>
@@ -197,14 +197,14 @@ export function DashboardShell({
           <div className="ms-auto flex items-center gap-2">
             {quickActions.length > 0 && (
               <details className="relative">
-                <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md bg-admin-900 px-3 text-[0.82rem] font-medium text-white hover:bg-admin-800 [&::-webkit-details-marker]:hidden">
+                <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg bg-gradient-to-b from-admin-royal to-admin-900 px-3.5 text-[0.82rem] font-medium text-white shadow-[0_1px_2px_rgb(6_27_53/0.2)] hover:shadow-lift [&::-webkit-details-marker]:hidden">
                   <Plus aria-hidden className="size-4" />
                   <span className="hidden sm:inline">Create</span>
                 </summary>
-                <ul className="absolute end-0 z-40 mt-2 w-52 rounded-md border border-grey-200 bg-white py-1 shadow-md">
+                <ul className="absolute end-0 z-40 mt-2 w-56 rounded-xl border border-grey-200 bg-white p-1.5 shadow-lift">
                   {quickActions.map((a) => (
                     <li key={a.href}>
-                      <Link href={a.href} className="block px-3 py-2 text-[0.84rem] hover:bg-grey-50">
+                      <Link href={a.href} className="block rounded-lg px-3 py-2 text-[0.84rem] hover:bg-admin-soft hover:text-admin-royal">
                         {a.label}
                       </Link>
                     </li>
@@ -213,10 +213,10 @@ export function DashboardShell({
               </details>
             )}
             <details className="relative">
-              <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-md p-1 hover:bg-grey-100 [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl p-1 pe-2 hover:bg-admin-soft [&::-webkit-details-marker]:hidden">
                 <span
                   aria-hidden
-                  className="grid size-8 place-items-center rounded-full bg-admin-800 text-xs font-semibold text-white"
+                  className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-admin-royal to-admin-teal text-xs font-semibold text-white ring-2 ring-white shadow-card"
                 >
                   {initials}
                 </span>
@@ -226,7 +226,7 @@ export function DashboardShell({
                 </span>
                 <span className="sr-only md:hidden">Account menu</span>
               </summary>
-              <div className="absolute end-0 z-40 mt-2 w-56 rounded-md border border-grey-200 bg-white p-1 shadow-md">
+              <div className="absolute end-0 z-40 mt-2 w-56 rounded-xl border border-grey-200 bg-white p-1.5 shadow-lift">
                 <p className="border-b border-grey-200 px-3 py-2 text-xs text-grey-500 md:hidden">
                   {userName}
                   {userRole ? ` · ${userRole}` : ""}

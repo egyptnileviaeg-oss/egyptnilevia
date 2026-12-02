@@ -341,7 +341,7 @@ export function ArticleStatusPanel({
     UNPUBLISHED: "Offline",
   };
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-grey-200 bg-white p-4 shadow-card">
       <p className="text-sm">
         Status: <strong>{label[status] ?? status}</strong>
         {status === "SCHEDULED" && publishAt && <> for {publishAt.replace("T", " ")} (Cairo time)</>}

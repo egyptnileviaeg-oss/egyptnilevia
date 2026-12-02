@@ -11,6 +11,17 @@
   --color-admin-900: #061b35;
   --color-admin-800: #102b4c;
   --color-admin-canvas: #f5f7fa;
+  --color-admin-royal: #174a83;
+  --color-admin-soft: #eaf2fc;
+  --color-admin-sky: #dcebfa;
+  --color-admin-teal: #159e9a;
+  --color-admin-teal-ink: #0d6e6b;
+  --color-admin-mint: #e4f5ef;
+  --color-admin-lavender: #f0ecff;
+  --color-admin-violet: #5b46b0;
+  --color-admin-ivory: #f8f7f3;
+  --shadow-card: 0 1px 2px rgb(6 27 53 / 0.04), 0 2px 8px -2px rgb(6 27 53 / 0.06);
+  --shadow-lift: 0 4px 10px -2px rgb(6 27 53 / 0.08), 0 12px 28px -8px rgb(23 74 131 / 0.18);
   --color-navy-900: #011f42;
   --color-navy-800: #0b2d57;
   --color-navy-700: #1a3d69;
@@ -141,6 +152,110 @@ html:lang(ru) {
   @media (min-width: 1280px) {
     .container-page {
       padding-inline: 3rem;
+    }
+  }
+}
+
+/*
+ * Admin dashboard polish (D-060). Scoped to `.admin-ui` (the dashboard shell) so the public site is untouched.
+ * Covers controls that pages render with plain classes: inputs, tables, details menus, focus and motion.
+ */
+@layer components {
+  .admin-ui {
+    background:
+      radial-gradient(1200px 380px at 100% -120px, var(--color-admin-sky) 0%, transparent 70%),
+      linear-gradient(180deg, var(--color-admin-soft) 0, var(--color-admin-canvas) 260px);
+  }
+  .admin-ui :where(a, button, summary, input, select, textarea) {
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+  }
+  .admin-ui :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-admin-royal);
+    outline-offset: 2px;
+  }
+  .admin-ui main :where(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    border-radius: 0.5rem;
+    border-color: var(--color-grey-300);
+    background-color: #fff;
+    box-shadow: inset 0 1px 1px rgb(6 27 53 / 0.03);
+  }
+  .admin-ui main :where(input:not([type="checkbox"], [type="radio"]), select, textarea):hover {
+    border-color: #b9c3d0;
+  }
+  .admin-ui main :where(input, select, textarea):focus {
+    outline: none;
+    border-color: var(--color-admin-royal);
+    box-shadow: 0 0 0 3px rgb(23 74 131 / 0.15);
+  }
+  .admin-ui main :where(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--color-admin-royal);
+  }
+  .admin-ui main table thead th {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #5a6b80;
+  }
+  .admin-ui main table thead {
+    background: linear-gradient(180deg, #f7faff, var(--color-admin-soft));
+    border-bottom: 1px solid var(--color-admin-sky);
+  }
+  .admin-ui main table tbody tr:nth-child(even) {
+    background-color: #fbfcfe;
+  }
+  .admin-ui main table tbody tr:hover {
+    background-color: var(--color-admin-soft);
+  }
+  .admin-ui main details > ul,
+  .admin-ui header details > ul,
+  .admin-ui header details > div {
+    animation: admin-pop 0.14s ease-out;
+  }
+  .admin-ui [role="menu"],
+  .admin-ui [role="dialog"] {
+    animation: admin-pop 0.16s ease-out;
+  }
+  /* Drag-and-drop areas (FileDropZone and photo slots). */
+  .admin-ui .border-dashed {
+    border-color: color-mix(in srgb, var(--color-admin-royal) 35%, transparent);
+    background: linear-gradient(180deg, #ffffff, var(--color-admin-soft));
+    border-radius: 0.875rem;
+  }
+  .admin-ui .border-dashed:hover,
+  .admin-ui .border-dashed[data-drop-target="true"] {
+    border-color: var(--color-admin-teal);
+    background: linear-gradient(180deg, #ffffff, var(--color-admin-mint));
+  }
+  .admin-ui .border-dashed > svg {
+    color: var(--color-admin-royal);
+  }
+  /* Row action menu trigger. */
+  .admin-ui main td button[aria-haspopup] {
+    border-radius: 0.5rem;
+    color: var(--color-grey-700);
+  }
+  .admin-ui main td button[aria-haspopup]:hover {
+    background-color: var(--color-admin-sky);
+    color: var(--color-admin-royal);
+  }
+  @keyframes admin-pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .admin-ui *,
+    .admin-ui *::before,
+    .admin-ui *::after {
+      animation: none !important;
+      transition: none !important;
     }
   }
 }

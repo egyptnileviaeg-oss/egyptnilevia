@@ -36,6 +36,20 @@ const ICONS: Record<string, LucideIcon> = {
   settings: Settings,
   reports: BarChart3,
 };
+/** Soft icon tints on the navy sidebar, one per group (never gold). */
+const TINT: Record<string, string> = {
+  overview: "text-[#8ec5ff]",
+  bookings: "text-[#5fd3cf]",
+  tours: "text-[#7fdcb4]",
+  customers: "text-[#b9a8ff]",
+  content: "text-[#9fd0ff]",
+  media: "text-[#f0a8c8]",
+  payments: "text-[#7fdcb4]",
+  marketing: "text-[#ffb59a]",
+  seo: "text-[#8ec5ff]",
+  staff: "text-[#b9a8ff]",
+  settings: "text-[#c4d0de]",
+};
 export const navIcon = (key: string): LucideIcon => ICONS[key] ?? LayoutDashboard;
 
 /** The nav item that best matches the URL: exact (incl. query) first, then the longest path prefix. */
@@ -98,13 +112,13 @@ export function DashboardNavList({
                   aria-label={g.label}
                   aria-current={isActiveGroup ? "true" : undefined}
                   onClick={onNavigate}
-                  className="flex h-10 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white aria-[current=true]:bg-admin-800 aria-[current=true]:text-white"
+                  className="flex h-10 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white aria-[current=true]:bg-admin-royal aria-[current=true]:text-white aria-[current=true]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]"
                 >
-                  <Icon aria-hidden className="size-[18px]" />
+                  <Icon aria-hidden className={cn("size-[18px]", !isActiveGroup && TINT[g.icon])} />
                 </Link>
                 <span
                   role="tooltip"
-                  className="pointer-events-none absolute start-full top-1/2 z-50 ms-2 hidden -translate-y-1/2 rounded-md bg-admin-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white ring-1 ring-white/10 group-focus-within/tip:block group-hover/tip:block"
+                  className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 hidden -translate-y-1/2 rounded-lg bg-admin-900 shadow-lift px-2.5 py-1.5 text-xs whitespace-nowrap text-white ring-1 ring-white/10 group-focus-within/tip:block group-hover/tip:block"
                 >
                   {g.label}
                 </span>
@@ -121,11 +135,18 @@ export function DashboardNavList({
                 aria-controls={id}
                 onClick={() => toggle(g.label)}
                 className={cn(
-                  "flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-[0.84rem] font-medium hover:bg-white/10",
-                  isActiveGroup ? "text-white" : "text-white/75",
+                  "group/g flex h-10 w-full items-center gap-3 rounded-lg px-2 text-[0.84rem] font-medium hover:bg-white/[0.07]",
+                  isActiveGroup ? "bg-white/[0.06] text-white" : "text-white/80",
                 )}
               >
-                <Icon aria-hidden className="size-[18px] shrink-0" />
+                <span
+                  className={cn(
+                    "grid size-7 shrink-0 place-items-center rounded-md",
+                    isActiveGroup ? "bg-admin-royal text-white" : cn("bg-white/[0.06]", TINT[g.icon]),
+                  )}
+                >
+                  <Icon aria-hidden className="size-4" />
+                </span>
                 <span className="flex-1 text-start">{g.label}</span>
                 <ChevronDown
                   aria-hidden
@@ -135,7 +156,7 @@ export function DashboardNavList({
               <ul
                 id={id}
                 hidden={!isOpen}
-                className="ms-[1.3rem] mt-0.5 mb-1.5 border-s border-white/10 ps-2"
+                className="ms-[1.35rem] mt-1 mb-2 border-s border-white/10 ps-2.5"
               >
                 {g.items.map((i) => (
                   <NavLink
@@ -169,7 +190,7 @@ function NavLink({
         href={item.href}
         aria-current={current ? "page" : undefined}
         onClick={onNavigate}
-        className="block rounded-md px-2.5 py-1.5 text-[0.82rem] text-white/70 hover:bg-white/10 hover:text-white aria-[current=page]:bg-admin-800 aria-[current=page]:font-medium aria-[current=page]:text-white"
+        className="relative block rounded-md px-2.5 py-1.5 text-[0.82rem] text-white/75 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white aria-[current=page]:bg-gradient-to-r aria-[current=page]:from-admin-royal aria-[current=page]:to-admin-royal/40 aria-[current=page]:font-medium aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-start-[11px] aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-admin-teal aria-[current=page]:text-white"
       >
         {item.label}
       </Link>

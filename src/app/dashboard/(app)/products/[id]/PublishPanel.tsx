@@ -27,7 +27,7 @@ export function PublishPanel({
   return (
     <aside
       aria-label="Publishing"
-      className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-3 rounded-xl border border-grey-200 bg-white p-4 shadow-card"
     >
       {status !== "PUBLISHED" && problems.length > 0 && (
         <div>

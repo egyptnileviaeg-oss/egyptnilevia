@@ -56,7 +56,7 @@ export function MediaCard({
   const run = (fn: () => Promise<ActionState>) => start(async () => setState(await fn()));
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-grey-200 bg-white p-2">
+    <li className="flex flex-col gap-2 rounded-xl border border-grey-200 bg-white p-2 shadow-card">
       {video ? (
         <video
           src={m.url}
