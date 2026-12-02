@@ -93,10 +93,33 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await expectNoAxeViolations(page);
 
   await page.goto("/dashboard/products");
-  await page.getByRole("button", { name: /^Actions for / }).first().click();
+  await page
+    .getByRole("button", { name: /^Actions for / })
+    .first()
+    .click();
   await expect(page.getByRole("menuitem", { name: "Duplicate as draft" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expectNoAxeViolations(page);
+
+  for (const [path, heading] of [
+    ["/dashboard/marketing/coupons?new=1", "Coupons"],
+    ["/dashboard/marketing/newsletter", "Newsletter"],
+    ["/dashboard/settings/health", "System health"],
+    ["/dashboard/enquiries", "Customer enquiries"],
+    ["/dashboard/support", "Customer support"],
+    ["/dashboard/bookings", "Bookings"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await expectNoAxeViolations(page);
+  }
+  await page.goto("/dashboard/marketing/coupons?new=1");
+  const coupon = `E2E${Date.now().toString(36).toUpperCase()}`;
+  await page.getByLabel("Code").fill(coupon);
+  await page.getByLabel("Value (percent or US$)").fill("10");
+  await page.getByRole("button", { name: "Create coupon" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Coupon saved." })).toBeVisible();
+  await expect(page.getByRole("cell", { name: coupon, exact: true })).toBeVisible();
 
   await page.goto("/dashboard/staff");
   await expect(page.getByRole("heading", { level: 1, name: "Staff members" })).toBeVisible();
