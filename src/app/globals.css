@@ -7,6 +7,10 @@
  */
 @theme {
   --color-navy-950: #00142b;
+  /* Admin dashboard palette (dashboard redesign, D-059). */
+  --color-admin-900: #061b35;
+  --color-admin-800: #102b4c;
+  --color-admin-canvas: #f5f7fa;
   --color-navy-900: #011f42;
   --color-navy-800: #0b2d57;
   --color-navy-700: #1a3d69;

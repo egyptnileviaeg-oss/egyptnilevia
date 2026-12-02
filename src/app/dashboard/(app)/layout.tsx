@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { DashboardShell } from "@/components/shells/DashboardShell";
-import { Button } from "@/components/ui/Button";
+import { LogOut } from "lucide-react";
 import { Skeleton } from "@/components/ui/States";
 import { liveDashboardNav } from "@/lib/dashboard/navigation";
 import { requireStaff } from "@/server/modules/auth/session";
+import { hasPermission, type Permission } from "@/server/modules/rbac/permissions";
 import { signOutAction } from "./actions";
 
 /** Signed-in staff area. Every page also authorizes its own permission; the sidebar only hides what is not allowed. */
@@ -21,11 +22,21 @@ async function StaffFrame({ children }: { children: React.ReactNode }) {
     <DashboardShell
       nav={liveDashboardNav(actor.permissions)}
       userName={actor.name}
+      userRole={
+        actor.isSuperAdmin
+          ? "Super admin"
+          : (actor.roleKeys[0] ?? "Staff").replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase())
+      }
+      quickActions={QUICK_ACTIONS.filter((a) => hasPermission(actor.permissions, a.permission))}
       userMenu={
         <form action={signOutAction}>
-          <Button type="submit" variant="ghost" size="sm">
+          <button
+            type="submit"
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-[0.84rem] text-danger-600 hover:bg-danger-50"
+          >
+            <LogOut aria-hidden className="size-4" />
             Sign out
-          </Button>
+          </button>
         </form>
       }
     >
@@ -34,10 +45,18 @@ async function StaffFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Header "Create" menu: only real creation pages, filtered by permission. */
+const QUICK_ACTIONS: { label: string; href: string; permission: Permission }[] = [
+  { label: "New booking", href: "/dashboard/bookings/new", permission: "booking:create" },
+  { label: "New tour or excursion", href: "/dashboard/products/new", permission: "product:create" },
+  { label: "Upload media", href: "/dashboard/media", permission: "media:create" },
+  { label: "Invite staff member", href: "/dashboard/staff/invitations", permission: "staff:create" },
+];
+
 function ShellFallback() {
   return (
     <div className="flex min-h-dvh">
-      <div className="hidden w-64 bg-navy-950 lg:block" />
+      <div className="hidden w-64 bg-admin-900 lg:block" />
       <div className="flex-1 p-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="mt-6 h-64 w-full" />
