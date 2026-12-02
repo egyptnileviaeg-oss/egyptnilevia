@@ -365,7 +365,7 @@ export function AvailabilitySection({
           Departures in the next 60 days
         </h2>
         <p className={hintText}>Times are Cairo time. Places can never drop below what is already taken.</p>
-        <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
+        <div className="relative overflow-x-auto rounded-lg border border-grey-200 bg-white">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
               <tr>

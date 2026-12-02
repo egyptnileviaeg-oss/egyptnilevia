@@ -60,7 +60,7 @@ export function RowsEditor({
     });
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
+      <div className="relative overflow-x-auto rounded-lg border border-grey-200 bg-white">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">

@@ -121,6 +121,43 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await expect(page.getByRole("status").filter({ hasText: "Coupon saved." })).toBeVisible();
   await expect(page.getByRole("cell", { name: coupon, exact: true })).toBeVisible();
 
+  // Full dashboard audit: every page in the sidebar opens, has one heading, passes axe on desktop,
+  // and has no sideways page scroll on a phone (wide tables scroll inside their own box).
+  const hrefs = await page
+    .locator('nav[aria-label="Dashboard"] a')
+    .evaluateAll((links) => [...new Set(links.map((l) => l.getAttribute("href")!))]);
+  expect(hrefs.length).toBeGreaterThan(30);
+  const problems: string[] = [];
+  const details = new Set<string>();
+  const DETAIL =
+    /^\/dashboard\/(bookings|products|destinations|customers|enquiries|support|content\/(articles|pages))\/[a-z0-9]{10,}$/;
+  const audit = async (href: string, collect: boolean) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const res = await page.goto(href);
+    if (!res || res.status() >= 400) problems.push(`${href}: HTTP ${res?.status()}`);
+    await page.getByRole("heading", { level: 1 }).first().waitFor();
+    if ((await page.getByRole("heading", { level: 1 }).count()) !== 1) problems.push(`${href}: not one h1`);
+    await expectNoAxeViolations(page);
+    if (collect) {
+      const first = await page
+        .locator("main a[href^='/dashboard/']")
+        .evaluateAll(
+          (links, re) => links.map((l) => l.getAttribute("href")!).find((h) => new RegExp(re).test(h)),
+          DETAIL.source,
+        );
+      if (first) details.add(first);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(150);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (overflow > 1) problems.push(`${href}: ${overflow}px sideways scroll on a phone`);
+  };
+  for (const href of hrefs) await audit(href, true);
+  expect(details.size).toBeGreaterThan(3);
+  for (const href of details) await audit(href, false);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  expect(problems).toEqual([]);
+
   await page.goto("/dashboard/staff");
   await expect(page.getByRole("heading", { level: 1, name: "Staff members" })).toBeVisible();
   await expect(page.getByRole("cell", { name: email })).toBeVisible();
