@@ -13,16 +13,20 @@ const PAGE = 50;
 
 export async function listEnquiries(
   actor: StaffActor,
-  filter: { status?: string; type?: string; page?: number; assigned?: string } = {},
+  filter: { status?: string; type?: string; page?: number; assigned?: string; q?: string } = {},
 ) {
   authorize(actor, "enquiry:view");
   const status = ENQUIRY_STATUSES.find((s) => s === filter.status);
   const type = ENQUIRY_TYPES.find((s) => s === filter.type);
   const assigned = filter.assigned === "me" ? actor.userId : filter.assigned === "none" ? null : undefined;
+  const q = filter.q?.trim().slice(0, 100);
   const where = {
     ...(status ? { status } : {}),
     ...(type ? { type } : {}),
     ...(assigned !== undefined ? { assignedToId: assigned } : {}),
+    ...(q
+      ? { OR: [{ name: { contains: q } }, { email: { contains: q } }, { subject: { contains: q } }] }
+      : {}),
   };
   const page = Math.max(1, filter.page ?? 1);
   const [rows, total, counts] = await Promise.all([
