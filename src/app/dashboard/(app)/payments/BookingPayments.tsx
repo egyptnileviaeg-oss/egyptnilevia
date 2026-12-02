@@ -30,7 +30,7 @@ export async function BookingPayments({
   const l = data.ledger;
   const money = (v: string) => usd(v, data.currency);
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-grey-200 bg-white p-5">
+    <section className="flex flex-col gap-4 rounded-xl border border-grey-200 bg-white p-5 shadow-card">
       <h2 className="font-semibold text-admin-900">Payments</h2>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>

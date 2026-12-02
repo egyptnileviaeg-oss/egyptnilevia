@@ -42,7 +42,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/das
           </p>
         )}
       </div>
-      <section className="rounded-lg border border-grey-200 bg-white p-4">
+      <section className="rounded-xl border border-grey-200 bg-white p-4 shadow-card">
         <h2 className="mb-3 font-medium text-admin-900">Page settings</h2>
         <PageSettingsForm
           id={p.id}

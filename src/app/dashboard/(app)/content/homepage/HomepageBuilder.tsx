@@ -212,7 +212,7 @@ export function HomepageBuilder(p: Props) {
       <Message state={state} />
       <ol className="flex flex-col gap-2">
         {p.sections.map((s, i) => (
-          <li key={s.id} className="rounded-lg border border-grey-200 bg-white">
+          <li key={s.id} className="rounded-xl border border-grey-200 bg-white shadow-card">
             <div className="flex flex-wrap items-center gap-2 px-4 py-3">
               <button
                 type="button"

@@ -27,7 +27,7 @@ export default async function HealthPage() {
           </Link>
         }
       />
-      <ul className="divide-y divide-grey-200 rounded-lg border border-grey-200 bg-white">
+      <ul className="divide-y divide-grey-200 rounded-xl border border-grey-200 bg-white shadow-card">
         {checks.map((c) => (
           <li key={c.name} className="flex flex-wrap items-start justify-between gap-3 p-4">
             <div className="min-w-0">

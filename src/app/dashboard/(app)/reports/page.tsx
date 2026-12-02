@@ -45,11 +45,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/dashboar
       <form action="/dashboard/reports" className="flex flex-wrap items-end gap-2 text-sm">
         <label className="flex flex-col gap-1">
           <span className="font-medium text-admin-900">Group by</span>
-          <select
-            name="group"
-            defaultValue={group}
-            className="h-10 rounded-md border border-grey-300 px-3"
-          >
+          <select name="group" defaultValue={group} className="h-10 rounded-md border border-grey-300 px-3">
             {REPORT_GROUPS.map((g) => (
               <option key={g} value={g}>
                 {GROUP_LABEL[g]}
@@ -59,11 +55,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/dashboar
         </label>
         <label className="flex flex-col gap-1">
           <span className="font-medium text-admin-900">Dates are</span>
-          <select
-            name="basis"
-            defaultValue={basis}
-            className="h-10 rounded-md border border-grey-300 px-3"
-          >
+          <select name="basis" defaultValue={basis} className="h-10 rounded-md border border-grey-300 px-3">
             <option value="booked">When the booking was made</option>
             <option value="travel">When they travel</option>
           </select>

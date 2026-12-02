@@ -18,7 +18,7 @@ export function NewProductForm({
   return (
     <form
       action={action}
-      className="flex max-w-xl flex-col gap-4 rounded-lg border border-grey-200 bg-white p-6"
+      className="flex max-w-xl flex-col gap-4 rounded-xl border border-grey-200 bg-white p-6 shadow-card"
     >
       <fieldset className="flex flex-col gap-2">
         <legend className={labelText}>What are you adding?</legend>

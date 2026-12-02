@@ -45,7 +45,10 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/dashboar
       />
       <ul className="flex flex-col gap-4">
         {list.rows.map((r) => (
-          <li key={r.id} className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-5">
+          <li
+            key={r.id}
+            className="flex flex-col gap-3 rounded-xl border border-grey-200 bg-white p-5 shadow-card"
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-medium text-admin-900">
                 <span aria-label={`${r.rating} out of 5 stars`}>

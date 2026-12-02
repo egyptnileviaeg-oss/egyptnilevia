@@ -103,7 +103,7 @@ function ItemForm({
   };
   return (
     <form
-      className="flex flex-col gap-4 rounded-lg border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-4 rounded-xl border border-grey-200 bg-white p-4 shadow-card"
       onSubmit={(e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -250,7 +250,7 @@ export function CollectionEditor({
       ) : (
         <ul className="flex flex-col gap-2">
           {view.items.map((it) => (
-            <li key={it.id} className="rounded-lg border border-grey-200 bg-white">
+            <li key={it.id} className="rounded-xl border border-grey-200 bg-white shadow-card">
               <div className="flex items-center">
                 <button
                   type="button"

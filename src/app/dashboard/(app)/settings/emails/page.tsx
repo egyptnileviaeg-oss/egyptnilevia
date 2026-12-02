@@ -87,7 +87,7 @@ export default async function EmailsPage({ searchParams }: PageProps<"/dashboard
         {list.map(([name, mail]) => (
           <section
             key={name}
-            className="flex flex-col gap-2 rounded-lg border border-grey-200 bg-white p-4"
+            className="flex flex-col gap-2 rounded-xl border border-grey-200 bg-white p-4 shadow-card"
           >
             <h2 className="font-medium text-admin-900">{name}</h2>
             <p className="text-sm">

@@ -224,7 +224,7 @@ export function DestinationStatus({
   return (
     <aside
       aria-label="Publishing"
-      className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-3 rounded-xl border border-grey-200 bg-white p-4 shadow-card"
     >
       <p className={hintText}>
         {d.products} product{d.products === 1 ? "" : "s"} use this as the main destination.

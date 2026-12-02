@@ -1,3 +1,4 @@
+import { CalendarCheck, Users, XCircle, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { bookingReport, readPeriod } from "@/server/modules/admin/reports";
@@ -5,7 +6,21 @@ import { requireStaff } from "@/server/modules/auth/session";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { usd } from "../bookings/labels";
 import { NoAccess } from "../NoAccess";
-import { inlineLink, PageHeader, secondaryLink, str, tableWrap, td, th } from "../ui";
+import {
+  card,
+  inlineLink,
+  PageHeader,
+  StatTile,
+  type Tone,
+  secondaryLink,
+  str,
+  tableWrap,
+  td,
+  th,
+} from "../ui";
+
+const STAT_ICONS = [CalendarCheck, Users, XCircle, Wallet];
+const STAT_TONES: Tone[] = ["blue", "teal", "violet", "ivory"];
 
 export const metadata: Metadata = { title: "Analytics" };
 
@@ -66,15 +81,12 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/dashbo
           ["Travellers", String(total.travellers)],
           ["Cancelled", String(total.cancelled)],
           ["Booking value", usd(total.value, "USD")],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-grey-200 bg-white p-4">
-            <dt className="text-[0.82rem] text-grey-500">{label}</dt>
-            <dd className="mt-2 text-2xl font-semibold text-admin-900 tabular-nums">{value}</dd>
-          </div>
+        ].map(([label, value], i) => (
+          <StatTile key={label} label={label!} value={value} icon={STAT_ICONS[i]!} tone={STAT_TONES[i]} />
         ))}
       </dl>
 
-      <section aria-labelledby="trend" className="rounded-lg border border-grey-200 bg-white p-4">
+      <section aria-labelledby="trend" className={`${card} p-4`}>
         <h2 id="trend" className="text-sm font-semibold text-admin-900">
           Booking value by {trendGroup}, {period.from} to {period.to}
         </h2>
@@ -93,7 +105,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/dashbo
                   className="group relative flex h-full max-w-12 min-w-0 flex-1 items-end justify-center hover:bg-admin-canvas"
                 >
                   <div
-                    className="w-full rounded-t-[4px] bg-admin-800 group-hover:bg-blue-600"
+                    className="w-full rounded-t-[4px] bg-gradient-to-t from-admin-royal to-[#3b74b8] group-hover:from-admin-teal group-hover:to-admin-teal"
                     style={{ height: `${Math.max(cents(r) > 0 ? 1 : 0, (cents(r) / max) * 100)}%` }}
                   />
                 </div>
@@ -123,7 +135,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/dashbo
           <section
             key={group}
             aria-label={`Bookings by ${label.toLowerCase()}`}
-            className="flex flex-col gap-2"
+            className="flex min-w-0 flex-col gap-2"
           >
             <div className="flex items-baseline justify-between">
               <h2 className="text-sm font-semibold text-admin-900">{label}</h2>
@@ -172,7 +184,7 @@ function Breakdown({
                     <span className="mt-1 flex items-center gap-2 text-xs text-grey-500">
                       <span className="h-1.5 flex-1 rounded-full bg-grey-100">
                         <span
-                          className="block h-full rounded-full bg-admin-800"
+                          className="block h-full rounded-full bg-gradient-to-r from-admin-royal to-admin-teal"
                           style={{ width: `${pct}%` }}
                         />
                       </span>

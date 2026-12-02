@@ -72,7 +72,7 @@ function RuleForm({
           (r) => r.status === "success" && onDone?.(r),
         );
       }}
-      className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-3 rounded-xl border border-grey-200 bg-white p-4 shadow-card"
     >
       <fieldset disabled={!canEdit} className="grid gap-3 md:grid-cols-3">
         <label className="flex flex-col gap-1">
@@ -365,7 +365,7 @@ export function AvailabilitySection({
           Departures in the next 60 days
         </h2>
         <p className={hintText}>Times are Cairo time. Places can never drop below what is already taken.</p>
-        <div className="relative overflow-x-auto rounded-lg border border-grey-200 bg-white">
+        <div className="relative overflow-x-auto rounded-xl border border-grey-200 bg-white shadow-card">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
               <tr>

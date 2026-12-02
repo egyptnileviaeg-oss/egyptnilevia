@@ -37,7 +37,7 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cus
       <h1 className="text-2xl font-semibold text-admin-900">{c.name}</h1>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-6">
-          <section className="rounded-lg border border-grey-200 bg-white p-5">
+          <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
             <h2 className="font-semibold text-admin-900">Bookings ({c.bookings.length})</h2>
             <ul className="mt-3 divide-y divide-grey-200 text-sm">
               {c.bookings.map((b) => (
@@ -60,7 +60,7 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cus
             </ul>
             {c.bookings.length === 0 && <p className="mt-2 text-sm text-grey-500">No bookings yet.</p>}
           </section>
-          <section className="rounded-lg border border-grey-200 bg-white p-5">
+          <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
             <h2 className="font-semibold text-admin-900">Enquiries and support</h2>
             <ul className="mt-3 divide-y divide-grey-200 text-sm">
               {c.enquiries.map((e) => (
@@ -96,7 +96,7 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cus
           </section>
         </div>
         <div className="flex flex-col gap-6">
-          <section className="rounded-lg border border-grey-200 bg-white p-5">
+          <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
             <dl className="space-y-3 text-sm">
               {facts
                 .filter((f): f is [string, string] => !!f[1])
@@ -109,12 +109,12 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cus
             </dl>
           </section>
           {hasPermission(actor.permissions, "customer:edit") ? (
-            <section className="rounded-lg border border-grey-200 bg-white p-5">
+            <section className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
               <NotesForm id={c.id} notes={c.staffNotes} />
             </section>
           ) : (
             c.staffNotes && (
-              <section className="rounded-lg border border-grey-200 bg-white p-5 text-sm">
+              <section className="rounded-xl border border-grey-200 bg-white p-5 text-sm shadow-card">
                 <h2 className="font-semibold text-admin-900">Staff notes</h2>
                 <p className="mt-2 whitespace-pre-line">{c.staffNotes}</p>
               </section>

@@ -90,12 +90,12 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
             ))}
           </ol>
           {canReply && (
-            <div className="rounded-lg border border-grey-200 bg-white p-5">
+            <div className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
               <SupportReplyForm id={t.id} />
             </div>
           )}
         </section>
-        <section className="h-fit rounded-lg border border-grey-200 bg-white p-5">
+        <section className="h-fit rounded-xl border border-grey-200 bg-white p-5 shadow-card">
           <dl className="space-y-3 text-sm">
             {facts
               .filter((f): f is [string, string] => !!f[1])

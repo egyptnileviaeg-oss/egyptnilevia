@@ -53,7 +53,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/dashboa
           <Link
             key={label}
             href={href}
-            className="rounded-lg border border-grey-200 bg-white p-5 hover:border-admin-900"
+            className="rounded-xl border border-grey-200 bg-white p-5 shadow-card hover:border-admin-900"
           >
             <p className="text-sm text-grey-500">{label}</p>
             <p className="mt-1 text-2xl font-semibold text-admin-900 tabular-nums">{value}</p>

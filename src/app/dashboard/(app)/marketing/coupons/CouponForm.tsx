@@ -27,7 +27,10 @@ export function CouponForm({ d }: { d: CouponDefaults }) {
     </label>
   );
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-lg border border-grey-200 bg-white p-4">
+    <form
+      action={action}
+      className="flex flex-col gap-4 rounded-xl border border-grey-200 bg-white p-4 shadow-card"
+    >
       <h2 className="font-semibold text-admin-900">{d.id ? `Edit ${d.code}` : "New coupon"}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {field("code", "Code", { required: true, maxLength: 40, autoComplete: "off" })}
