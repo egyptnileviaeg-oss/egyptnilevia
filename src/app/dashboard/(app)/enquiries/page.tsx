@@ -20,7 +20,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/dashbo
       key={s ?? "all"}
       href={s ? `/dashboard/enquiries?status=${s}` : "/dashboard/enquiries"}
       aria-current={status === s ? "page" : undefined}
-      className="rounded-full border border-grey-200 px-3 py-1.5 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white"
+      className="rounded-full border border-grey-200 px-3 py-1.5 text-sm aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white"
     >
       {label}
       {count ? <span className="ms-1.5 tabular-nums opacity-70">{count}</span> : null}
@@ -29,7 +29,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/dashbo
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold text-navy-900">Customer enquiries</h1>
+        <h1 className="text-2xl font-semibold text-admin-900">Customer enquiries</h1>
         <p className="mt-1 text-grey-500">
           Messages and tailor-made requests sent from the website, newest first.
         </p>
@@ -38,7 +38,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/dashbo
         {tab(undefined, "All")}
         {ENQUIRY_STATUSES.map((s) => tab(s, STATUS_LABEL[s], list.counts[s]))}
       </nav>
-      <div className="overflow-x-auto rounded-[6px] border border-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
             <tr>

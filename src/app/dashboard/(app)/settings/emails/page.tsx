@@ -77,7 +77,7 @@ export default async function EmailsPage({ searchParams }: PageProps<"/dashboard
             key={x}
             href={`/dashboard/settings/emails${x === "en" ? "" : `?lang=${x}`}`}
             aria-current={x === lang ? "page" : undefined}
-            className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white"
+            className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white"
           >
             {localeInfo[x].englishName}
           </Link>
@@ -87,9 +87,9 @@ export default async function EmailsPage({ searchParams }: PageProps<"/dashboard
         {list.map(([name, mail]) => (
           <section
             key={name}
-            className="flex flex-col gap-2 rounded-[6px] border border-grey-200 bg-white p-4"
+            className="flex flex-col gap-2 rounded-lg border border-grey-200 bg-white p-4"
           >
-            <h2 className="font-medium text-navy-900">{name}</h2>
+            <h2 className="font-medium text-admin-900">{name}</h2>
             <p className="text-sm">
               <span className="text-grey-500">Subject: </span>
               <span lang={lang} dir={localeInfo[lang].dir}>
@@ -100,7 +100,7 @@ export default async function EmailsPage({ searchParams }: PageProps<"/dashboard
               title={`${name} preview`}
               srcDoc={mail.html}
               sandbox=""
-              className="h-[520px] w-full rounded-[4px] border border-grey-200"
+              className="h-[520px] w-full rounded-md border border-grey-200"
             />
           </section>
         ))}

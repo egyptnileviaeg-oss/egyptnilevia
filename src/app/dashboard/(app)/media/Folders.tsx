@@ -20,7 +20,7 @@ export function Folders({
   const [state, setState] = useState<ActionState>({ status: "idle" });
   const [pending, start] = useTransition();
   const chip =
-    "rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white";
+    "rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white";
   return (
     <div className="flex flex-col gap-2">
       <nav aria-label="Folders" className="flex flex-wrap items-center gap-2">

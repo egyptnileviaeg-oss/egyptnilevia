@@ -143,7 +143,7 @@ export function RefundForm({
       </button>
     );
   return (
-    <form action={action} className="mt-2 flex flex-col gap-2 rounded-[4px] border border-grey-200 p-3">
+    <form action={action} className="mt-2 flex flex-col gap-2 rounded-md border border-grey-200 p-3">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="bookingId" value={bookingId} />
       <label className="flex flex-col gap-1">

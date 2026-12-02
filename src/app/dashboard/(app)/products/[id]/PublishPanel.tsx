@@ -27,11 +27,11 @@ export function PublishPanel({
   return (
     <aside
       aria-label="Publishing"
-      className="flex flex-col gap-3 rounded-[6px] border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4"
     >
       {status !== "PUBLISHED" && problems.length > 0 && (
         <div>
-          <p className="text-sm font-medium text-navy-900">Before it can be published:</p>
+          <p className="text-sm font-medium text-admin-900">Before it can be published:</p>
           <ul className="mt-1 list-disc ps-5 text-sm text-grey-700">
             {problems.map((x) => (
               <li key={x}>{x}</li>
@@ -71,7 +71,7 @@ export function PublishPanel({
         )}
       </div>
       {canArchive && confirm && (
-        <form action={archive} className="flex flex-col gap-2 rounded-[4px] bg-danger-50 p-3">
+        <form action={archive} className="flex flex-col gap-2 rounded-md bg-danger-50 p-3">
           <input type="hidden" name="id" value={productId} />
           <p className="text-sm">
             Archiving removes the product from the website and closes its future departures. Past bookings

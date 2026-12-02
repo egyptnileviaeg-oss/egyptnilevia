@@ -60,7 +60,7 @@ export function RowsEditor({
     });
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-[6px] border border-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
@@ -91,7 +91,7 @@ export function RowsEditor({
                             {...common}
                             value={String(v ?? "")}
                             onChange={(e) => set(r._key, c.name, e.target.value)}
-                            className="h-9 w-full rounded-[4px] border border-grey-300 bg-white px-2"
+                            className="h-9 w-full rounded-md border border-grey-300 bg-white px-2"
                           >
                             {c.options!.map((o) => (
                               <option key={o.value} value={o.value}>
@@ -114,7 +114,7 @@ export function RowsEditor({
                             maxLength={c.max}
                             rows={2}
                             onChange={(e) => set(r._key, c.name, e.target.value)}
-                            className="w-full rounded-[4px] border border-grey-300 p-2"
+                            className="w-full rounded-md border border-grey-300 p-2"
                           />
                         ) : (
                           <input
@@ -124,7 +124,7 @@ export function RowsEditor({
                             value={String(v ?? "")}
                             maxLength={c.max}
                             onChange={(e) => set(r._key, c.name, e.target.value)}
-                            className="h-9 w-full rounded-[4px] border border-grey-300 px-2"
+                            className="h-9 w-full rounded-md border border-grey-300 px-2"
                           />
                         )}
                       </td>

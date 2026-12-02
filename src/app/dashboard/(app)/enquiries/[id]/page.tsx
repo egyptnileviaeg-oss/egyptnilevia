@@ -71,7 +71,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-navy-900">
+          <h1 className="text-2xl font-semibold text-admin-900">
             {e.subject ?? `${TYPE_LABEL[e.type]} from ${e.name}`}
           </h1>
           <p className="mt-1 text-grey-500">{e.name}</p>
@@ -84,7 +84,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
               <select
                 name="status"
                 defaultValue={e.status}
-                className="rounded-[4px] border border-grey-300 px-2.5 py-2"
+                className="rounded-md border border-grey-300 px-2.5 py-2"
               >
                 {ENQUIRY_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -95,7 +95,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
             </label>
             <button
               type="submit"
-              className="rounded-[4px] border border-navy-900 px-3 py-2 text-sm text-navy-900"
+              className="rounded-md border border-admin-900 px-3 py-2 text-sm text-admin-900"
             >
               Update
             </button>
@@ -107,7 +107,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
       {(canAssign || canConvert || e.converted) && (
         <section
           aria-label="Handling"
-          className="flex flex-wrap items-end gap-6 rounded-[6px] border border-grey-200 bg-white p-5"
+          className="flex flex-wrap items-end gap-6 rounded-lg border border-grey-200 bg-white p-5"
         >
           {canAssign && (
             <AssignForm
@@ -132,7 +132,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
             canConvert && (
               <Link
                 href={`/dashboard/bookings/new?enquiry=${e.id}`}
-                className="inline-flex h-10 items-center rounded-[4px] bg-navy-900 px-4 text-sm font-medium text-white hover:bg-navy-700"
+                className="inline-flex h-10 items-center rounded-md bg-admin-900 px-4 text-sm font-medium text-white hover:bg-admin-800"
               >
                 Create a booking from this enquiry
               </Link>
@@ -141,7 +141,7 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
         </section>
       )}
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <section className="rounded-[6px] border border-grey-200 bg-white p-5">
+        <section className="rounded-lg border border-grey-200 bg-white p-5">
           {e.message && <p className="whitespace-pre-line text-charcoal-900">{e.message}</p>}
           {data.length > 0 && (
             <dl className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -155,12 +155,12 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
           )}
           <a
             href={`mailto:${e.email}`}
-            className="mt-6 inline-block rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white"
+            className="mt-6 inline-block rounded-md bg-admin-900 px-4 py-2 text-sm text-white"
           >
             Reply by email
           </a>
         </section>
-        <section className="rounded-[6px] border border-grey-200 bg-white p-5">
+        <section className="rounded-lg border border-grey-200 bg-white p-5">
           <dl className="space-y-3 text-sm">
             {facts
               .filter((f): f is [string, string] => !!f[1])
@@ -173,8 +173,8 @@ export default async function EnquiryPage({ params }: PageProps<"/dashboard/enqu
           </dl>
         </section>
       </div>
-      <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-        <h2 className="font-semibold text-navy-900">Internal notes</h2>
+      <section className="rounded-lg border border-grey-200 bg-white p-5">
+        <h2 className="font-semibold text-admin-900">Internal notes</h2>
         <ul className="mt-3 space-y-3">
           {e.notes.map((n) => (
             <li key={n.id} className="border-s-2 border-grey-200 ps-3 text-sm">

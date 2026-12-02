@@ -36,12 +36,12 @@ export default async function ActivityPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold text-navy-900">Activity log</h1>
+        <h1 className="text-2xl font-semibold text-admin-900">Activity log</h1>
         <p className="mt-1 text-grey-500">
           The latest 100 recorded staff actions. Entries cannot be edited or deleted.
         </p>
       </div>
-      <div className="overflow-x-auto rounded-[6px] border border-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
             <tr>

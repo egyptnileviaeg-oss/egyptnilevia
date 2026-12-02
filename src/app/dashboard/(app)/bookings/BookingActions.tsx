@@ -30,7 +30,7 @@ export function ConfirmForm({ id, label }: { id: string; label: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white disabled:opacity-60"
+        className="self-start rounded-md bg-admin-900 px-4 py-2 text-sm text-white disabled:opacity-60"
       >
         {pending ? "Saving…" : label}
       </button>
@@ -44,7 +44,7 @@ export function CancelForm({ id }: { id: string }) {
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
-      <label htmlFor="cancel-reason" className="text-sm font-medium text-navy-900">
+      <label htmlFor="cancel-reason" className="text-sm font-medium text-admin-900">
         Reason for cancelling (internal; the traveller gets a standard email)
       </label>
       <textarea
@@ -54,12 +54,12 @@ export function CancelForm({ id }: { id: string }) {
         required
         minLength={3}
         maxLength={1000}
-        className="rounded-[4px] border border-grey-300 p-2.5 text-sm"
+        className="rounded-md border border-grey-300 p-2.5 text-sm"
       />
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-[4px] border border-danger-600 px-4 py-2 text-sm text-danger-600 disabled:opacity-60"
+        className="self-start rounded-md border border-danger-600 px-4 py-2 text-sm text-danger-600 disabled:opacity-60"
       >
         {pending ? "Saving…" : "Cancel booking"}
       </button>
@@ -73,7 +73,7 @@ export function BookingNoteForm({ id }: { id: string }) {
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
-      <label htmlFor="booking-note" className="text-sm font-medium text-navy-900">
+      <label htmlFor="booking-note" className="text-sm font-medium text-admin-900">
         Add an internal note
       </label>
       <textarea
@@ -82,12 +82,12 @@ export function BookingNoteForm({ id }: { id: string }) {
         rows={3}
         required
         maxLength={5000}
-        className="rounded-[4px] border border-grey-300 p-2.5 text-sm"
+        className="rounded-md border border-grey-300 p-2.5 text-sm"
       />
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white disabled:opacity-60"
+        className="self-start rounded-md bg-admin-900 px-4 py-2 text-sm text-white disabled:opacity-60"
       >
         {pending ? "Saving…" : "Add note"}
       </button>

@@ -101,7 +101,7 @@ function ItemForm({
   };
   return (
     <form
-      className="flex flex-col gap-4 rounded-[6px] border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-4 rounded-lg border border-grey-200 bg-white p-4"
       onSubmit={(e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -158,7 +158,7 @@ function ItemForm({
                   setText(remember(e.currentTarget.form!));
                   setLang(l);
                 }}
-                className="rounded-[4px] border border-grey-300 px-2.5 py-1 text-sm aria-selected:border-navy-900 aria-selected:bg-navy-900 aria-selected:text-white"
+                className="rounded-md border border-grey-300 px-2.5 py-1 text-sm aria-selected:border-admin-900 aria-selected:bg-admin-900 aria-selected:text-white"
               >
                 {localeInfo[l].englishName}
                 {text[l] && Object.values(text[l]!).some(Boolean) ? " ✓" : ""}
@@ -240,14 +240,14 @@ export function CollectionEditor({
       ) : (
         <ul className="flex flex-col gap-2">
           {view.items.map((it) => (
-            <li key={it.id} className="rounded-[6px] border border-grey-200 bg-white">
+            <li key={it.id} className="rounded-lg border border-grey-200 bg-white">
               <button
                 type="button"
                 aria-expanded={open === it.id}
                 onClick={() => setOpen(open === it.id ? null : it.id)}
                 className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start text-sm"
               >
-                <span className="font-medium text-navy-900">{it.summary}</span>
+                <span className="font-medium text-admin-900">{it.summary}</span>
                 <span className="text-grey-500">
                   {it.values.status === "PUBLISHED"
                     ? "Published"

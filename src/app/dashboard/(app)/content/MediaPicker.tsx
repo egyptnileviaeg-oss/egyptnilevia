@@ -41,7 +41,7 @@ export function MediaPicker({
             <img
               src={current.thumbUrl}
               alt={`Chosen: ${current.filename}`}
-              className="h-20 w-28 rounded-[4px] object-cover"
+              className="h-20 w-28 rounded-md object-cover"
             />
           ) : (
             <span className="text-sm">{current.filename}</span>
@@ -79,7 +79,7 @@ export function MediaPicker({
                   aria-pressed={chosen === m.id}
                   onClick={() => pick(m.id)}
                   aria-label={`Choose ${m.filename}`}
-                  className="block w-full rounded-[4px] border-2 border-transparent text-start text-xs aria-pressed:border-navy-900"
+                  className="block w-full rounded-md border-2 border-transparent text-start text-xs aria-pressed:border-admin-900"
                 >
                   {kind === "image" ? (
                     // eslint-disable-next-line @next/next/no-img-element

@@ -29,7 +29,7 @@ export default async function RolesPage() {
         />
       ))}
       <section aria-labelledby="new-role" className="flex flex-col gap-2">
-        <h2 id="new-role" className="text-lg font-semibold text-navy-900">
+        <h2 id="new-role" className="text-lg font-semibold text-admin-900">
           Add a custom role
         </h2>
         <RoleForm catalogue={catalogue} grantable={grantable} />

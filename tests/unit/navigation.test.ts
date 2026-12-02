@@ -39,6 +39,7 @@ describe("live dashboard navigation", () => {
     const hrefs = liveDashboardNav(new Set(["*"])).flatMap((g) => g.items.map((i) => i.href));
     expect(hrefs).toEqual([
       "/dashboard",
+      "/dashboard/analytics",
       "/dashboard/reports",
       "/dashboard/bookings",
       "/dashboard/bookings/new",

@@ -30,7 +30,7 @@ export const tableWrap =
   "overflow-x-auto rounded-lg border border-grey-200 bg-white [&_thead]:bg-grey-50 [&_thead]:text-xs [&_thead]:text-grey-500 [&_tbody_tr]:border-t [&_tbody_tr]:border-grey-200 [&_tbody_tr:hover]:bg-admin-canvas";
 export const th = "px-4 py-2.5 text-start font-medium whitespace-nowrap";
 export const td = "px-4 py-3 align-middle";
-export const inlineLink = "text-blue-600 underline underline-offset-2 hover:text-navy-900";
+export const inlineLink = "text-blue-600 underline underline-offset-2 hover:text-admin-900";
 
 export function FilterTabs({
   label,

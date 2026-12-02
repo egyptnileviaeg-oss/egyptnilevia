@@ -92,20 +92,20 @@ export function PeriodForm({
   return (
     <form action={action} className="flex flex-wrap items-end gap-2 text-sm">
       <label className="flex flex-col gap-1">
-        <span className="font-medium text-navy-900">From</span>
+        <span className="font-medium text-admin-900">From</span>
         <input
           type="date"
           name="from"
           defaultValue={from}
-          className="h-10 rounded-[4px] border border-grey-300 px-3"
+          className="h-10 rounded-md border border-grey-300 px-3"
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="font-medium text-navy-900">Days</span>
+        <span className="font-medium text-admin-900">Days</span>
         <select
           name="days"
           defaultValue={String(days)}
-          className="h-10 rounded-[4px] border border-grey-300 px-3"
+          className="h-10 rounded-md border border-grey-300 px-3"
         >
           {[7, 14, 31, 62].map((n) => (
             <option key={n} value={n}>
@@ -119,7 +119,7 @@ export function PeriodForm({
           <input type="checkbox" name="booked" value="1" defaultChecked={onlyBooked} /> Only with bookings
         </label>
       )}
-      <button type="submit" className="h-10 rounded-[4px] border border-navy-900 px-4 text-navy-900">
+      <button type="submit" className="h-10 rounded-md border border-admin-900 px-4 text-admin-900">
         Show
       </button>
     </form>

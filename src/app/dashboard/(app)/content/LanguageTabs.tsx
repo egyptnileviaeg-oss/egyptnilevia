@@ -18,7 +18,7 @@ export function LanguageTabs({
           key={l}
           href={`${base}${l === "en" ? "" : `?lang=${l}`}`}
           aria-current={current === l ? "page" : undefined}
-          className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white"
+          className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white"
         >
           {localeInfo[l].englishName}
           <span className="ms-1.5 opacity-70">

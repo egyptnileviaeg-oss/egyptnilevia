@@ -22,15 +22,15 @@ export default async function InvitationsPage() {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold text-navy-900">Invitations</h1>
+        <h1 className="text-2xl font-semibold text-admin-900">Invitations</h1>
         <p className="mt-1 text-grey-500">You can only give roles whose permissions you hold yourself.</p>
       </div>
-      <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-        <h2 className="mb-4 font-semibold text-navy-900">Invite a team member</h2>
+      <section className="rounded-lg border border-grey-200 bg-white p-5">
+        <h2 className="mb-4 font-semibold text-admin-900">Invite a team member</h2>
         <InviteForm roles={roles} />
       </section>
-      <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-        <h2 className="font-semibold text-navy-900">Open invitations</h2>
+      <section className="rounded-lg border border-grey-200 bg-white p-5">
+        <h2 className="font-semibold text-admin-900">Open invitations</h2>
         {open.length === 0 ? (
           <p className="mt-3 text-grey-500">No invitations are waiting to be accepted.</p>
         ) : (

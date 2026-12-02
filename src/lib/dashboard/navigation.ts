@@ -17,7 +17,7 @@ export const dashboardNav: DashboardNavGroup[] = [
     icon: "overview",
     items: [
       { label: "Overview", href: d(""), permission: "dashboard:view", ready: true },
-      { label: "Analytics", href: d("/analytics"), permission: "report:view" },
+      { label: "Analytics", href: d("/analytics"), permission: "report:view", ready: true },
       { label: "Reports", href: d("/reports"), permission: "report:view", ready: true },
       { label: "Activity Feed", href: d("/activity"), permission: "audit:view" },
     ],

@@ -171,7 +171,7 @@ export function DestinationSettings({
         <span className={labelText}>Main photo</span>
         {current ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={current} alt="Chosen main photo" className="h-32 w-48 rounded-[4px] object-cover" />
+          <img src={current} alt="Chosen main photo" className="h-32 w-48 rounded-md object-cover" />
         ) : (
           <p className={hintText}>No main photo yet.</p>
         )}
@@ -183,7 +183,7 @@ export function DestinationSettings({
                   type="button"
                   aria-pressed={hero === m.id}
                   onClick={() => setHero(hero === m.id ? "" : m.id)}
-                  className="block w-full rounded-[4px] border-2 border-transparent aria-pressed:border-navy-900"
+                  className="block w-full rounded-md border-2 border-transparent aria-pressed:border-admin-900"
                   aria-label={`Use ${m.filename} as main photo`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -224,7 +224,7 @@ export function DestinationStatus({
   return (
     <aside
       aria-label="Publishing"
-      className="flex flex-col gap-3 rounded-[6px] border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4"
     >
       <p className={hintText}>
         {d.products} product{d.products === 1 ? "" : "s"} use this as the main destination.
@@ -248,7 +248,7 @@ export function DestinationStatus({
         )}
       </div>
       {confirm && (
-        <form action={archive} className="flex flex-col gap-2 rounded-[4px] bg-danger-50 p-3">
+        <form action={archive} className="flex flex-col gap-2 rounded-md bg-danger-50 p-3">
           <input type="hidden" name="id" value={d.id} />
           <p className="text-sm">
             Archiving removes the destination from the website. It is refused while products use it as their

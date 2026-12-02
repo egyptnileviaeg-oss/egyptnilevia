@@ -27,10 +27,10 @@ export default async function VerificationPage() {
         {manual.map((p) => (
           <li
             key={p.id}
-            className="grid gap-4 rounded-[6px] border border-grey-200 bg-white p-5 md:grid-cols-[1fr_auto]"
+            className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-[1fr_auto]"
           >
             <div className="flex flex-col gap-1 text-sm">
-              <p className="text-base font-medium text-navy-900">
+              <p className="text-base font-medium text-admin-900">
                 {usd(p.amount, p.currency)} by {METHOD_LABEL[p.method]}
               </p>
               <p>
@@ -66,7 +66,7 @@ export default async function VerificationPage() {
       </ul>
       {paypal.length > 0 && (
         <section className="text-sm">
-          <h2 className="font-semibold text-navy-900">Held by PayPal</h2>
+          <h2 className="font-semibold text-admin-900">Held by PayPal</h2>
           <p className="text-grey-500">
             PayPal is reviewing these; they update on their own when PayPal finishes.
           </p>

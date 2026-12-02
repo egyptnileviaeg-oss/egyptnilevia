@@ -16,8 +16,8 @@ type Method = {
 export function PrepaymentForm({ value }: { value: boolean }) {
   const [state, action, pending] = useActionState(setPrepaymentAction, { status: "idle" } as ActionState);
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-[6px] border border-grey-200 bg-white p-5">
-      <h2 className="font-semibold text-navy-900">Payment before confirmation</h2>
+    <form action={action} className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-5">
+      <h2 className="font-semibold text-admin-900">Payment before confirmation</h2>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="value" defaultChecked={value} className="mt-0.5 size-4" />
         <span>
@@ -74,10 +74,10 @@ export function MethodForm({
   return (
     <section
       aria-labelledby={`${id}-h`}
-      className="flex flex-col gap-4 rounded-[6px] border border-grey-200 bg-white p-5"
+      className="flex flex-col gap-4 rounded-lg border border-grey-200 bg-white p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={`${id}-h`} className="font-semibold text-navy-900">
+        <h2 id={`${id}-h`} className="font-semibold text-admin-900">
           {name}
         </h2>
         <span className={enabled ? "text-sm text-success-600" : "text-sm text-grey-500"}>
@@ -125,7 +125,7 @@ export function MethodForm({
             role="tab"
             aria-selected={lang === l.code}
             onClick={() => setLang(l.code)}
-            className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-selected:border-navy-900 aria-selected:bg-navy-900 aria-selected:text-white"
+            className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-selected:border-admin-900 aria-selected:bg-admin-900 aria-selected:text-white"
           >
             {l.name}
           </button>

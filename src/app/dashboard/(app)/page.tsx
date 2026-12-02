@@ -1,3 +1,5 @@
+import { ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/cn";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Alert } from "@/components/ui/Feedback";
@@ -9,7 +11,7 @@ import { overviewMetrics, readPeriod } from "@/server/modules/admin/reports";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { usd } from "./bookings/labels";
 import { NoAccess } from "./NoAccess";
-import { str } from "./ui";
+import { PageHeader, secondaryLink, str } from "./ui";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -26,18 +28,25 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
   const period = readPeriod({ from: str(params.from), to: str(params.to) });
   const m = await overviewMetrics(actor, period);
   const tile = (label: string, value: string | number, href?: string, hint?: string) => (
-    <div key={label} className="rounded-[6px] border border-grey-200 bg-white p-4">
-      <dt className="text-sm text-grey-500">{label}</dt>
-      <dd className="mt-1">
-        <span className="block text-2xl font-semibold text-navy-900 tabular-nums">
-          {href ? (
-            <Link href={href} className="hover:underline">
-              {value}
-            </Link>
-          ) : (
-            value
-          )}
-        </span>
+    <div
+      key={label}
+      className={cn(
+        "relative rounded-lg border border-grey-200 bg-white p-4",
+        href && "focus-within:ring-2 focus-within:ring-admin-800 hover:border-admin-800",
+      )}
+    >
+      <dt className="flex items-start justify-between gap-2 text-[0.82rem] text-grey-500">
+        {href ? (
+          <Link href={href} className="after:absolute after:inset-0 focus:outline-none">
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
+        {href && <ArrowUpRight aria-hidden className="size-4 shrink-0 text-grey-500 rtl:-scale-x-100" />}
+      </dt>
+      <dd className="mt-2">
+        <span className="block text-2xl font-semibold text-admin-900 tabular-nums">{value}</span>
         {hint && <span className="mt-1 block text-xs text-grey-500">{hint}</span>}
       </dd>
     </div>
@@ -45,18 +54,16 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
   const hasMetrics = m.bookings || m.enquiries || m.reviews;
   return (
     <div className="flex max-w-5xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-navy-900">Welcome, {actor.name}</h1>
-        <p className="mt-1 text-grey-500">
-          Figures come straight from bookings, enquiries and reviews. Dates are Cairo time.
-        </p>
-      </div>
+      <PageHeader
+        title={`Welcome, ${actor.name}`}
+        description="Figures come straight from bookings, enquiries and reviews. Dates are Cairo time."
+      />
       {params.twoFactor === "enabled" && (
         <Alert tone="success">Two-factor authentication is on. You will need a code at every sign-in.</Alert>
       )}
       {hasMetrics && (
         <section aria-labelledby="now" className="flex flex-col gap-3">
-          <h2 id="now" className="font-semibold text-navy-900">
+          <h2 id="now" className="font-semibold text-admin-900">
             Needs attention
           </h2>
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -83,7 +90,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
       {(m.bookings || m.enquiries) && (
         <section aria-labelledby="period" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="period" className="font-semibold text-navy-900">
+            <h2 id="period" className="font-semibold text-admin-900">
               From {period.from} to {period.to}
             </h2>
             <form action="/dashboard" className="flex flex-wrap items-end gap-2 text-sm">
@@ -93,7 +100,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
                   type="date"
                   name="from"
                   defaultValue={period.from}
-                  className="h-9 rounded-[4px] border border-grey-300 px-2"
+                  className="h-9 rounded-md border border-grey-300 bg-white px-2"
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -102,10 +109,10 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
                   type="date"
                   name="to"
                   defaultValue={period.to}
-                  className="h-9 rounded-[4px] border border-grey-300 px-2"
+                  className="h-9 rounded-md border border-grey-300 bg-white px-2"
                 />
               </label>
-              <button type="submit" className="h-9 rounded-[4px] border border-navy-900 px-3 text-navy-900">
+              <button type="submit" className={secondaryLink}>
                 Show
               </button>
             </form>
@@ -129,8 +136,8 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
             {m.enquiries && tile("Enquiries received", m.enquiries.received)}
           </dl>
           {m.topProducts && m.topProducts.length > 0 && (
-            <div className="rounded-[6px] border border-grey-200 bg-white p-4">
-              <h3 className="text-sm font-medium text-navy-900">Top experiences by booking value</h3>
+            <div className="rounded-lg border border-grey-200 bg-white p-4">
+              <h3 className="text-sm font-medium text-admin-900">Top experiences by booking value</h3>
               <ol className="mt-2 divide-y divide-grey-200 text-sm">
                 {m.topProducts.map((t) => (
                   <li key={t.title} className="flex justify-between gap-3 py-1.5">
@@ -151,8 +158,8 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
           )}
         </section>
       )}
-      <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-        <h2 className="font-semibold text-navy-900">Your access</h2>
+      <section className="rounded-lg border border-grey-200 bg-white p-5">
+        <h2 className="font-semibold text-admin-900">Your access</h2>
         <dl className="mt-4 grid gap-3 sm:grid-cols-[12rem_1fr]">
           <dt className="text-grey-500">Email</dt>
           <dd>{actor.email}</dd>
@@ -170,8 +177,8 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
           <dd>Ends 12 hours after sign-in.</dd>
         </dl>
       </section>
-      <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-        <h2 className="font-semibold text-navy-900">Your recent sign-ins</h2>
+      <section className="rounded-lg border border-grey-200 bg-white p-5">
+        <h2 className="font-semibold text-admin-900">Your recent sign-ins</h2>
         <table className="mt-4 w-full text-start text-sm">
           <thead className="text-grey-500">
             <tr>

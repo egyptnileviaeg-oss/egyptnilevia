@@ -18,7 +18,7 @@ export function NewProductForm({
   return (
     <form
       action={action}
-      className="flex max-w-xl flex-col gap-4 rounded-[6px] border border-grey-200 bg-white p-6"
+      className="flex max-w-xl flex-col gap-4 rounded-lg border border-grey-200 bg-white p-6"
     >
       <fieldset className="flex flex-col gap-2">
         <legend className={labelText}>What are you adding?</legend>
@@ -55,7 +55,7 @@ export function NewProductForm({
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white disabled:opacity-60"
+        className="self-start rounded-md bg-admin-900 px-4 py-2 text-sm text-white disabled:opacity-60"
       >
         {pending ? "Creating…" : "Create draft"}
       </button>

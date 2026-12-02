@@ -68,7 +68,7 @@ export default async function OutstandingPage() {
         </table>
       </div>
       <section className="flex flex-col gap-3">
-        <h2 className="font-semibold text-navy-900">Cancelled bookings still holding money</h2>
+        <h2 className="font-semibold text-admin-900">Cancelled bookings still holding money</h2>
         {toReturn.length === 0 ? (
           <p className="text-sm text-grey-500">None.</p>
         ) : (

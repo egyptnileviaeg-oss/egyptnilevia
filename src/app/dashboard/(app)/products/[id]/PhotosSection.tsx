@@ -40,7 +40,7 @@ export function PhotosSection({
   return (
     <div className="flex flex-col gap-6">
       <section aria-labelledby="chosen" className="flex flex-col gap-3">
-        <h2 id="chosen" className="text-lg font-semibold text-navy-900">
+        <h2 id="chosen" className="text-lg font-semibold text-admin-900">
           Chosen photos
         </h2>
         <div className="flex flex-wrap gap-6">
@@ -48,10 +48,10 @@ export function PhotosSection({
             <span className={labelText}>Cover</span>
             {coverImg ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={coverImg.url} alt={coverImg.name} className="h-32 w-48 rounded-[4px] object-cover" />
+              <img src={coverImg.url} alt={coverImg.name} className="h-32 w-48 rounded-md object-cover" />
             ) : (
               <p
-                className={`${hintText} flex h-32 w-48 items-center justify-center rounded-[4px] border border-dashed border-grey-300 p-2 text-center`}
+                className={`${hintText} flex h-32 w-48 items-center justify-center rounded-md border border-dashed border-grey-300 p-2 text-center`}
               >
                 No cover yet
               </p>
@@ -66,7 +66,7 @@ export function PhotosSection({
                   <li key={id} className="flex flex-col gap-1">
                     {img && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={img.url} alt={img.name} className="h-24 w-32 rounded-[4px] object-cover" />
+                      <img src={img.url} alt={img.name} className="h-24 w-32 rounded-md object-cover" />
                     )}
                     {canEdit && (
                       <div className="flex gap-1">
@@ -119,7 +119,7 @@ export function PhotosSection({
       </section>
       {canEdit && (
         <section aria-labelledby="library" className="flex flex-col gap-3">
-          <h2 id="library" className="text-lg font-semibold text-navy-900">
+          <h2 id="library" className="text-lg font-semibold text-admin-900">
             Media library
           </h2>
           {canUpload && <Uploader maxMb={maxMb} />}
@@ -128,10 +128,7 @@ export function PhotosSection({
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {library.map((img) => (
-              <li
-                key={img.id}
-                className="flex flex-col gap-1 rounded-[4px] border border-grey-200 bg-white p-2"
-              >
+              <li key={img.id} className="flex flex-col gap-1 rounded-md border border-grey-200 bg-white p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={img.thumbUrl}

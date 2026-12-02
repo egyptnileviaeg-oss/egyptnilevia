@@ -46,7 +46,7 @@ export default async function BookingPrintPage({ params }: PageProps<"/dashboard
       </div>
       <header className="flex items-center justify-between border-b border-grey-200 pb-4">
         <Logo variant="full-color" height={72} />
-        <h1 className="text-xl font-semibold text-navy-900">Booking voucher</h1>
+        <h1 className="text-xl font-semibold text-admin-900">Booking voucher</h1>
       </header>
       <dl className="grid grid-cols-[180px_1fr] gap-y-2 text-sm">
         {rows
@@ -59,7 +59,7 @@ export default async function BookingPrintPage({ params }: PageProps<"/dashboard
           ))}
       </dl>
       <section>
-        <h2 className="text-base font-semibold text-navy-900">Travellers ({b.seats})</h2>
+        <h2 className="text-base font-semibold text-admin-900">Travellers ({b.seats})</h2>
         <ol className="mt-2 list-decimal ps-5 text-sm">
           {b.travellers.map((t) => (
             <li key={t.id}>
@@ -70,7 +70,7 @@ export default async function BookingPrintPage({ params }: PageProps<"/dashboard
       </section>
       {b.customerNotes && (
         <section>
-          <h2 className="text-base font-semibold text-navy-900">Notes from the traveller</h2>
+          <h2 className="text-base font-semibold text-admin-900">Notes from the traveller</h2>
           <p className="mt-1 text-sm whitespace-pre-line">{b.customerNotes}</p>
         </section>
       )}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { ToastProvider } from "@/components/ui/Feedback";
 import { cn } from "@/lib/cn";
 import type { DashboardNavGroup } from "@/lib/dashboard/navigation";
 import { activeItem, DashboardNavList } from "./DashboardNavList";
@@ -71,15 +72,15 @@ export function DashboardShell({
   };
 
   const hit = activeItem(nav, current);
-  const crumbs = [
-    { label: "Dashboard", href: "/dashboard" },
-    ...(hit && hit.item.href !== "/dashboard"
-      ? [{ label: hit.group.label }, { label: hit.item.label, href: hit.item.href.split("?")[0] }]
-      : []),
-    ...(hit && current !== hit.item.href.split("?")[0] && current !== "/dashboard"
-      ? [{ label: "Details" }]
-      : []),
-  ];
+  const crumbs: { label: string; href?: string }[] = [{ label: "Dashboard", href: "/dashboard" }];
+  if (hit && hit.item.href !== "/dashboard") {
+    const path = hit.item.href.split("?")[0]!;
+    crumbs.push({ label: hit.group.label });
+    if (!("groupOnly" in hit)) {
+      crumbs.push({ label: hit.item.label, href: path });
+      if (current !== path) crumbs.push({ label: "Details" });
+    }
+  }
   const initials = userName
     .split(/\s+/)
     .map((p) => p[0])
@@ -235,7 +236,9 @@ export function DashboardShell({
             </details>
           </div>
         </header>
-        <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
+        <div className="flex-1 p-4 sm:p-6 lg:p-8">
+          <ToastProvider dismissLabel="Dismiss">{children}</ToastProvider>
+        </div>
       </div>
     </div>
   );

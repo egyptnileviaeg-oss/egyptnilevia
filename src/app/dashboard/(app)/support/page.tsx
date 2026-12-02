@@ -23,7 +23,7 @@ export default async function SupportInboxPage({ searchParams }: PageProps<"/das
       key={s ?? "all"}
       href={s ? `/dashboard/support?status=${s}` : "/dashboard/support"}
       aria-current={status === s ? "page" : undefined}
-      className="rounded-full border border-grey-200 px-3 py-1.5 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white"
+      className="rounded-full border border-grey-200 px-3 py-1.5 text-sm aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white"
     >
       {label}
       {count ? <span className="ms-1.5 tabular-nums opacity-70">{count}</span> : null}
@@ -32,7 +32,7 @@ export default async function SupportInboxPage({ searchParams }: PageProps<"/das
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold text-navy-900">Customer support</h1>
+        <h1 className="text-2xl font-semibold text-admin-900">Customer support</h1>
         <p className="mt-1 text-grey-500">
           Requests from signed-in customers, most recent message first. Cancellation and deletion requests are
           handled here by hand; nothing is cancelled or deleted automatically.
@@ -53,17 +53,17 @@ export default async function SupportInboxPage({ searchParams }: PageProps<"/das
             name="q"
             defaultValue={q}
             placeholder="Reference, subject or email"
-            className="rounded-[4px] border border-grey-300 px-2.5 py-1.5 text-sm"
+            className="rounded-md border border-grey-300 px-2.5 py-1.5 text-sm"
           />
           <button
             type="submit"
-            className="rounded-[4px] border border-navy-900 px-3 py-1.5 text-sm text-navy-900"
+            className="rounded-md border border-admin-900 px-3 py-1.5 text-sm text-admin-900"
           >
             Search
           </button>
         </form>
       </div>
-      <div className="overflow-x-auto rounded-[6px] border border-grey-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
             <tr>

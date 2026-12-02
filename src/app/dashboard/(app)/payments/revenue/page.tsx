@@ -42,7 +42,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/dashboar
         </label>
         <button
           type="submit"
-          className="h-10 rounded-[4px] border border-navy-900 px-4 text-sm text-navy-900"
+          className="h-10 rounded-md border border-admin-900 px-4 text-sm text-admin-900"
         >
           Show
         </button>

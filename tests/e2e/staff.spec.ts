@@ -88,6 +88,16 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await expect(page.getByRole("heading", { level: 1, name: "Welcome, Nour Adel" })).toBeVisible();
   await expectNoAxeViolations(page);
 
+  await page.goto("/dashboard/analytics");
+  await expect(page.getByRole("heading", { level: 1, name: "Analytics" })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.goto("/dashboard/products");
+  await page.getByRole("button", { name: /^Actions for / }).first().click();
+  await expect(page.getByRole("menuitem", { name: "Duplicate as draft" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expectNoAxeViolations(page);
+
   await page.goto("/dashboard/staff");
   await expect(page.getByRole("heading", { level: 1, name: "Staff members" })).toBeVisible();
   await expect(page.getByRole("cell", { name: email })).toBeVisible();

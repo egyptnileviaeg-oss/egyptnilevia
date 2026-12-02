@@ -44,7 +44,7 @@ export default async function DestinationPage({
       </nav>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div>
-          <h1 className="text-2xl font-semibold text-navy-900">{d.translations.en?.name ?? d.key}</h1>
+          <h1 className="text-2xl font-semibold text-admin-900">{d.translations.en?.name ?? d.key}</h1>
           <p className="mt-1 flex items-center gap-2 text-sm text-grey-500">
             <StatusPill tone={d.status === "PUBLISHED" ? "success" : "neutral"}>
               {PRODUCT_STATUS_LABEL[d.status] ?? d.status}
@@ -67,7 +67,7 @@ export default async function DestinationPage({
             key={k}
             href={`/dashboard/destinations/${d.id}${k === "settings" ? "?tab=settings" : ""}`}
             aria-current={tab === k ? "page" : undefined}
-            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-grey-500 aria-[current=page]:border-navy-900 aria-[current=page]:font-medium aria-[current=page]:text-navy-900"
+            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-grey-500 aria-[current=page]:border-admin-900 aria-[current=page]:font-medium aria-[current=page]:text-admin-900"
           >
             {label}
           </Link>
@@ -81,7 +81,7 @@ export default async function DestinationPage({
                 key={l}
                 href={`/dashboard/destinations/${d.id}${l === "en" ? "" : `?lang=${l}`}`}
                 aria-current={lang === l ? "page" : undefined}
-                className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-navy-900 aria-[current=page]:bg-navy-900 aria-[current=page]:text-white"
+                className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white"
               >
                 {localeInfo[l].englishName}
                 <span className="ms-1.5 opacity-70">

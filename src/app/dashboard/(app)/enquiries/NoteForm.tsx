@@ -10,7 +10,7 @@ export function NoteForm({ id }: { id: string }) {
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
-      <label htmlFor="note-body" className="text-sm font-medium text-navy-900">
+      <label htmlFor="note-body" className="text-sm font-medium text-admin-900">
         Add an internal note
       </label>
       <textarea
@@ -19,7 +19,7 @@ export function NoteForm({ id }: { id: string }) {
         rows={3}
         required
         maxLength={5000}
-        className="rounded-[4px] border border-grey-300 p-2.5 text-sm"
+        className="rounded-md border border-grey-300 p-2.5 text-sm"
       />
       {state.status !== "idle" && (
         <p
@@ -32,7 +32,7 @@ export function NoteForm({ id }: { id: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white disabled:opacity-60"
+        className="self-start rounded-md bg-admin-900 px-4 py-2 text-sm text-white disabled:opacity-60"
       >
         {pending ? "Saving…" : "Add note"}
       </button>

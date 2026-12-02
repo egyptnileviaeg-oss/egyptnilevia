@@ -72,7 +72,7 @@ function RuleForm({
           (r) => r.status === "success" && onDone?.(r),
         );
       }}
-      className="flex flex-col gap-3 rounded-[6px] border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4"
     >
       <fieldset disabled={!canEdit} className="grid gap-3 md:grid-cols-3">
         <label className="flex flex-col gap-1">
@@ -145,7 +145,7 @@ function RuleForm({
               name="specificDates"
               rows={3}
               defaultValue={rule?.specificDates.join("\n")}
-              className="rounded-[4px] border border-grey-300 p-2 text-sm"
+              className="rounded-md border border-grey-300 p-2 text-sm"
             />
           </label>
         )}
@@ -219,13 +219,13 @@ function DepartureEditor({
               max={500}
               defaultValue={d.capacity}
               aria-label={`Places on ${d.date} ${d.time}`}
-              className="h-9 w-20 rounded-[4px] border border-grey-300 px-2"
+              className="h-9 w-20 rounded-md border border-grey-300 px-2"
             />
             <select
               name="status"
               defaultValue={d.status === "OPEN" ? "OPEN" : "CLOSED"}
               aria-label={`Status on ${d.date} ${d.time}`}
-              className="h-9 rounded-[4px] border border-grey-300 px-2"
+              className="h-9 rounded-md border border-grey-300 px-2"
             >
               <option value="OPEN">Open</option>
               <option value="CLOSED">Closed</option>
@@ -236,7 +236,7 @@ function DepartureEditor({
               maxLength={500}
               placeholder="Staff note"
               aria-label={`Note for ${d.date} ${d.time}`}
-              className="h-9 w-48 rounded-[4px] border border-grey-300 px-2"
+              className="h-9 w-48 rounded-md border border-grey-300 px-2"
             />
             <button type="submit" disabled={s.pending} className={smallButton}>
               Save
@@ -269,7 +269,7 @@ export function AvailabilitySection({
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="schedules" className="flex flex-col gap-3">
-        <h2 id="schedules" className="text-lg font-semibold text-navy-900">
+        <h2 id="schedules" className="text-lg font-semibold text-admin-900">
           Schedules
         </h2>
         <p className={hintText}>
@@ -308,7 +308,7 @@ export function AvailabilitySection({
       </section>
 
       <section aria-labelledby="closed" className="flex flex-col gap-3">
-        <h2 id="closed" className="text-lg font-semibold text-navy-900">
+        <h2 id="closed" className="text-lg font-semibold text-admin-900">
           Closed dates for this product
         </h2>
         <ul className="flex flex-col gap-1 text-sm">
@@ -361,11 +361,11 @@ export function AvailabilitySection({
       </section>
 
       <section aria-labelledby="departures" className="flex flex-col gap-3">
-        <h2 id="departures" className="text-lg font-semibold text-navy-900">
+        <h2 id="departures" className="text-lg font-semibold text-admin-900">
           Departures in the next 60 days
         </h2>
         <p className={hintText}>Times are Cairo time. Places can never drop below what is already taken.</p>
-        <div className="overflow-x-auto rounded-[6px] border border-grey-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
               <tr>
