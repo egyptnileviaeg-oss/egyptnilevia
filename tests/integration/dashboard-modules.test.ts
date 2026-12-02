@@ -18,6 +18,8 @@ import {
   deleteCategory,
   getDestinationForEdit,
   listCategoriesForStaff,
+  listDestinationsForStaff,
+  moveDestination,
   saveCategory,
   saveDestinationSettings,
   saveDestinationText,
@@ -166,6 +168,23 @@ describe("destinations and categories", () => {
       saveCategory(marketing.actor, { appliesTo: ["TOUR"], names: { en: { name: "Something" } } }),
     ).rejects.toBeInstanceOf(AuthorizationError);
     await deleteCategory(tours.actor, id);
+  });
+});
+
+describe("destination order", () => {
+  it("moves a destination earlier and later, and needs destination:edit", async () => {
+    const { actor } = await makeStaff(["admin"]);
+    const readOnly = await makeStaff(["read_only"]);
+    const order = async () => (await listDestinationsForStaff(actor)).map((d) => d.id);
+    const before = await order();
+    await moveDestination(actor, before[1]!, "up");
+    const after = await order();
+    expect(after.slice(0, 2)).toEqual([before[1], before[0]]);
+    await moveDestination(actor, after[0]!, "up");
+    expect(await order()).toEqual(after);
+    await expect(moveDestination(readOnly.actor, before[0]!, "down")).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
   });
 });
 
