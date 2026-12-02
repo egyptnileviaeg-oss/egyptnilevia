@@ -15,7 +15,9 @@ import {
   primaryButton,
   secondaryButton,
 } from "../form-bits";
-import { deleteItemAction, saveItemAction } from "./actions";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { useToast } from "@/components/ui/Feedback";
+import { deleteItemAction, moveItemAction, saveItemAction } from "./actions";
 import { MediaPicker } from "./MediaPicker";
 
 type Media = { images: PickerMedia[]; videos: PickerMedia[] };
@@ -218,6 +220,14 @@ export function CollectionEditor({
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [moving, startMove] = useTransition();
+  const { notify } = useToast();
+  const ordered = view.canEdit && view.fields.some((f) => f.name === "sortOrder");
+  const move = (id: string, direction: "up" | "down") =>
+    startMove(async () => {
+      const r = await moveItemAction(view.name, id, direction, path);
+      if (r.status !== "idle") notify(r.message, r.status === "error" ? "error" : "success");
+    });
   return (
     <div className="flex flex-col gap-4">
       {view.canEdit && (
@@ -241,22 +251,46 @@ export function CollectionEditor({
         <ul className="flex flex-col gap-2">
           {view.items.map((it) => (
             <li key={it.id} className="rounded-lg border border-grey-200 bg-white">
-              <button
-                type="button"
-                aria-expanded={open === it.id}
-                onClick={() => setOpen(open === it.id ? null : it.id)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start text-sm"
-              >
-                <span className="font-medium text-admin-900">{it.summary}</span>
-                <span className="text-grey-500">
-                  {it.values.status === "PUBLISHED"
-                    ? "Published"
-                    : it.values.status === "DRAFT"
-                      ? "Draft"
-                      : ""}
-                  {it.values.visible === "false" ? "Hidden" : ""}
-                </span>
-              </button>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  aria-expanded={open === it.id}
+                  onClick={() => setOpen(open === it.id ? null : it.id)}
+                  className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-start text-sm"
+                >
+                  <span className="font-medium text-admin-900">{it.summary}</span>
+                  <span className="text-grey-500">
+                    {it.values.status === "PUBLISHED"
+                      ? "Published"
+                      : it.values.status === "DRAFT"
+                        ? "Draft"
+                        : ""}
+                    {it.values.visible === "false" ? "Hidden" : ""}
+                  </span>
+                </button>
+                {ordered && (
+                  <span className="flex shrink-0 gap-1 pe-2">
+                    <button
+                      type="button"
+                      disabled={moving}
+                      aria-label={`Move ${it.summary} earlier`}
+                      onClick={() => move(it.id, "up")}
+                      className="rounded-md p-1.5 text-grey-700 hover:bg-grey-100 disabled:opacity-50"
+                    >
+                      <ArrowUp aria-hidden className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={moving}
+                      aria-label={`Move ${it.summary} later`}
+                      onClick={() => move(it.id, "down")}
+                      className="rounded-md p-1.5 text-grey-700 hover:bg-grey-100 disabled:opacity-50"
+                    >
+                      <ArrowDown aria-hidden className="size-4" />
+                    </button>
+                  </span>
+                )}
+              </div>
               {open === it.id && (
                 <div className="border-t border-grey-200 p-2">
                   <ItemForm view={view} item={it} media={media} path={path} onDone={() => setOpen(null)} />

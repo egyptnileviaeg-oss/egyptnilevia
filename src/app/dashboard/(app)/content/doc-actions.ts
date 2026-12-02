@@ -93,3 +93,15 @@ export async function createLegalPageAction(_: ActionState, form: FormData): Pro
   }
   redirect(`/dashboard/content/pages/${id}`);
 }
+
+/** Row menu on the articles list (bound to the article id). */
+export async function articleRowAction(id: string, op: string): Promise<ActionState> {
+  if (op === "publish" || op === "unpublish")
+    return run(
+      (a) => setArticleStatus(a, id, { action: op }),
+      "/dashboard/content/articles",
+      op === "publish" ? "Published." : "Taken offline.",
+    );
+  if (op === "delete") return run((a) => deleteArticle(a, id), "/dashboard/content/articles", "Deleted.");
+  return { status: "error", message: "Unknown action." };
+}
