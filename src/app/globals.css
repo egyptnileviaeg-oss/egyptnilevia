@@ -302,3 +302,46 @@ html:lang(ru) {
   color: #fff;
   box-shadow: 0 6px 16px -8px rgb(23 74 131 / 0.8);
 }
+
+/* Filter dropdowns sit side by side; the search form below takes its own line (D-062). */
+.admin-ui main div:has(> details[data-filter]) {
+  flex-flow: row wrap;
+  align-items: flex-start;
+}
+.admin-ui main div:has(> details[data-filter]) > :not(details[data-filter]) {
+  flex-basis: 100%;
+}
+
+/* Slim scroll bars in the sidebar menu and inside wide tables. */
+.admin-ui nav[aria-label="Dashboard"],
+.admin-ui main .overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.admin-ui nav[aria-label="Dashboard"] {
+  scrollbar-gutter: stable;
+}
+.admin-ui nav[aria-label="Dashboard"]:hover,
+.admin-ui nav[aria-label="Dashboard"]:focus-within {
+  scrollbar-color: rgb(255 255 255 / 0.28) transparent;
+}
+.admin-ui main .overflow-x-auto:hover {
+  scrollbar-color: rgb(23 74 131 / 0.35) transparent;
+}
+.admin-ui nav[aria-label="Dashboard"]::-webkit-scrollbar,
+.admin-ui main .overflow-x-auto::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.admin-ui nav[aria-label="Dashboard"]::-webkit-scrollbar-button,
+.admin-ui main .overflow-x-auto::-webkit-scrollbar-button {
+  display: none;
+}
+.admin-ui nav[aria-label="Dashboard"]::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgb(95 211 207 / 0.55), rgb(142 197 255 / 0.45));
+}
+.admin-ui main .overflow-x-auto::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(23 74 131 / 0.3);
+}

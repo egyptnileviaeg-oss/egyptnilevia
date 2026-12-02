@@ -12,7 +12,7 @@ export {
 } from "./customer";
 export { applyLedger, deriveLedger, type Ledger } from "./ledger";
 export { getPaymentSettings, savePaymentMethod, setRequirePrepayment } from "./methods";
-export { paypalConfigured, verifyWebhook } from "./paypal";
+export { paypalConfigured, testPayPal, verifyWebhook } from "./paypal";
 export { settlePayPalOrder, type SettleResult } from "./settle";
 export {
   bookingPayments,

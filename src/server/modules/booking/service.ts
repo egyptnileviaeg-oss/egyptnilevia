@@ -194,7 +194,8 @@ async function resolve(locale: Locale, s: z.output<typeof selectionSchema>, now:
     if (!d) throw new BookingFailure("unavailable");
     travelDate = cairoDate(d.startsAt);
     const blackouts = await blackoutDates(p.id, travelDate, travelDate);
-    if (!isBookable(d, { cutoffHours: p.cutoffHours, blackouts, now }))
+    // Closed, past the cut-off or blacked out: unavailable. Open but full: sold out (checked next).
+    if (!isBookable(d, { cutoffHours: p.cutoffHours, blackouts, now, seats: 0 }))
       throw new BookingFailure("unavailable");
     if (!isBookable(d, { cutoffHours: p.cutoffHours, blackouts, now, seats }))
       throw new BookingFailure("soldOut");

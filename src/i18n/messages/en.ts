@@ -614,6 +614,11 @@ const en = {
     payNow: "Pay now",
     doneMore: "Explore more experiences",
   },
+  consent: {
+    text: "We would like to use statistics cookies (Google Analytics) to understand how the site is used. You can say no.",
+    accept: "Accept",
+    decline: "No, thanks",
+  },
   notFound: {
     title: "Page not found",
     body: "The page you are looking for does not exist or has moved.",

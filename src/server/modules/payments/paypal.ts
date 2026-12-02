@@ -1,10 +1,11 @@
 import "server-only";
 import { env } from "@/server/env";
+import { integrationConfig, integrationSaved } from "@/server/modules/integrations/store";
 
 /**
  * PayPal Orders v2 over REST (DECISIONS: PayPal). The server creates and captures orders; the browser
  * only approves them on PayPal. A payment counts only after a capture returned COMPLETED, either here
- * or through a verified webhook. Secrets come from the environment only.
+ * or through a verified webhook. Keys come from Settings → Integrations or, failing that, the environment.
  */
 export class PayPalError extends Error {
   constructor(
@@ -16,33 +17,75 @@ export class PayPalError extends Error {
   }
 }
 
-export function paypalConfigured(): boolean {
+export type PayPalConfig = {
+  clientId: string;
+  clientSecret: string;
+  webhookId: string | null;
+  mode: "sandbox" | "live";
+};
+
+/**
+ * Keys saved in Dashboard → Settings → Integrations win; without a saved row the environment variables
+ * are used (D-062).
+ */
+export async function paypalConfig(): Promise<PayPalConfig | null> {
+  if (await integrationSaved("paypal")) {
+    const c = await integrationConfig("paypal");
+    if (!c?.clientId || !c.clientSecret) return null;
+    return {
+      clientId: c.clientId,
+      clientSecret: c.clientSecret,
+      webhookId: c.webhookId || null,
+      mode: c.mode === "live" ? "live" : "sandbox",
+    };
+  }
   const e = env();
-  return !!(e.PAYPAL_CLIENT_ID && e.PAYPAL_CLIENT_SECRET);
+  if (!e.PAYPAL_CLIENT_ID || !e.PAYPAL_CLIENT_SECRET) return null;
+  return {
+    clientId: e.PAYPAL_CLIENT_ID,
+    clientSecret: e.PAYPAL_CLIENT_SECRET,
+    webhookId: e.PAYPAL_WEBHOOK_ID ?? null,
+    mode: e.PAYPAL_ENV,
+  };
 }
 
-const base = () =>
-  env().PAYPAL_ENV === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
+export async function paypalConfigured(): Promise<boolean> {
+  return !!(await paypalConfig());
+}
 
-let token: { value: string; expiresAt: number } | null = null;
+const base = (c: PayPalConfig) =>
+  c.mode === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
 
-async function accessToken(): Promise<string> {
-  if (token && token.expiresAt > Date.now() + 60_000) return token.value;
-  const e = env();
-  if (!e.PAYPAL_CLIENT_ID || !e.PAYPAL_CLIENT_SECRET)
-    throw new PayPalError("PayPal is not configured", 0, null);
-  const res = await fetch(`${base()}/v1/oauth2/token`, {
+let token: { value: string; expiresAt: number; for: string } | null = null;
+
+async function accessToken(c: PayPalConfig): Promise<string> {
+  const who = `${c.mode}:${c.clientId}`;
+  if (token && token.for === who && token.expiresAt > Date.now() + 60_000) return token.value;
+  const res = await fetch(`${base(c)}/v1/oauth2/token`, {
     method: "POST",
     headers: {
-      Authorization: `Basic ${Buffer.from(`${e.PAYPAL_CLIENT_ID}:${e.PAYPAL_CLIENT_SECRET}`).toString("base64")}`,
+      Authorization: `Basic ${Buffer.from(`${c.clientId}:${c.clientSecret}`).toString("base64")}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: "grant_type=client_credentials",
   });
   if (!res.ok) throw new PayPalError(`PayPal sign-in failed (${res.status})`, res.status, null);
   const json = (await res.json()) as { access_token: string; expires_in: number };
-  token = { value: json.access_token, expiresAt: Date.now() + json.expires_in * 1000 };
+  token = { value: json.access_token, expiresAt: Date.now() + json.expires_in * 1000, for: who };
   return token.value;
+}
+
+/** Checks saved keys by asking PayPal for an access token. */
+export async function testPayPal(): Promise<string | null> {
+  const c = await paypalConfig();
+  if (!c) return "PayPal is switched off or its keys are missing.";
+  token = null;
+  try {
+    await accessToken(c);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : "PayPal did not answer.";
+  }
 }
 
 /** Test hook: forget the cached access token. */
@@ -51,10 +94,12 @@ export function resetPayPalToken() {
 }
 
 async function call<T>(method: string, path: string, body?: unknown, requestId?: string): Promise<T> {
-  const res = await fetch(`${base()}${path}`, {
+  const c = await paypalConfig();
+  if (!c) throw new PayPalError("PayPal is not configured", 0, null);
+  const res = await fetch(`${base(c)}${path}`, {
     method,
     headers: {
-      Authorization: `Bearer ${await accessToken()}`,
+      Authorization: `Bearer ${await accessToken(c)}`,
       "Content-Type": "application/json",
       Prefer: "return=representation",
       ...(requestId ? { "PayPal-Request-Id": requestId } : {}),
@@ -149,7 +194,7 @@ export const refundCapture = (captureId: string, amount: string, currency: strin
 
 /** Asks PayPal whether a webhook delivery is genuine (verify-webhook-signature API). */
 export async function verifyWebhook(headers: Headers, event: unknown): Promise<boolean> {
-  const id = env().PAYPAL_WEBHOOK_ID;
+  const id = (await paypalConfig())?.webhookId;
   if (!id) return false;
   const h = (k: string) => headers.get(k) ?? "";
   const result = await call<{ verification_status: string }>(

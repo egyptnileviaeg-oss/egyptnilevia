@@ -3,7 +3,10 @@ import "../globals.css";
 import { fontVariables } from "../fonts";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { localeDir, localeInfo, locales } from "@/i18n/config";
+import { Suspense } from "react";
+import { SiteAnalytics } from "@/components/public/SiteAnalytics";
 import { getMessages } from "@/i18n/dictionary";
+import { getSiteIntegrations } from "@/server/modules/public";
 
 export async function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -20,6 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+async function Analytics() {
+  const [{ gaId }, { t }] = await Promise.all([
+    getSiteIntegrations().catch(() => ({ gaId: null })),
+    getMessages(),
+  ]);
+  return gaId ? <SiteAnalytics id={gaId} labels={t.consent} /> : null;
+}
+
 export const viewport: Viewport = {
   themeColor: "#011f42",
   colorScheme: "light",
@@ -31,6 +42,9 @@ export default async function LocaleRootLayout({ children }: LayoutProps<"/[loca
     <html lang={localeInfo[locale].hreflang} dir={localeDir(locale)} className={fontVariables}>
       <body className="flex min-h-dvh flex-col">
         <AppProviders locale={localeInfo[locale].hreflang}>{children}</AppProviders>
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
       </body>
     </html>
   );

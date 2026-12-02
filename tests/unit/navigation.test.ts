@@ -85,6 +85,7 @@ describe("live dashboard navigation", () => {
       "/dashboard/settings",
       "/dashboard/settings/translations",
       "/dashboard/settings/payments",
+      "/dashboard/settings/integrations",
       "/dashboard/settings/emails",
       "/dashboard/settings/health",
     ]);

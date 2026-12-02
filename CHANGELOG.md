@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Integrations, filter dropdowns and more section photos (2026-12-03)
+- Settings → Integrations: Google Analytics 4 (with a cookie consent prompt in 7 languages), Google Search Console verification, and PayPal keys (encrypted, with a connection test); status cards for bank transfer, InstaPay and Vodafone Cash.
+- Filters on every dashboard list are dropdown menus showing the current choice; menus close on an outside click or Escape.
+- Slim, modern scroll bars in the sidebar and wide tables.
+- Photos for the Why us, tailor-made and newsletter homepage sections.
+
 ### Changed — Dashboard visual polish, round 2 (2026-12-03)
 - Overview: Nile welcome banner with shortcuts, larger metric cards with change against the previous period and sparklines, a daily bookings chart (bookings, travellers, cancellations), next booked departures with photos and dates, quick-action tiles, recent staff activity and a top-experiences panel. All live data.
 - Every page: banded page header with an accent, filter bars as cards, richer sidebar (menu sections, glowing current group, link to the website) and header (stronger Create button, profile menu), and nicer photo drop areas.

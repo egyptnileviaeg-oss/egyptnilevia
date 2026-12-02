@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { localeInfo, locales } from "@/i18n/config";
 import { requireStaff } from "@/server/modules/auth/session";
 import { getPaymentSettings, METHOD_LABEL } from "@/server/modules/payments";
@@ -28,12 +29,15 @@ export default async function PaymentSettingsPage() {
             <strong>{s.paypal.env === "live" ? "live (real money)" : "sandbox (test money only)"}</strong>.{" "}
             {s.paypal.webhook
               ? "Webhook notifications are verified."
-              : "Webhook id missing: add PAYPAL_WEBHOOK_ID so payments finish even when a traveller closes the browser."}
+              : "Webhook ID missing: add it under Integrations so payments finish even when a traveller closes the browser."}
           </p>
         ) : (
           <p className="mt-2">
-            Not connected. Set PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET and PAYPAL_WEBHOOK_ID in the hosting
-            environment (see DEPLOYMENT.md); PayPal can be switched on here afterwards.
+            Not connected. Add your PayPal keys under{" "}
+            <Link href="/dashboard/settings/integrations" className="underline">
+              Settings → Integrations
+            </Link>
+            ; PayPal can be switched on here afterwards.
           </p>
         )}
       </section>

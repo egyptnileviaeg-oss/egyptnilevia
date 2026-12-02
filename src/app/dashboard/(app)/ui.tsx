@@ -1,4 +1,4 @@
-import { ArrowUpRight, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, type LucideIcon, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -64,29 +64,59 @@ export function FilterTabs({
   options: { value: string | undefined; label: string; count?: number }[];
   keep?: Record<string, string | undefined>;
 }) {
+  const href = (value: string | undefined) => {
+    const qs = new URLSearchParams(
+      Object.entries({ ...keep, [param]: value }).filter((e): e is [string, string] => !!e[1]),
+    ).toString();
+    return qs ? `${base}?${qs}` : base;
+  };
+  const selected = options.find((o) => o.value === current) ?? options[0]!;
+  const filtered = current !== undefined && current !== options[0]?.value;
+  const name = label.replace(/^Filter by /, "");
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-2">
-      {options.map((o) => {
-        const qs = new URLSearchParams(
-          Object.entries({ ...keep, [param]: o.value }).filter((e): e is [string, string] => !!e[1]),
-        ).toString();
-        return (
-          <Link
-            key={o.value ?? "all"}
-            href={qs ? `${base}?${qs}` : base}
-            aria-current={current === o.value ? "page" : undefined}
-            className="rounded-full border border-grey-200 bg-white px-3.5 py-1.5 text-[0.82rem] text-grey-700 shadow-card hover:border-admin-royal/40 hover:bg-admin-soft hover:text-admin-900 aria-[current=page]:border-admin-royal aria-[current=page]:bg-admin-royal aria-[current=page]:text-white aria-[current=page]:shadow-none"
-          >
-            {o.label}
-            {o.count ? (
-              <span className="ms-1.5 rounded-full bg-current/10 px-1.5 text-[0.72rem] font-semibold tabular-nums">
-                {o.count}
-              </span>
-            ) : null}
-          </Link>
-        );
-      })}
-    </nav>
+    <details data-menu data-filter className="group/f relative">
+      <summary
+        className={`flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border px-3.5 text-[0.84rem] shadow-card transition hover:-translate-y-px hover:shadow-lift [&::-webkit-details-marker]:hidden ${filtered ? "border-admin-royal/40 bg-gradient-to-b from-white to-admin-soft text-admin-900" : "border-grey-200 bg-white text-grey-700"}`}
+      >
+        <SlidersHorizontal
+          aria-hidden
+          className={`size-4 ${filtered ? "text-admin-royal" : "text-grey-500"}`}
+        />
+        <span className="text-grey-500">{name.charAt(0).toUpperCase() + name.slice(1)}:</span>
+        <span className="font-semibold text-admin-900">{selected.label}</span>
+        <ChevronDown
+          aria-hidden
+          className="size-4 text-grey-500 transition-transform group-open/f:rotate-180"
+        />
+      </summary>
+      <nav
+        aria-label={label}
+        className="absolute start-0 z-40 mt-2 w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-56 rounded-xl border border-grey-200 bg-white p-1.5 shadow-lift"
+      >
+        <ul className="flex flex-col gap-0.5">
+          {options.map((o) => (
+            <li key={o.value ?? "all"}>
+              <Link
+                href={href(o.value)}
+                aria-current={current === o.value ? "page" : undefined}
+                className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[0.84rem] text-grey-700 hover:bg-admin-soft hover:text-admin-900 aria-[current=page]:bg-admin-soft aria-[current=page]:font-semibold aria-[current=page]:text-admin-royal"
+              >
+                <Check
+                  aria-hidden
+                  className={`size-4 shrink-0 ${current === o.value ? "text-admin-teal" : "invisible"}`}
+                />
+                <span className="flex-1">{o.label}</span>
+                {o.count ? (
+                  <span className="rounded-full bg-admin-sky px-2 py-0.5 text-[0.72rem] font-semibold text-admin-royal tabular-nums">
+                    {o.count}
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
   );
 }
 

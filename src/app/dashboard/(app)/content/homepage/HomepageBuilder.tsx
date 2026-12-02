@@ -17,6 +17,13 @@ import {
   smallButton,
 } from "../../form-bits";
 import { MediaPicker } from "../MediaPicker";
+
+const PHOTO_LABEL: Record<string, string> = {
+  intro: "Photo beside the text (optional)",
+  why_us: "Photo above the reasons (optional)",
+  tailor_made_cta: "Background photo (optional)",
+  newsletter: "Photo beside the sign-up form (optional)",
+};
 import { addSectionAction, moveSectionAction, removeSectionAction, saveSectionAction } from "./actions";
 
 type CopyField = { name: string; label: string; long?: boolean; required?: boolean; href?: boolean };
@@ -89,11 +96,11 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
             />
           </div>
         )}
-        {s.type === "intro" && (
+        {s.type in PHOTO_LABEL && (
           <div className="max-w-md">
             <MediaPicker
               name="posterAssetId"
-              label="Photo beside the text (optional)"
+              label={PHOTO_LABEL[s.type]!}
               value={String(s.settings.posterAssetId ?? "")}
               library={p.images}
               disabled={!p.canEdit}

@@ -128,6 +128,9 @@ export async function listHomepageSections(actor: StaffActor) {
   };
 }
 
+/** Section types that can carry a photo (D-062). */
+export const PHOTO_SECTIONS = ["hero", "intro", "why_us", "tailor_made_cta", "newsletter"];
+
 const settingsSchema = z.object({
   limit: z.coerce.number().int().min(1).max(12).optional(),
   keys: z.array(z.string().max(64)).max(12).optional(),
@@ -157,7 +160,7 @@ export async function saveHomepageSection(actor: StaffActor, id: string, raw: un
       throw new EditError("The chosen file no longer exists.");
   }
   const settings: Record<string, unknown> = {};
-  if ((row.type === "hero" || row.type === "intro") && s.posterAssetId) settings.posterAssetId = s.posterAssetId;
+  if (PHOTO_SECTIONS.includes(row.type) && s.posterAssetId) settings.posterAssetId = s.posterAssetId;
   if (row.type === "hero" && s.videoAssetId) settings.videoAssetId = s.videoAssetId;
   if (["featured_tours", "featured_excursions", "destinations", "testimonials", "reels"].includes(row.type))
     settings.limit = s.limit ?? 3;

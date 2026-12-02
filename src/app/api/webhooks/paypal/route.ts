@@ -3,7 +3,8 @@ import { handlePayPalEvent, paypalConfigured, verifyWebhook } from "@/server/mod
 
 /** PayPal webhook endpoint. Every delivery is checked with PayPal before anything is recorded. */
 export async function POST(request: Request) {
-  if (!paypalConfigured()) return NextResponse.json({ error: "PayPal is not configured" }, { status: 404 });
+  if (!(await paypalConfigured()))
+    return NextResponse.json({ error: "PayPal is not configured" }, { status: 404 });
   const body = await request.text();
   if (body.length > 256_000) return NextResponse.json({ error: "Too large" }, { status: 413 });
   let event: { id?: unknown; event_type?: unknown; resource?: unknown };

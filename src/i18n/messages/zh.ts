@@ -587,6 +587,11 @@ const zh: Messages = {
     payNow: "立即付款",
     doneMore: "探索更多行程",
   },
+  consent: {
+    text: "我们希望使用统计类 Cookie（Google Analytics）来了解网站的使用情况。您可以拒绝。",
+    accept: "接受",
+    decline: "不用了，谢谢",
+  },
   notFound: {
     title: "页面未找到",
     body: "您要查找的页面不存在或已被移动。",
