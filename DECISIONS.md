@@ -259,3 +259,13 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - **Context:** The owner found round 1 too plain and asked for the look of their own cinematic dashboard mock-up, on every page, visual only.
 - **Decision:** The Overview gets a Nile banner (cropped from the owner's own mock-up image, stored next to the page), KPI cards with change against the previous period and sparklines, a daily chart, the next booked departures with cover photos, quick-action tiles and recent staff activity. All figures come from the database through a read-only `overviewExtras` query; nothing is sample data, and sections follow the viewer's permissions. Shared parts get a banded page header, filter bars as cards, richer sidebar and header, and dashboard drop areas. Drop-area rules are unlayered so they win over the shared component's utility classes without editing it.
 - **Consequences:** The banner can be swapped for a licensed photograph by replacing `src/app/dashboard/(app)/nile-banner.webp`. Notifications and global search were left out because there is no feature behind them yet (no fake controls).
+
+## D-062 Filter dropdowns, integrations managed in the dashboard — Accepted (2026-12-03)
+- **Context:** The owner asked for filters as dropdown menus on every page, menus that close on an outside click, a modern sidebar scroll bar, photos for more homepage sections, and one Integrations page for Google Analytics, Search Console, PayPal, bank transfer, InstaPay and Vodafone Cash with keys entered in the dashboard.
+- **Decision:**
+  - `FilterTabs` renders a `<details data-menu>` dropdown (still plain links, so filters keep working without JavaScript); the shell closes any open `data-menu` on outside click, Escape or after a choice.
+  - Integrations are stored as company settings `integration.<id>`; secret fields are encrypted with AES-256-GCM (key from INTEGRATIONS_SECRET or BETTER_AUTH_SECRET), never sent back to the browser and never written to the audit log. A saved PayPal row wins over the PAYPAL_* environment variables, which stay as a fallback.
+  - Google Analytics loads only after the visitor accepts statistics cookies (prompt in all 7 languages). Search Console uses the HTML-file method: the proxy serves `/google….html` from the saved file name.
+  - Bank transfer, InstaPay and Vodafone Cash have no public payment API, so their cards show status and link to the account details in Payment configuration; staff confirm those payments as before.
+  - Why us, tailor-made call to action and newsletter sections can now carry a photo.
+- **Consequences:** Changing the encryption key makes saved secrets unreadable; the page then asks for them again.

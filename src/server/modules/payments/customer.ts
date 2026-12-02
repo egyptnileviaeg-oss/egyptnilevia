@@ -104,10 +104,11 @@ export async function getPayView(reference: string, token: unknown, locale: Loca
   });
   const label = (code: string) =>
     localizedField(methods.find((m) => m.code === code)?.translations, locale, "label") ?? null;
+  const paypalOn = await paypalConfigured();
   const usable = methods.flatMap((m) => {
     const name = localizedField(m.translations, locale, "label");
     if (!name) return [];
-    if (m.code === "PAYPAL" && !paypalConfigured()) return [];
+    if (m.code === "PAYPAL" && !paypalOn) return [];
     return [
       {
         code: m.code,
@@ -174,7 +175,7 @@ export async function startPayPal(
   const b = await loadBooking(ref);
   if (!b) return { ok: false, error: "notFound" };
   const method = await db.paymentMethod.findFirst({ where: { code: "PAYPAL", enabled: true } });
-  if (!method || !paypalConfigured()) return { ok: false, error: "unavailable" };
+  if (!method || !(await paypalConfigured())) return { ok: false, error: "unavailable" };
   const amount = amountFor(amounts(b), choice, method.allowsDeposit);
   if (!amount) return { ok: false, error: "notPayable" };
   const payment = await db.payment.create({

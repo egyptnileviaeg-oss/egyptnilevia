@@ -626,6 +626,11 @@ const it: Messages = {
     payNow: "Paga ora",
     doneMore: "Scopri altre esperienze",
   },
+  consent: {
+    text: "Vorremmo usare cookie statistici (Google Analytics) per capire come viene usato il sito. Può rifiutare.",
+    accept: "Accetto",
+    decline: "No, grazie",
+  },
   notFound: {
     title: "Pagina non trovata",
     body: "La pagina che cerchi non esiste o è stata spostata.",

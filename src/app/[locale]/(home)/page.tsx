@@ -287,12 +287,20 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
         c[`item${n}Title`] ? [{ title: c[`item${n}Title`], body: c[`item${n}Body`] ?? "" }] : [],
       );
       if (items.length === 0) return null;
+      const whyPhoto = (await getHeroMedia({ posterAssetId: s.settings.posterAssetId }, locale)).poster;
       return (
         <section className="bg-white py-20 lg:py-28">
           <div className="container-page">
             <h2 className="max-w-2xl font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-tight font-light text-navy-900">
               {c.title}
             </h2>
+            {whyPhoto && (
+              <MediaFrame
+                image={{ url: whyPhoto.url, alt: whyPhoto.alt, width: null, height: null, position: null }}
+                sizes="100vw"
+                className="mt-12 aspect-[21/9]"
+              />
+            )}
             <ul className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
               {items.map((it, i) => (
                 <li key={it.title} data-reveal className="border-t border-navy-900/20 pt-6">
@@ -423,9 +431,22 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
         </section>
       );
     }
-    case "tailor_made_cta":
+    case "tailor_made_cta": {
+      const photo = (await getHeroMedia({ posterAssetId: s.settings.posterAssetId }, locale)).poster;
       return (
-        <section className="relative overflow-hidden bg-navy-950 text-ivory-50">
+        <section className="relative isolate overflow-hidden bg-navy-950 text-ivory-50">
+          {photo && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- stored media is served as-is (D-045) */}
+              <img
+                src={photo.url}
+                alt=""
+                loading="lazy"
+                className="absolute inset-0 -z-10 size-full object-cover"
+              />
+              <span aria-hidden className="absolute inset-0 -z-10 bg-navy-950/75" />
+            </>
+          )}
           <div data-reveal className="container-page flex flex-col items-center py-24 text-center lg:py-36">
             <span aria-hidden className="h-12 w-px bg-ivory-50/40" />
             <h2 className="mt-10 max-w-4xl font-display text-[clamp(2.6rem,5.5vw,4.75rem)] leading-[1.05] font-light text-balance">
@@ -440,6 +461,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
           </div>
         </section>
       );
+    }
     case "journal": {
       const [articles, cats] = await Promise.all([getArticleCards(locale), getArticleCategories(locale)]);
       if (articles.length === 0) return null;
@@ -467,9 +489,19 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
         </section>
       );
     }
-    case "newsletter":
+    case "newsletter": {
+      const nlPhoto = (await getHeroMedia({ posterAssetId: s.settings.posterAssetId }, locale)).poster;
       return (
         <section className="border-t border-grey-200 bg-ivory-50 py-20 lg:py-28">
+          {nlPhoto && (
+            <div className="container-page mb-12">
+              <MediaFrame
+                image={{ url: nlPhoto.url, alt: nlPhoto.alt, width: null, height: null, position: null }}
+                sizes="100vw"
+                className="aspect-[21/8]"
+              />
+            </div>
+          )}
           <div
             data-reveal
             className="container-page grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-20"
@@ -498,6 +530,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
           </div>
         </section>
       );
+    }
     default:
       return null;
   }

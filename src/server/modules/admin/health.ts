@@ -1,4 +1,5 @@
 import "server-only";
+import { paypalConfig } from "@/server/modules/payments/paypal";
 import { db } from "@/server/db";
 import { env } from "@/server/env";
 import { putFile, readStoredFile, removeFile } from "@/server/modules/media/storage";
@@ -79,13 +80,13 @@ export async function systemHealth(actor: StaffActor): Promise<HealthCheck[]> {
         },
   );
 
-  const paypal = !!(e.PAYPAL_CLIENT_ID && e.PAYPAL_CLIENT_SECRET);
+  const paypal = await paypalConfig().catch(() => null);
   checks.push({
     name: "Online payment (PayPal)",
-    state: !paypal ? "warning" : prod && e.PAYPAL_ENV === "sandbox" ? "warning" : "ok",
+    state: !paypal ? "warning" : prod && paypal.mode === "sandbox" ? "warning" : "ok",
     detail: !paypal
-      ? "Not set up: travellers can pay by transfer only."
-      : `Set up in ${e.PAYPAL_ENV === "live" ? "live" : "test (sandbox)"} mode${e.PAYPAL_WEBHOOK_ID ? " with payment notifications" : ", without payment notifications (PAYPAL_WEBHOOK_ID)"}.`,
+      ? "Not set up: travellers can pay by transfer only. Add the keys in Settings → Integrations."
+      : `Set up in ${paypal.mode === "live" ? "live" : "test (sandbox)"} mode${paypal.webhookId ? " with payment notifications" : ", without payment notifications (add the webhook ID)"}.`,
   });
 
   checks.push({

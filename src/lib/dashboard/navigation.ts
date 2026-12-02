@@ -179,6 +179,12 @@ export const dashboardNav: DashboardNavGroup[] = [
         permission: "settings:manage",
         ready: true,
       },
+      {
+        label: "Integrations",
+        href: d("/settings/integrations"),
+        permission: "settings:manage",
+        ready: true,
+      },
       { label: "Email Templates", href: d("/settings/emails"), permission: "translation:view", ready: true },
       { label: "System Health", href: d("/settings/health"), permission: "settings:manage", ready: true },
     ],

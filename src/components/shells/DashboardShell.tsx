@@ -66,6 +66,33 @@ export function DashboardShell({
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   const [drawer, setDrawer] = useState(false);
 
+  // Dropdowns built on <details data-menu> close on an outside click, on Escape and after choosing a link.
+  useEffect(() => {
+    const open = () => [...document.querySelectorAll<HTMLDetailsElement>("details[data-menu][open]")];
+    const onDown = (e: PointerEvent) => {
+      for (const d of open()) if (!d.contains(e.target as Node)) d.open = false;
+    };
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element).closest("details[data-menu] a");
+      if (link) link.closest("details")!.open = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      for (const d of open()) {
+        d.open = false;
+        d.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   useEffect(() => {
     if (!drawer) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
@@ -224,7 +251,7 @@ export function DashboardShell({
           )}
           <div className="ms-auto flex items-center gap-2">
             {quickActions.length > 0 && (
-              <details className="relative">
+              <details data-menu className="relative">
                 <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl bg-gradient-to-r from-admin-teal-ink via-admin-royal to-admin-900 px-4 text-[0.84rem] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(23_74_131/0.7)] ring-1 ring-white/10 hover:-translate-y-px hover:shadow-lift [&::-webkit-details-marker]:hidden">
                   <Plus aria-hidden className="size-4" />
                   <span className="hidden sm:inline">Create</span>
@@ -243,7 +270,7 @@ export function DashboardShell({
                 </ul>
               </details>
             )}
-            <details className="relative">
+            <details data-menu className="relative">
               <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl border border-transparent p-1 pe-2 hover:border-admin-sky hover:bg-admin-soft [&::-webkit-details-marker]:hidden">
                 <span
                   aria-hidden

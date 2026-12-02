@@ -5,8 +5,7 @@ import { db } from "@/server/db";
 import { audit } from "@/server/modules/audit/audit";
 import { getBookingSettings } from "@/server/modules/booking/settings";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
-import { env } from "@/server/env";
-import { paypalConfigured } from "./paypal";
+import { paypalConfig, paypalConfigured } from "./paypal";
 import { PAYMENT_METHODS, PaymentError } from "./staff";
 
 /**
@@ -16,13 +15,14 @@ import { PAYMENT_METHODS, PaymentError } from "./staff";
  */
 export async function getPaymentSettings(actor: StaffActor) {
   authorize(actor, "settings:manage");
-  const [methods, booking] = await Promise.all([
+  const [methods, booking, pp] = await Promise.all([
     db.paymentMethod.findMany({ orderBy: { sortOrder: "asc" } }),
     getBookingSettings(),
+    paypalConfig(),
   ]);
   return {
     requirePrepayment: booking.requirePrepayment,
-    paypal: { configured: paypalConfigured(), env: env().PAYPAL_ENV, webhook: !!env().PAYPAL_WEBHOOK_ID },
+    paypal: { configured: !!pp, env: pp?.mode ?? "sandbox", webhook: !!pp?.webhookId },
     methods: methods.map((m) => ({
       code: m.code,
       enabled: m.enabled,
@@ -57,7 +57,7 @@ export async function savePaymentMethod(actor: StaffActor, code: string, raw: un
       throw new PaymentError(
         "Add the English payment details (account, wallet number) before switching the method on.",
       );
-    if (method === "PAYPAL" && !paypalConfigured())
+    if (method === "PAYPAL" && !(await paypalConfigured()))
       throw new PaymentError(
         "PayPal keys are not set on the server yet (PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET).",
       );

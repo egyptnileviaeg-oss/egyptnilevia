@@ -620,6 +620,11 @@ const es: Messages = {
     payNow: "Pagar ahora",
     doneMore: "Descubrir más experiencias",
   },
+  consent: {
+    text: "Nos gustaría usar cookies estadísticas (Google Analytics) para entender cómo se usa el sitio. Puede rechazarlas.",
+    accept: "Aceptar",
+    decline: "No, gracias",
+  },
   notFound: {
     title: "Página no encontrada",
     body: "La página que buscas no existe o se ha movido.",

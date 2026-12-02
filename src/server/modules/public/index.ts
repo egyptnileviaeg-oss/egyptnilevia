@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
 import { embedFor } from "@/lib/content/embed";
+import { integrationConfig } from "@/server/modules/integrations/store";
 import * as q from "./queries";
 
 /**
@@ -137,6 +138,22 @@ async function banner(locale: Locale) {
   cacheLife("minutes");
   cacheTag(CONTENT_TAG);
   return q.readBanner(locale);
+}
+
+async function siteIntegrations() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  const [ga, gsc] = await Promise.all([
+    integrationConfig("google-analytics"),
+    integrationConfig("search-console"),
+  ]);
+  return { gaId: ga?.measurementId ?? null, gscFile: gsc?.verificationFile ?? null };
+}
+/** Public, non-secret integration values: the GA measurement ID and the Search Console file name (D-062). */
+export async function getSiteIntegrations() {
+  await connection();
+  return siteIntegrations();
 }
 
 export const getMenus = live(menus);

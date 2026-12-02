@@ -10,6 +10,11 @@ import { detailExists, matchDetailRoute } from "@/server/modules/public/exists";
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (/^\/google[a-z0-9]{8,40}\.html$/.test(pathname)) {
+    const url = new URL("/api/search-console", request.url);
+    url.searchParams.set("file", pathname.slice(1));
+    return NextResponse.rewrite(url);
+  }
   const locale = localeFromPathname(pathname);
   if (locale) return (await missingDetail(request, locale)) ?? NextResponse.next();
 
@@ -54,5 +59,7 @@ export const config = {
   matcher: [
     // Everything except Next internals, API, dashboard, and files with an extension (icons, images, robots.txt…).
     "/((?!_next/|api/|dashboard(?:/|$)|.*\\.[\\w]+$).*)",
+    // Google Search Console verification file (Settings → Integrations).
+    "/:file(google[a-z0-9]+\\.html)",
   ],
 };

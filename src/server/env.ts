@@ -39,6 +39,8 @@ const schema = z.object({
   /** Webhook id from the PayPal app; webhooks are rejected while it is missing. */
   PAYPAL_WEBHOOK_ID: z.string().min(5).optional(),
   PAYPAL_ENV: z.enum(["sandbox", "live"]).default("sandbox"),
+  /** Key for integration secrets saved in the dashboard (D-062). Falls back to BETTER_AUTH_SECRET. */
+  INTEGRATIONS_SECRET: z.string().min(32).optional(),
   /** Largest payment proof (photo or PDF of a transfer receipt), in megabytes. */
   PAYMENT_PROOF_MAX_MB: z.coerce.number().int().min(1).max(9).default(8),
 });
