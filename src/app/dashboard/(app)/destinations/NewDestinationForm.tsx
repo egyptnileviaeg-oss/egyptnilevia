@@ -12,7 +12,7 @@ export function NewDestinationForm() {
   return (
     <form
       action={action}
-      className="flex flex-wrap items-end gap-3 rounded-[6px] border border-grey-200 bg-white p-4"
+      className="flex flex-wrap items-end gap-3 rounded-lg border border-grey-200 bg-white p-4"
     >
       <label className="flex flex-col gap-1">
         <span className={labelText}>New destination, English name</span>

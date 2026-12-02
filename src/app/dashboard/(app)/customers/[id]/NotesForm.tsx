@@ -17,7 +17,7 @@ export function NotesForm({ id, notes }: { id: string; notes: string }) {
         start(async () => setState(await saveCustomerNotesAction(id, text)));
       }}
     >
-      <label htmlFor="customer-notes" className="text-sm font-medium text-navy-900">
+      <label htmlFor="customer-notes" className="text-sm font-medium text-admin-900">
         Staff notes (the customer never sees these)
       </label>
       <textarea

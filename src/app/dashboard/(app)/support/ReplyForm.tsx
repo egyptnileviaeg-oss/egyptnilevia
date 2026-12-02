@@ -15,7 +15,7 @@ export function SupportReplyForm({ id }: { id: string }) {
       className="flex flex-col gap-2"
     >
       <input type="hidden" name="id" value={id} />
-      <label htmlFor="reply-body" className="text-sm font-medium text-navy-900">
+      <label htmlFor="reply-body" className="text-sm font-medium text-admin-900">
         Reply to the customer
       </label>
       <textarea
@@ -25,7 +25,7 @@ export function SupportReplyForm({ id }: { id: string }) {
         required
         minLength={10}
         maxLength={5000}
-        className="rounded-[4px] border border-grey-300 p-2.5 text-sm"
+        className="rounded-md border border-grey-300 p-2.5 text-sm"
       />
       {state.status === "error" && (
         <p role="alert" className="text-sm text-danger-600">
@@ -40,7 +40,7 @@ export function SupportReplyForm({ id }: { id: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-[4px] bg-navy-900 px-4 py-2 text-sm text-white disabled:opacity-60"
+        className="self-start rounded-md bg-admin-900 px-4 py-2 text-sm text-white disabled:opacity-60"
       >
         {pending ? "Sending…" : "Send reply"}
       </button>

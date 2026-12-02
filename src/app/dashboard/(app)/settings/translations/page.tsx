@@ -28,7 +28,7 @@ export default async function TranslationsPage({
         description="How complete each language is. Only published texts count; drafts and missing texts are never shown on the website as if they were complete. In a language that is not ready, a page shows a notice and the English text."
       />
       <section aria-labelledby="t-summary" className="flex flex-col gap-3">
-        <h2 id="t-summary" className="text-lg font-semibold text-navy-900">
+        <h2 id="t-summary" className="text-lg font-semibold text-admin-900">
           Completeness
         </h2>
         <div className={tableWrap}>
@@ -71,7 +71,7 @@ export default async function TranslationsPage({
         </div>
       </section>
       <section aria-labelledby="t-todo" className="flex flex-col gap-3">
-        <h2 id="t-todo" className="text-lg font-semibold text-navy-900">
+        <h2 id="t-todo" className="text-lg font-semibold text-admin-900">
           Still to do
         </h2>
         <form method="get" className="flex flex-wrap items-end gap-2 text-sm">
@@ -80,7 +80,7 @@ export default async function TranslationsPage({
             <select
               name="type"
               defaultValue={filter.type ?? ""}
-              className="h-9 rounded-[4px] border border-grey-300 px-2"
+              className="h-9 rounded-md border border-grey-300 px-2"
             >
               <option value="">All</option>
               {Object.entries(TYPE_LABEL).map(([k, v]) => (
@@ -95,7 +95,7 @@ export default async function TranslationsPage({
             <select
               name="locale"
               defaultValue={filter.locale ?? ""}
-              className="h-9 rounded-[4px] border border-grey-300 px-2"
+              className="h-9 rounded-md border border-grey-300 px-2"
             >
               <option value="">All</option>
               {locales.map((l) => (
@@ -110,14 +110,14 @@ export default async function TranslationsPage({
             <select
               name="state"
               defaultValue={filter.state ?? ""}
-              className="h-9 rounded-[4px] border border-grey-300 px-2"
+              className="h-9 rounded-md border border-grey-300 px-2"
             >
               <option value="">Missing or draft</option>
               <option value="missing">Missing</option>
               <option value="draft">Draft</option>
             </select>
           </label>
-          <button type="submit" className="h-9 rounded-[4px] border border-navy-900 px-3">
+          <button type="submit" className="h-9 rounded-md border border-admin-900 px-3">
             Filter
           </button>
         </form>
@@ -154,7 +154,7 @@ export default async function TranslationsPage({
       </section>
       {issues.length > 0 && (
         <section aria-labelledby="t-quality" className="flex flex-col gap-3">
-          <h2 id="t-quality" className="text-lg font-semibold text-navy-900">
+          <h2 id="t-quality" className="text-lg font-semibold text-admin-900">
             Content quality
           </h2>
           <ul className="flex flex-col gap-1 text-sm">

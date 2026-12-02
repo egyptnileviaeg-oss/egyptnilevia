@@ -22,7 +22,7 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/das
         description="Departures of every product. Open a product to change its schedules or one departure."
       />
       <section aria-labelledby="global" className="flex flex-col gap-3">
-        <h2 id="global" className="text-lg font-semibold text-navy-900">
+        <h2 id="global" className="text-lg font-semibold text-admin-900">
           Dates closed for all products
         </h2>
         <GlobalBlackouts
@@ -31,7 +31,7 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/das
         />
       </section>
       <section aria-labelledby="deps" className="flex flex-col gap-3">
-        <h2 id="deps" className="text-lg font-semibold text-navy-900">
+        <h2 id="deps" className="text-lg font-semibold text-admin-900">
           Departures from {list.from} to {list.to}
         </h2>
         <PeriodForm action="/dashboard/availability" from={list.from} days={days} />

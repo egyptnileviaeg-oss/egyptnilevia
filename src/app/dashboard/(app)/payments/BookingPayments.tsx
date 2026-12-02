@@ -30,8 +30,8 @@ export async function BookingPayments({
   const l = data.ledger;
   const money = (v: string) => usd(v, data.currency);
   return (
-    <section className="flex flex-col gap-4 rounded-[6px] border border-grey-200 bg-white p-5">
-      <h2 className="font-semibold text-navy-900">Payments</h2>
+    <section className="flex flex-col gap-4 rounded-lg border border-grey-200 bg-white p-5">
+      <h2 className="font-semibold text-admin-900">Payments</h2>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>
           <dt className="text-grey-500">Status</dt>
@@ -103,7 +103,7 @@ export async function BookingPayments({
       )}
       {data.refunds.length > 0 && (
         <div className="text-sm">
-          <h3 className="font-medium text-navy-900">Refunds</h3>
+          <h3 className="font-medium text-admin-900">Refunds</h3>
           <ul className="mt-1 divide-y divide-grey-200">
             {data.refunds.map((r) => (
               <li key={r.id} className="flex flex-col py-2">
@@ -122,7 +122,7 @@ export async function BookingPayments({
       )}
       {can("payment:verify") && !["REFUNDED", "PENDING"].includes(status) && (
         <details className="text-sm">
-          <summary className="cursor-pointer font-medium text-navy-900">
+          <summary className="cursor-pointer font-medium text-admin-900">
             Record a payment received outside the website
           </summary>
           <div className="mt-3">

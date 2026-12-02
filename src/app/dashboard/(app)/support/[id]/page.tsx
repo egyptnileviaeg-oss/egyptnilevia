@@ -33,7 +33,7 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-navy-900">{t.subject}</h1>
+          <h1 className="text-2xl font-semibold text-admin-900">{t.subject}</h1>
           <p className="mt-1 font-mono text-grey-500">{t.reference}</p>
         </div>
         {canReply ? (
@@ -44,7 +44,7 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
               <select
                 name="status"
                 defaultValue={t.status}
-                className="rounded-[4px] border border-grey-300 px-2.5 py-2"
+                className="rounded-md border border-grey-300 px-2.5 py-2"
               >
                 {TICKET_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -55,7 +55,7 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
             </label>
             <button
               type="submit"
-              className="rounded-[4px] border border-navy-900 px-3 py-2 text-sm text-navy-900"
+              className="rounded-md border border-admin-900 px-3 py-2 text-sm text-admin-900"
             >
               Update
             </button>
@@ -65,7 +65,7 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
         )}
       </div>
       {(t.kind === "CANCELLATION" || t.kind === "DELETION") && (
-        <p className="rounded-[6px] border border-warning-600/40 bg-warning-50 p-4 text-sm text-charcoal-900">
+        <p className="rounded-lg border border-warning-600/40 bg-warning-50 p-4 text-sm text-charcoal-900">
           {t.kind === "CANCELLATION"
             ? "The customer asks to cancel. Check the cancellation policy, reply with the conditions, and cancel the booking from its page once agreed."
             : "The customer asks for their account to be deleted. Keep booking and payment records the law requires; reply once done."}
@@ -77,10 +77,10 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
             {t.messages.map((m) => (
               <li
                 key={m.id}
-                className={`rounded-[6px] border p-4 ${m.fromStaff ? "border-navy-900/20 bg-ivory-50" : "border-grey-200 bg-white"}`}
+                className={`rounded-lg border p-4 ${m.fromStaff ? "border-admin-900/20 bg-ivory-50" : "border-grey-200 bg-white"}`}
               >
                 <p className="text-sm">
-                  <span className="font-semibold text-navy-900">{m.author}</span>{" "}
+                  <span className="font-semibold text-admin-900">{m.author}</span>{" "}
                   <span className="text-grey-500">
                     {m.fromStaff ? "(team)" : "(customer)"} · {when.format(m.createdAt)}
                   </span>
@@ -90,12 +90,12 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
             ))}
           </ol>
           {canReply && (
-            <div className="rounded-[6px] border border-grey-200 bg-white p-5">
+            <div className="rounded-lg border border-grey-200 bg-white p-5">
               <SupportReplyForm id={t.id} />
             </div>
           )}
         </section>
-        <section className="h-fit rounded-[6px] border border-grey-200 bg-white p-5">
+        <section className="h-fit rounded-lg border border-grey-200 bg-white p-5">
           <dl className="space-y-3 text-sm">
             {facts
               .filter((f): f is [string, string] => !!f[1])

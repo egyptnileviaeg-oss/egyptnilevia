@@ -138,7 +138,7 @@ export function TextsSection({
               name="status"
               value="DRAFT"
               disabled={pending}
-              className="rounded-[4px] border border-navy-900 px-4 py-2 text-sm text-navy-900"
+              className="rounded-md border border-admin-900 px-4 py-2 text-sm text-admin-900"
             >
               Save and hide {languageName}
             </button>

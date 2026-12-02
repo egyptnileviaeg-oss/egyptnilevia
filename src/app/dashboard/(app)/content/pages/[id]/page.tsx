@@ -31,7 +31,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/das
         </Link>
       </nav>
       <div>
-        <h1 className="text-2xl font-semibold text-navy-900">{p.texts.en?.title ?? p.key}</h1>
+        <h1 className="text-2xl font-semibold text-admin-900">{p.texts.en?.title ?? p.key}</h1>
         {p.path && (
           <p className="mt-1 text-sm text-grey-500">
             Address: /{lang}
@@ -42,8 +42,8 @@ export default async function EditPage({ params, searchParams }: PageProps<"/das
           </p>
         )}
       </div>
-      <section className="rounded-[6px] border border-grey-200 bg-white p-4">
-        <h2 className="mb-3 font-medium text-navy-900">Page settings</h2>
+      <section className="rounded-lg border border-grey-200 bg-white p-4">
+        <h2 className="mb-3 font-medium text-admin-900">Page settings</h2>
         <PageSettingsForm
           id={p.id}
           heroAssetId={p.heroAssetId}

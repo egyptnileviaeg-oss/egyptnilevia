@@ -37,7 +37,7 @@ export default async function EditArticle({
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">
           <div>
-            <h1 className="text-2xl font-semibold text-navy-900">
+            <h1 className="text-2xl font-semibold text-admin-900">
               {a.texts.en?.title ?? Object.values(a.texts)[0]?.title}
             </h1>
             {live && (
@@ -69,8 +69,8 @@ export default async function EditArticle({
             publishAt={a.publishAt}
             canPublish={can("content:publish")}
           />
-          <section className="rounded-[6px] border border-grey-200 bg-white p-4">
-            <h2 className="mb-3 font-medium text-navy-900">Settings</h2>
+          <section className="rounded-lg border border-grey-200 bg-white p-4">
+            <h2 className="mb-3 font-medium text-admin-900">Settings</h2>
             <ArticleSettingsForm a={a} options={options} images={images} canEdit={can("content:edit")} />
           </section>
         </div>

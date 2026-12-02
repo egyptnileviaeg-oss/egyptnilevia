@@ -32,7 +32,7 @@ export function CategoryForm({
   return (
     <form
       aria-label={c ? `Category ${c.names.en?.name ?? c.key}` : "New category"}
-      className="flex flex-col gap-3 rounded-[6px] border border-grey-200 bg-white p-4"
+      className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);

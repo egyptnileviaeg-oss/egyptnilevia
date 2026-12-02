@@ -34,11 +34,11 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cus
       <Link href="/dashboard/customers" className="text-sm text-blue-600 hover:underline">
         ← All customers
       </Link>
-      <h1 className="text-2xl font-semibold text-navy-900">{c.name}</h1>
+      <h1 className="text-2xl font-semibold text-admin-900">{c.name}</h1>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-6">
-          <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-            <h2 className="font-semibold text-navy-900">Bookings ({c.bookings.length})</h2>
+          <section className="rounded-lg border border-grey-200 bg-white p-5">
+            <h2 className="font-semibold text-admin-900">Bookings ({c.bookings.length})</h2>
             <ul className="mt-3 divide-y divide-grey-200 text-sm">
               {c.bookings.map((b) => (
                 <li key={b.id} className="flex flex-wrap justify-between gap-2 py-2">
@@ -60,8 +60,8 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cus
             </ul>
             {c.bookings.length === 0 && <p className="mt-2 text-sm text-grey-500">No bookings yet.</p>}
           </section>
-          <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-            <h2 className="font-semibold text-navy-900">Enquiries and support</h2>
+          <section className="rounded-lg border border-grey-200 bg-white p-5">
+            <h2 className="font-semibold text-admin-900">Enquiries and support</h2>
             <ul className="mt-3 divide-y divide-grey-200 text-sm">
               {c.enquiries.map((e) => (
                 <li key={e.id} className="py-2">
@@ -96,7 +96,7 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cus
           </section>
         </div>
         <div className="flex flex-col gap-6">
-          <section className="rounded-[6px] border border-grey-200 bg-white p-5">
+          <section className="rounded-lg border border-grey-200 bg-white p-5">
             <dl className="space-y-3 text-sm">
               {facts
                 .filter((f): f is [string, string] => !!f[1])
@@ -109,13 +109,13 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cus
             </dl>
           </section>
           {hasPermission(actor.permissions, "customer:edit") ? (
-            <section className="rounded-[6px] border border-grey-200 bg-white p-5">
+            <section className="rounded-lg border border-grey-200 bg-white p-5">
               <NotesForm id={c.id} notes={c.staffNotes} />
             </section>
           ) : (
             c.staffNotes && (
-              <section className="rounded-[6px] border border-grey-200 bg-white p-5 text-sm">
-                <h2 className="font-semibold text-navy-900">Staff notes</h2>
+              <section className="rounded-lg border border-grey-200 bg-white p-5 text-sm">
+                <h2 className="font-semibold text-admin-900">Staff notes</h2>
                 <p className="mt-2 whitespace-pre-line">{c.staffNotes}</p>
               </section>
             )

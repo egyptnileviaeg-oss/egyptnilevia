@@ -90,8 +90,8 @@ export function SettingsForm({ s }: { s: Settings }) {
         );
       }}
     >
-      <fieldset className="grid gap-4 rounded-[6px] border border-grey-200 bg-white p-5 md:grid-cols-2">
-        <legend className="px-1 text-lg font-semibold text-navy-900">Company details</legend>
+      <fieldset className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-2">
+        <legend className="px-1 text-lg font-semibold text-admin-900">Company details</legend>
         <p className={`${hintText} md:col-span-2`}>
           Shown in the website footer and on the contact page. Empty fields are left out.
         </p>
@@ -105,8 +105,8 @@ export function SettingsForm({ s }: { s: Settings }) {
         })}
         {field("address", "Office address", s.company.address, { max: 500, rows: 3 })}
       </fieldset>
-      <fieldset className="grid gap-4 rounded-[6px] border border-grey-200 bg-white p-5 md:grid-cols-2">
-        <legend className="px-1 text-lg font-semibold text-navy-900">Social networks</legend>
+      <fieldset className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-2">
+        <legend className="px-1 text-lg font-semibold text-admin-900">Social networks</legend>
         {s.social.map((x) => (
           <div key={x.platform} className="flex flex-col gap-1">
             <label htmlFor={`social-${x.platform}`} className={labelText}>
@@ -128,8 +128,8 @@ export function SettingsForm({ s }: { s: Settings }) {
           </div>
         ))}
       </fieldset>
-      <fieldset className="grid gap-4 rounded-[6px] border border-grey-200 bg-white p-5 md:grid-cols-2">
-        <legend className="px-1 text-lg font-semibold text-navy-900">Staff notices</legend>
+      <fieldset className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-2">
+        <legend className="px-1 text-lg font-semibold text-admin-900">Staff notices</legend>
         {field("enquiryEmail", "Email for new enquiries", s.enquiryEmail, { type: "email", max: 254 })}
         {field("bookingEmail", "Email for new bookings", s.bookingEmail, {
           type: "email",
@@ -137,8 +137,8 @@ export function SettingsForm({ s }: { s: Settings }) {
           hint: "Leave empty to use the enquiries address.",
         })}
       </fieldset>
-      <fieldset className="grid gap-4 rounded-[6px] border border-grey-200 bg-white p-5 md:grid-cols-3">
-        <legend className="px-1 text-lg font-semibold text-navy-900">Bookings</legend>
+      <fieldset className="grid gap-4 rounded-lg border border-grey-200 bg-white p-5 md:grid-cols-3">
+        <legend className="px-1 text-lg font-semibold text-admin-900">Bookings</legend>
         {field("requestHoldHours", "Hours a request keeps its places", s.requestHoldHours, {
           type: "number",
           hint: "While the team checks it.",

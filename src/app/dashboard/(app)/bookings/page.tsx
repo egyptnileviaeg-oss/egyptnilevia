@@ -63,39 +63,39 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
         {filter.departure && <input type="hidden" name="departure" value={filter.departure} />}
         {filter.product && <input type="hidden" name="product" value={filter.product} />}
         <label className="flex flex-col gap-1">
-          <span className="font-medium text-navy-900">Search</span>
+          <span className="font-medium text-admin-900">Search</span>
           <input
             name="q"
             defaultValue={filter.q}
             placeholder="Reference, name or email"
-            className="h-10 w-60 rounded-[4px] border border-grey-300 px-3"
+            className="h-10 w-60 rounded-md border border-grey-300 px-3"
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="font-medium text-navy-900">Travel from</span>
+          <span className="font-medium text-admin-900">Travel from</span>
           <input
             type="date"
             name="from"
             defaultValue={filter.from}
-            className="h-10 rounded-[4px] border border-grey-300 px-3"
+            className="h-10 rounded-md border border-grey-300 px-3"
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="font-medium text-navy-900">Travel to</span>
+          <span className="font-medium text-admin-900">Travel to</span>
           <input
             type="date"
             name="to"
             defaultValue={filter.to}
-            className="h-10 rounded-[4px] border border-grey-300 px-3"
+            className="h-10 rounded-md border border-grey-300 px-3"
           />
         </label>
         {can("booking:view") && (
           <label className="flex flex-col gap-1">
-            <span className="font-medium text-navy-900">Handled by</span>
+            <span className="font-medium text-admin-900">Handled by</span>
             <select
               name="assigned"
               defaultValue={filter.assigned ?? ""}
-              className="h-10 rounded-[4px] border border-grey-300 px-3"
+              className="h-10 rounded-md border border-grey-300 px-3"
             >
               <option value="">Anyone</option>
               <option value="me">Me</option>
@@ -104,18 +104,18 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
           </label>
         )}
         <label className="flex flex-col gap-1">
-          <span className="font-medium text-navy-900">Made</span>
+          <span className="font-medium text-admin-900">Made</span>
           <select
             name="source"
             defaultValue={filter.source ?? ""}
-            className="h-10 rounded-[4px] border border-grey-300 px-3"
+            className="h-10 rounded-md border border-grey-300 px-3"
           >
             <option value="">Anywhere</option>
             <option value="web">On the website</option>
             <option value="dashboard">By staff</option>
           </select>
         </label>
-        <button type="submit" className="h-10 rounded-[4px] border border-navy-900 px-4 text-navy-900">
+        <button type="submit" className="h-10 rounded-md border border-admin-900 px-4 text-admin-900">
           Apply
         </button>
         {query && (

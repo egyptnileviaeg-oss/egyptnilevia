@@ -31,7 +31,7 @@ export default async function CategoriesPage() {
       {rows.length === 0 && <p className="text-grey-500">No categories yet.</p>}
       {can("product:edit") && (
         <section aria-labelledby="new-category" className="flex flex-col gap-2">
-          <h2 id="new-category" className="text-lg font-semibold text-navy-900">
+          <h2 id="new-category" className="text-lg font-semibold text-admin-900">
             Add a category
           </h2>
           <CategoryForm canEdit canPublish={can("product:publish")} canDelete={false} />

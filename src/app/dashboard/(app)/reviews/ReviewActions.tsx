@@ -51,7 +51,7 @@ export function ReviewActions({ id, status }: { id: string; status: string }) {
               minLength={5}
               maxLength={1000}
               rows={2}
-              className="rounded-[4px] border border-grey-300 p-2"
+              className="rounded-md border border-grey-300 p-2"
             />
           </label>
           <button type="submit" disabled={pending} className={`${dangerButton} self-start`}>

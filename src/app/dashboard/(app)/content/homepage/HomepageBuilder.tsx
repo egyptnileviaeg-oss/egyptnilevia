@@ -144,7 +144,7 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
                 setText(remember(e.currentTarget.form!));
                 setLang(l);
               }}
-              className="rounded-[4px] border border-grey-300 px-2.5 py-1 text-sm aria-selected:border-navy-900 aria-selected:bg-navy-900 aria-selected:text-white"
+              className="rounded-md border border-grey-300 px-2.5 py-1 text-sm aria-selected:border-admin-900 aria-selected:bg-admin-900 aria-selected:text-white"
             >
               {localeInfo[l].englishName}
             </button>
@@ -212,13 +212,13 @@ export function HomepageBuilder(p: Props) {
       <Message state={state} />
       <ol className="flex flex-col gap-2">
         {p.sections.map((s, i) => (
-          <li key={s.id} className="rounded-[6px] border border-grey-200 bg-white">
+          <li key={s.id} className="rounded-lg border border-grey-200 bg-white">
             <div className="flex flex-wrap items-center gap-2 px-4 py-3">
               <button
                 type="button"
                 aria-expanded={open === s.id}
                 onClick={() => setOpen(open === s.id ? null : s.id)}
-                className="flex-1 text-start text-sm font-medium text-navy-900"
+                className="flex-1 text-start text-sm font-medium text-admin-900"
               >
                 {i + 1}. {s.label}
                 <span className="ms-2 font-normal text-grey-500">{s.enabled ? "Shown" : "Hidden"}</span>

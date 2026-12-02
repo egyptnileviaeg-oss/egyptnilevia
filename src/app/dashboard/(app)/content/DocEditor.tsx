@@ -99,8 +99,8 @@ export function DocTextForm({
         {languageName} text is <strong>{status === "PUBLISHED" ? "published" : "a draft"}</strong>.
       </p>
       {source && locale !== "en" && (
-        <details className="rounded-[4px] border border-grey-200 bg-grey-50 p-3 text-sm">
-          <summary className="cursor-pointer font-medium text-navy-900">
+        <details className="rounded-md border border-grey-200 bg-grey-50 p-3 text-sm">
+          <summary className="cursor-pointer font-medium text-admin-900">
             English text to translate from
           </summary>
           <p className="mt-2 font-medium">{source.title}</p>
@@ -341,7 +341,7 @@ export function ArticleStatusPanel({
     UNPUBLISHED: "Offline",
   };
   return (
-    <div className="flex flex-col gap-3 rounded-[6px] border border-grey-200 bg-white p-4">
+    <div className="flex flex-col gap-3 rounded-lg border border-grey-200 bg-white p-4">
       <p className="text-sm">
         Status: <strong>{label[status] ?? status}</strong>
         {status === "SCHEDULED" && publishAt && <> for {publishAt.replace("T", " ")} (Cairo time)</>}

@@ -65,7 +65,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
         </Link>
       </div>
       <div>
-        <h1 className="font-mono text-2xl font-semibold text-navy-900">{b.reference}</h1>
+        <h1 className="font-mono text-2xl font-semibold text-admin-900">{b.reference}</h1>
         <p className="mt-1 text-grey-700">
           {b.title} ({b.code}) · {day(b.travelDate)}
           {b.startTime ? `, ${b.startTime} Cairo time` : ", time to be agreed"} · {b.contactName}
@@ -73,8 +73,8 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
       </div>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-6">
-          <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-            <h2 className="font-semibold text-navy-900">Price</h2>
+          <section className="rounded-lg border border-grey-200 bg-white p-5">
+            <h2 className="font-semibold text-admin-900">Price</h2>
             <table className="mt-3 w-full text-sm">
               <tbody className="divide-y divide-grey-200">
                 {b.lines
@@ -105,8 +105,8 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
                 </p>
               ))}
           </section>
-          <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-            <h2 className="font-semibold text-navy-900">Travellers</h2>
+          <section className="rounded-lg border border-grey-200 bg-white p-5">
+            <h2 className="font-semibold text-admin-900">Travellers</h2>
             <ul className="mt-3 space-y-1 text-sm">
               {b.travellers.map((t) => (
                 <li key={t.id}>
@@ -116,13 +116,13 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
             </ul>
             {b.customerNotes && (
               <>
-                <h3 className="mt-5 text-sm font-medium text-navy-900">Notes from the traveller</h3>
+                <h3 className="mt-5 text-sm font-medium text-admin-900">Notes from the traveller</h3>
                 <p className="mt-1 text-sm whitespace-pre-line">{b.customerNotes}</p>
               </>
             )}
           </section>
-          <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-            <h2 className="font-semibold text-navy-900">History</h2>
+          <section className="rounded-lg border border-grey-200 bg-white p-5">
+            <h2 className="font-semibold text-admin-900">History</h2>
             <ol className="mt-3 space-y-2 text-sm">
               {b.events.map((e) => (
                 <li key={e.id}>
@@ -132,8 +132,8 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
               ))}
             </ol>
           </section>
-          <section className="rounded-[6px] border border-grey-200 bg-white p-5">
-            <h2 className="font-semibold text-navy-900">Internal notes</h2>
+          <section className="rounded-lg border border-grey-200 bg-white p-5">
+            <h2 className="font-semibold text-admin-900">Internal notes</h2>
             <ul className="mt-3 space-y-3">
               {b.notes.map((n) => (
                 <li key={n.id} className="border-s-2 border-grey-200 ps-3 text-sm">
@@ -155,7 +155,7 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
           </section>
         </div>
         <div className="flex flex-col gap-6">
-          <section className="rounded-[6px] border border-grey-200 bg-white p-5">
+          <section className="rounded-lg border border-grey-200 bg-white p-5">
             <dl className="space-y-3 text-sm">
               {facts
                 .filter((f): f is [string, string] => !!f[1])
@@ -168,8 +168,8 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
             </dl>
           </section>
           {(canEdit || assignedName) && (
-            <section className="flex flex-col gap-5 rounded-[6px] border border-grey-200 bg-white p-5">
-              <h2 className="font-semibold text-navy-900">Handling</h2>
+            <section className="flex flex-col gap-5 rounded-lg border border-grey-200 bg-white p-5">
+              <h2 className="font-semibold text-admin-900">Handling</h2>
               {canEdit ? (
                 <AssignForm
                   key={b.assignedStaffId ?? "none"}
@@ -203,8 +203,8 @@ export default async function BookingPage({ params }: PageProps<"/dashboard/book
           )}
           <BookingPayments actor={actor} bookingId={b.id} status={b.status} />
           {open && (can("booking:confirm") || can("booking:cancel")) && (
-            <section className="flex flex-col gap-5 rounded-[6px] border border-grey-200 bg-white p-5">
-              <h2 className="font-semibold text-navy-900">Actions</h2>
+            <section className="flex flex-col gap-5 rounded-lg border border-grey-200 bg-white p-5">
+              <h2 className="font-semibold text-admin-900">Actions</h2>
               {can("booking:confirm") && b.status !== "CONFIRMED" && (
                 <ConfirmForm
                   id={b.id}

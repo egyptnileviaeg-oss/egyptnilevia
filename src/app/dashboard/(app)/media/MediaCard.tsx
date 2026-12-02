@@ -56,13 +56,13 @@ export function MediaCard({
   const run = (fn: () => Promise<ActionState>) => start(async () => setState(await fn()));
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   return (
-    <li className="flex flex-col gap-2 rounded-[6px] border border-grey-200 bg-white p-2">
+    <li className="flex flex-col gap-2 rounded-lg border border-grey-200 bg-white p-2">
       {video ? (
         <video
           src={m.url}
           controls
           preload="metadata"
-          className="aspect-video w-full rounded-[2px] bg-navy-900"
+          className="aspect-video w-full rounded-[2px] bg-admin-900"
           aria-label={m.filename}
         />
       ) : (
@@ -76,7 +76,7 @@ export function MediaCard({
         />
       )}
       <div className="text-xs text-grey-500">
-        <p className="truncate font-medium text-navy-900" title={m.filename}>
+        <p className="truncate font-medium text-admin-900" title={m.filename}>
           {m.filename}
         </p>
         <p>
@@ -191,7 +191,7 @@ export function MediaCard({
                 maxLength={300}
                 dir={localeInfo[l].dir}
                 lang={l}
-                className="h-8 rounded-[4px] border border-grey-300 px-2 text-sm"
+                className="h-8 rounded-md border border-grey-300 px-2 text-sm"
               />
             </label>
           ))}

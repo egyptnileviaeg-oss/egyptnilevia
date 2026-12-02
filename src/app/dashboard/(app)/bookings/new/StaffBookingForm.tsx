@@ -77,7 +77,7 @@ export function StaffBookingForm({
 
   return (
     <form
-      className="flex max-w-3xl flex-col gap-6 rounded-[6px] border border-grey-200 bg-white p-6"
+      className="flex max-w-3xl flex-col gap-6 rounded-lg border border-grey-200 bg-white p-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!product) return;
@@ -110,7 +110,7 @@ export function StaffBookingForm({
       }}
     >
       {enquiry && (
-        <p className="rounded-[4px] bg-blue-100 p-3 text-sm">
+        <p className="rounded-md bg-blue-100 p-3 text-sm">
           From the enquiry &ldquo;{enquiry.label}&rdquo;. The enquiry is marked as converted when the booking
           is created.
         </p>
@@ -290,7 +290,7 @@ export function StaffBookingForm({
               name="notes"
               rows={3}
               maxLength={2000}
-              className="rounded-[4px] border border-grey-300 p-2.5 text-sm"
+              className="rounded-md border border-grey-300 p-2.5 text-sm"
             />
           </label>
           <label className="flex items-start gap-2 text-sm">

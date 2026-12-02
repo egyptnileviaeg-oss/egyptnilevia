@@ -38,7 +38,7 @@ export function RoleForm({
   return (
     <form
       aria-label={role ? `Role ${role.name}` : "New role"}
-      className="flex flex-col gap-4 rounded-[6px] border border-grey-200 bg-white p-5"
+      className="flex flex-col gap-4 rounded-lg border border-grey-200 bg-white p-5"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -87,12 +87,12 @@ export function RoleForm({
         <p className={hintText}>Holds every permission. This role cannot be changed.</p>
       ) : (
         <details open={!role}>
-          <summary className="cursor-pointer text-sm font-medium text-navy-900">
+          <summary className="cursor-pointer text-sm font-medium text-admin-900">
             Permissions ({all ? "all" : has.size})
           </summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {catalogue.map(([resource, actions]) => (
-              <fieldset key={resource} className="rounded-[4px] border border-grey-200 p-3">
+              <fieldset key={resource} className="rounded-md border border-grey-200 p-3">
                 <legend className="px-1 text-sm font-medium capitalize">{resource}</legend>
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                   {actions.map((a) => {
