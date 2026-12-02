@@ -6,13 +6,15 @@
  * `ready` marks sections that exist; the live sidebar shows only those (no links to unbuilt pages).
  */
 export type DashboardNavItem = { label: string; href: string; permission: string; ready?: boolean };
-export type DashboardNavGroup = { label: string; items: DashboardNavItem[] };
+/** `icon` names a Lucide icon mapped in DashboardNavList (kept as a string so the registry stays serialisable). */
+export type DashboardNavGroup = { label: string; icon: string; items: DashboardNavItem[] };
 
 const d = (path: string) => `/dashboard${path}`;
 
 export const dashboardNav: DashboardNavGroup[] = [
   {
     label: "Overview",
+    icon: "overview",
     items: [
       { label: "Overview", href: d(""), permission: "dashboard:view", ready: true },
       { label: "Analytics", href: d("/analytics"), permission: "report:view" },
@@ -22,6 +24,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "Bookings",
+    icon: "bookings",
     items: [
       { label: "All Bookings", href: d("/bookings"), permission: "booking:view", ready: true },
       { label: "New Booking", href: d("/bookings/new"), permission: "booking:create", ready: true },
@@ -49,6 +52,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "Tours & Excursions",
+    icon: "tours",
     items: [
       { label: "All Tours", href: d("/products?type=tour"), permission: "product:view", ready: true },
       { label: "Add New Tour", href: d("/products/new"), permission: "product:create", ready: true },
@@ -63,6 +67,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "Customers",
+    icon: "customers",
     items: [
       { label: "All Customers", href: d("/customers"), permission: "customer:view", ready: true },
       { label: "Customer Enquiries", href: d("/enquiries"), permission: "enquiry:view", ready: true },
@@ -72,12 +77,21 @@ export const dashboardNav: DashboardNavGroup[] = [
     ],
   },
   {
-    label: "Content",
+    label: "Content Management",
+    icon: "content",
     items: [
       { label: "Homepage Builder", href: d("/content/homepage"), permission: "content:view", ready: true },
       { label: "Website Pages", href: d("/content/pages"), permission: "content:view", ready: true },
       { label: "Navigation Menus", href: d("/content/navigation"), permission: "content:view", ready: true },
       { label: "Blogs", href: d("/content/articles"), permission: "content:view", ready: true },
+      {
+        label: "Blog Categories",
+        href: d("/content/article-categories"),
+        permission: "content:view",
+        ready: true,
+      },
+      { label: "Blog Tags", href: d("/content/tags"), permission: "content:view", ready: true },
+      { label: "Authors", href: d("/content/authors"), permission: "content:view", ready: true },
       { label: "Testimonials", href: d("/content/testimonials"), permission: "content:view", ready: true },
       { label: "FAQs", href: d("/content/faqs"), permission: "content:view", ready: true },
       { label: "Reels & Videos", href: d("/content/reels"), permission: "content:view", ready: true },
@@ -85,6 +99,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "Media",
+    icon: "media",
     items: [
       { label: "Media Library", href: d("/media"), permission: "media:view", ready: true },
       { label: "Video Library", href: d("/media/videos"), permission: "media:view", ready: true },
@@ -93,6 +108,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "Payments & Finance",
+    icon: "payments",
     items: [
       { label: "Payment Overview", href: d("/payments"), permission: "payment:view", ready: true },
       {
@@ -113,6 +129,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "Marketing",
+    icon: "marketing",
     items: [
       { label: "Coupons", href: d("/marketing/coupons"), permission: "marketing:view" },
       { label: "Featured Tours", href: d("/marketing/featured"), permission: "marketing:edit" },
@@ -127,6 +144,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "SEO",
+    icon: "seo",
     items: [
       { label: "SEO Overview", href: d("/seo"), permission: "seo:view" },
       { label: "Redirect Manager", href: d("/seo/redirects"), permission: "seo:edit" },
@@ -135,6 +153,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "Staff & Access",
+    icon: "staff",
     items: [
       { label: "Staff Members", href: d("/staff"), permission: "staff:view", ready: true },
       { label: "Roles & Permissions", href: d("/staff/roles"), permission: "role:manage", ready: true },
@@ -145,6 +164,7 @@ export const dashboardNav: DashboardNavGroup[] = [
   },
   {
     label: "Settings",
+    icon: "settings",
     items: [
       { label: "General Settings", href: d("/settings"), permission: "settings:manage", ready: true },
       {

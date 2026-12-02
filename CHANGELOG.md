@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Changed — Dashboard redesign R2: shell (2026-12-02)
+- New navy admin palette, grouped sidebar with icons that expands, collapses (remembered per browser, labels on hover) and opens as a drawer on phones.
+- Header with breadcrumbs, a permission-filtered "Create" menu and a user menu with name, role and sign out.
+- Restyled page headers, buttons, tables, filter tabs, search and paging across all dashboard pages; Blog Categories, Blog Tags and Authors added to the sidebar.
+
 ### Added — Starter catalogue (2026-12-02)
 - 22 tours and 43 excursions in 7 languages with original descriptions, itineraries and inclusions, each under its departure city (D-058). USD prices where the source showed them; otherwise "price on request". Photos to be added by the owner.
 
