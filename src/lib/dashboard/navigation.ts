@@ -180,7 +180,7 @@ export const dashboardNav: DashboardNavGroup[] = [
         ready: true,
       },
       { label: "Email Templates", href: d("/settings/emails"), permission: "translation:view", ready: true },
-      { label: "System Health", href: d("/settings/health"), permission: "settings:manage" },
+      { label: "System Health", href: d("/settings/health"), permission: "settings:manage", ready: true },
     ],
   },
 ];

@@ -41,6 +41,7 @@ import {
   saveCoupon,
   setCouponActive,
 } from "@/server/modules/admin/marketing";
+import { systemHealth } from "@/server/modules/admin/health";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import {
   createRole,
@@ -209,6 +210,24 @@ describe("coupons and newsletter", () => {
     await expect(exportSubscribersCsv(actor)).rejects.toBeInstanceOf(AuthorizationError);
     await deleteCoupon(actor, id);
     expect((await listCoupons(actor)).some((c) => c.id === id)).toBe(false);
+  });
+});
+
+describe("system health", () => {
+  it("runs real checks for admins only and never shows secrets", async () => {
+    const { actor } = await makeStaff(["admin"]);
+    const readOnly = await makeStaff(["read_only"]);
+    const checks = await systemHealth(actor);
+    expect(checks.find((c) => c.name === "Database")?.state).toBe("ok");
+    expect(checks.find((c) => c.name === "File storage")?.state).toBe("ok");
+    const text = JSON.stringify(checks);
+    for (const secret of [
+      process.env.BETTER_AUTH_SECRET,
+      process.env.SMTP_PASSWORD,
+      process.env.PAYPAL_CLIENT_SECRET,
+    ])
+      if (secret) expect(text).not.toContain(secret);
+    await expect(systemHealth(readOnly.actor)).rejects.toBeInstanceOf(AuthorizationError);
   });
 });
 
