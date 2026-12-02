@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Changed — Dashboard visual polish, round 2 (2026-12-03)
+- Overview: Nile welcome banner with shortcuts, larger metric cards with change against the previous period and sparklines, a daily bookings chart (bookings, travellers, cancellations), next booked departures with photos and dates, quick-action tiles, recent staff activity and a top-experiences panel. All live data.
+- Every page: banded page header with an accent, filter bars as cards, richer sidebar (menu sections, glowing current group, link to the website) and header (stronger Create button, profile menu), and nicer photo drop areas.
+
 ### Changed — Dashboard visual polish (2026-12-02)
 - New dashboard palette (navy, royal blue, soft blue, teal, mint, lavender, ivory) and soft shadows; no gold.
 - Richer sidebar with tinted group icons and a clear current-page marker, in both expanded and collapsed states; frosted header.

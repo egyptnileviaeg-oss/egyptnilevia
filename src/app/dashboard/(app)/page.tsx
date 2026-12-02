@@ -1,13 +1,4 @@
-import {
-  CalendarCheck,
-  Clock,
-  Inbox,
-  MessageSquare,
-  PlaneTakeoff,
-  Star,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { CalendarCheck, Clock, Inbox, MessageSquare, PlaneTakeoff, Star, Users, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import { Alert } from "@/components/ui/Feedback";
 import { StatusPill } from "@/components/ui/States";
@@ -18,7 +9,18 @@ import { overviewMetrics, readPeriod } from "@/server/modules/admin/reports";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { usd } from "./bookings/labels";
 import { NoAccess } from "./NoAccess";
-import { card, PageHeader, secondaryLink, StatTile, str } from "./ui";
+import { overviewExtras } from "@/server/modules/admin/overview";
+import {
+  ActivityList,
+  DepartureList,
+  OverviewHero,
+  PanelHead,
+  panel,
+  QuickTiles,
+  TrendChart,
+} from "./overview-parts";
+import { QUICK_ACTIONS } from "./quick-actions";
+import { card, secondaryLink, StatTile, str } from "./ui";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -33,23 +35,41 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
   if (!hasPermission(actor.permissions, "dashboard:view")) return <NoAccess />;
   const [params, signIns] = await Promise.all([searchParams, recentSignIns(actor.userId)]);
   const period = readPeriod({ from: str(params.from), to: str(params.to) });
-  const m = await overviewMetrics(actor, period);
+  const [m, x] = await Promise.all([overviewMetrics(actor, period), overviewExtras(actor, period)]);
   const hasMetrics = m.bookings || m.enquiries || m.reviews;
+  const can = (p: Parameters<typeof hasPermission>[1]) => hasPermission(actor.permissions, p);
+  const quick = [
+    ...QUICK_ACTIONS.filter((a) => can(a.permission)),
+    ...(can("content:edit")
+      ? [{ label: "Write a blog post", href: "/dashboard/content/articles", icon: "blog" }]
+      : []),
+    ...(can("report:view")
+      ? [{ label: "View analytics", href: "/dashboard/analytics", icon: "reports" }]
+      : []),
+  ];
+  const heroActions = [
+    ...(can("booking:view") ? [{ label: "Open bookings", href: "/dashboard/bookings" }] : []),
+    ...quick.slice(0, 1),
+  ];
+  const spark = (k: "bookings" | "travellers" | "value") => x.trend?.points.map((p) => p[k]);
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
-      <PageHeader
-        title={`Welcome, ${actor.name}`}
-        description="Figures come straight from bookings, enquiries and reviews. Dates are Cairo time."
-      />
+    <div className="flex flex-col gap-6">
+      <OverviewHero name={actor.name} actions={heroActions}>
+        Figures come straight from bookings, enquiries and reviews. Dates are Cairo time.
+      </OverviewHero>
       {params.twoFactor === "enabled" && (
         <Alert tone="success">Two-factor authentication is on. You will need a code at every sign-in.</Alert>
       )}
       {hasMetrics && (
         <section aria-labelledby="now" className="flex flex-col gap-3">
-          <h2 id="now" className="font-semibold text-admin-900">
+          <h2 id="now" className="flex items-center gap-2 text-[1.05rem] font-semibold text-admin-900">
+            <span
+              aria-hidden
+              className="size-2 rounded-full bg-warning-600 shadow-[0_0_0_4px_rgb(217_119_6/0.15)]"
+            />
             Needs attention
           </h2>
-          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {m.bookings && (
               <StatTile
                 icon={Clock}
@@ -85,6 +105,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
                 label="Reviews waiting"
                 value={m.reviews.pending}
                 href="/dashboard/reviews"
+                hint={m.reviews.average ? `Average ${m.reviews.average} of 5` : undefined}
               />
             )}
           </dl>
@@ -93,26 +114,26 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
       {(m.bookings || m.enquiries) && (
         <section aria-labelledby="period" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="period" className="font-semibold text-admin-900">
+            <h2 id="period" className="text-[1.05rem] font-semibold text-admin-900">
               From {period.from} to {period.to}
             </h2>
-            <form action="/dashboard" className="flex flex-wrap items-end gap-2 text-sm">
-              <label className="flex flex-col gap-1">
+            <form action="/dashboard" data-plain className="flex flex-wrap items-end gap-2 text-sm">
+              <label className="flex flex-col gap-1 text-xs font-medium text-grey-700">
                 From
                 <input
                   type="date"
                   name="from"
                   defaultValue={period.from}
-                  className="h-9 rounded-lg border border-grey-300 bg-white px-2"
+                  className="h-9 rounded-lg border border-grey-300 bg-white px-2 text-sm"
                 />
               </label>
-              <label className="flex flex-col gap-1">
+              <label className="flex flex-col gap-1 text-xs font-medium text-grey-700">
                 To
                 <input
                   type="date"
                   name="to"
                   defaultValue={period.to}
-                  className="h-9 rounded-lg border border-grey-300 bg-white px-2"
+                  className="h-9 rounded-lg border border-grey-300 bg-white px-2 text-sm"
                 />
               </label>
               <button type="submit" className={secondaryLink}>
@@ -120,59 +141,108 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
               </button>
             </form>
           </div>
-          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {m.bookings && (
               <StatTile
                 icon={CalendarCheck}
                 label="Bookings made"
                 value={m.bookings.made}
-                hint={`${m.bookings.travellers} travellers · ${m.bookings.byStatus.CANCELLED ?? 0} cancelled`}
+                trend={x.trend?.change.bookings}
+                spark={spark("bookings")}
+                hint={`${m.bookings.byStatus.CANCELLED ?? 0} cancelled`}
+              />
+            )}
+            {m.bookings && (
+              <StatTile
+                icon={Users}
+                tone="teal"
+                label="Travellers"
+                value={m.bookings.travellers}
+                trend={x.trend?.change.travellers}
+                spark={spark("travellers")}
               />
             )}
             {m.value && (
               <StatTile
                 icon={Wallet}
-                tone="teal"
+                tone="violet"
                 label="Booking value"
                 value={usd(m.value.booked, m.value.currency)}
-                hint="Confirmed, in progress and completed"
-              />
-            )}
-            {m.value && (
-              <StatTile
-                icon={TrendingUp}
-                tone="violet"
-                label="Average booking"
-                value={usd(m.value.average, m.value.currency)}
+                trend={x.trend?.change.value}
+                spark={spark("value")}
+                hint={`Average ${usd(m.value.average, m.value.currency)}`}
               />
             )}
             {m.enquiries && (
               <StatTile icon={Inbox} tone="ivory" label="Enquiries received" value={m.enquiries.received} />
             )}
           </dl>
-          {m.topProducts && m.topProducts.length > 0 && (
-            <div className={`${card} p-4`}>
-              <h3 className="text-sm font-medium text-admin-900">Top experiences by booking value</h3>
-              <ol className="mt-2 divide-y divide-grey-200 text-sm">
-                {m.topProducts.map((t) => (
-                  <li key={t.title} className="flex justify-between gap-3 py-1.5">
-                    <span>{t.title}</span>
-                    <span className="text-grey-500 tabular-nums">
-                      {t.bookings} · {usd(t.value, "USD")}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-          {m.reviews && (
-            <p className="text-sm text-grey-500">
-              {m.reviews.published} published review{m.reviews.published === 1 ? "" : "s"}
-              {m.reviews.average ? `, average ${m.reviews.average} out of 5` : ""}.
-            </p>
-          )}
         </section>
       )}
+      {(x.trend || x.departures) && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {x.trend && (
+            <section aria-labelledby="chart" className={`${panel} flex flex-col gap-4`}>
+              <PanelHead
+                id="chart"
+                title="Bookings overview"
+                href="/dashboard/analytics"
+                linkLabel="Analytics"
+              />
+              <TrendChart points={x.trend.points} />
+            </section>
+          )}
+          {x.departures && (
+            <section
+              aria-labelledby="departures"
+              className={`${panel} flex flex-col gap-4 ${x.trend ? "" : "lg:col-span-2"}`}
+            >
+              <PanelHead id="departures" title="Upcoming departures" href="/dashboard/bookings/departures" />
+              <DepartureList rows={x.departures} />
+            </section>
+          )}
+        </div>
+      )}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {quick.length > 0 && (
+          <section aria-labelledby="quick" className={`${panel} flex flex-col gap-4`}>
+            <PanelHead id="quick" title="Quick actions" />
+            <QuickTiles items={quick} />
+          </section>
+        )}
+        {x.activity && (
+          <section aria-labelledby="activity" className={`${panel} flex flex-col gap-4`}>
+            <PanelHead id="activity" title="Recent activity" href="/dashboard/staff/activity" />
+            <ActivityList rows={x.activity} />
+          </section>
+        )}
+        {m.topProducts && m.topProducts.length > 0 && (
+          <section
+            aria-labelledby="top"
+            className="relative isolate flex flex-col gap-4 overflow-hidden rounded-xl bg-[linear-gradient(160deg,#0a2647,#174a83_70%,#1d5e9e)] p-5 text-white shadow-lift"
+          >
+            <h2 id="top" className="text-[1.05rem] font-semibold">
+              Top experiences by booking value
+            </h2>
+            <ol className="flex flex-col gap-2 text-sm">
+              {m.topProducts.map((t, i) => (
+                <li
+                  key={t.title}
+                  className="flex items-center gap-3 rounded-lg bg-white/[0.08] px-3 py-2 ring-1 ring-white/10"
+                >
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15 text-xs font-semibold">
+                    {i + 1}
+                  </span>
+                  <span className="line-clamp-2 min-w-0 flex-1">{t.title}</span>
+                  <span className="text-white/85 tabular-nums">
+                    {t.bookings} · {usd(t.value, "USD")}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
       <section className={`${card} p-5`}>
         <h2 className="font-semibold text-admin-900">Your access</h2>
         <dl className="mt-4 grid gap-3 sm:grid-cols-[12rem_1fr]">
