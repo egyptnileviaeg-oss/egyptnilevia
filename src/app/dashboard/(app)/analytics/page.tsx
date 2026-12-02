@@ -152,7 +152,7 @@ function Breakdown({
 }) {
   if (rows.length === 0) return <p className="text-sm text-grey-500">No bookings in this period.</p>;
   return (
-    <div className={tableWrap}>
+    <div className={tableWrap} tabIndex={0} role="region" aria-label={`Bookings by ${label.toLowerCase()}`}>
       <table className="w-full text-sm">
         <thead>
           <tr>

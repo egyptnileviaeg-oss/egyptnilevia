@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Fixed — Dashboard redesign R9–R10: responsive pass and audit (2026-12-02)
+- Wide tables no longer push dashboard pages sideways on phones; analytics tables are keyboard scrollable.
+- New browser test opens every sidebar page and a detail page of each kind, on desktop (accessibility rules) and on a phone (no sideways scroll). Audit report in DASHBOARD_AUDIT.md.
+
 ### Added — Dashboard redesign R4–R8 (2026-12-02)
 - Bookings: tick rows and assign or unassign them in one step; coloured status labels.
 - Destinations: actions menu (edit, view, publish or unpublish, move earlier or later, archive with confirmation).

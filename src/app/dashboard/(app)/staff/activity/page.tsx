@@ -41,7 +41,7 @@ export default async function ActivityPage() {
           The latest 100 recorded staff actions. Entries cannot be edited or deleted.
         </p>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
+      <div className="relative overflow-x-auto rounded-lg border border-grey-200 bg-white">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
             <tr>
