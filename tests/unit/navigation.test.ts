@@ -74,6 +74,8 @@ describe("live dashboard navigation", () => {
       "/dashboard/payments/refunds",
       "/dashboard/payments/outstanding",
       "/dashboard/payments/revenue",
+      "/dashboard/marketing/coupons",
+      "/dashboard/marketing/newsletter",
       "/dashboard/marketing/banners",
       "/dashboard/staff",
       "/dashboard/staff/roles",

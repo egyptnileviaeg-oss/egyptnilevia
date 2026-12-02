@@ -131,9 +131,9 @@ export const dashboardNav: DashboardNavGroup[] = [
     label: "Marketing",
     icon: "marketing",
     items: [
-      { label: "Coupons", href: d("/marketing/coupons"), permission: "marketing:view" },
+      { label: "Coupons", href: d("/marketing/coupons"), permission: "marketing:view", ready: true },
       { label: "Featured Tours", href: d("/marketing/featured"), permission: "marketing:edit" },
-      { label: "Newsletter", href: d("/marketing/newsletter"), permission: "marketing:view" },
+      { label: "Newsletter", href: d("/marketing/newsletter"), permission: "marketing:view", ready: true },
       {
         label: "Promotional Banners",
         href: d("/marketing/banners"),

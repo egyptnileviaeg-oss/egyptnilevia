@@ -34,6 +34,13 @@ import {
   listEnquiries,
 } from "@/server/modules/enquiries";
 import { readCompany } from "@/server/modules/public/queries";
+import {
+  deleteCoupon,
+  exportSubscribersCsv,
+  listCoupons,
+  saveCoupon,
+  setCouponActive,
+} from "@/server/modules/admin/marketing";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import {
   createRole,
@@ -168,6 +175,40 @@ describe("destinations and categories", () => {
       saveCategory(marketing.actor, { appliesTo: ["TOUR"], names: { en: { name: "Something" } } }),
     ).rejects.toBeInstanceOf(AuthorizationError);
     await deleteCategory(tours.actor, id);
+  });
+});
+
+describe("coupons and newsletter", () => {
+  it("creates, validates, switches off and deletes coupons with marketing permissions", async () => {
+    const { actor } = await makeStaff(["marketing_manager"]);
+    const readOnly = await makeStaff(["read_only"]);
+    const code = `SPRING${Date.now().toString(36).toUpperCase()}`;
+    const base = {
+      code,
+      type: "PERCENTAGE",
+      value: "10",
+      startsOn: "",
+      endsOn: "",
+      maxUses: "",
+      maxUsesPerCustomer: "",
+      minBookingAmount: "",
+      active: true,
+    };
+    const id = await saveCoupon(actor, null, base);
+    await expect(saveCoupon(actor, null, base)).rejects.toThrow(/already uses/);
+    await expect(saveCoupon(actor, null, { ...base, code: `${code}X`, value: "150" })).rejects.toThrow();
+    await expect(
+      saveCoupon(actor, null, { ...base, code: `${code}Y`, startsOn: "2027-02-01", endsOn: "2027-01-01" }),
+    ).rejects.toThrow();
+    expect((await listCoupons(actor)).find((c) => c.id === id)?.state).toBe("live");
+    await setCouponActive(actor, id, false);
+    expect((await listCoupons(actor)).find((c) => c.id === id)?.state).toBe("off");
+    await expect(saveCoupon(readOnly.actor, null, { ...base, code: `${code}Z` })).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+    await expect(exportSubscribersCsv(actor)).rejects.toBeInstanceOf(AuthorizationError);
+    await deleteCoupon(actor, id);
+    expect((await listCoupons(actor)).some((c) => c.id === id)).toBe(false);
   });
 });
 
