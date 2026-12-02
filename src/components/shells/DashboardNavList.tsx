@@ -44,6 +44,9 @@ export function activeItem(nav: DashboardNavGroup[], pathname: string, search = 
   const full = search ? `${pathname}?${search}` : pathname;
   const exact = all.find((x) => x.item.href === full) ?? all.find((x) => x.item.href === pathname);
   if (exact) return exact;
+  // Same page, different filter (e.g. /dashboard/products for "All Tours"): the group only.
+  const samePath = all.find((x) => x.item.href.split("?")[0] === pathname);
+  if (samePath) return { ...samePath, groupOnly: true };
   return all
     .filter((x) => {
       const path = x.item.href.split("?")[0]!;
@@ -138,7 +141,7 @@ export function DashboardNavList({
                   <NavLink
                     key={i.href}
                     item={i}
-                    current={active?.item.href === i.href}
+                    current={!!active && !("groupOnly" in active) && active.item.href === i.href}
                     onNavigate={onNavigate}
                   />
                 ))}

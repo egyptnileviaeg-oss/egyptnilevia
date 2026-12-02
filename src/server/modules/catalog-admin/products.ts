@@ -36,7 +36,7 @@ function englishOrFirst<T extends { locale: string }>(rows: T[]): T | undefined 
 
 export async function listProductsForStaff(
   actor: StaffActor,
-  filter: { type?: string; status?: string; q?: string; page?: number } = {},
+  filter: { type?: string; status?: string; q?: string; page?: number; featured?: boolean } = {},
 ) {
   authorize(actor, "product:view");
   const type = filter.type === "TOUR" || filter.type === "EXCURSION" ? filter.type : undefined;
@@ -45,6 +45,7 @@ export async function listProductsForStaff(
   const q = filter.q?.trim().slice(0, 100);
   const where: Prisma.ProductWhereInput = {
     deletedAt: null,
+    ...(filter.featured ? { isFeatured: true } : {}),
     ...(type ? { type } : {}),
     ...(status ? { status } : {}),
     ...(q
@@ -60,7 +61,7 @@ export async function listProductsForStaff(
   const [rows, total] = await Promise.all([
     db.product.findMany({
       where,
-      orderBy: { updatedAt: "desc" },
+      orderBy: filter.featured ? [{ featuredOrder: "asc" }, { createdAt: "asc" }] : { updatedAt: "desc" },
       skip: (page - 1) * PAGE,
       take: PAGE,
       select: {
@@ -70,7 +71,8 @@ export async function listProductsForStaff(
         status: true,
         bookingMode: true,
         updatedAt: true,
-        translations: { select: { locale: true, title: true, status: true } },
+        isFeatured: true,
+        translations: { select: { locale: true, title: true, status: true, slug: true } },
         primaryDestination: { select: { key: true } },
         coverAsset: { select: { storageKey: true, bucket: true } },
         priceTiers: { select: { amount: true, paxType: true } },
@@ -90,6 +92,12 @@ export async function listProductsForStaff(
       status: p.status,
       bookingMode: p.bookingMode,
       updatedAt: p.updatedAt,
+      isFeatured: p.isFeatured,
+      /** English slug when the English text is live, for "View on website". */
+      liveSlug:
+        p.status === "PUBLISHED"
+          ? (p.translations.find((t) => t.locale === "en" && t.status === "PUBLISHED")?.slug ?? null)
+          : null,
       title: englishOrFirst(p.translations)?.title ?? "(no title)",
       languages: p.translations.filter((t) => t.status === "PUBLISHED").map((t) => t.locale),
       destination: p.primaryDestination.key,
@@ -892,6 +900,192 @@ export async function archiveProduct(actor: StaffActor, id: string) {
         entityType: "Product",
         entityId: id,
         before: { status: p.status },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+  });
+}
+
+/** Drops ids, owner keys and timestamps, and turns nulls into "not set" so rows can be re-created. */
+function copyRow<T extends Record<string, unknown>>(row: T, drop: string[] = []) {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(row)) {
+    if (["id", "productId", "createdAt", "updatedAt", ...drop].includes(k) || v === null) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
+/**
+ * Copies a product as a new draft: texts (as drafts, titles marked "copy"), itinerary, prices, extras,
+ * pickup points, photos, destinations and categories. Availability, bookings and reviews are not copied.
+ */
+export async function duplicateProduct(actor: StaffActor, id: string): Promise<{ id: string }> {
+  authorize(actor, "product:create");
+  const p = await db.product.findFirst({
+    where: { id: id32.parse(id), deletedAt: null },
+    include: {
+      translations: true,
+      itinerary: true,
+      priceTiers: true,
+      options: true,
+      pickupPoints: true,
+      gallery: true,
+      destinations: true,
+      categories: true,
+    },
+  });
+  if (!p) throw new EditError("This product no longer exists.");
+  let code = `${p.code.slice(0, 26)}-COPY`;
+  for (let n = 2; await db.product.findUnique({ where: { code }, select: { id: true } }); n++)
+    code = `${p.code.slice(0, 24)}-COPY${n}`;
+  const slugs = new Map<string, string>();
+  for (const t of p.translations) {
+    let slug = `${t.slug.slice(0, 180)}-copy`;
+    for (
+      let n = 2;
+      await db.productTranslation.findFirst({ where: { locale: t.locale, slug }, select: { id: true } });
+      n++
+    )
+      slug = `${t.slug.slice(0, 178)}-copy-${n}`;
+    slugs.set(t.locale, slug);
+  }
+  const created = await db.$transaction(async (tx) => {
+    const base = copyRow(p, [
+      "code",
+      "status",
+      "publishedAt",
+      "deletedAt",
+      "isFeatured",
+      "featuredOrder",
+      "needsReview",
+      "provenance",
+      "translations",
+      "itinerary",
+      "priceTiers",
+      "options",
+      "pickupPoints",
+      "gallery",
+      "destinations",
+      "categories",
+    ]) as Prisma.ProductUncheckedCreateInput;
+    const np = await tx.product.create({
+      data: {
+        ...base,
+        code,
+        status: "DRAFT",
+        translations: {
+          create: p.translations.map((t) => ({
+            ...(copyRow(t, [
+              "reviewedById",
+              "reviewedAt",
+              "status",
+            ]) as Prisma.ProductTranslationCreateWithoutProductInput),
+            title: `${t.title.slice(0, 190)} (copy)`,
+            slug: slugs.get(t.locale)!,
+            status: "DRAFT",
+          })),
+        },
+        itinerary: {
+          create: p.itinerary.map((r) => copyRow(r) as Prisma.ItineraryStopCreateWithoutProductInput),
+        },
+        priceTiers: {
+          create: p.priceTiers.map((r) => copyRow(r) as Prisma.PriceTierCreateWithoutProductInput),
+        },
+        options: {
+          create: p.options.map((r) => copyRow(r) as Prisma.ProductOptionCreateWithoutProductInput),
+        },
+        pickupPoints: {
+          create: p.pickupPoints.map(
+            (r) => copyRow(r) as Prisma.PickupPointUncheckedCreateWithoutProductInput,
+          ),
+        },
+        gallery: {
+          create: p.gallery.map((r) => copyRow(r) as Prisma.ProductMediaUncheckedCreateWithoutProductInput),
+        },
+        destinations: {
+          create: p.destinations.map(
+            (r) => copyRow(r) as Prisma.ProductDestinationUncheckedCreateWithoutProductInput,
+          ),
+        },
+        categories: {
+          create: p.categories.map(
+            (r) => copyRow(r) as Prisma.ProductCategoryUncheckedCreateWithoutProductInput,
+          ),
+        },
+      },
+      select: { id: true },
+    });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "product.duplicate",
+        entityType: "Product",
+        entityId: np.id,
+        after: { from: p.id, code },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+    return np;
+  });
+  return created;
+}
+
+/** Features or unfeatures a product. Newly featured products go to the end of the featured order. */
+export async function setProductFeatured(actor: StaffActor, id: string, featured: boolean) {
+  authorize(actor, "product:edit");
+  const p = await db.product.findFirst({
+    where: { id: id32.parse(id), deletedAt: null },
+    select: { isFeatured: true },
+  });
+  if (!p) throw new EditError("This product no longer exists.");
+  if (p.isFeatured === featured) return;
+  const last = await db.product.aggregate({ where: { isFeatured: true }, _max: { featuredOrder: true } });
+  await db.$transaction(async (tx) => {
+    await tx.product.update({
+      where: { id },
+      data: featured
+        ? { isFeatured: true, featuredOrder: (last._max.featuredOrder ?? 0) + 1 }
+        : { isFeatured: false, featuredOrder: null },
+    });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: featured ? "product.feature" : "product.unfeature",
+        entityType: "Product",
+        entityId: id,
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+  });
+}
+
+/** Moves a featured product one place earlier or later in the featured order (renumbers 1..n). */
+export async function moveFeaturedProduct(actor: StaffActor, id: string, direction: "up" | "down") {
+  authorize(actor, "product:edit");
+  const list = await db.product.findMany({
+    where: { isFeatured: true, deletedAt: null },
+    orderBy: [{ featuredOrder: "asc" }, { createdAt: "asc" }],
+    select: { id: true },
+  });
+  const i = list.findIndex((p) => p.id === id);
+  if (i < 0) throw new EditError("Only featured products can be reordered.");
+  const j = direction === "up" ? i - 1 : i + 1;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j]!, list[i]!];
+  await db.$transaction(async (tx) => {
+    for (const [n, p] of list.entries())
+      await tx.product.update({ where: { id: p.id }, data: { featuredOrder: n + 1 } });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "product.reorder",
+        entityType: "Product",
+        entityId: id,
+        after: { direction },
         ipAddress: actor.ipAddress,
       },
       tx,

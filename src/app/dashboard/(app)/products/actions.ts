@@ -13,12 +13,15 @@ import {
 import {
   archiveProduct,
   createProduct,
+  duplicateProduct,
+  moveFeaturedProduct,
   saveItinerary,
   saveOptions,
   savePhotos,
   savePickupPoints,
   savePrices,
   saveProductTranslation,
+  setProductFeatured,
   setProductStatus,
   updateProductSettings,
 } from "@/server/modules/catalog-admin/products";
@@ -197,4 +200,45 @@ export async function globalBlackoutAction(op: "add" | "remove", payload: unknow
     status: "success",
     message: op === "add" ? "Date closed for all products." : "Date opened again.",
   };
+}
+
+export type ProductRowOp = "publish" | "unpublish" | "feature" | "unfeature" | "up" | "down" | "archive";
+
+/** Quick actions from the products list. Each service call checks its own permission. */
+export async function productRowAction(op: ProductRowOp, id: string): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  const done: Record<ProductRowOp, string> = {
+    publish: "Published.",
+    unpublish: "Unpublished. It is hidden from the website.",
+    feature: "Featured.",
+    unfeature: "No longer featured.",
+    up: "Moved earlier.",
+    down: "Moved later.",
+    archive: "Archived.",
+  };
+  try {
+    if (op === "publish" || op === "unpublish")
+      await setProductStatus(actor, id, op === "publish" ? "PUBLISHED" : "UNPUBLISHED");
+    else if (op === "feature" || op === "unfeature") await setProductFeatured(actor, id, op === "feature");
+    else if (op === "up" || op === "down") await moveFeaturedProduct(actor, id, op);
+    else if (op === "archive") await archiveProduct(actor, id);
+    else return { status: "error", message: "Unknown action." };
+  } catch (error) {
+    return failure(error);
+  }
+  refreshPublicContent();
+  revalidatePath("/dashboard/products");
+  return { status: "success", message: done[op] };
+}
+
+export async function duplicateProductAction(id: string): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  let copy: { id: string };
+  try {
+    copy = await duplicateProduct(actor, id);
+  } catch (error) {
+    return failure(error);
+  }
+  revalidatePath("/dashboard/products");
+  redirect(`/dashboard/products/${copy.id}?copied=1`);
 }

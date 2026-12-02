@@ -128,10 +128,7 @@ export function PhotosSection({
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {library.map((img) => (
-              <li
-                key={img.id}
-                className="flex flex-col gap-1 rounded-md border border-grey-200 bg-white p-2"
-              >
+              <li key={img.id} className="flex flex-col gap-1 rounded-md border border-grey-200 bg-white p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={img.thumbUrl}

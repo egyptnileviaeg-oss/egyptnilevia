@@ -18,6 +18,7 @@ import {
   td,
   th,
 } from "../ui";
+import { ProductRowMenu } from "./ProductRowMenu";
 import { PRODUCT_STATUS_LABEL, PRODUCT_TYPE_LABEL, BOOKING_MODE_LABEL } from "./labels";
 
 export const metadata: Metadata = { title: "Tours and excursions" };
@@ -32,7 +33,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
   const type = typeParam === "TOUR" || typeParam === "EXCURSION" ? typeParam : undefined;
   const status = str(sp.status);
   const q = str(sp.q);
-  const list = await listProductsForStaff(actor, { type, status, q, page: Number(sp.page) || 1 });
+  const featured = str(sp.featured) === "1";
+  const list = await listProductsForStaff(actor, { type, status, q, featured, page: Number(sp.page) || 1 });
+  const can = {
+    edit: hasPermission(actor.permissions, "product:edit"),
+    create: hasPermission(actor.permissions, "product:create"),
+    publish: hasPermission(actor.permissions, "product:publish"),
+    remove: hasPermission(actor.permissions, "product:delete"),
+  };
   const typeKey = type?.toLowerCase();
   return (
     <div className="flex flex-col gap-6">
@@ -58,7 +66,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
           base="/dashboard/products"
           param="type"
           current={typeKey}
-          keep={{ status, q }}
+          keep={{ status, q, featured: featured ? "1" : undefined }}
           options={[
             { value: undefined, label: "All types" },
             { value: "tour", label: "Tours" },
@@ -70,7 +78,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
           base="/dashboard/products"
           param="status"
           current={status}
-          keep={{ type: typeKey, q }}
+          keep={{ type: typeKey, q, featured: featured ? "1" : undefined }}
           options={[
             { value: undefined, label: "Any status" },
             ...["DRAFT", "PUBLISHED", "UNPUBLISHED"].map((s) => ({
@@ -79,11 +87,22 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
             })),
           ]}
         />
+        <FilterTabs
+          label="Featured"
+          base="/dashboard/products"
+          param="featured"
+          current={featured ? "1" : undefined}
+          keep={{ type: typeKey, status, q }}
+          options={[
+            { value: undefined, label: "All products" },
+            { value: "1", label: "Featured, in website order" },
+          ]}
+        />
         <SearchForm
           action="/dashboard/products"
           value={q}
           label="Search by title or code"
-          hidden={{ type: typeKey, status }}
+          hidden={{ type: typeKey, status, featured: featured ? "1" : undefined }}
         />
       </div>
       <div className={tableWrap}>
@@ -98,6 +117,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
               <th className={th}>Live languages</th>
               <th className={th}>Status</th>
               <th className={th}>Updated (Cairo)</th>
+              <th className={th}>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-grey-200">
@@ -109,6 +131,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
                   </Link>
                   <span className="block text-grey-500">
                     {p.code} · {p.destination}
+                    {p.isFeatured && <span className="ms-2 font-medium text-blue-600">Featured</span>}
                   </span>
                 </td>
                 <td className={td}>{PRODUCT_TYPE_LABEL[p.type]}</td>
@@ -122,13 +145,27 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
                   </StatusPill>
                 </td>
                 <td className={`${td} tabular-nums`}>{when.format(p.updatedAt)}</td>
+                <td className={`${td} text-end`}>
+                  <ProductRowMenu
+                    product={{
+                      id: p.id,
+                      title: p.title,
+                      status: p.status,
+                      isFeatured: p.isFeatured,
+                      liveHref: p.liveSlug
+                        ? `/en/${p.type === "TOUR" ? "tours" : "excursions"}/${p.liveSlug}`
+                        : null,
+                    }}
+                    can={can}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
         {list.rows.length === 0 && (
           <p className="p-4 text-grey-500">
-            {q || status || type
+            {q || status || type || featured
               ? "Nothing matches these filters."
               : "No tours or excursions yet. Add the first one to start selling."}
           </p>
@@ -138,7 +175,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
         base="/dashboard/products"
         page={list.page}
         pages={list.pages}
-        params={{ type: typeKey, status, q }}
+        params={{ type: typeKey, status, q, featured: featured ? "1" : undefined }}
       />
     </div>
   );

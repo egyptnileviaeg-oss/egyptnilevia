@@ -15,6 +15,9 @@ import { EditError } from "@/server/modules/catalog-admin/errors";
 import {
   archiveProduct,
   createProduct,
+  duplicateProduct,
+  moveFeaturedProduct,
+  setProductFeatured,
   getProductForEdit,
   listProductsForStaff,
   publishProblems,
@@ -354,6 +357,43 @@ describe("product editor", () => {
     // …and the product cannot be archived while that booking is upcoming.
     const admin = await makeStaff(["admin"]);
     await expect(archiveProduct(admin.actor, p.id)).rejects.toThrow(/upcoming booking/);
+  });
+});
+
+describe("product list actions", () => {
+  it("duplicates as a draft copy, features and reorders, with permissions", async () => {
+    const { actor } = await makeStaff(["tour_manager"]);
+    const readOnly = await makeStaff(["read_only"]);
+    const a = await makeProduct();
+    const b = await makeProduct();
+    await db.product.update({ where: { id: a.id }, data: { status: "PUBLISHED" } });
+
+    const copy = await duplicateProduct(actor, a.id);
+    const c = await db.product.findUniqueOrThrow({
+      where: { id: copy.id },
+      include: { translations: true, priceTiers: true },
+    });
+    const src = await db.product.findUniqueOrThrow({
+      where: { id: a.id },
+      include: { translations: true, priceTiers: true },
+    });
+    expect(c.status).toBe("DRAFT");
+    expect(c.code).toBe(`${src.code}-COPY`);
+    expect(c.priceTiers.length).toBe(src.priceTiers.length);
+    expect(c.translations.every((t) => t.status === "DRAFT" && t.slug.endsWith("-copy"))).toBe(true);
+    expect((await duplicateProduct(actor, a.id)).id).not.toBe(copy.id);
+
+    await setProductFeatured(actor, a.id, true);
+    await setProductFeatured(actor, b.id, true);
+    const order = async () => (await listProductsForStaff(actor, { featured: true })).rows.map((r) => r.id);
+    expect(await order()).toEqual([a.id, b.id]);
+    await moveFeaturedProduct(actor, b.id, "up");
+    expect(await order()).toEqual([b.id, a.id]);
+    await setProductFeatured(actor, b.id, false);
+    expect(await order()).toEqual([a.id]);
+
+    await expect(duplicateProduct(readOnly.actor, a.id)).rejects.toBeInstanceOf(AuthorizationError);
+    await expect(setProductFeatured(readOnly.actor, a.id, false)).rejects.toBeInstanceOf(AuthorizationError);
   });
 });
 

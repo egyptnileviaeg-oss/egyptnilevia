@@ -132,6 +132,11 @@ export default async function EditProductPage({
               {PRICING_LABEL[p.pricingModel]}
             </span>
           </p>
+          {sp.copied && (
+            <p role="status" className="mt-3 rounded-md bg-success-50 px-3 py-2 text-sm text-success-600">
+              This is a draft copy. Review the texts and set availability before publishing.
+            </p>
+          )}
         </div>
         <PublishPanel
           productId={p.id}
