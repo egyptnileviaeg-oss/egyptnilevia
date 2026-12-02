@@ -1,13 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/server/modules/auth/session";
-import { BOOKING_STATUSES, listBookings } from "@/server/modules/booking";
+import { StatusPill } from "@/components/ui/States";
+import { assignableStaff, BOOKING_STATUSES, listBookings } from "@/server/modules/booking";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { NoAccess } from "../NoAccess";
 import { FilterTabs, inlineLink, PageHeader, Pager, primaryLink, secondaryLink, str, tableWrap } from "../ui";
+import { BULK_FORM, BulkAssign } from "./BulkAssign";
 import { BOOKING_STATUS_LABEL, cairo, day, usd } from "./labels";
 
 export const metadata: Metadata = { title: "Bookings" };
+
+const STATUS_TONE: Record<string, "neutral" | "success" | "warning" | "danger" | "info"> = {
+  PENDING: "warning",
+  AWAITING_PAYMENT: "warning",
+  CONFIRMED: "success",
+  IN_PROGRESS: "info",
+  COMPLETED: "neutral",
+  CANCELLED: "danger",
+  REFUNDED: "neutral",
+};
 
 export default async function BookingsPage({ searchParams }: PageProps<"/dashboard/bookings">) {
   const { actor } = await requireStaff();
@@ -34,6 +46,8 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
     Object.entries(filter).filter((e): e is [string, string] => !!e[1]),
   ).toString();
   const keep = { ...filter, status: undefined };
+  const canAssign = can("booking:edit");
+  const staff = canAssign ? await assignableStaff(actor) : [];
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -68,7 +82,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
             name="q"
             defaultValue={filter.q}
             placeholder="Reference, name or email"
-            className="h-10 w-60 rounded-md border border-grey-300 px-3"
+            className="h-10 w-60 rounded-md border border-grey-300 bg-white px-3"
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -77,7 +91,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
             type="date"
             name="from"
             defaultValue={filter.from}
-            className="h-10 rounded-md border border-grey-300 px-3"
+            className="h-10 rounded-md border border-grey-300 bg-white px-3"
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -86,7 +100,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
             type="date"
             name="to"
             defaultValue={filter.to}
-            className="h-10 rounded-md border border-grey-300 px-3"
+            className="h-10 rounded-md border border-grey-300 bg-white px-3"
           />
         </label>
         {can("booking:view") && (
@@ -95,7 +109,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
             <select
               name="assigned"
               defaultValue={filter.assigned ?? ""}
-              className="h-10 rounded-md border border-grey-300 px-3"
+              className="h-10 rounded-md border border-grey-300 bg-white px-3"
             >
               <option value="">Anyone</option>
               <option value="me">Me</option>
@@ -108,14 +122,14 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
           <select
             name="source"
             defaultValue={filter.source ?? ""}
-            className="h-10 rounded-md border border-grey-300 px-3"
+            className="h-10 rounded-md border border-grey-300 bg-white px-3"
           >
             <option value="">Anywhere</option>
             <option value="web">On the website</option>
             <option value="dashboard">By staff</option>
           </select>
         </label>
-        <button type="submit" className="h-10 rounded-md border border-admin-900 px-4 text-admin-900">
+        <button type="submit" className={secondaryLink}>
           Apply
         </button>
         {query && (
@@ -144,10 +158,16 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
           })),
         ]}
       />
+      {staff.length > 0 && list.rows.length > 0 && <BulkAssign staff={staff} />}
       <div className={tableWrap}>
         <table className="w-full min-w-[960px] text-sm">
           <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
             <tr>
+              {canAssign && (
+                <th className="w-10 px-4 py-3">
+                  <span className="sr-only">Select</span>
+                </th>
+              )}
               <th className="px-4 py-3 text-start font-medium">Reference</th>
               <th className="px-4 py-3 text-start font-medium">Experience</th>
               <th className="px-4 py-3 text-start font-medium">Travel date</th>
@@ -162,6 +182,18 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
           <tbody className="divide-y divide-grey-200">
             {list.rows.map((b) => (
               <tr key={b.id} className={b.status === "PENDING" ? "font-medium" : undefined}>
+                {canAssign && (
+                  <td className="px-4 py-2.5">
+                    <input
+                      type="checkbox"
+                      name="ids"
+                      value={b.id}
+                      form={BULK_FORM}
+                      aria-label={`Select ${b.reference}`}
+                      className="size-4 accent-admin-900"
+                    />
+                  </td>
+                )}
                 <td className="px-4 py-2.5 font-mono">
                   <Link href={`/dashboard/bookings/${b.id}`} className={inlineLink}>
                     {b.reference}
@@ -178,7 +210,11 @@ export default async function BookingsPage({ searchParams }: PageProps<"/dashboa
                 <td className="px-4 py-2.5">{b.contactName}</td>
                 <td className="px-4 py-2.5 text-end tabular-nums">{b.seats}</td>
                 <td className="px-4 py-2.5 text-end tabular-nums">{usd(b.total, b.currency)}</td>
-                <td className="px-4 py-2.5">{BOOKING_STATUS_LABEL[b.status]}</td>
+                <td className="px-4 py-2.5">
+                  <StatusPill tone={STATUS_TONE[b.status] ?? "neutral"}>
+                    {BOOKING_STATUS_LABEL[b.status]}
+                  </StatusPill>
+                </td>
                 <td className="px-4 py-2.5">{b.assignedTo ?? "—"}</td>
                 <td className="px-4 py-2.5 tabular-nums">{cairo.format(b.createdAt)}</td>
               </tr>

@@ -200,3 +200,29 @@ export async function assignEnquiryAction(id: string, staffId: string | null): P
   revalidatePath("/dashboard/enquiries");
   return { status: "success", message: staffId ? "Enquiry assigned." : "Assignment removed." };
 }
+
+/** Row menu on the enquiries list: change status (bound to the enquiry id). */
+export async function enquiryRowAction(id: string, status: string): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  try {
+    await setEnquiryStatus(actor, id, status);
+  } catch (error) {
+    return failure(error);
+  }
+  revalidatePath("/dashboard/enquiries");
+  return { status: "success", message: "Status updated." };
+}
+
+/** Row menu on the support inbox: change status (bound to the request id). */
+export async function ticketRowAction(id: string, status: string): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  let r;
+  try {
+    r = await setTicketStatus(actor, id, status);
+  } catch (error) {
+    return failure(error);
+  }
+  if (!r.ok) return { status: "error", message: "This request could not be updated." };
+  revalidatePath("/dashboard/support");
+  return { status: "success", message: "Status updated." };
+}

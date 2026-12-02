@@ -18,6 +18,8 @@ import {
   deleteCategory,
   getDestinationForEdit,
   listCategoriesForStaff,
+  listDestinationsForStaff,
+  moveDestination,
   saveCategory,
   saveDestinationSettings,
   saveDestinationText,
@@ -32,6 +34,14 @@ import {
   listEnquiries,
 } from "@/server/modules/enquiries";
 import { readCompany } from "@/server/modules/public/queries";
+import {
+  deleteCoupon,
+  exportSubscribersCsv,
+  listCoupons,
+  saveCoupon,
+  setCouponActive,
+} from "@/server/modules/admin/marketing";
+import { systemHealth } from "@/server/modules/admin/health";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import {
   createRole,
@@ -166,6 +176,75 @@ describe("destinations and categories", () => {
       saveCategory(marketing.actor, { appliesTo: ["TOUR"], names: { en: { name: "Something" } } }),
     ).rejects.toBeInstanceOf(AuthorizationError);
     await deleteCategory(tours.actor, id);
+  });
+});
+
+describe("coupons and newsletter", () => {
+  it("creates, validates, switches off and deletes coupons with marketing permissions", async () => {
+    const { actor } = await makeStaff(["marketing_manager"]);
+    const readOnly = await makeStaff(["read_only"]);
+    const code = `SPRING${Date.now().toString(36).toUpperCase()}`;
+    const base = {
+      code,
+      type: "PERCENTAGE",
+      value: "10",
+      startsOn: "",
+      endsOn: "",
+      maxUses: "",
+      maxUsesPerCustomer: "",
+      minBookingAmount: "",
+      active: true,
+    };
+    const id = await saveCoupon(actor, null, base);
+    await expect(saveCoupon(actor, null, base)).rejects.toThrow(/already uses/);
+    await expect(saveCoupon(actor, null, { ...base, code: `${code}X`, value: "150" })).rejects.toThrow();
+    await expect(
+      saveCoupon(actor, null, { ...base, code: `${code}Y`, startsOn: "2027-02-01", endsOn: "2027-01-01" }),
+    ).rejects.toThrow();
+    expect((await listCoupons(actor)).find((c) => c.id === id)?.state).toBe("live");
+    await setCouponActive(actor, id, false);
+    expect((await listCoupons(actor)).find((c) => c.id === id)?.state).toBe("off");
+    await expect(saveCoupon(readOnly.actor, null, { ...base, code: `${code}Z` })).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+    await expect(exportSubscribersCsv(actor)).rejects.toBeInstanceOf(AuthorizationError);
+    await deleteCoupon(actor, id);
+    expect((await listCoupons(actor)).some((c) => c.id === id)).toBe(false);
+  });
+});
+
+describe("system health", () => {
+  it("runs real checks for admins only and never shows secrets", async () => {
+    const { actor } = await makeStaff(["admin"]);
+    const readOnly = await makeStaff(["read_only"]);
+    const checks = await systemHealth(actor);
+    expect(checks.find((c) => c.name === "Database")?.state).toBe("ok");
+    expect(checks.find((c) => c.name === "File storage")?.state).toBe("ok");
+    const text = JSON.stringify(checks);
+    for (const secret of [
+      process.env.BETTER_AUTH_SECRET,
+      process.env.SMTP_PASSWORD,
+      process.env.PAYPAL_CLIENT_SECRET,
+    ])
+      if (secret) expect(text).not.toContain(secret);
+    await expect(systemHealth(readOnly.actor)).rejects.toBeInstanceOf(AuthorizationError);
+  });
+});
+
+describe("destination order", () => {
+  it("moves a destination earlier and later, and needs destination:edit", async () => {
+    const { actor } = await makeStaff(["admin"]);
+    const readOnly = await makeStaff(["read_only"]);
+    const order = async () => (await listDestinationsForStaff(actor)).map((d) => d.id);
+    const before = await order();
+    await moveDestination(actor, before[1]!, "up");
+    const after = await order();
+    expect(after.slice(0, 2)).toEqual([before[1], before[0]]);
+    await moveDestination(actor, after[0]!, "up");
+    expect(await order()).toEqual(after);
+    await expect(moveDestination(readOnly.actor, before[0]!, "down")).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
   });
 });
 

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Dashboard redesign R4–R8 (2026-12-02)
+- Bookings: tick rows and assign or unassign them in one step; coloured status labels.
+- Destinations: actions menu (edit, view, publish or unpublish, move earlier or later, archive with confirmation).
+- Enquiries and support: shared filters (status, type, handler), search, clear filters, coloured statuses and quick status changes.
+- Articles: coloured statuses and an actions menu (publish now, take offline, delete with confirmation). FAQs, testimonials, reels, menus and blog categories can be moved earlier or later.
+- Marketing: new Coupons page (create, edit, switch on or off, delete unused; the booking engine already applies them) and Newsletter page (sign-ups by status, search, CSV export of confirmed subscribers, which needs customer:export).
+- Settings: new System health page with live database, storage, email queue, scheduled jobs, PayPal and site address checks; secrets are never shown.
+
 ### Added — Dashboard redesign R4 (part 1): product row actions (2026-12-02)
 - Each tour or excursion row has an actions menu: edit, view on website, duplicate as draft, publish or unpublish, feature, move earlier or later in the featured order, and archive with confirmation. Results show as notifications; the server checks each permission and audits every change.
 - "Featured, in website order" filter lists featured products in the order the website shows them.

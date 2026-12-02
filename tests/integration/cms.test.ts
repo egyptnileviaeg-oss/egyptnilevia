@@ -1,7 +1,12 @@
 import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
-import { deleteCollectionItem, getCollection, saveCollectionItem } from "@/server/modules/cms/collections";
+import {
+  deleteCollectionItem,
+  getCollection,
+  moveCollectionItem,
+  saveCollectionItem,
+} from "@/server/modules/cms/collections";
 import {
   createArticle,
   createLegalPage,
@@ -77,6 +82,30 @@ describe("content collections", () => {
     await expect(getCollection(sales.actor, "faqs")).rejects.toBeInstanceOf(AuthorizationError);
     await deleteCollectionItem(content.actor, "faqs", id);
     expect(await db.faq.count({ where: { id } })).toBe(0);
+  });
+
+  it("moves testimonials earlier and later, and refuses lists without an order", async () => {
+    const { actor } = await makeStaff(["content_manager"]);
+    const add = (author: string, sortOrder: string) =>
+      saveCollectionItem(actor, "testimonials", null, {
+        values: {
+          quote: "Lovely day.",
+          author,
+          country: "de",
+          locale: "en",
+          assetId: "",
+          sortOrder,
+          status: "DRAFT",
+        },
+      });
+    const a = await add(`A ${tag()}`, "1");
+    const b = await add(`B ${tag()}`, "2");
+    const ids = async () =>
+      (await getCollection(actor, "testimonials")).items.map((i) => i.id).filter((i) => i === a || i === b);
+    expect(await ids()).toEqual([a, b]);
+    await moveCollectionItem(actor, "testimonials", b, "up");
+    expect(await ids()).toEqual([b, a]);
+    await expect(moveCollectionItem(actor, "authors", a, "up")).rejects.toThrow();
   });
 
   it("shows testimonials, reels and a dated banner on the website, and refuses unsafe links", async () => {

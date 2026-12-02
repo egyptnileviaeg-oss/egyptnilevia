@@ -1,99 +1,146 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StatusPill, type StatusTone } from "@/components/ui/States";
 import { requireStaff } from "@/server/modules/auth/session";
-import { ENQUIRY_STATUSES, listEnquiries } from "@/server/modules/enquiries";
+import { ENQUIRY_STATUSES, ENQUIRY_TYPES, listEnquiries } from "@/server/modules/enquiries";
 import { hasPermission } from "@/server/modules/rbac/permissions";
+import { enquiryRowAction } from "../actions";
 import { NoAccess } from "../NoAccess";
+import { RowMenu } from "../RowMenu";
+import { FilterTabs, inlineLink, PageHeader, Pager, SearchForm, str, tableWrap, td, th } from "../ui";
 import { STATUS_LABEL, TYPE_LABEL, when } from "./labels";
 
 export const metadata: Metadata = { title: "Customer enquiries" };
+
+const ENQUIRY_TONE: Record<string, StatusTone> = {
+  NEW: "warning",
+  OPEN: "info",
+  IN_PROGRESS: "info",
+  REPLIED: "success",
+  CONVERTED: "success",
+  CLOSED: "neutral",
+};
 
 export default async function EnquiriesPage({ searchParams }: PageProps<"/dashboard/enquiries">) {
   const { actor } = await requireStaff();
   if (!hasPermission(actor.permissions, "enquiry:view")) return <NoAccess />;
   const sp = await searchParams;
-  const status = typeof sp.status === "string" ? sp.status : undefined;
-  const page = Number(sp.page) || 1;
-  const list = await listEnquiries(actor, { status, page });
-  const tab = (s: string | undefined, label: string, count?: number) => (
-    <Link
-      key={s ?? "all"}
-      href={s ? `/dashboard/enquiries?status=${s}` : "/dashboard/enquiries"}
-      aria-current={status === s ? "page" : undefined}
-      className="rounded-full border border-grey-200 px-3 py-1.5 text-sm aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white"
-    >
-      {label}
-      {count ? <span className="ms-1.5 tabular-nums opacity-70">{count}</span> : null}
-    </Link>
-  );
+  const filter = { status: str(sp.status), type: str(sp.type), assigned: str(sp.assigned), q: str(sp.q) };
+  const list = await listEnquiries(actor, { ...filter, page: Number(sp.page) || 1 });
+  const canEdit = hasPermission(actor.permissions, "enquiry:edit");
+  const base = "/dashboard/enquiries";
+  const filtered = Object.values(filter).some(Boolean);
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-admin-900">Customer enquiries</h1>
-        <p className="mt-1 text-grey-500">
-          Messages and tailor-made requests sent from the website, newest first.
-        </p>
+      <PageHeader
+        title="Customer enquiries"
+        description="Messages and tailor-made requests sent from the website, newest first."
+      />
+      <div className="flex flex-col gap-3">
+        <FilterTabs
+          label="Filter by status"
+          base={base}
+          param="status"
+          current={filter.status}
+          keep={{ ...filter, status: undefined }}
+          options={[
+            { value: undefined, label: "All" },
+            ...ENQUIRY_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s]!, count: list.counts[s] })),
+          ]}
+        />
+        <FilterTabs
+          label="Filter by type"
+          base={base}
+          param="type"
+          current={filter.type}
+          keep={{ ...filter, type: undefined }}
+          options={[
+            { value: undefined, label: "All types" },
+            ...ENQUIRY_TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t]! })),
+          ]}
+        />
+        <FilterTabs
+          label="Filter by handler"
+          base={base}
+          param="assigned"
+          current={filter.assigned}
+          keep={{ ...filter, assigned: undefined }}
+          options={[
+            { value: undefined, label: "Anyone" },
+            { value: "me", label: "Mine" },
+            { value: "none", label: "Not assigned" },
+          ]}
+        />
+        <div className="flex flex-wrap items-end gap-3">
+          <SearchForm
+            action={base}
+            value={filter.q}
+            label="Search name, email or subject"
+            hidden={{ ...filter, q: undefined }}
+          />
+          {filtered && (
+            <Link href={base} className={`${inlineLink} pb-2 text-sm`}>
+              Clear filters
+            </Link>
+          )}
+        </div>
       </div>
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
-        {tab(undefined, "All")}
-        {ENQUIRY_STATUSES.map((s) => tab(s, STATUS_LABEL[s], list.counts[s]))}
-      </nav>
-      <div className="overflow-x-auto rounded-lg border border-grey-200 bg-white">
+      <div className={tableWrap}>
         <table className="w-full min-w-[760px] text-sm">
-          <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
+          <thead>
             <tr>
-              <th className="px-4 py-3 text-start font-medium">Received (Cairo)</th>
-              <th className="px-4 py-3 text-start font-medium">From</th>
-              <th className="px-4 py-3 text-start font-medium">Type</th>
-              <th className="px-4 py-3 text-start font-medium">Subject</th>
-              <th className="px-4 py-3 text-start font-medium">Language</th>
-              <th className="px-4 py-3 text-start font-medium">Status</th>
+              <th className={th}>Received (Cairo)</th>
+              <th className={th}>From</th>
+              <th className={th}>Type</th>
+              <th className={th}>Subject</th>
+              <th className={th}>Language</th>
+              <th className={th}>Status</th>
+              <th className={th}>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-grey-200">
+          <tbody>
             {list.rows.map((e) => (
               <tr key={e.id} className={e.status === "NEW" ? "font-medium" : undefined}>
-                <td className="px-4 py-2.5 tabular-nums">{when.format(e.createdAt)}</td>
-                <td className="px-4 py-2.5">
-                  <Link
-                    href={`/dashboard/enquiries/${e.id}`}
-                    className="text-blue-600 underline-offset-2 hover:underline"
-                  >
+                <td className={`${td} tabular-nums`}>{when.format(e.createdAt)}</td>
+                <td className={td}>
+                  <Link href={`/dashboard/enquiries/${e.id}`} className={inlineLink}>
                     {e.name}
                   </Link>
                   <span className="block text-grey-500">{e.email}</span>
                 </td>
-                <td className="px-4 py-2.5">{TYPE_LABEL[e.type]}</td>
-                <td className="px-4 py-2.5">{e.subject ?? "—"}</td>
-                <td className="px-4 py-2.5 uppercase">{e.locale}</td>
-                <td className="px-4 py-2.5">{STATUS_LABEL[e.status]}</td>
+                <td className={td}>{TYPE_LABEL[e.type]}</td>
+                <td className={td}>{e.subject ?? "—"}</td>
+                <td className={`${td} uppercase`}>{e.locale}</td>
+                <td className={td}>
+                  <StatusPill tone={ENQUIRY_TONE[e.status] ?? "neutral"}>{STATUS_LABEL[e.status]}</StatusPill>
+                </td>
+                <td className={`${td} text-end`}>
+                  <RowMenu
+                    label={`Actions for ${e.name}`}
+                    action={enquiryRowAction.bind(null, e.id)}
+                    items={[
+                      { id: "view", label: "Open", href: `/dashboard/enquiries/${e.id}` },
+                      ...(canEdit
+                        ? (["IN_PROGRESS", "REPLIED", "CLOSED"] as const)
+                            .filter((s) => s !== e.status && e.status !== "CONVERTED")
+                            .map((s) => ({ id: s, label: `Mark ${STATUS_LABEL[s]!.toLowerCase()}` }))
+                        : []),
+                    ]}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {list.rows.length === 0 && <p className="p-4 text-grey-500">No enquiries here yet.</p>}
+        {list.rows.length === 0 && (
+          <p className="p-4 text-grey-500">
+            {filtered ? "No enquiries match these filters." : "No enquiries here yet."}
+          </p>
+        )}
       </div>
-      {list.pages > 1 && (
-        <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
-          {list.page > 1 && (
-            <Link
-              href={`/dashboard/enquiries?${new URLSearchParams({ ...(status ? { status } : {}), page: String(list.page - 1) })}`}
-            >
-              Previous
-            </Link>
-          )}
-          <span>
-            Page {list.page} of {list.pages}
-          </span>
-          {list.page < list.pages && (
-            <Link
-              href={`/dashboard/enquiries?${new URLSearchParams({ ...(status ? { status } : {}), page: String(list.page + 1) })}`}
-            >
-              Next
-            </Link>
-          )}
-        </nav>
-      )}
+      <Pager base={base} page={list.page} pages={list.pages} params={filter} />
     </div>
   );
 }

@@ -32,6 +32,31 @@ export async function assignBookingAction(id: string, staffId: string | null): P
   return { status: "success", message: staffId ? "Booking assigned." : "Assignment removed." };
 }
 
+/** Assigns up to 100 ticked bookings; each one goes through the same checked, audited service call. */
+export async function bulkAssignAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  const ids = [...new Set(form.getAll("ids").map(String))].slice(0, 100);
+  if (ids.length === 0) return { status: "error", message: "Tick at least one booking first." };
+  const staffId = String(form.get("staffId") ?? "") || null;
+  let done = 0;
+  try {
+    for (const id of ids) {
+      await assignBooking(actor, id, staffId);
+      done++;
+    }
+  } catch (error) {
+    const f = editFailure(error);
+    return done
+      ? { status: "error", message: `${done} updated, then: ${"message" in f ? f.message : ""}` }
+      : f;
+  }
+  revalidatePath("/dashboard/bookings");
+  return {
+    status: "success",
+    message: `${done} booking${done === 1 ? "" : "s"} ${staffId ? "assigned" : "unassigned"}.`,
+  };
+}
+
 export async function updateBookingDetailsAction(id: string, payload: unknown): Promise<ActionState> {
   const { actor } = await requireStaff();
   let changed: string[];

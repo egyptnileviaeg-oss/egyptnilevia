@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/server/modules/auth/session";
-import { deleteCollectionItem, saveCollectionItem } from "@/server/modules/cms/collections";
+import {
+  deleteCollectionItem,
+  moveCollectionItem,
+  saveCollectionItem,
+} from "@/server/modules/cms/collections";
 import { failure, type ActionState } from "../action-state";
 import { refreshPublicContent } from "../public-cache";
 
@@ -33,4 +37,21 @@ export async function deleteItemAction(name: string, id: string, path: string): 
   refreshPublicContent();
   revalidatePath(path);
   return { status: "success", message: "Deleted." };
+}
+
+export async function moveItemAction(
+  name: string,
+  id: string,
+  direction: "up" | "down",
+  path: string,
+): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  try {
+    await moveCollectionItem(actor, name, id, direction);
+  } catch (error) {
+    return failure(error);
+  }
+  refreshPublicContent();
+  revalidatePath(path);
+  return { status: "success", message: direction === "up" ? "Moved earlier." : "Moved later." };
 }

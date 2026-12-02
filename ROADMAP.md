@@ -150,8 +150,8 @@ PayPal (sandbox → live), manual methods with proof upload and verification, de
 **Exit:** PayPal sandbox capture + webhook + refund tests; manual approve/reject flows; ledger-derived payment status tests.
 
 ## Dashboard redesign (owner brief 2026-12-02, D-059)
-R1 audit ✅ · R2 design system, sidebar, header, shared page parts ✅ · R3 Overview, reports, analytics ✅ · R4 bookings, tours, availability, destinations · R5 customers, enquiries, support · R6 content and media · R7 payments, finance, marketing · R8 staff, permissions, settings · R9 responsive and tests · R10 full audit.
-Not yet built (tracked here, never shown as fake controls): global search, notification centre, dashboard language selector, account settings page, Seasonal Pricing, Coupons, Discounts, Newsletter, Image Optimization, SMTP, SEO and Security settings, System Health.
+R1 audit ✅ · R2 design system, sidebar, header, shared page parts ✅ · R3 Overview, reports, analytics ✅ · R4 bookings, tours, availability, destinations ✅ · R5 customers, enquiries, support ✅ · R6 content and media ✅ · R7 payments, finance, marketing ✅ · R8 staff, permissions, settings ✅ · R9 responsive and tests · R10 full audit.
+Not yet built (tracked here, never shown as fake controls): global search, notification centre, dashboard language selector, account settings page, Seasonal Pricing (price tiers with dates already exist per product), automatic Discounts, sending newsletters (export to an email service for now), Image Optimization presets and AVIF, replacing a media file, SMTP editing in the dashboard (set in hosting environment), SEO and Security settings, column visibility and page-size controls on tables.
 
 ## Phase 10 — SEO, PWA & Security
 SEO dashboard (page/product/destination/blog SEO, redirects, broken links, image SEO, sitemap, robots, structured data validation); performance pass; dashboard PWA (manifest, icons, Serwist SW, install button with capability detection, update prompt, offline page); security review (headers/CSP, upload hardening, dependency audit, rate limits, secrets), backups + restore drill, error monitoring, security dashboard.

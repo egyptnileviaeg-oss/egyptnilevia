@@ -25,7 +25,7 @@ export async function listDestinationsForStaff(actor: StaffActor) {
       status: true,
       sortOrder: true,
       heroAsset: { select: { storageKey: true, bucket: true } },
-      translations: { select: { locale: true, name: true, status: true } },
+      translations: { select: { locale: true, name: true, status: true, slug: true } },
       _count: { select: { primaryProducts: { where: { deletedAt: null } } } },
     },
   });
@@ -38,6 +38,10 @@ export async function listDestinationsForStaff(actor: StaffActor) {
     languages: d.translations.filter((t) => t.status === "PUBLISHED").map((t) => t.locale),
     hero: mediaUrl(d.heroAsset),
     products: d._count.primaryProducts,
+    liveSlug:
+      d.status === "PUBLISHED"
+        ? (d.translations.find((t) => t.locale === "en" && t.status === "PUBLISHED")?.slug ?? null)
+        : null,
   }));
 }
 
@@ -406,5 +410,35 @@ export async function deleteCategory(actor: StaffActor, id: string) {
     entityId: id,
     before: { key: c.key },
     ipAddress: actor.ipAddress,
+  });
+}
+
+/** Moves a destination one place earlier or later in the website order (renumbers 1..n). */
+export async function moveDestination(actor: StaffActor, id: string, direction: "up" | "down") {
+  authorize(actor, "destination:edit");
+  const list = await db.destination.findMany({
+    where: { deletedAt: null },
+    orderBy: [{ sortOrder: "asc" }, { key: "asc" }],
+    select: { id: true },
+  });
+  const i = list.findIndex((d) => d.id === id);
+  if (i < 0) throw new EditError("This destination no longer exists.");
+  const j = direction === "up" ? i - 1 : i + 1;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j]!, list[i]!];
+  await db.$transaction(async (tx) => {
+    for (const [n, d] of list.entries())
+      await tx.destination.update({ where: { id: d.id }, data: { sortOrder: n + 1 } });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: "destination.reorder",
+        entityType: "Destination",
+        entityId: id,
+        after: { direction },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
   });
 }

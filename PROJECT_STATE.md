@@ -81,7 +81,7 @@ Questions are numbered so answers can be referenced. Items marked **Blocker** st
 | 8 Multilingual System | ✅ Complete — awaiting owner approval |
 | 9 Payments & Finance | ✅ Complete — awaiting owner approval |
 | 10–11 | Not started |
-| Dashboard redesign (D-059) | 🟡 In progress — R2 shell and R3 Overview/Analytics done; R4–R10 pending |
+| Dashboard redesign (D-059) | 🟡 In progress — R2–R8 done (shell, Overview/Analytics, module actions, coupons, newsletter, system health); R9–R10 pending |
 
 ## 6. UI translation status (D-030)
 | Locale | UI strings | Status |

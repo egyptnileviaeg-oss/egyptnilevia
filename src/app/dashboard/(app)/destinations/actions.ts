@@ -7,6 +7,7 @@ import {
   archiveDestination,
   createDestination,
   deleteCategory,
+  moveDestination,
   saveCategory,
   saveDestinationSettings,
   saveDestinationText,
@@ -88,4 +89,28 @@ export async function deleteCategoryAction(id: string): Promise<ActionState> {
   refreshPublicContent();
   revalidatePath("/dashboard/categories");
   return { status: "success", message: "Category deleted." };
+}
+
+/** Row menu actions for one destination (bound to its id on the list page). */
+export async function destinationRowAction(id: string, op: string): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  try {
+    if (op === "publish" || op === "unpublish")
+      await setDestinationStatus(actor, id, op === "publish" ? "PUBLISHED" : "UNPUBLISHED");
+    else if (op === "up" || op === "down") await moveDestination(actor, id, op);
+    else if (op === "archive") await archiveDestination(actor, id);
+    else return { status: "error", message: "Unknown action." };
+  } catch (error) {
+    return failure(error);
+  }
+  refreshPublicContent();
+  revalidatePath("/dashboard/destinations");
+  const done: Record<string, string> = {
+    publish: "Published.",
+    unpublish: "Unpublished.",
+    up: "Moved earlier.",
+    down: "Moved later.",
+    archive: "Archived.",
+  };
+  return { status: "success", message: done[op]! };
 }

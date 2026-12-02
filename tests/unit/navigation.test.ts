@@ -74,6 +74,8 @@ describe("live dashboard navigation", () => {
       "/dashboard/payments/refunds",
       "/dashboard/payments/outstanding",
       "/dashboard/payments/revenue",
+      "/dashboard/marketing/coupons",
+      "/dashboard/marketing/newsletter",
       "/dashboard/marketing/banners",
       "/dashboard/staff",
       "/dashboard/staff/roles",
@@ -84,6 +86,7 @@ describe("live dashboard navigation", () => {
       "/dashboard/settings/translations",
       "/dashboard/settings/payments",
       "/dashboard/settings/emails",
+      "/dashboard/settings/health",
     ]);
     // Every live link has a page behind it.
     const { existsSync } = await import("node:fs");

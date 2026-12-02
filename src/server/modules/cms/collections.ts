@@ -717,3 +717,45 @@ export async function deleteCollectionItem(actor: StaffActor, name: string, id: 
       throw e;
     });
 }
+
+/**
+ * Moves an item one place earlier or later among items of the same group (FAQ group, menu), then
+ * renumbers that group 1..n. Only for collections with an order field.
+ */
+export async function moveCollectionItem(
+  actor: StaffActor,
+  name: string,
+  id: string,
+  direction: "up" | "down",
+) {
+  const d = def(name);
+  authorize(actor, perm(d, "edit"));
+  const options = d.options ? await d.options() : {};
+  if (!d.fields(options).some((f) => f.name === "sortOrder")) throw new EditError("This list has no order.");
+  const items = await d.list();
+  const me = items.find((i) => i.id === id);
+  if (!me) throw new EditError("This item no longer exists.");
+  const groupKey = (i: (typeof items)[number]) => i.values.group ?? i.values.menuId ?? "";
+  const group = items.filter((i) => groupKey(i) === groupKey(me));
+  const at = group.indexOf(me);
+  const to = direction === "up" ? at - 1 : at + 1;
+  if (to < 0 || to >= group.length) return;
+  [group[at], group[to]] = [group[to]!, group[at]!];
+  const model = d.entity.charAt(0).toLowerCase() + d.entity.slice(1);
+  await db.$transaction(async (tx) => {
+    const delegate = (tx as unknown as Record<string, { update: (a: object) => Promise<unknown> }>)[model]!;
+    for (const [n, it] of group.entries())
+      await delegate.update({ where: { id: it.id }, data: { sortOrder: n + 1 } });
+    await audit(
+      {
+        actorId: actor.userId,
+        action: `${d.entity.toLowerCase()}.reorder`,
+        entityType: d.entity,
+        entityId: id,
+        after: { direction },
+        ipAddress: actor.ipAddress,
+      },
+      tx,
+    );
+  });
+}
