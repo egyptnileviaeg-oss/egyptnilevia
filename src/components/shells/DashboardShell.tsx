@@ -212,9 +212,7 @@ export function DashboardShell({
               </details>
             )}
             <details className="relative">
-              <summary
-                className="flex cursor-pointer list-none items-center gap-2.5 rounded-md p-1 hover:bg-grey-100 [&::-webkit-details-marker]:hidden"
-              >
+              <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-md p-1 hover:bg-grey-100 [&::-webkit-details-marker]:hidden">
                 <span
                   aria-hidden
                   className="grid size-8 place-items-center rounded-full bg-admin-800 text-xs font-semibold text-white"
