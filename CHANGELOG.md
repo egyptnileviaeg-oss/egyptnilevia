@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Dashboard redesign R4 (part 1): product row actions (2026-12-02)
+- Each tour or excursion row has an actions menu: edit, view on website, duplicate as draft, publish or unpublish, feature, move earlier or later in the featured order, and archive with confirmation. Results show as notifications; the server checks each permission and audits every change.
+- "Featured, in website order" filter lists featured products in the order the website shows them.
+
 ### Added — Dashboard redesign R3: Overview and Analytics (2026-12-02)
 - Overview stat cards are fully clickable and open the matching filtered page.
 - New Analytics page: booking value by day or month (empty periods shown), and the mix by booking source, country and language with links to the full reports.
