@@ -1,6 +1,15 @@
 "use client";
 
-import { ChevronRight, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Plus, X } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Globe,
+  Menu as MenuIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
@@ -111,6 +120,25 @@ export function DashboardShell({
           </Link>
         </div>
         <DashboardNavList nav={nav} activeHref={activeHref} collapsed={collapsed} />
+        <div className={cn("border-t border-white/10", collapsed ? "p-2" : "p-3")}>
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener"
+            aria-label={collapsed ? "Open the website in a new tab" : undefined}
+            className={cn(
+              "flex items-center gap-2.5 rounded-lg bg-white/[0.06] text-[0.82rem] text-white/85 ring-1 ring-white/10 hover:bg-white/[0.12] hover:text-white",
+              collapsed ? "h-10 justify-center" : "px-3 py-2.5",
+            )}
+          >
+            <Globe aria-hidden className="size-4 text-[#5fd3cf]" />
+            {!collapsed && (
+              <span>
+                Open the website<span className="sr-only"> in a new tab</span>
+              </span>
+            )}
+          </Link>
+        </div>
       </aside>
 
       {drawer && (
@@ -144,7 +172,7 @@ export function DashboardShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-admin-sky/70 bg-white/85 px-4 backdrop-blur-md sm:px-6 print:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-admin-sky/70 bg-white/80 px-4 shadow-[0_1px_0_rgb(255_255_255/0.8),0_8px_24px_-18px_rgb(6_27_53/0.35)] backdrop-blur-md sm:px-6 print:hidden">
           <button
             type="button"
             aria-label="Open menu"
@@ -197,14 +225,17 @@ export function DashboardShell({
           <div className="ms-auto flex items-center gap-2">
             {quickActions.length > 0 && (
               <details className="relative">
-                <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg bg-gradient-to-b from-admin-royal to-admin-900 px-3.5 text-[0.82rem] font-medium text-white shadow-[0_1px_2px_rgb(6_27_53/0.2)] hover:shadow-lift [&::-webkit-details-marker]:hidden">
+                <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl bg-gradient-to-r from-admin-teal-ink via-admin-royal to-admin-900 px-4 text-[0.84rem] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(23_74_131/0.7)] ring-1 ring-white/10 hover:-translate-y-px hover:shadow-lift [&::-webkit-details-marker]:hidden">
                   <Plus aria-hidden className="size-4" />
                   <span className="hidden sm:inline">Create</span>
                 </summary>
                 <ul className="absolute end-0 z-40 mt-2 w-56 rounded-xl border border-grey-200 bg-white p-1.5 shadow-lift">
                   {quickActions.map((a) => (
                     <li key={a.href}>
-                      <Link href={a.href} className="block rounded-lg px-3 py-2 text-[0.84rem] hover:bg-admin-soft hover:text-admin-royal">
+                      <Link
+                        href={a.href}
+                        className="block rounded-lg px-3 py-2 text-[0.84rem] hover:bg-admin-soft hover:text-admin-royal"
+                      >
                         {a.label}
                       </Link>
                     </li>
@@ -213,10 +244,10 @@ export function DashboardShell({
               </details>
             )}
             <details className="relative">
-              <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl p-1 pe-2 hover:bg-admin-soft [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl border border-transparent p-1 pe-2 hover:border-admin-sky hover:bg-admin-soft [&::-webkit-details-marker]:hidden">
                 <span
                   aria-hidden
-                  className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-admin-royal to-admin-teal text-xs font-semibold text-white ring-2 ring-white shadow-card"
+                  className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-admin-royal to-admin-teal text-xs font-semibold text-white shadow-card ring-2 ring-white"
                 >
                   {initials}
                 </span>
@@ -224,6 +255,7 @@ export function DashboardShell({
                   <span className="block text-[0.82rem] font-medium text-admin-900">{userName}</span>
                   {userRole && <span className="block text-xs text-grey-500">{userRole}</span>}
                 </span>
+                <ChevronDown aria-hidden className="hidden size-4 text-grey-500 md:block" />
                 <span className="sr-only md:hidden">Account menu</span>
               </summary>
               <div className="absolute end-0 z-40 mt-2 w-56 rounded-xl border border-grey-200 bg-white p-1.5 shadow-lift">

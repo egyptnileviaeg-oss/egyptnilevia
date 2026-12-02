@@ -13,8 +13,20 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-white bg-[linear-gradient(115deg,#ffffff_0%,#f5f9ff_55%,#edf8f5_100%)] px-5 py-5 shadow-card sm:px-6">
+      <span
+        aria-hidden
+        className="absolute -end-16 -top-20 -z-10 size-56 rounded-full bg-[radial-gradient(circle,rgb(91_70_176/0.12),transparent_70%)]"
+      />
+      <span
+        aria-hidden
+        className="absolute end-40 -bottom-24 -z-10 size-56 rounded-full bg-[radial-gradient(circle,rgb(21_158_154/0.12),transparent_70%)]"
+      />
       <div className="min-w-0">
+        <span
+          aria-hidden
+          className="mb-2.5 block h-1 w-10 rounded-full bg-gradient-to-r from-admin-royal via-admin-teal to-[#7b5fd6]"
+        />
         <h1 className="text-[1.6rem] leading-tight font-semibold tracking-[-0.01em] text-admin-900">
           {title}
         </h1>
@@ -156,14 +168,64 @@ export function str(v: string | string[] | undefined): string | undefined {
 export const card = "rounded-xl border border-grey-200 bg-white shadow-card";
 
 const TONES = {
-  blue: "bg-admin-soft text-admin-royal",
-  teal: "bg-admin-mint text-admin-teal-ink",
-  violet: "bg-admin-lavender text-admin-violet",
-  ivory: "bg-admin-ivory text-admin-900",
+  blue: "bg-gradient-to-br from-admin-soft to-admin-sky text-admin-royal ring-1 ring-admin-royal/10",
+  teal: "bg-gradient-to-br from-admin-mint to-[#cdeee4] text-admin-teal-ink ring-1 ring-admin-teal/15",
+  violet: "bg-gradient-to-br from-admin-lavender to-[#e2dbff] text-admin-violet ring-1 ring-admin-violet/10",
+  ivory: "bg-gradient-to-br from-admin-ivory to-[#efece3] text-admin-900 ring-1 ring-grey-300/60",
 } as const;
+const SPARK = { blue: "#174a83", teal: "#159e9a", violet: "#5b46b0", ivory: "#0a2647" } as const;
 export type Tone = keyof typeof TONES;
 
-/** Metric tile with a tinted icon chip; the whole tile is the link when `href` is given. */
+/** Tiny trend line for a metric; decorative, the number beside it carries the meaning. */
+export function Sparkline({
+  values,
+  color,
+  className = "h-10 w-24",
+}: {
+  values: number[];
+  color: string;
+  className?: string;
+}) {
+  if (values.length < 2) return null;
+  const max = Math.max(...values, 1);
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${36 - (v / max) * 32}`);
+  const id = `sp${color.slice(1)}`;
+  return (
+    <svg aria-hidden viewBox="0 0 100 40" preserveAspectRatio="none" className={className}>
+      <defs>
+        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor={color} stopOpacity="0.22" />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points={`0,40 ${pts.join(" ")} 100,40`} fill={`url(#${id})`} />
+      <polyline
+        points={pts.join(" ")}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Change against the previous period, e.g. "↑ 12%". Hidden when there is nothing to compare with. */
+export function Trend({ value }: { value?: number | null }) {
+  if (value === null || value === undefined) return null;
+  const up = value >= 0;
+  return (
+    <span
+      className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[0.72rem] font-semibold ${up ? "bg-success-50 text-success-600" : "bg-danger-50 text-danger-600"}`}
+    >
+      <span aria-hidden>{up ? "↑" : "↓"}</span>
+      {Math.abs(value)}%<span className="sr-only"> {up ? "up" : "down"} on the previous period</span>
+    </span>
+  );
+}
+
+/** Metric tile with a tinted icon chip, optional trend and sparkline; the whole tile links when `href` is given. */
 export function StatTile({
   label,
   value,
@@ -171,6 +233,8 @@ export function StatTile({
   href,
   icon: Icon,
   tone = "blue",
+  trend,
+  spark,
 }: {
   label: string;
   value: ReactNode;
@@ -178,13 +242,15 @@ export function StatTile({
   href?: string;
   icon: LucideIcon;
   tone?: Tone;
+  trend?: number | null;
+  spark?: number[];
 }) {
   return (
     <div
-      className={`${card} relative p-4 ${href ? "transition focus-within:ring-2 focus-within:ring-admin-royal hover:-translate-y-0.5 hover:border-admin-royal/40 hover:shadow-lift" : ""}`}
+      className={`${card} relative overflow-hidden p-4 ${href ? "transition focus-within:ring-2 focus-within:ring-admin-royal hover:-translate-y-0.5 hover:border-admin-royal/40 hover:shadow-lift" : ""}`}
     >
-      <dt className="flex items-center gap-3 text-[0.82rem] text-grey-500">
-        <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-xl ${TONES[tone]}`}>
+      <dt className="flex items-center gap-3 text-[0.82rem] font-medium text-grey-500">
+        <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-xl ${TONES[tone]}`}>
           <Icon className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
@@ -200,9 +266,17 @@ export function StatTile({
           <ArrowUpRight aria-hidden className="size-4 shrink-0 self-start text-grey-500 rtl:-scale-x-100" />
         )}
       </dt>
-      <dd className="mt-3">
-        <span className="block text-2xl font-semibold text-admin-900 tabular-nums">{value}</span>
-        {hint && <span className="mt-0.5 block text-xs text-grey-500">{hint}</span>}
+      <dd className="mt-3 flex items-end justify-between gap-2">
+        <span className="min-w-0">
+          <span className="block text-[1.75rem] leading-tight font-bold tracking-tight text-admin-900 tabular-nums">
+            {value}
+          </span>
+          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-grey-500">
+            <Trend value={trend} />
+            {hint}
+          </span>
+        </span>
+        {spark && <Sparkline values={spark} color={SPARK[tone]} />}
       </dd>
     </div>
   );

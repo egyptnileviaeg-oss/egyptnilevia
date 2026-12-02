@@ -100,8 +100,13 @@ export function DashboardNavList({
 
   return (
     <nav aria-label="Dashboard" className={cn("flex-1 overflow-y-auto py-3", collapsed ? "px-2" : "px-3")}>
+      {!collapsed && (
+        <p className="px-2 pb-2 text-[0.68rem] font-semibold tracking-[0.16em] text-white/45 uppercase">
+          Menu
+        </p>
+      )}
       <ul className="space-y-0.5">
-        {nav.map((g) => {
+        {nav.map((g, gi) => {
           const Icon = navIcon(g.icon);
           const isActiveGroup = active?.group.label === g.label;
           if (collapsed) {
@@ -118,7 +123,7 @@ export function DashboardNavList({
                 </Link>
                 <span
                   role="tooltip"
-                  className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 hidden -translate-y-1/2 rounded-lg bg-admin-900 shadow-lift px-2.5 py-1.5 text-xs whitespace-nowrap text-white ring-1 ring-white/10 group-focus-within/tip:block group-hover/tip:block"
+                  className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 hidden -translate-y-1/2 rounded-lg bg-admin-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lift ring-1 ring-white/10 group-focus-within/tip:block group-hover/tip:block"
                 >
                   {g.label}
                 </span>
@@ -128,7 +133,10 @@ export function DashboardNavList({
           const isOpen = open.has(g.label);
           const id = `nav-${g.icon}`;
           return (
-            <li key={g.label}>
+            <li
+              key={g.label}
+              className={cn(gi > 0 && gi % 4 === 0 && "mt-2 border-t border-white/[0.07] pt-2")}
+            >
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -136,13 +144,17 @@ export function DashboardNavList({
                 onClick={() => toggle(g.label)}
                 className={cn(
                   "group/g flex h-10 w-full items-center gap-3 rounded-lg px-2 text-[0.84rem] font-medium hover:bg-white/[0.07]",
-                  isActiveGroup ? "bg-white/[0.06] text-white" : "text-white/80",
+                  isActiveGroup
+                    ? "bg-gradient-to-r from-white/[0.1] to-white/[0.02] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]"
+                    : "text-white/80",
                 )}
               >
                 <span
                   className={cn(
                     "grid size-7 shrink-0 place-items-center rounded-md",
-                    isActiveGroup ? "bg-admin-royal text-white" : cn("bg-white/[0.06]", TINT[g.icon]),
+                    isActiveGroup
+                      ? "bg-gradient-to-br from-[#2a6bb5] to-admin-royal text-white shadow-[0_4px_12px_-4px_rgb(42_107_181/0.8)]"
+                      : cn("bg-white/[0.06]", TINT[g.icon]),
                   )}
                 >
                   <Icon aria-hidden className="size-4" />
@@ -153,11 +165,7 @@ export function DashboardNavList({
                   className={cn("size-4 opacity-60 transition-transform", isOpen && "rotate-180")}
                 />
               </button>
-              <ul
-                id={id}
-                hidden={!isOpen}
-                className="ms-[1.35rem] mt-1 mb-2 border-s border-white/10 ps-2.5"
-              >
+              <ul id={id} hidden={!isOpen} className="ms-[1.35rem] mt-1 mb-2 border-s border-white/10 ps-2.5">
                 {g.items.map((i) => (
                   <NavLink
                     key={i.href}
@@ -190,7 +198,7 @@ function NavLink({
         href={item.href}
         aria-current={current ? "page" : undefined}
         onClick={onNavigate}
-        className="relative block rounded-md px-2.5 py-1.5 text-[0.82rem] text-white/75 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white aria-[current=page]:bg-gradient-to-r aria-[current=page]:from-admin-royal aria-[current=page]:to-admin-royal/40 aria-[current=page]:font-medium aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-start-[11px] aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-admin-teal aria-[current=page]:text-white"
+        className="relative block rounded-md px-2.5 py-1.5 text-[0.82rem] text-white/75 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white aria-[current=page]:bg-gradient-to-r aria-[current=page]:from-admin-royal aria-[current=page]:to-admin-royal/40 aria-[current=page]:font-medium aria-[current=page]:text-white aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-start-[11px] aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-admin-teal"
       >
         {item.label}
       </Link>
