@@ -268,6 +268,8 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   const dismiss = page.getByRole("button", { name: "Dismiss" });
   while ((await dismiss.count()) > 0) await dismiss.first().click({ timeout: 2000 }).catch(() => {});
   await expect(page.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
+  // Back to the top, so the sticky dashboard header does not sit over the cover photo buttons.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expectNoAxeViolations(page);
 
   await page.getByRole("link", { name: "Prices", exact: true }).click();
