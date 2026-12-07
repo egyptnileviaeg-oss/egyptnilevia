@@ -34,7 +34,7 @@ export const SECTION_TYPES: Record<string, { label: string; copy: CopyField[] }>
     ],
   },
   intro: {
-    label: "Introduction (text beside a photo)",
+    label: "Brand introduction",
     copy: [t("eyebrow", "Small line above the heading"), TITLE, t("body", "Text", { long: true })],
   },
   featured_tours: {
@@ -50,7 +50,7 @@ export const SECTION_TYPES: Record<string, { label: string; copy: CopyField[] }>
     copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")],
   },
   experiences: {
-    label: "Experiences (categories)",
+    label: "Find your kind of trip (categories)",
     copy: [TITLE, t("intro", "Introduction", { long: true })],
   },
   why_us: {
@@ -70,8 +70,12 @@ export const SECTION_TYPES: Record<string, { label: string; copy: CopyField[] }>
     label: "Tailor-made call to action",
     copy: [TITLE, t("body", "Text", { long: true }), t("buttonLabel", "Button")],
   },
+  travel_guide: {
+    label: "Travel Guide banner (city guides)",
+    copy: [t("eyebrow", "Small line above the heading"), TITLE, t("body", "Text", { long: true }), t("linkLabel", "Button")],
+  },
   journal: {
-    label: "Travel guide",
+    label: "Blog articles",
     copy: [TITLE, t("intro", "Introduction", { long: true }), t("linkLabel", "Link text")],
   },
   newsletter: {
@@ -131,11 +135,18 @@ export async function listHomepageSections(actor: StaffActor) {
 /** Section types that can carry a photo (D-062). */
 export const PHOTO_SECTIONS = ["hero", "intro", "why_us", "tailor_made_cta", "newsletter"];
 
+/** Hero focus points offered in the dashboard (CSS object-position values). */
+export const HERO_POSITIONS = ["center", "top", "bottom", "left", "right", "left top", "right top", "left bottom", "right bottom"] as const;
+
 const settingsSchema = z.object({
   limit: z.coerce.number().int().min(1).max(12).optional(),
   keys: z.array(z.string().max(64)).max(12).optional(),
   posterAssetId: z.string().max(32).optional(),
   videoAssetId: z.string().max(32).optional(),
+  mobileAssetId: z.string().max(32).optional(),
+  mediaType: z.enum(["video", "image"]).optional(),
+  overlay: z.coerce.number().int().min(0).max(90).optional(),
+  position: z.enum(HERO_POSITIONS).optional(),
 });
 const saveSchema = z.object({
   enabled: z.boolean(),
@@ -153,6 +164,7 @@ export async function saveHomepageSection(actor: StaffActor, id: string, raw: un
   const s = input.settings;
   for (const [field, kind] of [
     ["posterAssetId", "IMAGE"],
+    ["mobileAssetId", "IMAGE"],
     ["videoAssetId", "VIDEO"],
   ] as const) {
     const v = s[field];
@@ -161,9 +173,16 @@ export async function saveHomepageSection(actor: StaffActor, id: string, raw: un
   }
   const settings: Record<string, unknown> = {};
   if (PHOTO_SECTIONS.includes(row.type) && s.posterAssetId) settings.posterAssetId = s.posterAssetId;
-  if (row.type === "hero" && s.videoAssetId) settings.videoAssetId = s.videoAssetId;
-  if (["featured_tours", "featured_excursions", "destinations", "testimonials", "reels"].includes(row.type))
-    settings.limit = s.limit ?? 3;
+  if (row.type === "hero") {
+    if (s.videoAssetId) settings.videoAssetId = s.videoAssetId;
+    if (s.mobileAssetId) settings.mobileAssetId = s.mobileAssetId;
+    settings.mediaType = s.mediaType ?? (s.videoAssetId ? "video" : "image");
+    if (settings.mediaType === "video" && !s.videoAssetId) throw new EditError("Choose a video, or switch the hero to a photo.");
+    settings.overlay = s.overlay ?? 45;
+    settings.position = s.position ?? "center";
+  }
+  if (["featured_tours", "featured_excursions", "destinations", "testimonials", "reels", "experiences", "travel_guide", "journal"].includes(row.type))
+    settings.limit = s.limit ?? (row.type === "destinations" ? 8 : row.type === "featured_tours" ? 4 : 3);
   if (row.type === "destinations") settings.keys = s.keys ?? [];
 
   const required = def.copy.filter((f) => f.required);
@@ -188,6 +207,7 @@ export async function saveHomepageSection(actor: StaffActor, id: string, raw: un
     await setMediaUsage(tx, "HomepageSection", id, {
       posterAssetId: (settings.posterAssetId as string) ?? null,
       videoAssetId: (settings.videoAssetId as string) ?? null,
+      mobileAssetId: (settings.mobileAssetId as string) ?? null,
     });
     await audit(
       {

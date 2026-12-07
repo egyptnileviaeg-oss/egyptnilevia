@@ -12,7 +12,7 @@ import { LEGAL_SLUGS } from "./constants";
 const CMS_PAGES = ["about", "heritage", "the-nile", "deserts", "red-sea"];
 
 export type DetailRoute =
-  | { kind: "destination" | "tour" | "excursion" | "article" | "legal" | "book"; slug: string }
+  | { kind: "destination" | "tour" | "excursion" | "article" | "guide" | "legal" | "book"; slug: string }
   | { kind: "page"; key: string };
 
 export function matchDetailRoute(segments: string[]): DetailRoute | null {
@@ -21,11 +21,12 @@ export function matchDetailRoute(segments: string[]): DetailRoute | null {
   if (slug === undefined) return CMS_PAGES.includes(section) ? { kind: "page", key: section } : null;
   const decoded = safeDecode(slug);
   if (decoded === null) return null;
-  const kinds: Record<string, "destination" | "tour" | "excursion" | "article" | "legal" | "book"> = {
+  const kinds: Record<string, "destination" | "tour" | "excursion" | "article" | "guide" | "legal" | "book"> = {
     destinations: "destination",
     tours: "tour",
     excursions: "excursion",
-    "travel-guide": "article",
+    "travel-guide": "guide",
+    blog: "article",
     legal: "legal",
     book: "book",
   };
@@ -77,6 +78,12 @@ export async function detailExists(locale: Locale, route: DetailRoute): Promise<
       });
       return n > 0;
     }
+    case "guide": {
+      const n = await db.travelGuideTranslation.count({
+        where: { locale, slug: route.slug, status: "PUBLISHED", guide: { status: "PUBLISHED", destination: { deletedAt: null } } },
+      });
+      return n > 0;
+    }
     case "article": {
       const n = await db.articleTranslation.count({
         where: { locale, slug: route.slug, status: "PUBLISHED", article: live },
@@ -84,4 +91,23 @@ export async function detailExists(locale: Locale, route: DetailRoute): Promise<
       return n > 0;
     }
   }
+}
+
+/**
+ * Where a missing detail address moved to (D-064): a stored redirect (a city guide whose address was
+ * changed), or a journal article that lived under /travel-guide before the blog moved to /blog.
+ */
+export async function movedTo(locale: Locale, route: DetailRoute): Promise<string | null> {
+  if (route.kind !== "guide" && route.kind !== "article") return null;
+  const path = `/${locale}/${route.kind === "guide" ? "travel-guide" : "blog"}/${route.slug}`;
+  const r = await db.redirect.findUnique({ where: { fromPath: path } });
+  if (r?.active) {
+    await db.redirect.update({ where: { id: r.id }, data: { hits: { increment: 1 } } }).catch(() => undefined);
+    return r.toPath;
+  }
+  if (route.kind === "guide") {
+    const n = await db.articleTranslation.count({ where: { locale, slug: route.slug, status: "PUBLISHED", article: live } });
+    if (n > 0) return `/${locale}/blog/${route.slug}`;
+  }
+  return null;
 }

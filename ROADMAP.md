@@ -164,3 +164,9 @@ Full regression (unit, integration, E2E), mobile and cross-browser matrix (Chrom
 
 ## Out of scope for v1 (documented, can be scheduled later)
 Partner/operator portal (Q13), automated InstaPay/Vodafone Cash APIs (none authorized), server-side video transcoding, external search engine, native mobile apps, offline write queue in the PWA, multi-currency settlement beyond the configured base currencies.
+
+## Luxury redesign (D-064) — delivered 2026-12-07, awaiting approval
+- [x] Palette and fonts, header and Tours mega menu, homepage, footer
+- [x] City Travel Guides (public and dashboard), Tour Calendar, Blog at /blog
+- [x] Category covers and descriptions, featured destinations
+- [ ] Booking page date preselection from the calendar (later)

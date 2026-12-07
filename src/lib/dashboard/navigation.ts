@@ -77,10 +77,19 @@ export const dashboardNav: DashboardNavGroup[] = [
     ],
   },
   {
+    label: "Travel Guides",
+    icon: "guides",
+    items: [
+      { label: "City Guides", href: d("/content/guides"), permission: "content:view", ready: true },
+      { label: "Add New Guide", href: d("/content/guides?new=1"), permission: "content:edit", ready: true },
+    ],
+  },
+  {
     label: "Content Management",
     icon: "content",
     items: [
       { label: "Homepage Builder", href: d("/content/homepage"), permission: "content:view", ready: true },
+      { label: "Tours Mega Menu", href: d("/content/mega-menu"), permission: "content:view", ready: true },
       { label: "Website Pages", href: d("/content/pages"), permission: "content:view", ready: true },
       { label: "Navigation Menus", href: d("/content/navigation"), permission: "content:view", ready: true },
       { label: "Blogs", href: d("/content/articles"), permission: "content:view", ready: true },

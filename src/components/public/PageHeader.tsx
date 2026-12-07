@@ -47,11 +47,11 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="border-b border-grey-200 bg-ivory-50">
+    <header className="border-b border-grey-200 bg-gradient-to-b from-grey-50 to-white">
       <div className="container-page py-10 lg:py-14">
         <Breadcrumbs label={crumbLabel} items={crumbs} />
-        {eyebrow && <p className="eyebrow mt-8 text-gold-700">{eyebrow}</p>}
-        <h1 className="mt-4 text-display-lg text-balance text-navy-900">{title}</h1>
+        {eyebrow && <p className="mt-8 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.24em] text-gold-700 uppercase rtl:tracking-normal"><span aria-hidden className="h-px w-8 bg-gold-500" />{eyebrow}</p>}
+        <h1 className="mt-4 font-display text-[clamp(2.5rem,4.6vw,4rem)] leading-[1.05] font-normal text-balance text-navy-900">{title}</h1>
         {intro && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-grey-700">{intro}</p>}
         {children}
       </div>

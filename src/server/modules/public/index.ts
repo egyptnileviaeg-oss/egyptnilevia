@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
 import { embedFor } from "@/lib/content/embed";
 import { integrationConfig } from "@/server/modules/integrations/store";
+import * as gq from "./guides";
 import * as q from "./queries";
 
 /**
@@ -155,6 +156,46 @@ export async function getSiteIntegrations() {
   await connection();
   return siteIntegrations();
 }
+
+async function guideCards(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return gq.readGuideCards(locale);
+}
+async function guide(locale: Locale, slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return gq.readGuide(locale, { slug });
+}
+async function megaMenu(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return gq.readMegaMenu(locale);
+}
+async function guideSlugFor(locale: Locale, key: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return gq.readGuideSlugForDestination(locale, key);
+}
+async function guideSitemap() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return gq.readGuideSitemap();
+}
+
+export const getGuideCards = live(guideCards);
+export const getGuide = live(guide);
+export const getMegaMenu = live(megaMenu);
+export const getGuideSlugForDestination = live(guideSlugFor);
+export const getGuideSitemap = live(guideSitemap);
+/** The calendar reads live seat counts, so it is not cached. */
+export const getTourCalendar = live(gq.readTourCalendar);
+export type { GuideCard, GuideDetail, MegaMenuItem, CalendarDeparture } from "./guides";
 
 export const getMenus = live(menus);
 export const getTestimonials = live(testimonials);

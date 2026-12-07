@@ -18,7 +18,10 @@ A feature is only marked ✅ when it works against the database, enforces permis
 | Product detail pages | 3 | ✅ | Facts, gallery, itinerary, included/excluded, good to know, pickup, FAQ, reviews, related, JSON-LD, enquiry and save. Video in Phase 7. |
 | Destinations `/destinations` + 8 detail pages | 3 | ✅ | Original copy in 7 languages (D-038); highlights, tours, excursions, other destinations. Gallery with media (Phase 7). |
 | Tailor-made tours 5-step form | 3 | ✅ | See §1.1. Creates an `Enquiry`, never a booking. |
-| Travel guide: list, 4 categories, tags, featured, article detail, related, author, reading time, sharing | 3 | ✅ | Articles are written in the dashboard (Phase 7); empty state until then. |
+| Blog (/blog): list, 4 categories, search, featured story, article detail, related, author, reading time, sharing | 3 | ✅ | Moved from /travel-guide (D-064); old links redirect. |
+| City Travel Guides (/travel-guide/[city]): sections, gallery, related experiences, SEO per language; dashboard module | D-064 | ✅ | One guide per destination; drafts and preview. |
+| Tour Calendar (/tour-calendar): real open departures by month | D-064 | ✅ | |
+| Tours mega menu with featured experiences managed in the dashboard | D-064 | ✅ | |
 | Theme pages: History & Heritage, The Nile, Deserts & Oases, Red Sea Reefs | 3 | ✅ | `Page` THEME with original copy in 7 languages, destinations and articles of the theme. |
 | About / Our Story, Contact, FAQ, How to Pay, Search, Track Booking, Saved Experiences, Leave a Review | 3–5 | ✅ | Track Booking finds online bookings; reviews are written from the account for completed bookings (Phase 5). |
 | Legal: Privacy, Terms, Cookies, Disclaimer, Refunds & Cancellation | 3 | ✅ | Published only after a recorded legal review (D-037); until then an honest notice, `noindex`. Texts from the owner (Q11). |

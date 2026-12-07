@@ -958,5 +958,13 @@ const zh: Messages = {
       expired: "登录已过期，请重新登录。",
     },
   },
+  lux: {
+    nav: { blog: "博客", allTours: "全部旅程", allExcursions: "全部一日游", tailorMade: "定制旅行", travelGuide: "旅行指南", tourCalendar: "出发日历", exploreTours: "探索旅程", discoverEgypt: "发现埃及", featured: "精选体验", viewAllTours: "查看全部旅程", planTrip: "规划行程", megaTitle: "探索埃及永恒之美", allToursHint: "沿尼罗河及更远处的多日旅程", allExcursionsHint: "从各城市出发的一日游", tailorMadeHint: "专为您设计的旅程", travelGuideHint: "由我们团队撰写的城市指南", tourCalendarHint: "按月查看即将出发的行程", from: "{price} 起" },
+    home: { guideEyebrow: "旅行指南", guideTitle: "探索埃及：您的完整旅行指南", guideBody: "通过我们的埃及城市指南，发现最佳去处、当地贴士，规划完美旅程。", guideLink: "浏览旅行指南", categoriesTitle: "找到适合您的旅行方式", categoriesIntro: "海洋与岛屿、沙漠探险、神庙与陵墓，或只是放慢脚步：选择您想要的感受。", viewDestinations: "查看全部目的地", excursionsTitle: "一日游", excursionsIntro: "短途旅行，非凡体验。" },
+    guide: { eyebrow: "埃及旅行指南", title: "探索埃及：您的完整旅行指南", intro: "埃及的每座城市都有自己的节奏。我们的指南介绍看什么、何时去、在哪里吃以及如何出行，让您到达时已了解这里。", cityGuide: "{city}旅行指南", readGuide: "阅读指南", featured: "精选指南", allGuides: "全部城市指南", emptyTitle: "我们的城市指南正在撰写中", emptyBody: "您可以先浏览我们的目的地，或向我们咨询任何关于埃及旅行的问题。", inThisGuide: "本指南内容", gallery: "图库", planVisit: "规划您的行程", experiences: "{city}的体验", experiencesIntro: "让这份指南变得生动的旅程与一日游。", relatedDestinations: "继续您的旅程", moreGuides: "更多城市指南", readDestinationGuide: "阅读{city}旅行指南", preview: "预览：此版本尚未公开。", sections: { about: "关于{city}", history: "历史与文化", attractions: "热门景点", things_to_do: "必做之事", experiences: "当地体验", best_time: "最佳旅行时间", weather: "天气与季节", food: "美食与餐饮", shopping: "购物与市集", transport: "交通出行", tips: "旅行贴士", stay: "建议停留时间", faq: "常见问题", gallery: "图库", video: "视频" } },
+    blog: { title: "博客", eyebrow: "旅行札记", intro: "从法老到珊瑚礁，关于埃及旅行的故事、灵感和实用建议。", featured: "精选文章", search: "搜索文章", searchButton: "搜索", noResults: "没有符合搜索条件的文章。", latest: "最新故事" },
+    calendar: { title: "出发日历", eyebrow: "提前规划", intro: "浏览即将出发的行程，选择适合您的日期。所示日期现在均可预订。", prev: "上个月", next: "下个月", departures: "{count} 个出发日期", departureOne: "1 个出发日期", none: "本月没有固定出发日期。许多体验也可按需安排：告诉我们您的日期即可。", seatsLeft: "剩余 {count} 个名额", allTypes: "全部体验", chooseDay: "选择一个标记的日期查看出发行程。", on: "{date} 的出发行程", book: "预订此日期", ask: "咨询其他日期", filter: "显示" },
+    footer: { tagline: "探索埃及，体验非凡。", quickLinks: "快速链接", tours: "旅程", destinations: "目的地", guides: "旅行指南", contact: "联系我们", moreGuides: "全部指南", moreDestinations: "全部目的地" },
+  },
 };
 export default zh;

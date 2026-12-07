@@ -443,6 +443,13 @@ model RateLimitBucket { key String @id; count Int; resetAt DateTime }
 // pg-boss creates its own schema (`pgboss.*`) for jobs.
 ```
 
+## 10a. Travel guides and redesign fields (D-064)
+- `TravelGuide`: one per destination (`destinationId` unique), status, isFeatured, sortOrder, ogAssetId, relatedProductIds and relatedDestinationIds (JSON id lists).
+- `TravelGuideTranslation`: per locale title, slug (unique per locale), excerpt, intro, `sections` (JSON list of typed, reorderable, hideable blocks), SEO fields, status, publishedAt.
+- `TravelGuideMedia`: gallery photos with order, cover flag and per-locale caption and alt (JSON).
+- `Destination.isFeatured`; `Category.coverAssetId`, `Category.status`, `CategoryTranslation.description`.
+- Company setting `nav.megaMenu`: `{ limit, items: [{ productId, assetId }] }`.
+
 ## 11. Key constraints and indexes (raw SQL in migrations)
 - `departure`: `CHECK (seats_reserved >= 0 AND seats_held >= 0 AND seats_reserved + seats_held <= capacity)`.
 - `review.rating`: `CHECK (rating BETWEEN 1 AND 5)`; review insert allowed only when booking `status = COMPLETED` (service + DB trigger).

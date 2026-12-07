@@ -2,42 +2,69 @@
 
 import { useEffect, useRef, useState } from "react";
 
+type Img = { url: string; alt: string };
+
 /**
- * Poster-first hero media (ARCHITECTURE.md §9). The poster is the LCP element; the video source is only
- * attached after the page has loaded, never for visitors who prefer reduced motion or save data.
+ * Hero media (ARCHITECTURE.md §9, D-064). The dashboard chooses video or image. The poster or desktop
+ * photo is the LCP element; a separate phone photo is served below 768px. A video is attached only after
+ * load, on screens of 768px and wider, and never for visitors who prefer reduced motion or save data,
+ * so phones never download it.
  */
 export function HeroVideo({
   poster,
+  mobile = null,
   video,
+  mode = "video",
+  position = null,
 }: {
-  poster: { url: string; alt: string } | null;
+  poster: Img | null;
+  mobile?: Img | null;
   video: { url: string; type: string } | null;
+  mode?: "video" | "image";
+  position?: string | null;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [play, setPlay] = useState(false);
+  const useVideo = mode === "video" && !!video;
   useEffect(() => {
-    if (!video) return;
+    if (!useVideo) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = !window.matchMedia("(min-width: 768px)").matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (reduce || saveData) return;
+    if (reduce || saveData || small) return;
     const start = () => setPlay(true);
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => window.removeEventListener("load", start);
-  }, [video]);
+  }, [useVideo]);
   useEffect(() => {
     if (play) ref.current?.play().catch(() => undefined);
   }, [play]);
-  if (!poster && !video) return null;
+  if (!poster && !mobile && !video) return null;
+  const style = position ? { objectPosition: position } : undefined;
+  const desktop = poster ?? mobile;
   return (
     <div aria-hidden className="absolute inset-0 -z-20">
-      {poster && (
-        // eslint-disable-next-line @next/next/no-img-element -- the poster must be a plain eager image to be the LCP element
-        <img src={poster.url} alt="" fetchPriority="high" className="size-full object-cover" />
+      {desktop && (
+        <picture>
+          {mobile && <source media="(max-width: 767px)" srcSet={mobile.url} />}
+          <img src={desktop.url} alt="" fetchPriority="high" className="size-full object-cover" style={style} />
+        </picture>
       )}
-      {video && play && (
-        <video ref={ref} muted loop playsInline autoPlay preload="none" poster={poster?.url} className="absolute inset-0 size-full object-cover">
-          <source src={video.url} type={video.type} />
+      {useVideo && play && (
+        <video
+          ref={ref}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="none"
+          poster={poster?.url}
+          disablePictureInPicture
+          className="absolute inset-0 size-full object-cover"
+          style={style}
+        >
+          <source src={video!.url} type={video!.type} />
         </video>
       )}
     </div>

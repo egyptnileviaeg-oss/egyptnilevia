@@ -31,7 +31,7 @@ export default async function EditArticle({
     <div className="flex flex-col gap-6">
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href="/dashboard/content/articles" className={inlineLink}>
-          Travel guide articles
+          Blog articles
         </Link>
       </nav>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -42,7 +42,7 @@ export default async function EditArticle({
             </h1>
             {live && (
               <Link
-                href={`/${lang}/travel-guide/${a.texts[lang]!.slug}`}
+                href={`/${lang}/blog/${a.texts[lang]!.slug}`}
                 target="_blank"
                 className={`${inlineLink} text-sm`}
               >

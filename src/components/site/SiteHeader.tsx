@@ -2,66 +2,158 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Menu as MenuIcon, Search, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ChevronDown,
+  Compass,
+  Heart,
+  Map as MapIcon,
+  Menu as MenuIcon,
+  PenTool,
+  Search,
+  UserRound,
+} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { money } from "@/components/public/format";
 import { Drawer } from "@/components/ui/Overlay";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
+import type { MegaMenuItem } from "@/server/modules/public";
 import { LanguageMenu } from "./HeaderControls";
-import type { BannerView, NavLink } from "./navigation";
+import type { BannerView } from "./navigation";
 
 export type HeaderLabels = {
   navLabel: string;
   home: string;
+  tours: string;
+  destinations: string;
+  about: string;
+  contact: string;
+  blog: string;
+  allTours: string;
+  allExcursions: string;
+  tailorMade: string;
+  travelGuide: string;
+  tourCalendar: string;
+  exploreTours: string;
+  discoverEgypt: string;
+  featured: string;
+  viewAllTours: string;
+  planTrip: string;
+  megaTitle: string;
+  hints: Record<"allTours" | "allExcursions" | "tailorMade" | "travelGuide" | "tourCalendar", string>;
+  from: string;
   language: string;
   search: string;
   saved: string;
   login: string;
   register: string;
   trackBooking: string;
-  enquire: string;
   openMenu: string;
   closeMenu: string;
 };
 
 /**
- * Sticky site header. On pages with a dark hero (`overlay`) it starts transparent with the reversed
- * logo and turns solid after 24px of scroll. The header logo uses the wordmark portion of the
- * supplied artwork so the name stays legible at header size (DECISIONS D-022).
+ * Compact luxury header (D-064): six primary links, a desktop-only Tours mega menu whose featured
+ * experiences are chosen in the dashboard, and a slide-out drawer with a Tours accordion on smaller
+ * screens. Over a dark hero (`overlay`) it starts transparent and turns solid navy after 24px.
  */
 export function SiteHeader({
   locale,
-  links,
   labels,
-  overlay = false,
+  overlay: overlayProp = false,
   banner = null,
+  featured = [],
 }: {
   locale: Locale;
-  links: NavLink[];
   labels: HeaderLabels;
   overlay?: boolean;
   banner?: BannerView | null;
+  featured?: MegaMenuItem[];
 }) {
   const pathname = usePathname();
+  // City guides open on a full-bleed photo, so the header floats over them like on the homepage.
+  const overlay = overlayProp || /^\/[a-z]{2}\/travel-guide(\/|$)/.test(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The menu belongs to the page it was opened on, so it closes by itself on navigation.
+  const [megaPath, setMegaPath] = useState<string | null>(null);
+  const megaOpen = megaPath === pathname;
+  const setMegaOpen = (v: boolean | ((open: boolean) => boolean)) =>
+    setMegaPath((cur) => ((typeof v === "function" ? v(cur === pathname) : v) ? pathname : null));
+  const closeTimer = useRef<number | null>(null);
+  const megaButton = useRef<HTMLButtonElement>(null);
+  const base = `/${locale}`;
 
   useEffect(() => {
-    if (!overlay) return;
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [overlay]);
+  }, []);
 
-  const transparent = overlay && !scrolled && !menuOpen;
+  // Close the mega menu with Escape.
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMegaPath(null);
+        megaButton.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [megaOpen]);
+
+  const hoverOpenedAt = useRef(0);
+  const openMega = useCallback(() => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    hoverOpenedAt.current = Date.now();
+    setMegaPath(pathname);
+  }, [pathname]);
+  const closeMegaSoon = useCallback(() => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setMegaPath(null), 160);
+  }, []);
+
+  const transparent = overlay && !scrolled && !menuOpen && !megaOpen;
   const tone = transparent ? "dark" : "light";
-  const isActive = (href: string) => (href === `/${locale}` ? pathname === href : pathname.startsWith(href));
-  const iconLink = cn(
-    "flex size-10 items-center justify-center rounded-[4px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500",
-    transparent ? "text-ivory-50 hover:bg-white/10" : "text-navy-900 hover:bg-grey-100",
+  const solidDark = overlay && !transparent;
+  const onDark = transparent || solidDark;
+
+  const tourLinks = [
+    { href: `${base}/tours`, label: labels.allTours, hint: labels.hints.allTours, icon: Compass },
+    { href: `${base}/excursions`, label: labels.allExcursions, hint: labels.hints.allExcursions, icon: MapIcon },
+    { href: `${base}/tailor-made-tours`, label: labels.tailorMade, hint: labels.hints.tailorMade, icon: PenTool },
+  ];
+  const discoverLinks = [
+    { href: `${base}/travel-guide`, label: labels.travelGuide, hint: labels.hints.travelGuide, icon: BookOpen },
+    { href: `${base}/tour-calendar`, label: labels.tourCalendar, hint: labels.hints.tourCalendar, icon: CalendarDays },
+  ];
+  const primary = [
+    { href: base, label: labels.home },
+    { href: `${base}/destinations`, label: labels.destinations },
+    { href: `${base}/about`, label: labels.about },
+    { href: `${base}/contact`, label: labels.contact },
+    { href: `${base}/blog`, label: labels.blog },
+  ];
+  const toursActive = ["/tours", "/excursions", "/tailor-made-tours", "/travel-guide", "/tour-calendar"].some((p) =>
+    pathname.startsWith(`${base}${p}`),
   );
+  const isActive = (href: string) => (href === base ? pathname === href : pathname.startsWith(href));
+  const navText = cn(
+    "relative inline-flex items-center gap-1 py-2 text-[0.8rem] font-medium tracking-[0.06em] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rtl:tracking-normal",
+    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-center after:scale-x-0 after:bg-gold-500 after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100",
+    onDark ? "text-white/90 hover:text-white" : "text-navy-900 hover:text-teal-600",
+  );
+  const iconLink = cn(
+    "flex size-10 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-teal-600",
+    onDark ? "text-white hover:bg-white/10" : "text-navy-900 hover:bg-grey-100",
+  );
+  const nav = [primary[0]!, { href: "#tours", label: labels.tours }, ...primary.slice(1)];
 
   return (
     <header
@@ -69,13 +161,14 @@ export function SiteHeader({
         "top-0 z-40 w-full transition-[background-color,box-shadow,border-color] duration-300 ease-[var(--ease-brand)]",
         overlay ? "fixed" : "sticky",
         transparent
-          ? // A soft scrim keeps the light header text readable over any hero photograph, bright sand included.
-            "border-b border-ivory-50/15 bg-transparent bg-gradient-to-b from-[rgba(14,10,6,0.55)] to-transparent"
-          : "border-b border-grey-200 bg-white/95 backdrop-blur-sm",
+          ? "border-b border-white/10 bg-gradient-to-b from-[rgba(7,27,48,0.6)] to-transparent"
+          : solidDark
+            ? "border-b border-white/10 bg-navy-950/95 shadow-[0_8px_30px_-12px_rgba(7,27,48,0.6)] backdrop-blur-md"
+            : "border-b border-grey-200 bg-white/95 backdrop-blur-md",
       )}
     >
       {banner && (
-        <p className="bg-navy-900 px-4 py-2 text-center text-sm text-ivory-50">
+        <p className="bg-navy-900 px-4 py-2 text-center text-sm text-white">
           {banner.text}
           {banner.href && banner.linkLabel && (
             <>
@@ -87,77 +180,67 @@ export function SiteHeader({
           )}
         </p>
       )}
-      <div className="container-page flex h-18 items-center gap-6 lg:h-22">
+      <div className="container-page flex h-18 items-center gap-6 lg:h-20">
         <Link
-          href={`/${locale}`}
-          className="shrink-0 rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          href={base}
+          className="shrink-0 rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           aria-label={`Egypt Nilevia — ${labels.home}`}
         >
-          <Logo
-            variant={transparent ? "wordmark-reversed" : "wordmark-color"}
-            height={36}
-            alt=""
-            priority
-            className="lg:!h-10"
-          />
+          <Logo variant={onDark ? "wordmark-reversed" : "wordmark-color"} height={34} alt="" priority className="lg:!h-9" />
         </Link>
 
-        <nav aria-label={labels.navLabel} className="hidden flex-1 justify-center xl:flex">
-          <ul className="flex items-center gap-5 2xl:gap-7">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  aria-current={isActive(l.href) ? "page" : undefined}
-                  className={cn(
-                    "relative py-2 text-[0.72rem] font-medium tracking-[0.1em] whitespace-nowrap uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-500 2xl:text-[0.78rem]",
-                    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-center after:scale-x-0 after:bg-current after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100",
-                    "rtl:text-sm rtl:tracking-normal rtl:normal-case",
-                    transparent ? "text-ivory-50" : "text-navy-900",
-                  )}
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
+        <nav aria-label={labels.navLabel} className="hidden flex-1 justify-center lg:flex">
+          <ul className="flex items-center gap-7 xl:gap-9">
+            {nav.map((l) =>
+              l.href === "#tours" ? (
+                <li key="tours" onMouseEnter={openMega} onMouseLeave={closeMegaSoon}>
+                  <button
+                    ref={megaButton}
+                    type="button"
+                    aria-expanded={megaOpen}
+                    aria-controls="tours-mega-menu"
+                    aria-current={toursActive ? "page" : undefined}
+                    // A click right after the hover opened the menu keeps it open instead of closing it.
+                    onClick={() => setMegaOpen((v) => !v || Date.now() - hoverOpenedAt.current < 600)}
+                    className={navText}
+                  >
+                    {labels.tours}
+                    <ChevronDown aria-hidden className={cn("size-3.5 transition-transform", megaOpen && "rotate-180")} />
+                  </button>
+                </li>
+              ) : (
+                <li key={l.href}>
+                  <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className={navText}>
+                    {l.label}
+                  </Link>
+                </li>
+              ),
+            )}
           </ul>
         </nav>
 
-        <div className="ms-auto flex items-center gap-0.5 xl:ms-0">
-          <Link href={`/${locale}/search`} className={iconLink} aria-label={labels.search}>
-            <Search aria-hidden className="size-[1.15rem]" />
+        <div className="ms-auto flex items-center gap-0.5 lg:ms-0">
+          <Link href={`${base}/search`} className={iconLink} aria-label={labels.search}>
+            <Search aria-hidden className="size-[1.1rem]" />
           </Link>
-          <Link
-            href={`/${locale}/saved`}
-            className={cn(iconLink, "hidden sm:flex")}
-            aria-label={labels.saved}
-          >
-            <Heart aria-hidden className="size-[1.15rem]" />
+          <Link href={`${base}/saved`} className={cn(iconLink, "hidden xl:flex")} aria-label={labels.saved}>
+            <Heart aria-hidden className="size-[1.1rem]" />
           </Link>
           <div className="hidden md:flex">
-            <LanguageMenu locale={locale} label={labels.language} tone={tone} />
+            <LanguageMenu locale={locale} label={labels.language} tone={tone === "dark" || solidDark ? "dark" : "light"} />
           </div>
-          <Link
-            href={`/${locale}/login`}
-            className={cn(iconLink, "hidden md:flex")}
-            aria-label={labels.login}
-          >
-            <UserRound aria-hidden className="size-[1.15rem]" />
+          <Link href={`${base}/login`} className={cn(iconLink, "hidden md:flex")} aria-label={labels.login}>
+            <UserRound aria-hidden className="size-[1.1rem]" />
           </Link>
           <Link
-            href={`/${locale}/contact`}
-            className={cn(
-              "ms-3 hidden items-center border px-5 py-2.5 text-[0.68rem] font-medium tracking-[0.22em] whitespace-nowrap uppercase transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:inline-flex rtl:tracking-normal",
-              transparent
-                ? "border-ivory-50/70 text-ivory-50 hover:bg-ivory-50 hover:text-navy-950"
-                : "border-navy-900 text-navy-900 hover:bg-navy-900 hover:text-ivory-50",
-            )}
+            href={`${base}/tailor-made-tours`}
+            className="ms-3 hidden items-center rounded-full bg-gold-500 px-5 py-2.5 text-[0.78rem] font-medium tracking-[0.04em] whitespace-nowrap text-navy-950 transition-colors outline-none hover:bg-gold-400 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 sm:inline-flex"
           >
-            {labels.enquire}
+            {labels.planTrip}
           </Link>
           <button
             type="button"
-            className={cn(iconLink, "xl:hidden")}
+            className={cn(iconLink, "lg:hidden")}
             aria-label={labels.openMenu}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
@@ -167,63 +250,198 @@ export function SiteHeader({
         </div>
       </div>
 
-      <Drawer
-        isOpen={menuOpen}
-        onOpenChange={setMenuOpen}
-        title={labels.navLabel}
-        hideTitle
-        closeLabel={labels.closeMenu}
+      {/* Desktop-only mega menu. */}
+      {megaOpen && (
+      <div
+        id="tours-mega-menu"
+        onMouseEnter={openMega}
+        onMouseLeave={closeMegaSoon}
+        className="absolute inset-x-0 top-full hidden lg:block"
       >
+        <div className="container-page">
+          <div className="grid overflow-hidden rounded-b-2xl border border-t-0 border-grey-200 bg-white text-charcoal-900 shadow-[0_30px_60px_-30px_rgba(7,27,48,0.45)] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.42fr)]">
+            <div className="p-8 xl:p-10">
+              <div className="grid grid-cols-2 gap-10">
+                <MegaColumn title={labels.exploreTours} links={tourLinks} onPick={() => setMegaOpen(false)} />
+                <MegaColumn title={labels.discoverEgypt} links={discoverLinks} onPick={() => setMegaOpen(false)} />
+              </div>
+              {featured.length > 0 && (
+                <div className="mt-8 border-t border-grey-200 pt-7">
+                  <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-gold-700 uppercase rtl:tracking-normal">
+                    {labels.featured}
+                  </p>
+                  <ul className={cn("mt-4 grid gap-5", featured.length >= 3 ? "grid-cols-3" : featured.length === 2 ? "grid-cols-2" : "grid-cols-1 max-w-xs")}>
+                    {featured.map((f) => (
+                      <li key={f.id}>
+                        <Link
+                          href={`${base}/${f.type === "TOUR" ? "tours" : "excursions"}/${f.slug}`}
+                          onClick={() => setMegaOpen(false)}
+                          className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                        >
+                          <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-navy-900">
+                            {f.image && (
+                              // eslint-disable-next-line @next/next/no-img-element -- stored media is served as-is (D-045)
+                              <img
+                                src={f.image.url}
+                                alt={f.image.alt}
+                                loading="lazy"
+                                className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                style={f.image.position ? { objectPosition: f.image.position } : undefined}
+                              />
+                            )}
+                          </span>
+                          <span className="mt-3 block font-display text-lg leading-snug text-navy-900 group-hover:text-teal-600">
+                            {f.title}
+                          </span>
+                          {f.summary && <span className="mt-1 line-clamp-2 block text-xs text-grey-500">{f.summary}</span>}
+                          {f.fromPrice && (
+                            <span className="mt-1.5 block text-xs font-medium text-navy-900">
+                              {labels.from.replace("{price}", money(f.fromPrice, f.currency, locale))}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <Link
+                href={`${base}/tours`}
+                onClick={() => setMegaOpen(false)}
+                className="group mt-8 inline-flex items-center gap-2 text-sm font-medium text-navy-900 hover:text-teal-600"
+              >
+                {labels.viewAllTours}
+                <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100" />
+              </Link>
+            </div>
+            <div className="relative isolate hidden min-h-72 overflow-hidden bg-navy-950 lg:block">
+              {featured[0]?.image && (
+                // eslint-disable-next-line @next/next/no-img-element -- decorative
+                <img src={featured[0].image.url} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-80" />
+              )}
+              <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/40 to-transparent" />
+              <div className="flex h-full flex-col justify-end p-8">
+                <span aria-hidden className="mb-4 h-px w-10 bg-gold-500" />
+                <p className="font-display text-3xl leading-tight font-light text-white italic">{labels.megaTitle}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      )}
+
+      <Drawer isOpen={menuOpen} onOpenChange={setMenuOpen} title={labels.navLabel} hideTitle closeLabel={labels.closeMenu}>
         <nav aria-label={labels.navLabel}>
           <ul className="flex flex-col">
-            {links.map((l) => (
+            <li>
+              <DrawerLink href={base} label={labels.home} current={isActive(base)} onPick={() => setMenuOpen(false)} />
+            </li>
+            <li className="border-b border-grey-200">
+              <details className="group" open={toursActive}>
+                <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-display text-2xl text-navy-900 outline-none focus-visible:ring-2 focus-visible:ring-teal-600 [&::-webkit-details-marker]:hidden">
+                  {labels.tours}
+                  <ChevronDown aria-hidden className="size-5 text-gold-700 transition-transform group-open:rotate-180" />
+                </summary>
+                <ul className="flex flex-col gap-1 pb-4 ps-1">
+                  {[...tourLinks, ...discoverLinks].map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        onClick={() => setMenuOpen(false)}
+                        aria-current={isActive(l.href) ? "page" : undefined}
+                        className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-[0.95rem] text-charcoal-900 hover:bg-grey-50 aria-[current=page]:text-teal-600"
+                      >
+                        <l.icon aria-hidden className="size-4 text-gold-700" />
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+            {primary.slice(1).map((l) => (
               <li key={l.href}>
-                <Link
-                  href={l.href}
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={isActive(l.href) ? "page" : undefined}
-                  className="block border-b border-grey-200 py-3.5 font-display text-2xl text-navy-900 aria-[current=page]:text-blue-600"
-                >
-                  {l.label}
-                </Link>
+                <DrawerLink href={l.href} label={l.label} current={isActive(l.href)} onPick={() => setMenuOpen(false)} />
               </li>
             ))}
           </ul>
         </nav>
-        <div className="mt-8 flex flex-col gap-3 text-sm">
-          <Link
-            href={`/${locale}/login`}
-            onClick={() => setMenuOpen(false)}
-            className="font-medium text-navy-900 underline-offset-4 hover:underline"
-          >
-            {labels.login}
-          </Link>
-          <Link
-            href={`/${locale}/register`}
-            onClick={() => setMenuOpen(false)}
-            className="font-medium text-navy-900 underline-offset-4 hover:underline"
-          >
-            {labels.register}
-          </Link>
-          <Link
-            href={`/${locale}/track-booking`}
-            onClick={() => setMenuOpen(false)}
-            className="font-medium text-navy-900 underline-offset-4 hover:underline"
-          >
-            {labels.trackBooking}
-          </Link>
-          <Link
-            href={`/${locale}/saved`}
-            onClick={() => setMenuOpen(false)}
-            className="font-medium text-navy-900 underline-offset-4 hover:underline"
-          >
-            {labels.saved}
-          </Link>
+        <Link
+          href={`${base}/tailor-made-tours`}
+          onClick={() => setMenuOpen(false)}
+          className="mt-8 flex h-12 items-center justify-center rounded-full bg-navy-900 text-sm font-medium text-white hover:bg-navy-800"
+        >
+          {labels.planTrip}
+        </Link>
+        <div className="mt-8 grid grid-cols-2 gap-3 text-sm">
+          {[
+            [`${base}/login`, labels.login],
+            [`${base}/register`, labels.register],
+            [`${base}/track-booking`, labels.trackBooking],
+            [`${base}/saved`, labels.saved],
+          ].map(([href, label]) => (
+            <Link
+              key={href}
+              href={href!}
+              onClick={() => setMenuOpen(false)}
+              className="font-medium text-navy-900 underline-offset-4 hover:underline"
+            >
+              {label}
+            </Link>
+          ))}
         </div>
         <div className="mt-8 flex items-center gap-2 border-t border-grey-200 pt-6 md:hidden">
           <LanguageMenu locale={locale} label={labels.language} tone="light" />
         </div>
       </Drawer>
     </header>
+  );
+}
+
+function MegaColumn({
+  title,
+  links,
+  onPick,
+}: {
+  title: string;
+  links: { href: string; label: string; hint: string; icon: typeof Compass }[];
+  onPick: () => void;
+}) {
+  return (
+    <div>
+      <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-gold-700 uppercase rtl:tracking-normal">{title}</p>
+      <ul className="mt-4 flex flex-col gap-1">
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link
+              href={l.href}
+              onClick={onPick}
+              className="group flex items-start gap-3 rounded-xl px-3 py-2.5 -mx-3 outline-none transition-colors hover:bg-grey-50 focus-visible:ring-2 focus-visible:ring-teal-600"
+            >
+              <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-grey-200 text-navy-900 transition-colors group-hover:border-teal-600 group-hover:text-teal-600">
+                <l.icon aria-hidden className="size-4" />
+              </span>
+              <span>
+                <span className="block text-[0.95rem] font-medium text-navy-900 group-hover:text-teal-600">{l.label}</span>
+                <span className="block text-xs text-grey-500">{l.hint}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function DrawerLink({ href, label, current, onPick }: { href: string; label: string; current: boolean; onPick: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onPick}
+      aria-current={current ? "page" : undefined}
+      className="block border-b border-grey-200 py-4 font-display text-2xl text-navy-900 aria-[current=page]:text-teal-600"
+    >
+      {label}
+    </Link>
   );
 }

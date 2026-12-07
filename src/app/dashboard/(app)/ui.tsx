@@ -200,7 +200,7 @@ export const card = "rounded-2xl border border-admin-line bg-white shadow-card";
 const TONES = {
   blue: "bg-gradient-to-br from-admin-soft to-admin-sky text-admin-royal ring-1 ring-admin-royal/10",
   teal: "bg-gradient-to-br from-admin-mint to-[#d3e9e8] text-admin-teal-ink ring-1 ring-admin-teal/15",
-  violet: "bg-gradient-to-br from-admin-lavender to-[#efe4cf] text-admin-violet ring-1 ring-admin-violet/10",
+  violet: "bg-gradient-to-br from-admin-lavender to-[#e3e8ee] text-admin-violet ring-1 ring-admin-violet/10",
   ivory: "bg-gradient-to-br from-admin-ivory to-[#eef0f3] text-admin-900 ring-1 ring-grey-300/60",
 } as const;
 const SPARK = { blue: "#12304a", teal: "#147d80", violet: "#b08a4e", ivory: "#0b1f35" } as const;

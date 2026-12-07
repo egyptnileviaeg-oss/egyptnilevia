@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Luxury redesign of the website and dashboard (2026-12-07)
+- New navy, teal and champagne palette with Cormorant Garamond headings across every public and dashboard page.
+- Header with a desktop Tours mega menu (links plus featured experiences managed in Content → Tours Mega Menu) and a mobile drawer with a Tours accordion. Transparent over the hero, solid navy on scroll.
+- Redesigned homepage: hero with photo or video, mobile image, overlay strength and focus point; floating search card; brand intro; journeys; Where to go; Travel Guide banner; day excursions; Find your kind of trip with category covers and descriptions; tailor-made block; newsletter; navy footer with destinations and guides.
+- City Travel Guides: landing page, /travel-guide/[city] pages with table of contents, sections, gallery, video, FAQ, related experiences and destinations, SEO per language and JSON-LD. Dashboard → Travel Guides: list with filters, editor with Content, Sections, Photos, Experiences, SEO and Settings tabs, preview, publish per language.
+- Tour Calendar at /tour-calendar showing real open departures by month.
+- Blog at /blog with a featured story, category filter and search; old /travel-guide article links redirect.
+- Categories: cover photo, description and visibility. Destinations: Featured flag.
+- Translations of all new text in the 7 languages.
+
 ### Changed — Dashboard fixes and new palette (2026-12-07)
 - Photo uploads no longer fail with "Cross-site request refused" on Hostinger.
 - Tour Photos tab: upload the cover and gallery from the computer, with Replace, Delete, Move earlier and Move later; changes save straight away.

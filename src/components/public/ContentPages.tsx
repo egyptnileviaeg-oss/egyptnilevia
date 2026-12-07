@@ -142,7 +142,7 @@ async function ThemeContent({ theme, locale, t }: { theme: ThemeKey; locale: Loc
               ))}
             </ul>
             {category && (
-              <ButtonLink href={`/${locale}/travel-guide?category=${theme}`} variant="secondary" className="mt-10">
+              <ButtonLink href={`/${locale}/blog?category=${theme}`} variant="secondary" className="mt-10">
                 {t.site.viewAll}
               </ButtonLink>
             )}

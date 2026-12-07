@@ -9,8 +9,9 @@ import type { Messages } from "@/i18n/messages/en";
 import type { CompanyInfo, NavLink } from "@/server/modules/public";
 
 /**
- * Site footer. Link groups are `NavigationMenu` records. Contact details and social links appear only
- * once they are configured (`CompanySetting`, `SocialLink`): no placeholder accounts or addresses.
+ * Deep-navy footer (D-064): brand and contact, Quick Links and support (dashboard menus), Tours, the
+ * published destinations and city guides, then legal links. Contact details and social links appear
+ * only once configured: no placeholder accounts or addresses.
  */
 export function SiteFooter({
   locale,
@@ -18,63 +19,104 @@ export function SiteFooter({
   year,
   groups,
   company,
+  destinations,
+  guides,
 }: {
   locale: Locale;
   t: Messages;
   year: number;
-  groups: { title: string; links: NavLink[] }[];
+  groups: { key?: string; title: string; links: NavLink[] }[];
   company: CompanyInfo | null;
+  destinations: NavLink[];
+  guides: NavLink[];
 }) {
+  const base = `/${locale}`;
+  const menu = (key: string) => groups.find((g) => g.key === key)?.links ?? [];
+  const columns: { title: string; links: NavLink[]; more?: NavLink }[] = [
+    { title: t.lux.footer.quickLinks, links: [{ href: base, label: t.nav.home }, ...menu("footer_company"), { href: `${base}/blog`, label: t.lux.nav.blog }] },
+    {
+      title: t.lux.footer.tours,
+      links: [
+        { href: `${base}/tours`, label: t.lux.nav.allTours },
+        { href: `${base}/excursions`, label: t.lux.nav.allExcursions },
+        { href: `${base}/tailor-made-tours`, label: t.lux.nav.tailorMade },
+        { href: `${base}/tour-calendar`, label: t.lux.nav.tourCalendar },
+      ],
+    },
+    { title: t.lux.footer.destinations, links: destinations, more: { href: `${base}/destinations`, label: t.lux.footer.moreDestinations } },
+    { title: t.lux.footer.guides, links: guides, more: { href: `${base}/travel-guide`, label: t.lux.footer.moreGuides } },
+  ];
+  const support = menu("footer_support");
+  const legal = menu("footer_legal");
   return (
-    <footer className="mt-auto bg-navy-950 text-ivory-50">
-      <div className="container-page grid gap-12 py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,3fr)] lg:gap-16 lg:py-20">
+    <footer className="relative mt-auto overflow-hidden bg-navy-950 text-white">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-500/50 to-transparent" />
+      <div className="container-page grid gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,3.2fr)] lg:gap-16 lg:py-20">
         <div className="flex flex-col items-start gap-5">
           <Link
-            href={`/${locale}`}
+            href={base}
             aria-label={`Egypt Nilevia — ${t.nav.home}`}
-            className="rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           >
-            <Logo variant="full-reversed" height={112} alt="" />
+            <Logo variant="full-reversed" height={104} alt="" />
           </Link>
-          <p className="max-w-xs text-sm text-ivory-50/75">{t.footer.tagline}</p>
+          <p className="max-w-xs font-display text-xl text-white/85 italic">{t.lux.footer.tagline}</p>
           {company && <FooterContact company={company} t={t} />}
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
-          {groups.map((g) => (
-            <nav key={g.title} aria-label={g.title}>
-              <h2 className="eyebrow mb-4 text-ivory-50/60">{g.title}</h2>
-              <ul className="space-y-2.5 text-sm">
-                {g.links.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="text-ivory-50/90 underline-offset-4 transition-colors hover:text-white hover:underline"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          {columns
+            .filter((c) => c.links.length > 0)
+            .map((g) => (
+              <nav key={g.title} aria-label={g.title}>
+                <h2 className="mb-5 text-[0.72rem] font-semibold tracking-[0.2em] text-gold-500 uppercase rtl:tracking-normal">{g.title}</h2>
+                <ul className="space-y-2.5 text-sm">
+                  {g.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="text-white/75 transition-colors hover:text-white">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                  {g.more && (
+                    <li>
+                      <Link href={g.more.href} className="text-white/55 underline-offset-4 transition-colors hover:text-white hover:underline">
+                        {g.more.label} →
+                      </Link>
+                    </li>
+                  )}
+                </ul>
+              </nav>
+            ))}
         </div>
       </div>
+      {support.length > 0 && (
+        <div className="container-page">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 py-5 text-xs text-white/60">
+            {support.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="hover:text-white">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-4 py-6 text-xs text-ivory-50/65 md:flex-row md:items-center md:justify-between">
+        <div className="container-page flex flex-col gap-4 py-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
           <p>{interpolate(t.footer.rights, { year })}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {legal.map((l) => (
+              <Link key={l.href} href={l.href} className="hover:text-white">
+                {l.label}
+              </Link>
+            ))}
             <LanguageMenu locale={locale} label={t.header.language} tone="dark" />
             <p className="flex items-center gap-2">
               <span className="sr-only">{t.footer.currency}: </span>
-              <span aria-hidden className="tracking-[0.2em] text-ivory-50/50 uppercase rtl:tracking-normal">
-                {t.footer.currency}
-              </span>
-              <span className="text-ivory-50/85">{t.footer.currencyUsd}</span>
+              <span className="text-white/75">{t.footer.currencyUsd}</span>
             </p>
-            <Link
-              href={`/${locale}/legal/cookie-policy`}
-              className="underline-offset-4 hover:text-white hover:underline"
-            >
+            <Link href={`${base}/legal/cookie-policy`} className="hover:text-white">
               {t.footer.cookiePreferences}
             </Link>
           </div>
@@ -131,7 +173,7 @@ function FooterContact({ company, t }: { company: CompanyInfo; t: Messages }) {
                 rel="noopener noreferrer"
                 aria-label={s.platform}
                 title={s.platform}
-                className="flex size-10 items-center justify-center border border-white/20 text-ivory-50/85 capitalize transition-colors hover:border-white hover:text-white"
+                className="flex size-10 items-center justify-center rounded-full border border-white/20 text-white/85 capitalize transition-colors hover:border-gold-500 hover:text-gold-400"
               >
                 <SocialIcon platform={s.platform} />
               </a>

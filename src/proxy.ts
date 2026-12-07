@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { localeFromPathname, negotiateLocale } from "@/i18n/negotiate";
 import { matchPortalRoute, portalRecordVisible } from "@/server/modules/customer/exists";
-import { detailExists, matchDetailRoute } from "@/server/modules/public/exists";
+import { detailExists, matchDetailRoute, movedTo } from "@/server/modules/public/exists";
 
 /**
  * Locale routing for the public site and customer portal (D-006).
@@ -16,6 +16,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
   const locale = localeFromPathname(pathname);
+  // Journal theme filters moved with the articles from /travel-guide to /blog (D-064).
+  if (locale && pathname === `/${locale}/travel-guide` && request.nextUrl.searchParams.has("category")) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/blog`;
+    return NextResponse.redirect(url, 301);
+  }
   if (locale) return (await missingDetail(request, locale)) ?? NextResponse.next();
 
   const negotiated = negotiateLocale(
@@ -49,6 +55,8 @@ async function missingDetail(
   try {
     if (route ? await detailExists(locale, route) : await portalRecordVisible(request.headers, portal!))
       return null;
+    const target = route ? await movedTo(locale, route) : null;
+    if (target) return NextResponse.redirect(new URL(target, request.url), 301);
   } catch {
     return null;
   }

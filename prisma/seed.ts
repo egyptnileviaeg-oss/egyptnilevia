@@ -62,6 +62,11 @@ function homepageSections() {
       translations: perLocale((c) => c.home.destinations),
     },
     {
+      type: "travel_guide",
+      settings: { limit: 4 },
+      translations: perLocale((_, m) => ({ eyebrow: m.lux.home.guideEyebrow, title: m.lux.home.guideTitle, body: m.lux.home.guideBody, linkLabel: m.lux.home.guideLink })),
+    },
+    {
       type: "featured_excursions",
       settings: { limit: 3 },
       translations: perLocale((c) => c.home.featuredExcursions),
