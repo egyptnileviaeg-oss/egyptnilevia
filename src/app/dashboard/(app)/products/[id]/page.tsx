@@ -14,8 +14,8 @@ import {
 import { listMedia } from "@/server/modules/media/library";
 import { hasPermission, type Permission } from "@/server/modules/rbac/permissions";
 import { NoAccess } from "../../NoAccess";
-import { inlineLink, str } from "../../ui";
-import { BOOKING_MODE_LABEL, PRICING_LABEL, PRODUCT_STATUS_LABEL, PRODUCT_TYPE_LABEL } from "../labels";
+import { str } from "../../ui";
+import { BOOKING_MODE_LABEL, PRODUCT_STATUS_LABEL, PRODUCT_TYPE_LABEL } from "../labels";
 import { AvailabilitySection } from "./AvailabilitySection";
 import { ExtrasSection, ItinerarySection, PickupsSection, PricesSection } from "./ListSections";
 import { PhotosSection } from "./PhotosSection";
@@ -111,29 +111,54 @@ export default async function EditProductPage({
       <NoAccess />
     );
 
+  const chip = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap";
   return (
-    <div className="flex flex-col gap-6">
-      <nav aria-label="Breadcrumb" className="text-sm">
-        <Link href="/dashboard/products" className={inlineLink}>
+    <div className="flex flex-col gap-5">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-grey-500">
+        <Link href="/dashboard/products" className="hover:text-admin-teal-ink hover:underline">
           Tours and excursions
         </Link>
+        <span aria-hidden>/</span>
+        <span className="truncate text-admin-900">{p.code}</span>
       </nav>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div>
-          <h1 className="text-2xl font-semibold text-admin-900">{title}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-grey-500">
-            <StatusPill
-              tone={p.status === "PUBLISHED" ? "success" : p.status === "UNPUBLISHED" ? "warning" : "neutral"}
-            >
-              {PRODUCT_STATUS_LABEL[p.status]}
-            </StatusPill>
-            <span>
-              {p.code} · {PRODUCT_TYPE_LABEL[p.type]} · {BOOKING_MODE_LABEL[p.bookingMode]} ·{" "}
-              {PRICING_LABEL[p.pricingModel]}
-            </span>
-          </p>
+      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+        <div className="flex flex-col gap-3 rounded-2xl border border-admin-line bg-white p-5 shadow-card">
+          <div className="flex items-start gap-4">
+            {p.cover ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={p.cover.url}
+                alt=""
+                className="hidden size-20 shrink-0 rounded-xl object-cover sm:block"
+              />
+            ) : null}
+            <div className="min-w-0">
+              <h1 className="text-2xl leading-tight font-semibold text-admin-900">{title}</h1>
+              <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                <StatusPill
+                  tone={
+                    p.status === "PUBLISHED" ? "success" : p.status === "UNPUBLISHED" ? "warning" : "neutral"
+                  }
+                >
+                  {PRODUCT_STATUS_LABEL[p.status]}
+                </StatusPill>
+                <span className={`${chip} bg-admin-soft font-mono text-admin-800`}>{p.code}</span>
+                <span
+                  className={`${chip} ${p.type === "TOUR" ? "bg-admin-sky text-admin-800" : "bg-admin-mint text-admin-teal-ink"}`}
+                >
+                  {PRODUCT_TYPE_LABEL[p.type]}
+                </span>
+                <span className={`${chip} border border-admin-line text-grey-700`}>
+                  {BOOKING_MODE_LABEL[p.bookingMode]}
+                </span>
+                <span className={`${chip} bg-admin-lavender text-admin-gold-ink`}>
+                  Prices per person, USD
+                </span>
+              </p>
+            </div>
+          </div>
           {sp.copied && (
-            <p role="status" className="mt-3 rounded-md bg-success-50 px-3 py-2 text-sm text-success-600">
+            <p role="status" className="rounded-lg bg-success-50 px-3 py-2 text-sm text-success-600">
               This is a draft copy. Review the texts and set availability before publishing.
             </p>
           )}
@@ -146,39 +171,48 @@ export default async function EditProductPage({
           canArchive={can("product:delete")}
         />
       </div>
-      <nav aria-label="Product sections" className="flex flex-wrap gap-1 border-b border-grey-200">
+      <nav
+        aria-label="Product sections"
+        className="flex gap-1 overflow-x-auto rounded-2xl border border-admin-line bg-white p-1.5 shadow-card"
+      >
         {TABS.map(([k, label]) => (
           <Link
             key={k}
             href={href(k)}
             aria-current={tab === k ? "page" : undefined}
-            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-grey-500 aria-[current=page]:border-admin-900 aria-[current=page]:font-medium aria-[current=page]:text-admin-900"
+            className="shrink-0 rounded-xl px-3.5 py-2 text-sm font-medium whitespace-nowrap text-grey-700 hover:bg-admin-soft hover:text-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white aria-[current=page]:shadow-card"
           >
             {label}
           </Link>
         ))}
       </nav>
       {LANGUAGE_TABS.includes(tab) && (
-        <nav aria-label="Language" className="flex flex-wrap gap-2">
+        <nav aria-label="Language" className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-grey-500">Language:</span>
           {locales.map((l) => {
             const t = p.translations[l];
+            const state = t ? (t.status === "PUBLISHED" ? "live" : "draft") : "empty";
             return (
               <Link
                 key={l}
                 href={href(tab, l)}
                 aria-current={lang === l ? "page" : undefined}
-                className="rounded-full border border-grey-200 px-3 py-1 text-sm aria-[current=page]:border-admin-900 aria-[current=page]:bg-admin-900 aria-[current=page]:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 py-1 text-sm text-grey-700 hover:border-admin-teal/50 aria-[current=page]:border-admin-teal aria-[current=page]:bg-admin-mint aria-[current=page]:font-semibold aria-[current=page]:text-admin-teal-ink"
               >
+                <span
+                  aria-hidden
+                  className={`size-2 rounded-full ${state === "live" ? "bg-success-600" : state === "draft" ? "bg-admin-gold" : "bg-grey-300"}`}
+                />
                 {localeInfo[l].englishName}
-                <span className="ms-1.5 opacity-70">
-                  {t ? (t.status === "PUBLISHED" ? "· live" : "· draft") : "· empty"}
+                <span className="text-xs">
+                  {state === "live" ? "Published" : state === "draft" ? "Draft" : "Empty"}
                 </span>
               </Link>
             );
           })}
         </nav>
       )}
-      <div>{body}</div>
+      <div className="rounded-2xl border border-admin-line bg-white p-4 shadow-card sm:p-6">{body}</div>
     </div>
   );
 }

@@ -44,7 +44,7 @@ export function OverviewHero({
       />
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#061b35_0%,#061b35_26%,#061b35d9_40%,#0a264759_68%,#0a264700_100%)] max-md:bg-[linear-gradient(180deg,#061b35cc,#061b35f2)] rtl:-scale-x-100"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0b1f35_0%,#0b1f35_26%,#0b1f35d9_40%,#12304a59_68%,#12304a00_100%)] max-md:bg-[linear-gradient(180deg,#0b1f35cc,#0b1f35f2)] rtl:-scale-x-100"
       />
       <div className="flex min-h-[220px] max-w-xl flex-col justify-center gap-3 px-6 py-8 sm:px-8">
         <p className="text-xs font-semibold tracking-[0.18em] text-[#9fd0ff] uppercase">
@@ -109,9 +109,9 @@ export function PanelHead({
 
 type Point = { day: string; bookings: number; travellers: number; cancelled: number };
 const SERIES = [
-  { key: "bookings", label: "Bookings", color: "#174a83" },
-  { key: "travellers", label: "Travellers", color: "#159e9a" },
-  { key: "cancelled", label: "Cancelled", color: "#7b5fd6" },
+  { key: "bookings", label: "Bookings", color: "#12304a" },
+  { key: "travellers", label: "Travellers", color: "#147d80" },
+  { key: "cancelled", label: "Cancelled", color: "#c5a46d" },
 ] as const;
 
 /** Daily bookings, travellers and cancellations for the chosen period. */
@@ -153,8 +153,8 @@ export function TrendChart({ points }: { points: Point[] }) {
         >
           <defs>
             <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#174a83" stopOpacity="0.25" />
-              <stop offset="1" stopColor="#174a83" stopOpacity="0" />
+              <stop offset="0" stopColor="#147d80" stopOpacity="0.25" />
+              <stop offset="1" stopColor="#147d80" stopOpacity="0" />
             </linearGradient>
           </defs>
           <polygon points={`0,100 ${line("bookings")} 100,100`} fill="url(#trend-fill)" />

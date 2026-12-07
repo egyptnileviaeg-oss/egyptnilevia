@@ -1,7 +1,15 @@
 "use client";
 
 import type { ProductForEdit, TranslationForm } from "@/server/modules/catalog-admin/products";
-import { areaClass, hintText, inputClass, labelText, Message, primaryButton } from "../../form-bits";
+import {
+  areaClass,
+  hintText,
+  inputClass,
+  labelText,
+  Message,
+  primaryButton,
+  secondaryButton,
+} from "../../form-bits";
 import { formObject, useSection } from "./use-section";
 
 const EMPTY: TranslationForm = {
@@ -88,36 +96,48 @@ export function TextsSection({
           : "Travellers using this language do not see this product until these texts are published."}
       </p>
       <fieldset disabled={!editable} className="flex flex-col gap-4">
-        {field("title", "Title", { max: 200, required: true })}
-        {field("slug", "Web address", {
-          max: 160,
-          hint: "Lower-case words joined by hyphens. Leave empty to build it from the title.",
-        })}
-        {field("summary", "Short summary (cards and search results)", { rows: 3, max: 600 })}
-        {field("description", "Description", { rows: 10, max: 20000, hint: RICH_HINT })}
-        <div className="grid gap-4 md:grid-cols-2">
-          {field("included", "Included (one per line)", { rows: 6, max: 4000 })}
-          {field("excluded", "Not included (one per line)", { rows: 6, max: 4000 })}
-        </div>
-        {field("importantInfo", "Good to know", { rows: 5, max: 8000, hint: RICH_HINT })}
-        {field("requirements", "Who can join (fitness, documents, clothing)", {
-          rows: 4,
-          max: 4000,
-          hint: RICH_HINT,
-        })}
-        {field("meetingInfo", "Meeting point or pickup details", { rows: 3, max: 2000 })}
-        {field("cancellationPolicy", "Cancellation policy", { rows: 4, max: 4000, hint: RICH_HINT })}
-        <div className="grid gap-4 md:grid-cols-2">
-          {field("seoTitle", "Search engine title (optional)", { max: 160 })}
-          {field("seoDescription", "Search engine description (optional)", { rows: 3, max: 320 })}
-        </div>
+        <Part title="Basics" hint="The name, web address and the short line shown on cards.">
+          {field("title", "Title", { max: 200, required: true })}
+          {field("slug", "Web address", {
+            max: 160,
+            hint: "Lower-case words joined by hyphens. Leave empty to build it from the title.",
+          })}
+          {field("summary", "Short summary (cards and search results)", { rows: 3, max: 600 })}
+        </Part>
+        <Part title="Description">
+          {field("description", "Description", { rows: 10, max: 20000, hint: RICH_HINT })}
+        </Part>
+        <Part title="Included and not included" hint="One item per line.">
+          <div className="grid gap-4 md:grid-cols-2">
+            {field("included", "Included", { rows: 6, max: 4000 })}
+            {field("excluded", "Not included", { rows: 6, max: 4000 })}
+          </div>
+        </Part>
+        <Part title="Practical information">
+          {field("importantInfo", "Good to know", { rows: 5, max: 8000, hint: RICH_HINT })}
+          {field("requirements", "Who can join (fitness, documents, clothing)", {
+            rows: 4,
+            max: 4000,
+            hint: RICH_HINT,
+          })}
+          {field("meetingInfo", "Meeting point or pickup details", { rows: 3, max: 2000 })}
+        </Part>
+        <Part title="Cancellation policy">
+          {field("cancellationPolicy", "Cancellation policy", { rows: 4, max: 4000, hint: RICH_HINT })}
+        </Part>
+        <Part title="Search engines" hint="Optional. Without them the title and summary are used.">
+          <div className="grid gap-4 md:grid-cols-2">
+            {field("seoTitle", "Search engine title (optional)", { max: 160 })}
+            {field("seoDescription", "Search engine description (optional)", { rows: 3, max: 320 })}
+          </div>
+        </Part>
       </fieldset>
       <Message state={state} />
       {canEdit && !editable && (
         <p className={hintText}>These texts are live. Changing them needs the right to publish.</p>
       )}
       {editable && (
-        <div className="flex flex-wrap gap-2">
+        <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap gap-2 border-t border-admin-line bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
           <button type="submit" name="status" value={status} disabled={pending} className={primaryButton}>
             {pending ? "Saving…" : status === "PUBLISHED" ? "Save" : "Save as draft"}
           </button>
@@ -133,18 +153,25 @@ export function TextsSection({
             </button>
           )}
           {canPublish && status === "PUBLISHED" && (
-            <button
-              type="submit"
-              name="status"
-              value="DRAFT"
-              disabled={pending}
-              className="rounded-md border border-admin-900 px-4 py-2 text-sm text-admin-900"
-            >
+            <button type="submit" name="status" value="DRAFT" disabled={pending} className={secondaryButton}>
               Save and hide {languageName}
             </button>
           )}
         </div>
       )}
     </form>
+  );
+}
+
+/** One titled group of fields in the Texts form. */
+function Part({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-xl border border-admin-line bg-admin-bg/60 p-4">
+      <div>
+        <h2 className="text-base font-semibold text-admin-900">{title}</h2>
+        {hint && <p className={hintText}>{hint}</p>}
+      </div>
+      {children}
+    </section>
   );
 }

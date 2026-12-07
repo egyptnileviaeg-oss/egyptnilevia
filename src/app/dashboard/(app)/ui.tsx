@@ -13,19 +13,19 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-white bg-[linear-gradient(115deg,#ffffff_0%,#f5f9ff_55%,#edf8f5_100%)] px-5 py-5 shadow-card sm:px-6">
+    <div className="relative isolate flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-admin-line bg-white px-5 py-5 shadow-card sm:px-6">
       <span
         aria-hidden
-        className="absolute -end-16 -top-20 -z-10 size-56 rounded-full bg-[radial-gradient(circle,rgb(91_70_176/0.12),transparent_70%)]"
+        className="absolute -end-16 -top-20 -z-10 size-56 rounded-full bg-[radial-gradient(circle,rgb(197_164_109/0.14),transparent_70%)]"
       />
       <span
         aria-hidden
-        className="absolute end-40 -bottom-24 -z-10 size-56 rounded-full bg-[radial-gradient(circle,rgb(21_158_154/0.12),transparent_70%)]"
+        className="absolute end-40 -bottom-24 -z-10 size-56 rounded-full bg-[radial-gradient(circle,rgb(20_125_128/0.08),transparent_70%)]"
       />
       <div className="min-w-0">
         <span
           aria-hidden
-          className="mb-2.5 block h-1 w-10 rounded-full bg-gradient-to-r from-admin-royal via-admin-teal to-[#7b5fd6]"
+          className="mb-2.5 block h-1 w-10 rounded-full bg-gradient-to-r from-admin-teal to-admin-gold"
         />
         <h1 className="text-[1.6rem] leading-tight font-semibold tracking-[-0.01em] text-admin-900">
           {title}
@@ -40,14 +40,14 @@ export function PageHeader({
 }
 
 export const primaryLink =
-  "inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-b from-admin-royal to-admin-900 px-4 text-[0.84rem] font-medium text-white shadow-[0_1px_2px_rgb(6_27_53/0.2),inset_0_1px_0_rgb(255_255_255/0.12)] hover:-translate-y-px hover:shadow-lift active:translate-y-0";
+  "inline-flex h-9 items-center gap-1.5 rounded-xl bg-admin-900 px-4 text-[0.84rem] font-medium text-white shadow-[0_1px_2px_rgb(11_31_53/0.2)] hover:-translate-y-px hover:bg-admin-800 hover:shadow-lift active:translate-y-0";
 export const secondaryLink =
-  "inline-flex h-9 items-center gap-1.5 rounded-lg border border-grey-300 bg-white px-3.5 text-[0.84rem] font-medium text-admin-900 shadow-card hover:border-admin-royal/40 hover:bg-admin-soft active:bg-admin-sky";
+  "inline-flex h-9 items-center gap-1.5 rounded-xl border border-admin-line bg-white px-3.5 text-[0.84rem] font-medium text-admin-900 shadow-card hover:border-admin-royal/40 hover:bg-admin-soft active:bg-admin-sky";
 export const tableWrap =
-  "relative overflow-x-auto rounded-xl border border-grey-200 bg-white shadow-card [&_thead]:text-grey-500 [&_tbody_tr]:border-t [&_tbody_tr]:border-grey-200/70";
+  "relative overflow-x-auto rounded-2xl border border-admin-line bg-white shadow-card [&_thead]:text-grey-500 [&_tbody_tr]:border-t [&_tbody_tr]:border-admin-line";
 export const th = "px-4 py-3 text-start font-semibold whitespace-nowrap";
 export const td = "px-4 py-3.5 align-middle";
-export const inlineLink = "text-blue-600 underline underline-offset-2 hover:text-admin-900";
+export const inlineLink = "text-admin-teal-ink underline underline-offset-2 hover:text-admin-900";
 
 export function FilterTabs({
   label,
@@ -91,7 +91,7 @@ export function FilterTabs({
       </summary>
       <nav
         aria-label={label}
-        className="absolute start-0 z-40 mt-2 w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-56 rounded-xl border border-grey-200 bg-white p-1.5 shadow-lift"
+        className="absolute start-0 z-40 mt-2 max-h-80 w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-56 overflow-y-auto rounded-xl border border-admin-line bg-white p-1.5 shadow-lift"
       >
         <ul className="flex flex-col gap-0.5">
           {options.map((o) => (
@@ -195,15 +195,15 @@ export function str(v: string | string[] | undefined): string | undefined {
 }
 
 /** Shared card surface for dashboard panels. */
-export const card = "rounded-xl border border-grey-200 bg-white shadow-card";
+export const card = "rounded-2xl border border-admin-line bg-white shadow-card";
 
 const TONES = {
   blue: "bg-gradient-to-br from-admin-soft to-admin-sky text-admin-royal ring-1 ring-admin-royal/10",
-  teal: "bg-gradient-to-br from-admin-mint to-[#cdeee4] text-admin-teal-ink ring-1 ring-admin-teal/15",
-  violet: "bg-gradient-to-br from-admin-lavender to-[#e2dbff] text-admin-violet ring-1 ring-admin-violet/10",
-  ivory: "bg-gradient-to-br from-admin-ivory to-[#efece3] text-admin-900 ring-1 ring-grey-300/60",
+  teal: "bg-gradient-to-br from-admin-mint to-[#d3e9e8] text-admin-teal-ink ring-1 ring-admin-teal/15",
+  violet: "bg-gradient-to-br from-admin-lavender to-[#efe4cf] text-admin-violet ring-1 ring-admin-violet/10",
+  ivory: "bg-gradient-to-br from-admin-ivory to-[#eef0f3] text-admin-900 ring-1 ring-grey-300/60",
 } as const;
-const SPARK = { blue: "#174a83", teal: "#159e9a", violet: "#5b46b0", ivory: "#0a2647" } as const;
+const SPARK = { blue: "#12304a", teal: "#147d80", violet: "#b08a4e", ivory: "#0b1f35" } as const;
 export type Tone = keyof typeof TONES;
 
 /** Tiny trend line for a metric; decorative, the number beside it carries the meaning. */

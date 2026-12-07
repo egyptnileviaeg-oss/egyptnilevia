@@ -2,27 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StatusPill } from "@/components/ui/States";
 import { requireStaff } from "@/server/modules/auth/session";
-import { listProductsForStaff } from "@/server/modules/catalog-admin/products";
+import { listProductsForStaff, productCityOptions } from "@/server/modules/catalog-admin/products";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { when } from "../enquiries/labels";
 import { NoAccess } from "../NoAccess";
-import {
-  FilterTabs,
-  inlineLink,
-  PageHeader,
-  Pager,
-  primaryLink,
-  SearchForm,
-  str,
-  tableWrap,
-  td,
-  th,
-} from "../ui";
+import { FilterTabs, PageHeader, Pager, primaryLink, SearchForm, str, tableWrap, td, th } from "../ui";
 import { ProductRowMenu } from "./ProductRowMenu";
 import { PRODUCT_STATUS_LABEL, PRODUCT_TYPE_LABEL, BOOKING_MODE_LABEL } from "./labels";
 
 export const metadata: Metadata = { title: "Tours and excursions" };
 
+const badge = "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap";
 const TONE = { DRAFT: "neutral", PUBLISHED: "success", UNPUBLISHED: "warning", ARCHIVED: "danger" } as const;
 
 export default async function ProductsPage({ searchParams }: PageProps<"/dashboard/products">) {
@@ -34,7 +24,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
   const status = str(sp.status);
   const q = str(sp.q);
   const featured = str(sp.featured) === "1";
-  const list = await listProductsForStaff(actor, { type, status, q, featured, page: Number(sp.page) || 1 });
+  const city = str(sp.city);
+  const [list, cities] = await Promise.all([
+    listProductsForStaff(actor, { type, status, q, featured, city, page: Number(sp.page) || 1 }),
+    productCityOptions(actor),
+  ]);
   const can = {
     edit: hasPermission(actor.permissions, "product:edit"),
     create: hasPermission(actor.permissions, "product:create"),
@@ -66,7 +60,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
           base="/dashboard/products"
           param="type"
           current={typeKey}
-          keep={{ status, q, featured: featured ? "1" : undefined }}
+          keep={{ status, q, city, featured: featured ? "1" : undefined }}
           options={[
             { value: undefined, label: "All types" },
             { value: "tour", label: "Tours" },
@@ -74,11 +68,22 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
           ]}
         />
         <FilterTabs
+          label="Filter by city"
+          base="/dashboard/products"
+          param="city"
+          current={city}
+          keep={{ type: typeKey, status, q, featured: featured ? "1" : undefined }}
+          options={[
+            { value: undefined, label: "All cities" },
+            ...cities.map((c) => ({ value: c.id, label: c.name })),
+          ]}
+        />
+        <FilterTabs
           label="Filter by status"
           base="/dashboard/products"
           param="status"
           current={status}
-          keep={{ type: typeKey, q, featured: featured ? "1" : undefined }}
+          keep={{ type: typeKey, q, city, featured: featured ? "1" : undefined }}
           options={[
             { value: undefined, label: "Any status" },
             ...["DRAFT", "PUBLISHED", "UNPUBLISHED"].map((s) => ({
@@ -92,7 +97,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
           base="/dashboard/products"
           param="featured"
           current={featured ? "1" : undefined}
-          keep={{ type: typeKey, status, q }}
+          keep={{ type: typeKey, status, q, city }}
           options={[
             { value: undefined, label: "All products" },
             { value: "1", label: "Featured, in website order" },
@@ -102,12 +107,12 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
           action="/dashboard/products"
           value={q}
           label="Search by title or code"
-          hidden={{ type: typeKey, status, featured: featured ? "1" : undefined }}
+          hidden={{ type: typeKey, status, city, featured: featured ? "1" : undefined }}
         />
       </div>
       <div className={tableWrap}>
         <table className="w-full min-w-[860px] text-sm">
-          <thead className="border-b border-grey-200 bg-grey-50 text-grey-500">
+          <thead>
             <tr>
               <th className={th}>Product</th>
               <th className={th}>Type</th>
@@ -122,23 +127,71 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-grey-200">
+          <tbody>
             {list.rows.map((p) => (
               <tr key={p.id}>
                 <td className={td}>
-                  <Link href={`/dashboard/products/${p.id}`} className={inlineLink}>
-                    {p.title}
-                  </Link>
-                  <span className="block text-grey-500">
-                    {p.code} · {p.destination}
-                    {p.isFeatured && <span className="ms-2 font-medium text-blue-600">Featured</span>}
+                  <div className="flex items-center gap-3">
+                    {p.cover ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.cover} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+                    ) : (
+                      <span aria-hidden className="size-11 shrink-0 rounded-lg bg-admin-soft" />
+                    )}
+                    <div className="min-w-0">
+                      <Link
+                        href={`/dashboard/products/${p.id}`}
+                        className="font-semibold text-admin-900 hover:text-admin-teal-ink hover:underline"
+                      >
+                        {p.title}
+                      </Link>
+                      <span className="block text-xs text-grey-500">
+                        <span className="font-mono">{p.code}</span> · {p.destination}
+                        {p.isFeatured && (
+                          <span className="ms-2 rounded-full bg-admin-lavender px-2 py-0.5 font-medium text-admin-gold-ink">
+                            Featured
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </td>
+                <td className={td}>
+                  <span
+                    className={`${badge} ${p.type === "TOUR" ? "bg-admin-sky text-admin-800" : "bg-admin-mint text-admin-teal-ink"}`}
+                  >
+                    {PRODUCT_TYPE_LABEL[p.type]}
                   </span>
                 </td>
-                <td className={td}>{PRODUCT_TYPE_LABEL[p.type]}</td>
-                <td className={td}>{BOOKING_MODE_LABEL[p.bookingMode]}</td>
-                <td className={`${td} tabular-nums`}>{p.adultPrice ? `US$${p.adultPrice}` : "—"}</td>
+                <td className={td}>
+                  <span className={`${badge} border border-admin-line bg-white text-grey-700`}>
+                    {BOOKING_MODE_LABEL[p.bookingMode]}
+                  </span>
+                </td>
+                <td className={`${td} font-semibold text-admin-900 tabular-nums`}>
+                  {p.adultPrice ? (
+                    `US$${p.adultPrice}`
+                  ) : (
+                    <span className="font-normal text-grey-500">Not set</span>
+                  )}
+                </td>
                 <td className={`${td} tabular-nums`}>{p.openDepartures}</td>
-                <td className={`${td} uppercase`}>{p.languages.join(", ") || "—"}</td>
+                <td className={td}>
+                  {p.languages.length ? (
+                    <span className="flex flex-wrap gap-1">
+                      {p.languages.map((l) => (
+                        <span
+                          key={l}
+                          className="rounded-md bg-admin-soft px-1.5 py-0.5 text-[0.7rem] font-semibold text-admin-800 uppercase"
+                        >
+                          {l}
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
                 <td className={td}>
                   <StatusPill tone={TONE[p.status as keyof typeof TONE] ?? "neutral"}>
                     {PRODUCT_STATUS_LABEL[p.status]}
@@ -165,7 +218,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
         </table>
         {list.rows.length === 0 && (
           <p className="p-4 text-grey-500">
-            {q || status || type || featured
+            {q || status || type || featured || city
               ? "Nothing matches these filters."
               : "No tours or excursions yet. Add the first one to start selling."}
           </p>
@@ -175,7 +228,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/dashboa
         base="/dashboard/products"
         page={list.page}
         pages={list.pages}
-        params={{ type: typeKey, status, q, featured: featured ? "1" : undefined }}
+        params={{ type: typeKey, status, q, city, featured: featured ? "1" : undefined }}
       />
     </div>
   );

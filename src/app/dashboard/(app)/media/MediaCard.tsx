@@ -56,13 +56,13 @@ export function MediaCard({
   const run = (fn: () => Promise<ActionState>) => start(async () => setState(await fn()));
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-grey-200 bg-white p-2 shadow-card">
+    <li className="flex flex-col gap-2 rounded-2xl border border-admin-line bg-white p-2 shadow-card transition hover:shadow-lift">
       {video ? (
         <video
           src={m.url}
           controls
           preload="metadata"
-          className="aspect-video w-full rounded-[2px] bg-admin-900"
+          className="aspect-video w-full rounded-lg bg-admin-900"
           aria-label={m.filename}
         />
       ) : (
@@ -71,7 +71,7 @@ export function MediaCard({
           src={m.thumbUrl}
           alt={m.alt.en || m.filename}
           loading="lazy"
-          className="aspect-[3/2] w-full rounded-[2px] object-cover"
+          className="aspect-[3/2] w-full rounded-lg object-cover"
           style={{ objectPosition: `${Math.round(focal.x * 100)}% ${Math.round(focal.y * 100)}%` }}
         />
       )}
@@ -260,7 +260,7 @@ export function MediaCard({
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={m.thumbUrl} alt="" className="w-full rounded-[2px]" />
+            <img src={m.thumbUrl} alt="" className="w-full rounded-lg" />
             <span
               aria-hidden
               className="absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-gold-500 shadow"

@@ -38,17 +38,17 @@ const ICONS: Record<string, LucideIcon> = {
 };
 /** Soft icon tints on the navy sidebar, one per group (never gold). */
 const TINT: Record<string, string> = {
-  overview: "text-[#8ec5ff]",
-  bookings: "text-[#5fd3cf]",
-  tours: "text-[#7fdcb4]",
-  customers: "text-[#b9a8ff]",
-  content: "text-[#9fd0ff]",
-  media: "text-[#f0a8c8]",
-  payments: "text-[#7fdcb4]",
-  marketing: "text-[#ffb59a]",
-  seo: "text-[#8ec5ff]",
-  staff: "text-[#b9a8ff]",
-  settings: "text-[#c4d0de]",
+  overview: "text-white/70",
+  bookings: "text-white/70",
+  tours: "text-white/70",
+  customers: "text-white/70",
+  content: "text-white/70",
+  media: "text-white/70",
+  payments: "text-white/70",
+  marketing: "text-white/70",
+  seo: "text-white/70",
+  staff: "text-white/70",
+  settings: "text-white/70",
 };
 export const navIcon = (key: string): LucideIcon => ICONS[key] ?? LayoutDashboard;
 
@@ -117,7 +117,7 @@ export function DashboardNavList({
                   aria-label={g.label}
                   aria-current={isActiveGroup ? "true" : undefined}
                   onClick={onNavigate}
-                  className="flex h-10 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white aria-[current=true]:bg-admin-royal aria-[current=true]:text-white aria-[current=true]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]"
+                  className="flex h-10 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white aria-[current=true]:bg-admin-teal aria-[current=true]:text-white aria-[current=true]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]"
                 >
                   <Icon aria-hidden className={cn("size-[18px]", !isActiveGroup && TINT[g.icon])} />
                 </Link>
@@ -145,7 +145,7 @@ export function DashboardNavList({
                 className={cn(
                   "group/g flex h-10 w-full items-center gap-3 rounded-lg px-2 text-[0.84rem] font-medium hover:bg-white/[0.07]",
                   isActiveGroup
-                    ? "bg-gradient-to-r from-white/[0.1] to-white/[0.02] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]"
+                    ? "bg-white/[0.08] text-white shadow-[inset_2px_0_0_var(--color-admin-gold)]"
                     : "text-white/80",
                 )}
               >
@@ -153,7 +153,7 @@ export function DashboardNavList({
                   className={cn(
                     "grid size-7 shrink-0 place-items-center rounded-md",
                     isActiveGroup
-                      ? "bg-gradient-to-br from-[#2a6bb5] to-admin-royal text-white shadow-[0_4px_12px_-4px_rgb(42_107_181/0.8)]"
+                      ? "bg-admin-teal text-white shadow-[0_4px_12px_-4px_rgb(20_125_128/0.8)]"
                       : cn("bg-white/[0.06]", TINT[g.icon]),
                   )}
                 >
@@ -198,7 +198,7 @@ function NavLink({
         href={item.href}
         aria-current={current ? "page" : undefined}
         onClick={onNavigate}
-        className="relative block rounded-md px-2.5 py-1.5 text-[0.82rem] text-white/75 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white aria-[current=page]:bg-gradient-to-r aria-[current=page]:from-admin-royal aria-[current=page]:to-admin-royal/40 aria-[current=page]:font-medium aria-[current=page]:text-white aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-start-[11px] aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-admin-teal"
+        className="relative block rounded-md px-2.5 py-1.5 text-[0.82rem] text-white/75 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white aria-[current=page]:bg-gradient-to-r aria-[current=page]:from-admin-royal aria-[current=page]:to-admin-royal/40 aria-[current=page]:font-medium aria-[current=page]:text-white aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:-start-[11px] aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-admin-gold"
       >
         {item.label}
       </Link>

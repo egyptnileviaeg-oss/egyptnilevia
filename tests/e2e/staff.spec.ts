@@ -232,17 +232,30 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
     .jpeg()
     .toBuffer();
   await page
-    .locator('input[type="file"]')
+    .getByLabel("Choose a cover photo")
     .setInputFiles({ name: `reef-${stamp}.jpg`, mimeType: "image/jpeg", buffer: photo });
-  await expect(page.getByText(`reef-${stamp}.jpg: uploaded`)).toBeVisible();
-  await page.getByRole("button", { name: `Use reef-${stamp}.jpg as cover` }).click();
-  await page.getByRole("button", { name: "Save photos" }).click();
+  await expect(page.getByText("Photos saved.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Replace cover" })).toBeVisible();
+  const shade = (g: number) =>
+    sharp({ create: { width: 900, height: 600, channels: 3, background: { r: Date.now() % 256, g, b: 40 } } })
+      .jpeg()
+      .toBuffer();
+  await page.getByLabel("Choose gallery photos").setInputFiles([
+    { name: `g1-${stamp}.jpg`, mimeType: "image/jpeg", buffer: await shade(10) },
+    { name: `g2-${stamp}.jpg`, mimeType: "image/jpeg", buffer: await shade(200) },
+  ]);
+  await expect(page.getByRole("heading", { name: "Gallery (2)" })).toBeVisible();
+  await expect(page.getByText("Photos saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Move photo 1 later" }).click();
+  await expect(page.getByRole("img", { name: `g1-${stamp}.jpg` })).toBeVisible();
+  await page.getByRole("button", { name: "Delete photo 2 from the gallery" }).click();
+  await expect(page.getByRole("heading", { name: "Gallery (1)" })).toBeVisible();
   await expect(page.getByText("Photos saved.")).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.getByRole("link", { name: "Prices", exact: true }).click();
   await page.getByRole("button", { name: "Add a price" }).click();
-  await page.getByLabel("Price in US$, row 1").fill("55");
+  await page.getByLabel("Price per person in US$, row 1").fill("55");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Prices saved.")).toBeVisible();
   await expectNoAxeViolations(page);
@@ -260,6 +273,16 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
     page.getByText("Published. It is now on the website in its published languages."),
   ).toBeVisible();
   const slug = title.toLowerCase().replace(/ /g, "-");
+  const editor = page.url();
+  await page.goto("/dashboard/products?type=excursion");
+  await page.locator("summary", { hasText: "City:" }).click();
+  await page
+    .getByRole("navigation", { name: "Filter by city" })
+    .getByRole("link", { name: "Hurghada" })
+    .click();
+  await expect(page).toHaveURL(/city=/);
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await page.goto(editor);
   await page.goto(`/en/excursions/${slug}`);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(page.getByRole("complementary").getByText("$55.00")).toBeVisible();

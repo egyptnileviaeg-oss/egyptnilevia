@@ -4,9 +4,9 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-12-01 |
+| Last updated | 2026-12-07 |
 | Current phase | **Phases 7, 8 and 9** (complete, awaiting approval). Phase 6 delivered; staging live on Hostinger (D-050). |
-| Last verified checkpoint | Phases 7–9: build, typecheck, lint, unit 66/66, integration 98/98 (MariaDB), Playwright/axe 244 passed, 6 skipped by design (2026-12-01) |
+| Last verified checkpoint | Dashboard fixes and palette (D-063): lint, typecheck, unit 66/66, integration 108/108, Playwright/axe 243 passed + staff flow re-run green, 6 skipped by design (2026-12-07). Earlier, Phases 7–9: build, typecheck, lint, unit 66/66, integration 98/98 (MariaDB), Playwright/axe 244 passed, 6 skipped by design (2026-12-01) |
 | Next phase | Phase 10 — SEO, PWA & Security |
 | Application code | Next.js 16 app on MySQL (Prisma 7): locale routing, design system, customer accounts, staff dashboard with 2FA and roles, email outbox. Public website on real data in 7 languages: homepage sections, catalogues, destinations, travel guide, theme and content pages, search, contact/tailor-made/newsletter forms, track booking, saved items, sitemap/robots, real 404s; dashboard enquiries inbox. Booking engine: availability, server-side pricing, booking pages in 7 languages, no overbooking, holds, status rules, emails, dashboard bookings with confirm/cancel/notes. Customer portal: bookings, payments, reviews, notifications, support requests (with staff inbox), profile, data export, deletion request, password and optional two-step sign-in. Admin dashboard: overview figures, bookings tools (edit, assign, new booking, export, voucher), product editor with photos, prices, schedules and publishing, destinations, categories, customers, reviews, enquiry conversion, roles, reports with CSV, settings, image upload. |
 
