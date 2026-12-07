@@ -128,6 +128,9 @@ export function SiteHeader({
     closeTimer.current = window.setTimeout(() => setMegaPath(null), 160);
   }, []);
 
+  // Featured column (D-069): at most four compact rows, so the menu always fits the screen.
+  const shownFeatured = featured.slice(0, 4);
+  const hasFeatured = shownFeatured.length > 0;
   const transparent = overlay && !scrolled && !menuOpen && !megaOpen;
   const tone = transparent ? "dark" : "light";
   const solidDark = overlay && !transparent;
@@ -274,52 +277,58 @@ export function SiteHeader({
         className="absolute inset-x-0 top-full hidden lg:block"
       >
         <div className="container-page">
-          <div className="grid overflow-hidden rounded-b-2xl border border-t-0 border-grey-200 bg-white text-charcoal-900 shadow-[0_30px_60px_-30px_rgba(7,27,48,0.45)] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.42fr)]">
+          <div
+            className={cn(
+              "grid overflow-hidden rounded-b-2xl border border-t-0 border-grey-200 bg-white text-charcoal-900 shadow-[0_30px_60px_-30px_rgba(7,27,48,0.45)]",
+              !hasFeatured && "lg:grid-cols-[minmax(0,1fr)_minmax(0,0.42fr)]",
+            )}
+          >
             <div className="p-8 xl:p-10">
-              <div className="grid grid-cols-2 gap-10">
+              <div className={cn("grid gap-10", hasFeatured ? "grid-cols-3" : "grid-cols-2")}>
                 <MegaColumn title={labels.exploreTours} links={tourLinks} onPick={() => setMegaOpen(false)} />
                 <MegaColumn title={labels.discoverEgypt} links={discoverLinks} onPick={() => setMegaOpen(false)} />
-              </div>
-              {featured.length > 0 && (
-                <div className="mt-8 border-t border-grey-200 pt-7">
-                  <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-gold-700 uppercase rtl:tracking-normal">
-                    {labels.featured}
-                  </p>
-                  <ul className={cn("mt-4 grid gap-5", featured.length >= 3 ? "grid-cols-3" : featured.length === 2 ? "grid-cols-2" : "grid-cols-1 max-w-xs")}>
-                    {featured.map((f) => (
-                      <li key={f.id}>
-                        <Link
-                          href={`${base}/${f.type === "TOUR" ? "tours" : "excursions"}/${f.slug}`}
-                          onClick={() => setMegaOpen(false)}
-                          className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
-                        >
-                          <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-navy-900">
-                            {f.image && (
-                              // eslint-disable-next-line @next/next/no-img-element -- stored media is served as-is (D-045)
-                              <img
-                                src={f.image.url}
-                                alt={f.image.alt}
-                                loading="lazy"
-                                className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                style={f.image.position ? { objectPosition: f.image.position } : undefined}
-                              />
-                            )}
-                          </span>
-                          <span className="mt-3 block font-display text-lg leading-snug text-navy-900 group-hover:text-teal-600">
-                            {f.title}
-                          </span>
-                          {f.summary && <span className="mt-1 line-clamp-2 block text-xs text-grey-500">{f.summary}</span>}
-                          {f.fromPrice && (
-                            <span className="mt-1.5 block text-xs font-medium text-navy-900">
-                              {labels.from.replace("{price}", money(f.fromPrice, f.currency, locale))}
+                {hasFeatured && (
+                  <div>
+                    <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-gold-700 uppercase rtl:tracking-normal">
+                      {labels.featured}
+                    </p>
+                    <ul className="mt-5 space-y-3">
+                      {shownFeatured.map((f) => (
+                        <li key={f.id}>
+                          <Link
+                            href={`${base}/${f.type === "TOUR" ? "tours" : "excursions"}/${f.slug}`}
+                            onClick={() => setMegaOpen(false)}
+                            className="group flex items-center gap-3 rounded-xl p-1.5 outline-none hover:bg-ivory-50 focus-visible:ring-2 focus-visible:ring-teal-600"
+                          >
+                            <span className="relative block size-16 shrink-0 overflow-hidden rounded-lg bg-navy-900">
+                              {f.image && (
+                                // eslint-disable-next-line @next/next/no-img-element -- stored media is served as-is (D-045)
+                                <img
+                                  src={f.image.url}
+                                  alt=""
+                                  loading="lazy"
+                                  className="size-full object-cover"
+                                  style={f.image.position ? { objectPosition: f.image.position } : undefined}
+                                />
+                              )}
                             </span>
-                          )}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                            <span className="min-w-0">
+                              <span className="line-clamp-2 block text-sm font-medium leading-snug text-navy-900 group-hover:text-teal-600">
+                                {f.title}
+                              </span>
+                              {f.fromPrice && (
+                                <span className="mt-0.5 block text-xs text-grey-600">
+                                  {labels.from.replace("{price}", money(f.fromPrice, f.currency, locale))}
+                                </span>
+                              )}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
               <Link
                 href={`${base}/tours`}
                 onClick={() => setMegaOpen(false)}
@@ -329,6 +338,7 @@ export function SiteHeader({
                 <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100" />
               </Link>
             </div>
+            {!hasFeatured && (
             <div className="relative isolate hidden min-h-72 overflow-hidden bg-navy-950 lg:block">
               {featured[0]?.image && (
                 // eslint-disable-next-line @next/next/no-img-element -- decorative
@@ -340,6 +350,7 @@ export function SiteHeader({
                 <p className="font-display text-3xl leading-tight font-light text-white italic">{labels.megaTitle}</p>
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>
