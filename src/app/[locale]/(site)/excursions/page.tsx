@@ -20,6 +20,7 @@ export default async function CataloguePage({ searchParams }: PageProps<"/[local
   return (
     <>
       <PageHeader
+        dark
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.catalog.excursionsTitle }]}
         title={t.catalog.excursionsTitle}

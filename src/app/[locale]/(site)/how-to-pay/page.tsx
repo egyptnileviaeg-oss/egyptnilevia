@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/public/ContentPages";
 import { PageHeader } from "@/components/public/PageHeader";
+import { PageCarousel } from "@/components/public/ContentPages";
 import { RichText } from "@/components/content/RichText";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
@@ -32,12 +33,16 @@ async function HowToPay({ locale, t }: { locale: Locale; t: Messages }) {
   return (
     <>
       <PageHeader
+        dark
+        image={page?.hero}
+        intro={page?.seoDescription}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: page?.title ?? t.footer.howToPay }]}
         title={page?.title ?? t.footer.howToPay}
       />
       <div className="container-page max-w-3xl py-12 lg:py-16">
-        {page && <RichText doc={page.body} />}
+        {page && <RichText doc={page.body} className="text-[1.05rem] leading-[1.85]" />}
+        {page && <PageCarousel images={page.gallery} t={t} />}
         <h2 className="mt-12 text-display-md font-display text-navy-900">{t.pages.howToPayMethods}</h2>
         {methods.length > 0 ? (
           <ul className="mt-6 divide-y divide-grey-200 border-y border-grey-200">

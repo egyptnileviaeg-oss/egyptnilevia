@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/server/modules/auth/session";
-import { articleFormOptions, listArticles } from "@/server/modules/cms/documents";
+import { listArticles } from "@/server/modules/cms/documents";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { NoAccess } from "../../NoAccess";
 import { inlineLink, PageHeader, tableWrap, td, th } from "../../ui";
@@ -30,7 +30,7 @@ const STATUS: Record<string, string> = {
 export default async function ArticlesPage() {
   const { actor } = await requireStaff();
   if (!hasPermission(actor.permissions, "content:view")) return <NoAccess />;
-  const [rows, options] = await Promise.all([listArticles(actor), articleFormOptions()]);
+  const rows = await listArticles(actor);
   const canPublish = hasPermission(actor.permissions, "content:publish");
   return (
     <div className="flex flex-col gap-6">
@@ -54,7 +54,7 @@ export default async function ArticlesPage() {
           </>
         }
       />
-      {hasPermission(actor.permissions, "content:edit") && <NewArticleForm categories={options.categories} />}
+      {hasPermission(actor.permissions, "content:edit") && <NewArticleForm />}
       {rows.length === 0 ? (
         <p className="text-grey-500">No articles yet.</p>
       ) : (

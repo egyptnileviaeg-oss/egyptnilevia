@@ -6,6 +6,7 @@ import { audit } from "@/server/modules/audit/audit";
 import { EditError } from "@/server/modules/catalog-admin/errors";
 import { setMediaUsage } from "@/server/modules/media/usage";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
+import { mediaUrl } from "@/server/modules/media/urls";
 import { checkHref } from "./collections";
 
 /**
@@ -95,8 +96,21 @@ export type SectionView = {
 
 export async function listHomepageSections(actor: StaffActor) {
   authorize(actor, "content:view");
-  const [rows, destinations] = await Promise.all([
+  const [rows, products, destinations] = await Promise.all([
     db.homepageSection.findMany({ orderBy: { sortOrder: "asc" } }),
+    db.product.findMany({
+      where: { deletedAt: null, status: "PUBLISHED" },
+      orderBy: [{ isFeatured: "desc" }, { featuredOrder: "asc" }, { code: "asc" }],
+      select: {
+        id: true,
+        type: true,
+        code: true,
+        isFeatured: true,
+        translations: { where: { locale: "en" }, select: { title: true } },
+        primaryDestination: { select: { translations: { where: { locale: "en" }, select: { name: true } } } },
+        coverAsset: { select: { storageKey: true, bucket: true } },
+      },
+    }),
     db.destination.findMany({
       where: { deletedAt: null },
       select: { key: true, translations: { where: { locale: "en" }, select: { name: true } } },
@@ -129,6 +143,15 @@ export async function listHomepageSections(actor: StaffActor) {
       .filter(([type]) => !present.has(type))
       .map(([type, s]) => ({ type, label: s.label })),
     destinations: destinations.map((d) => ({ key: d.key, name: d.translations[0]?.name ?? d.key })),
+    products: products.map((p) => ({
+      id: p.id,
+      type: p.type,
+      code: p.code,
+      title: p.translations[0]?.title ?? p.code,
+      destination: p.primaryDestination.translations[0]?.name ?? "",
+      image: mediaUrl(p.coverAsset),
+      isFeatured: p.isFeatured,
+    })),
   };
 }
 
@@ -141,6 +164,7 @@ export const HERO_POSITIONS = ["center", "top", "bottom", "left", "right", "left
 const settingsSchema = z.object({
   limit: z.coerce.number().int().min(1).max(12).optional(),
   keys: z.array(z.string().max(64)).max(12).optional(),
+  productIds: z.array(z.string().max(32)).max(12).optional(),
   posterAssetId: z.string().max(32).optional(),
   videoAssetId: z.string().max(32).optional(),
   mobileAssetId: z.string().max(32).optional(),
@@ -184,6 +208,14 @@ export async function saveHomepageSection(actor: StaffActor, id: string, raw: un
   if (["featured_tours", "featured_excursions", "destinations", "testimonials", "reels", "experiences", "travel_guide", "journal"].includes(row.type))
     settings.limit = s.limit ?? (row.type === "destinations" ? 8 : row.type === "featured_tours" ? 4 : 3);
   if (row.type === "destinations") settings.keys = s.keys ?? [];
+  if (row.type === "featured_tours" || row.type === "featured_excursions") {
+    // Hand-picked cards in this order; none picked falls back to the products marked Featured.
+    const ids = [...new Set(s.productIds ?? [])];
+    const type = row.type === "featured_tours" ? "TOUR" : "EXCURSION";
+    if (ids.length && (await db.product.count({ where: { id: { in: ids }, type, deletedAt: null } })) !== ids.length)
+      throw new EditError(`One of the chosen ${type === "TOUR" ? "tours" : "excursions"} no longer exists.`);
+    settings.productIds = ids;
+  }
 
   const required = def.copy.filter((f) => f.required);
   const translations: Record<string, Record<string, string>> = {};

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Clock, Mail, MapPin, Star } from "lucide-react";
+import { ArrowRight, Mail, Star } from "lucide-react";
 import { Suspense } from "react";
-import { ArticleCard, productHref } from "@/components/public/Cards";
+import { ArticleCard, ProductCard } from "@/components/public/Cards";
 import { JsonLd } from "@/components/public/JsonLd";
 import { HeroVideo } from "@/components/public/HeroVideo";
 import { NewsletterForm } from "@/components/public/forms/NewsletterForm";
 import { HomeMotion } from "@/components/public/HomeMotion";
 import { HomeSearch } from "@/components/public/HomeSearch";
-import { countLabel, durationLabel, money } from "@/components/public/format";
+import { countLabel } from "@/components/public/format";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
@@ -28,7 +28,6 @@ import {
   getTestimonials,
   type DestinationCard as DestinationData,
   type HomepageSectionView,
-  type ProductCard as ProductCardData,
 } from "@/server/modules/public";
 import { MediaFrame } from "@/components/public/Media";
 import { getHeroMedia } from "@/server/modules/public/hero";
@@ -171,12 +170,15 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
     case "featured_tours":
     case "featured_excursions": {
       const type = s.type === "featured_tours" ? "TOUR" : "EXCURSION";
-      const cards = (await getProductCards(locale))
-        .filter((p) => p.type === type)
-        .sort(
-          (a, b) => Number(b.isFeatured) - Number(a.isFeatured) || (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999),
-        )
-        .slice(0, limit(type === "TOUR" ? 4 : 3));
+      const picked = Array.isArray(s.settings.productIds) ? (s.settings.productIds as string[]) : [];
+      const all = (await getProductCards(locale)).filter((p) => p.type === type);
+      const cards = (
+        picked.length
+          ? picked.flatMap((id) => all.filter((p) => p.id === id))
+          : all.sort(
+              (a, b) => Number(b.isFeatured) - Number(a.isFeatured) || (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999),
+            )
+      ).slice(0, limit(type === "TOUR" ? 4 : 3));
       if (cards.length === 0) return null;
       const href = `${base}/${type === "TOUR" ? "tours" : "excursions"}`;
       return (
@@ -188,7 +190,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
             >
               {cards.map((p) => (
                 <li key={p.id} data-reveal>
-                  {type === "TOUR" ? <JourneyCard p={p} locale={locale} t={t} /> : <ExcursionCard p={p} locale={locale} t={t} />}
+                  <ProductCard p={p} locale={locale} t={t} />
                 </li>
               ))}
             </ul>
@@ -597,98 +599,6 @@ function SectionHeading({ title, intro, link }: { title?: string; intro?: string
         </Link>
       )}
     </div>
-  );
-}
-
-/** Tour card from the mockup: photo with duration badge and title overlay, price bar below. */
-function JourneyCard({ p, locale, t }: { p: ProductCardData; locale: Locale; t: Messages }) {
-  const duration = durationLabel(t, p);
-  return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(7,27,48,0.06),0_12px_30px_-18px_rgba(7,27,48,0.35)] transition-shadow hover:shadow-[0_24px_50px_-24px_rgba(7,27,48,0.5)]">
-      <div className="relative aspect-[4/3.4] overflow-hidden">
-        <MediaFrame
-          image={p.image}
-          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-          className="absolute! inset-0"
-          imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.05]"
-          label={t.site.noImage}
-        />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent" />
-        {duration && (
-          <span className="absolute start-4 top-4 rounded-full bg-teal-600 px-3 py-1 text-xs font-medium text-white">{duration}</span>
-        )}
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          <h3 className="font-display text-[1.65rem] leading-tight">
-            <Link href={productHref(locale, p)} className="outline-none after:absolute after:inset-0 focus-visible:underline">
-              {p.title}
-            </Link>
-          </h3>
-          {p.destination && <p className="mt-1 text-sm text-white/80">{p.destination.name}</p>}
-        </div>
-      </div>
-      <div className="flex items-center justify-between gap-3 px-5 py-4 text-sm">
-        <span className="inline-flex items-center gap-1.5 text-grey-600">
-          <Clock aria-hidden className="size-4" />
-          {duration ?? "—"}
-        </span>
-        <span className="inline-flex items-center gap-1.5 font-medium text-navy-900">
-          {p.fromPrice ? (
-            <>
-              {t.site.from} <bdi className="tabular-nums">{money(p.fromPrice, p.currency, locale)}</bdi>
-            </>
-          ) : (
-            t.site.priceOnRequest
-          )}
-          <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100" />
-        </span>
-      </div>
-    </article>
-  );
-}
-
-function ExcursionCard({ p, locale, t }: { p: ProductCardData; locale: Locale; t: Messages }) {
-  const duration = durationLabel(t, p);
-  return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-grey-200 bg-white">
-      <MediaFrame
-        image={p.image}
-        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-        className="aspect-[16/10]"
-        imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.05]"
-        label={t.site.noImage}
-      />
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <p className="flex flex-wrap gap-x-3 text-xs text-grey-500">
-          {p.destination && (
-            <span className="inline-flex items-center gap-1">
-              <MapPin aria-hidden className="size-3.5" />
-              {p.destination.name}
-            </span>
-          )}
-          {duration && (
-            <span className="inline-flex items-center gap-1">
-              <Clock aria-hidden className="size-3.5" />
-              {duration}
-            </span>
-          )}
-        </p>
-        <h3 className="font-display text-[1.4rem] leading-snug text-navy-900">
-          <Link href={productHref(locale, p)} className="outline-none after:absolute after:inset-0 focus-visible:underline">
-            {p.title}
-          </Link>
-        </h3>
-        {p.summary && <p className="line-clamp-2 text-sm text-grey-600">{p.summary}</p>}
-        <p className="mt-auto pt-2 text-sm font-medium text-navy-900">
-          {p.fromPrice ? (
-            <>
-              {t.site.from} <bdi className="tabular-nums">{money(p.fromPrice, p.currency, locale)}</bdi>
-            </>
-          ) : (
-            t.site.priceOnRequest
-          )}
-        </p>
-      </div>
-    </article>
   );
 }
 

@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ImagePlus, RefreshCw, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Film, ImagePlus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ProductForEdit } from "@/server/modules/catalog-admin/products";
 import { hintText, Message, secondaryButton, smallButton } from "../../form-bits";
 import { useSection } from "./use-section";
+import { checkFile, uploadFile } from "../../content/MediaPicker";
 
 type LibraryImage = { id: string; thumbUrl: string; filename: string; alt: string };
 type Img = { id: string; url: string; name: string };
@@ -58,11 +59,36 @@ export function PhotosSection({
   const replaceInput = useRef<HTMLInputElement>(null);
   const [replaceAt, setReplaceAt] = useState<number | null>(null);
 
-  const commit = (c: string | null, list: string[]) => {
+  const [videos, setVideos] = useState(p.videos);
+  const videoInput = useRef<HTMLInputElement>(null);
+  const commit = (c: string | null, list: string[], vids = videos) => {
     const g = list.filter((x) => x !== c);
     setCover(c);
     setGallery(g);
-    s.save({ coverId: c, galleryIds: g });
+    setVideos(vids);
+    s.save({ coverId: c, galleryIds: g, videoIds: vids.map((v) => v.id) });
+  };
+  const onVideos = async (files: File[]) => {
+    setError(null);
+    const added: Img[] = [];
+    const bad: string[] = [];
+    for (const [i, f] of files.entries()) {
+      const problem = checkFile(f, "video");
+      if (problem) {
+        bad.push(`${f.name}: ${problem}`);
+        continue;
+      }
+      try {
+        const r = await uploadFile(f, "video", (pct) => setBusy(`Uploading video ${files.length > 1 ? `${i + 1} of ${files.length}` : ""}: ${f.name} (${pct}%)`));
+        added.push({ id: r.id, url: r.url, name: f.name });
+      } catch (e) {
+        bad.push(`${f.name}: ${e instanceof Error ? e.message : "upload failed"}`);
+      }
+    }
+    setBusy(null);
+    if (bad.length) setError(bad.join(" · "));
+    const next = [...videos, ...added.filter((a) => !videos.some((v) => v.id === a.id))].slice(0, 10);
+    if (added.length) commit(cover, gallery, next);
   };
   const learn = (imgs: Img[]) =>
     setKnown((m) => {
@@ -161,6 +187,15 @@ export function PhotosSection({
             hidden
             onChange={onPick(onReplace)}
             aria-label="Choose a replacement photo"
+          />
+          <input
+            ref={videoInput}
+            type="file"
+            accept="video/mp4,video/webm"
+            hidden
+            onChange={onPick(onVideos)}
+            multiple
+            aria-label="Choose videos"
           />
         </>
       )}
@@ -339,58 +374,57 @@ export function PhotosSection({
         </ol>
       </section>
 
-      {canEdit && library.length > 0 && (
-        <details className="rounded-2xl border border-admin-line bg-white p-4 sm:p-5">
-          <summary className="cursor-pointer text-base font-semibold text-admin-900">
-            Or choose from the media library ({library.length})
-          </summary>
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {library.map((img) => (
-              <li
-                key={img.id}
-                className="flex flex-col gap-1 rounded-xl border border-admin-line bg-admin-bg p-2"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img.thumbUrl}
-                  alt={img.alt || img.filename}
-                  className="aspect-[3/2] w-full rounded-lg object-cover"
-                />
-                <span className="truncate text-xs text-grey-500" title={img.filename}>
-                  {img.filename}
-                </span>
-                <div className="flex flex-wrap gap-1">
-                  <button
-                    type="button"
-                    className={smallButton}
-                    disabled={working}
-                    aria-pressed={cover === img.id}
-                    onClick={() => commit(cover === img.id ? null : img.id, gallery)}
-                    aria-label={`Use ${img.filename} as cover`}
-                  >
-                    {cover === img.id ? "Cover ✓" : "Cover"}
-                  </button>
-                  <button
-                    type="button"
-                    className={smallButton}
-                    disabled={working}
-                    aria-pressed={gallery.includes(img.id)}
-                    onClick={() =>
-                      commit(
-                        cover,
-                        gallery.includes(img.id) ? gallery.filter((x) => x !== img.id) : [...gallery, img.id],
-                      )
-                    }
-                    aria-label={`Show ${img.filename} in the gallery`}
-                  >
-                    {gallery.includes(img.id) ? "Gallery ✓" : "Gallery"}
-                  </button>
+      <section
+        aria-labelledby="videos-h"
+        className="flex flex-col gap-3 rounded-2xl border border-admin-line bg-white p-4 sm:p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="videos-h" className="text-lg font-semibold text-admin-900">
+              Videos ({videos.length})
+            </h2>
+            <p className={hintText}>MP4 or WebM, up to 100 MB each. Shown in their own section on the tour page.</p>
+          </div>
+          {upload && (
+            <button
+              type="button"
+              className={secondaryButton}
+              disabled={working || videos.length >= 10}
+              onClick={() => videoInput.current?.click()}
+            >
+              <Film aria-hidden className="size-4" />
+              Upload videos
+            </button>
+          )}
+        </div>
+        {videos.length === 0 ? (
+          <p className={hintText}>No videos yet.</p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {videos.map((v) => (
+              <li key={v.id} className="flex flex-col gap-2 rounded-xl border border-admin-line bg-admin-bg p-2">
+                <video src={v.url} controls preload="metadata" className="aspect-video w-full rounded-lg bg-admin-900" />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-xs text-admin-muted">{v.name}</span>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className={smallButton}
+                      disabled={working}
+                      onClick={() => commit(cover, gallery, videos.filter((x) => x.id !== v.id))}
+                      aria-label={`Delete video ${v.name}`}
+                      title="Delete"
+                    >
+                      <Trash2 aria-hidden className="size-3.5" />
+                    </button>
+                  )}
                 </div>
               </li>
             ))}
           </ul>
-        </details>
-      )}
+        )}
+      </section>
+
     </div>
   );
 }

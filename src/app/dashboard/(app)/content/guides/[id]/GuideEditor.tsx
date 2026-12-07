@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, ImagePlus, Plus, Star, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Plus, Star, Trash2, Upload } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { localeInfo, type Locale } from "@/i18n/config";
 import type { GuideForEdit, GuideSection, GuideSectionType, GuideText } from "@/server/modules/cms/guides";
@@ -357,7 +357,6 @@ function Gallery({ p }: { p: Props }) {
   const [state, setState] = useState<ActionState>({ status: "idle" });
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState(false);
-  const [pick, setPick] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const lang = p.lang;
   const commit = (next: Photo[]) => {
@@ -413,28 +412,7 @@ function Gallery({ p }: { p: Props }) {
               </button>
             </>
           )}
-          <button type="button" className={secondaryButton} onClick={() => setPick((v) => !v)}>
-            <ImagePlus className="size-4" /> Choose from media library
-          </button>
         </div>
-      )}
-      {pick && (
-        <ul className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto rounded-xl border border-admin-line p-2 sm:grid-cols-5 lg:grid-cols-7">
-          {p.images.map((m) => (
-            <li key={m.id}>
-              <button
-                type="button"
-                className="block aspect-square w-full overflow-hidden rounded-lg ring-admin-teal hover:ring-2 disabled:opacity-40"
-                disabled={photos.some((x) => x.assetId === m.id)}
-                onClick={() => add([{ id: m.id, url: m.thumbUrl, filename: m.filename }])}
-                title={m.filename}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.thumbUrl} alt={m.filename} className="size-full object-cover" />
-              </button>
-            </li>
-          ))}
-        </ul>
       )}
       {photos.length === 0 ? (
         <p className="rounded-xl border border-dashed border-admin-line p-6 text-center text-sm text-grey-500">No photos yet.</p>

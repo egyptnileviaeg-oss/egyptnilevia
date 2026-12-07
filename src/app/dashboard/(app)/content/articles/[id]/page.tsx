@@ -38,7 +38,7 @@ export default async function EditArticle({
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="text-2xl font-semibold text-admin-900">
-              {a.texts.en?.title ?? Object.values(a.texts)[0]?.title}
+              {a.texts.en?.title ?? Object.values(a.texts)[0]?.title ?? "New article"}
             </h1>
             {live && (
               <Link

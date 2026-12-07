@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Premium content and catalogue redesign (2026-12-07, D-065)
+- One tour card on every page (home, All Tours, All Excursions, You may also like, destinations, search, guides, saved): 4:3 photo, save heart, destination and duration, serif title, short text and From price.
+- All Tours / All Excursions: navy page header, sticky filter panel with Reset all, mobile filter drawer, active filter chips, sort menu, empty state with reset.
+- Tour detail: photo header, gallery with View all photos, fullscreen viewer and phone carousel, section tabs, itinerary timeline, video section, booking card with trust points, related cards. Breadcrumb now includes the destination.
+- Product videos: upload MP4/WebM videos in the tour's Photos tab.
+- Homepage Builder workspace: section list with show/hide and order, editor with Content, Background and Settings tabs, language completion dots, and a picker for the featured tours and excursions.
+- Blog: New article opens an empty editor; meta title, meta description, focus keyword, canonical address, noindex and a social sharing photo per article. Premium article header.
+- Website pages: photo header and an uploadable photo carousel on About, How to pay and the theme pages; longer English texts; redesigned About Us page.
+- Travel guides: English starter guides for every destination without one, Explore tours/excursions buttons, gallery as a carousel.
+- Dashboard: every photo and video field uploads from the computer (drag and drop, progress, replace, remove); no picking from the Media page.
+- Navy palette updated to #071C2E, #0D2C45 and #153D59.
+
 ### Added — Luxury redesign of the website and dashboard (2026-12-07)
 - New navy, teal and champagne palette with Cormorant Garamond headings across every public and dashboard page.
 - Header with a desktop Tours mega menu (links plus featured experiences managed in Content → Tours Mega Menu) and a mobile drawer with a Tours accordion. Transparent over the hero, solid navy on scroll.

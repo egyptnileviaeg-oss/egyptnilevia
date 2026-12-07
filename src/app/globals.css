@@ -6,10 +6,10 @@
  * Gold is an accent only: never a background, gradient, button or card fill.
  */
 @theme {
-  --color-navy-950: #071b30; /* Deep Midnight Navy (D-064 luxury palette) */
+  --color-navy-950: #071c2e; /* Deep Midnight Navy (D-064 luxury palette) */
   /* Admin dashboard palette (owner palette 2026-12-07, D-063): navy, ocean teal, champagne gold accents. */
-  --color-admin-900: #0b2742;
-  --color-admin-800: #123f5a;
+  --color-admin-900: #0d2c45;
+  --color-admin-800: #153d59;
   --color-admin-canvas: #f7f8fa;
   --color-admin-bg: #f7f8fa;
   --color-admin-line: #e9edf1;
@@ -28,8 +28,8 @@
   --color-admin-ivory: #f7f8fa;
   --shadow-card: 0 1px 2px rgb(6 27 53 / 0.04), 0 2px 8px -2px rgb(6 27 53 / 0.06);
   --shadow-lift: 0 4px 10px -2px rgb(11 31 53 / 0.08), 0 12px 28px -8px rgb(11 31 53 / 0.16);
-  --color-navy-900: #0b2742; /* Primary Navy */
-  --color-navy-800: #123f5a; /* Ocean Blue */
+  --color-navy-900: #0d2c45; /* Primary Navy (D-065) */
+  --color-navy-800: #153d59; /* Ocean Blue */
   --color-navy-700: #1a4d6b;
   --color-blue-600: #167c80; /* Ocean Teal: links and active states */
   --color-blue-500: #167c80;
@@ -37,7 +37,7 @@
   --color-ivory-50: #f7f8fa; /* Soft Cool White: beige surfaces retired (D-064) */
   --color-ivory-100: #e9edf1;
   --color-grey-50: #f7f8fa;
-  --color-grey-100: #f2f3f5;
+  --color-grey-100: #eef1f4;
   --color-grey-200: #e9edf1; /* Light Grey */
   --color-grey-300: #d5d9df;
   --color-grey-500: #637387; /* Secondary Text: the brief's #718092, darkened to pass WCAG AA (4.5:1) on white */

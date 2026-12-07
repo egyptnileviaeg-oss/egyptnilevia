@@ -6,7 +6,10 @@ import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import type { GuideDetail } from "@/server/modules/public";
 import type { GuideSection } from "@/server/modules/cms/guides";
-import { ProductCard } from "./Cards";
+import { ButtonLink } from "@/components/ui/Button";
+import { ProductGrid } from "./Cards";
+import { PhotoCarousel } from "./Gallery";
+import { galleryLabels } from "./gallery-labels";
 import { Breadcrumbs } from "./PageHeader";
 import { MediaFrame } from "./Media";
 
@@ -47,6 +50,14 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
           </p>
           <h1 className="mt-4 max-w-4xl font-display text-[clamp(3rem,7vw,6rem)] leading-[0.98] text-balance">{g.title}</h1>
           {g.excerpt && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">{g.excerpt}</p>}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href={`${base}/tours?destination=${g.destinationKey}`} variant="light">
+              {interpolate(t.product.exploreTours, { city: g.city })}
+            </ButtonLink>
+            <ButtonLink href={`${base}/excursions?destination=${g.destinationKey}`} variant="inverse">
+              {interpolate(t.product.exploreExcursions, { city: g.city })}
+            </ButtonLink>
+          </div>
         </div>
       </header>
 
@@ -77,7 +88,7 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
             </p>
           )}
           {g.sections.map((s, i) => (
-            <GuideBlock key={s.id} s={s} n={toc.indexOf(s) + 1} heading={heading(s)} g={g} first={i === 0 && !g.intro} />
+            <GuideBlock key={s.id} s={s} n={toc.indexOf(s) + 1} heading={heading(s)} g={g} first={i === 0 && !g.intro} t={t} />
           ))}
         </div>
       </div>
@@ -89,13 +100,19 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
               {interpolate(t.lux.guide.experiences, { city: g.city })}
             </h2>
             <p className="mt-2 text-grey-600">{t.lux.guide.experiencesIntro}</p>
-            <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {experiences.slice(0, 6).map((p) => (
-                <li key={p.id}>
-                  <ProductCard p={p} locale={locale} t={t} />
-                </li>
-              ))}
-            </ul>
+            <div className="mt-10">
+              <ProductGrid items={experiences.slice(0, 6)} locale={locale} t={t} />
+            </div>
+            <div className="mt-10 flex flex-wrap gap-3">
+              {g.tours.length > 0 && (
+                <ButtonLink href={`${base}/tours?destination=${g.destinationKey}`}>{interpolate(t.product.exploreTours, { city: g.city })}</ButtonLink>
+              )}
+              {g.excursions.length > 0 && (
+                <ButtonLink href={`${base}/excursions?destination=${g.destinationKey}`} variant="secondary">
+                  {interpolate(t.product.exploreExcursions, { city: g.city })}
+                </ButtonLink>
+              )}
+            </div>
           </div>
         </section>
       )}
@@ -147,7 +164,7 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
 
 const PLAN = new Set(["best_time", "weather", "transport", "stay"]);
 
-function GuideBlock({ s, n, heading, g, first }: { s: GuideSection; n: number; heading: string; g: GuideDetail; first: boolean }) {
+function GuideBlock({ s, n, heading, g, first, t }: { s: GuideSection; n: number; heading: string; g: GuideDetail; first: boolean; t: Messages }) {
   const paragraphs = s.body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const items = s.items.filter((i) => i.title || i.text);
   const head = (
@@ -173,20 +190,9 @@ function GuideBlock({ s, n, heading, g, first }: { s: GuideSection; n: number; h
       <>
         {head}
         {body}
-        <ul className="mt-8 grid auto-rows-[11rem] grid-cols-2 gap-3 md:auto-rows-[13rem] md:grid-cols-3">
-          {g.gallery.map((x, i) => (
-            <li key={x.image.url + i} className={i % 5 === 0 ? "col-span-2 row-span-2" : ""}>
-              <figure className="relative h-full overflow-hidden rounded-xl">
-                <MediaFrame image={x.image} sizes="(min-width: 768px) 33vw, 50vw" className="absolute! inset-0" />
-                {x.caption && (
-                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/80 to-transparent p-3 pt-8 text-xs text-white">
-                    {x.caption}
-                  </figcaption>
-                )}
-              </figure>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8">
+          <PhotoCarousel images={g.gallery.map((x) => ({ ...x.image, alt: x.caption || x.image.alt }))} labels={galleryLabels(t)} title={heading} />
+        </div>
       </>,
     );
   }

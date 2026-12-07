@@ -249,7 +249,7 @@ export async function getProductForEdit(actor: StaffActor, id: string) {
       pickupPoints: { orderBy: { name: "asc" }, include: { _count: { select: { bookings: true } } } },
       gallery: {
         orderBy: { sortOrder: "asc" },
-        include: { asset: { select: { id: true, storageKey: true, bucket: true, originalFilename: true } } },
+        include: { asset: { select: { id: true, storageKey: true, bucket: true, originalFilename: true, kind: true } } },
       },
       coverAsset: { select: { id: true, storageKey: true, bucket: true, originalFilename: true } },
       availabilityRules: { orderBy: { id: "asc" } },
@@ -343,11 +343,12 @@ export async function getProductForEdit(actor: StaffActor, id: string) {
     cover: p.coverAsset
       ? { id: p.coverAsset.id, url: mediaUrl(p.coverAsset)!, name: p.coverAsset.originalFilename }
       : null,
-    gallery: p.gallery.map((g) => ({
-      id: g.asset.id,
-      url: mediaUrl(g.asset)!,
-      name: g.asset.originalFilename,
-    })),
+    gallery: p.gallery
+      .filter((g) => g.asset.kind === "IMAGE")
+      .map((g) => ({ id: g.asset.id, url: mediaUrl(g.asset)!, name: g.asset.originalFilename })),
+    videos: p.gallery
+      .filter((g) => g.asset.kind === "VIDEO")
+      .map((g) => ({ id: g.asset.id, url: mediaUrl(g.asset)!, name: g.asset.originalFilename })),
     rules: p.availabilityRules.map((r) => ({
       id: r.id,
       kind: r.kind,
@@ -822,7 +823,11 @@ export async function savePickupPoints(actor: StaffActor, id: string, raw: unkno
 
 // ───────────── Photos ─────────────
 
-const photosSchema = z.object({ coverId: z.string().max(32).nullable(), galleryIds: z.array(id32).max(40) });
+const photosSchema = z.object({
+  coverId: z.string().max(32).nullable(),
+  galleryIds: z.array(id32).max(40),
+  videoIds: z.array(id32).max(10).optional(),
+});
 
 export async function savePhotos(actor: StaffActor, id: string, raw: unknown) {
   authorize(actor, "product:edit");
@@ -832,23 +837,28 @@ export async function savePhotos(actor: StaffActor, id: string, raw: unknown) {
     (await db.mediaAsset.count({ where: { id: { in: all }, deletedAt: null, kind: "IMAGE" } })) !== all.length
   )
     throw new EditError("One of the photos no longer exists.");
+  const videos = [...new Set(input.videoIds ?? [])];
+  if (videos.length && (await db.mediaAsset.count({ where: { id: { in: videos }, deletedAt: null, kind: "VIDEO" } })) !== videos.length)
+    throw new EditError("One of the videos no longer exists.");
   if (!(await db.product.count({ where: { id, deletedAt: null } })))
     throw new EditError("This product no longer exists.");
   const gallery = [...new Set(input.galleryIds)].filter((g) => g !== input.coverId);
   await db.$transaction(async (tx) => {
     await tx.product.update({ where: { id }, data: { coverAssetId: input.coverId } });
     await tx.productMedia.deleteMany({ where: { productId: id } });
-    if (gallery.length)
-      await tx.productMedia.createMany({
-        data: gallery.map((assetId, sortOrder) => ({ productId: id, assetId, sortOrder })),
-      });
+    // Videos share the product's media rows and follow the photos (sort order from 1000).
+    const rows = [
+      ...gallery.map((assetId, sortOrder) => ({ productId: id, assetId, sortOrder })),
+      ...videos.map((assetId, i) => ({ productId: id, assetId, sortOrder: 1000 + i })),
+    ];
+    if (rows.length) await tx.productMedia.createMany({ data: rows });
     await audit(
       {
         actorId: actor.userId,
         action: "product.photos",
         entityType: "Product",
         entityId: id,
-        after: { cover: input.coverId, gallery: gallery.length },
+        after: { cover: input.coverId, gallery: gallery.length, videos: videos.length },
         ipAddress: actor.ipAddress,
       },
       tx,
