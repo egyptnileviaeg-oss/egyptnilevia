@@ -3,7 +3,7 @@ import { ToastProvider } from "@/components/ui/Feedback";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { getBanner, getCompany, getMenus } from "@/server/modules/public";
+import { getBanner, getCompany, getDestinations, getGuideCards, getMegaMenu, getMenus } from "@/server/modules/public";
 import { FOOTER_MENUS, footerTitle } from "./navigation";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader, type HeaderLabels } from "./SiteHeader";
@@ -29,14 +29,14 @@ export async function SiteChrome({
       >
         {t.common.skipToContent}
       </a>
-      <Suspense fallback={<SiteHeader locale={locale} overlay={overlayHeader} links={[]} labels={labels} />}>
+      <Suspense fallback={<SiteHeader locale={locale} overlay={overlayHeader} labels={labels} />}>
         <HeaderWithMenu locale={locale} overlay={overlayHeader} labels={labels} />
       </Suspense>
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       <Suspense
-        fallback={<SiteFooter locale={locale} t={t} year={COPYRIGHT_YEAR} groups={[]} company={null} />}
+        fallback={<SiteFooter locale={locale} t={t} year={COPYRIGHT_YEAR} groups={[]} company={null} destinations={[]} guides={[]} />}
       >
         <FooterWithMenus locale={locale} t={t} />
       </Suspense>
@@ -53,37 +53,67 @@ async function HeaderWithMenu({
   overlay: boolean;
   labels: HeaderLabels;
 }) {
-  const [menus, banner] = await Promise.all([getMenus(locale), getBanner(locale)]);
-  return (
-    <SiteHeader
-      locale={locale}
-      overlay={overlay}
-      links={menus.header ?? []}
-      labels={labels}
-      banner={banner}
-    />
-  );
+  const [featured, banner] = await Promise.all([getMegaMenu(locale), getBanner(locale)]);
+  return <SiteHeader locale={locale} overlay={overlay} labels={labels} banner={banner} featured={featured} />;
 }
 
 async function FooterWithMenus({ locale, t }: { locale: Locale; t: Messages }) {
-  const [menus, company] = await Promise.all([getMenus(locale), getCompany(locale)]);
-  const groups = FOOTER_MENUS.map((key) => ({ title: footerTitle(key, t), links: menus[key] ?? [] })).filter(
+  const [menus, company, destinations, guides] = await Promise.all([
+    getMenus(locale),
+    getCompany(locale),
+    getDestinations(locale),
+    getGuideCards(locale),
+  ]);
+  const groups = FOOTER_MENUS.map((key) => ({ key, title: footerTitle(key, t), links: menus[key] ?? [] })).filter(
     (g) => g.links.length > 0,
   );
-  return <SiteFooter locale={locale} t={t} year={COPYRIGHT_YEAR} groups={groups} company={company} />;
+  return (
+    <SiteFooter
+      locale={locale}
+      t={t}
+      year={COPYRIGHT_YEAR}
+      groups={groups}
+      company={company}
+      destinations={destinations.slice(0, 6).map((d) => ({ href: `/${locale}/destinations/${d.slug}`, label: d.name }))}
+      guides={guides.slice(0, 5).map((g) => ({ href: `/${locale}/travel-guide/${g.slug}`, label: g.title }))}
+    />
+  );
 }
 
 function headerLabels(t: Messages): HeaderLabels {
   return {
     navLabel: t.nav.label,
     home: t.nav.home,
+    tours: t.nav.tours,
+    destinations: t.nav.destinations,
+    about: t.nav.about,
+    contact: t.nav.contact,
+    blog: t.lux.nav.blog,
+    allTours: t.lux.nav.allTours,
+    allExcursions: t.lux.nav.allExcursions,
+    tailorMade: t.lux.nav.tailorMade,
+    travelGuide: t.lux.nav.travelGuide,
+    tourCalendar: t.lux.nav.tourCalendar,
+    exploreTours: t.lux.nav.exploreTours,
+    discoverEgypt: t.lux.nav.discoverEgypt,
+    featured: t.lux.nav.featured,
+    viewAllTours: t.lux.nav.viewAllTours,
+    planTrip: t.lux.nav.planTrip,
+    megaTitle: t.lux.nav.megaTitle,
+    hints: {
+      allTours: t.lux.nav.allToursHint,
+      allExcursions: t.lux.nav.allExcursionsHint,
+      tailorMade: t.lux.nav.tailorMadeHint,
+      travelGuide: t.lux.nav.travelGuideHint,
+      tourCalendar: t.lux.nav.tourCalendarHint,
+    },
+    from: t.lux.nav.from,
     language: t.header.language,
     search: t.header.search,
     saved: t.header.saved,
     login: t.header.login,
     register: t.header.register,
     trackBooking: t.header.trackBooking,
-    enquire: t.nav.enquire,
     openMenu: t.header.openMenu,
     closeMenu: t.header.closeMenu,
   };

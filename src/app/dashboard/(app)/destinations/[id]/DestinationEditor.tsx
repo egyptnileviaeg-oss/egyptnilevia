@@ -166,6 +166,9 @@ export function DestinationSettings({
             className={inputClass}
           />
         </label>
+        <label className="flex items-center gap-2 text-sm md:col-span-3">
+          <input type="checkbox" name="isFeatured" defaultChecked={d.isFeatured} /> Featured destination (shown first on the homepage &ldquo;Where to go&rdquo; grid)
+        </label>
       </fieldset>
       <div className="flex flex-col gap-2">
         <span className={labelText}>Main photo</span>

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { localeInfo, locales, type Locale } from "@/i18n/config";
 import { siteUrl } from "@/lib/seo";
-import { getSitemapEntries } from "@/server/modules/public";
+import { getGuideSitemap, getSitemapEntries } from "@/server/modules/public";
 import { LEGAL_SLUGS } from "@/server/modules/public/constants";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -30,7 +30,7 @@ function byGroup<T extends { group: string; locale: Locale }>(rows: T[], path: (
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const e = await getSitemapEntries();
+  const [e, guides] = await Promise.all([getSitemapEntries(), getGuideSitemap()]);
   const fixed = [
     "",
     "/tours",
@@ -38,6 +38,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/destinations",
     "/tailor-made-tours",
     "/travel-guide",
+    "/blog",
+    "/tour-calendar",
     "/contact",
     "/faq",
     "/how-to-pay",
@@ -66,7 +68,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       e.products,
       (r) => `/${r.locale}/${r.type === "TOUR" ? "tours" : "excursions"}/${r.slug}`,
     ).flatMap((g) => group(g.paths, g.rows[0].updatedAt)),
-    ...byGroup(e.articles, (r) => `/${r.locale}/travel-guide/${r.slug}`).flatMap((g) =>
+    ...byGroup(guides, (r) => `/${r.locale}/travel-guide/${r.slug}`).flatMap((g) =>
+      group(g.paths, g.rows[0].updatedAt),
+    ),
+    ...byGroup(e.articles, (r) => `/${r.locale}/blog/${r.slug}`).flatMap((g) =>
       group(g.paths, g.rows[0].updatedAt),
     ),
   ];

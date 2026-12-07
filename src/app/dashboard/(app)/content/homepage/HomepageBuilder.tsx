@@ -36,7 +36,86 @@ type Props = {
   videos: PickerMedia[];
   canEdit: boolean;
 };
-const WITH_LIMIT = ["featured_tours", "featured_excursions", "destinations", "testimonials", "reels"];
+const WITH_LIMIT = ["featured_tours", "featured_excursions", "destinations", "testimonials", "reels", "experiences", "travel_guide", "journal"];
+const POSITIONS: [string, string][] = [
+  ["center", "Centre"],
+  ["top", "Top"],
+  ["bottom", "Bottom"],
+  ["left", "Left"],
+  ["right", "Right"],
+  ["left top", "Top left"],
+  ["right top", "Top right"],
+  ["left bottom", "Bottom left"],
+  ["right bottom", "Bottom right"],
+];
+
+/** Hero media controls: video or photo, desktop and phone photos, overlay strength and focus point. */
+function HeroMediaFields({ s, p }: { s: SectionView; p: Props }) {
+  const [mode, setMode] = useState(String(s.settings.mediaType ?? (s.settings.videoAssetId ? "video" : "image")));
+  const [overlay, setOverlay] = useState(Number(s.settings.overlay ?? 45));
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border border-admin-line bg-admin-soft/40 p-4">
+      <fieldset className="flex flex-wrap items-center gap-4">
+        <legend className={`${labelText} mb-1`}>Hero shows</legend>
+        {[
+          ["video", "Background video"],
+          ["image", "Photo"],
+        ].map(([v, l]) => (
+          <label key={v} className="flex items-center gap-1.5 text-sm">
+            <input type="radio" name="mediaType" value={v} checked={mode === v} onChange={() => setMode(v!)} /> {l}
+          </label>
+        ))}
+      </fieldset>
+      <div className="grid gap-4 md:grid-cols-3">
+        <MediaPicker
+          name="posterAssetId"
+          label={mode === "video" ? "Poster / fallback photo" : "Desktop photo (landscape)"}
+          value={String(s.settings.posterAssetId ?? "")}
+          library={p.images}
+          disabled={!p.canEdit}
+        />
+        <MediaPicker
+          name="mobileAssetId"
+          label="Phone photo (optional, portrait)"
+          value={String(s.settings.mobileAssetId ?? "")}
+          library={p.images}
+          disabled={!p.canEdit}
+        />
+        <div className={mode === "video" ? "" : "opacity-50"}>
+          <MediaPicker
+            name="videoAssetId"
+            label="Background video (MP4 or WebM)"
+            value={String(s.settings.videoAssetId ?? "")}
+            library={p.videos}
+            kind="video"
+            disabled={!p.canEdit}
+          />
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          <span className={labelText}>Dark overlay: {overlay}%</span>
+          <input type="range" name="overlay" min={0} max={90} step={5} value={overlay} onChange={(e) => setOverlay(Number(e.target.value))} />
+          <span className={hintText}>Keeps the heading readable over bright photos. 40–55% suits most images.</span>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className={labelText}>Focus point (crop)</span>
+          <select name="position" defaultValue={String(s.settings.position ?? "center")} className={inputClass}>
+            {POSITIONS.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <span className={hintText}>Which part of the photo or video stays visible on narrow screens.</span>
+        </label>
+      </div>
+      <p className={hintText}>
+        Videos autoplay muted and loop on screens 768px and wider; phones always get the photo, so no video is downloaded there.
+      </p>
+    </div>
+  );
+}
 
 function SectionForm({ s, p }: { s: SectionView; p: Props }) {
   const [state, setState] = useState<ActionState>({ status: "idle" });
@@ -64,6 +143,10 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
           keys: d.getAll("keys").map(String),
           posterAssetId: String(d.get("posterAssetId") ?? "") || undefined,
           videoAssetId: String(d.get("videoAssetId") ?? "") || undefined,
+          mobileAssetId: String(d.get("mobileAssetId") ?? "") || undefined,
+          mediaType: (d.get("mediaType") as "video" | "image" | null) ?? undefined,
+          overlay: d.get("overlay") != null ? Number(d.get("overlay")) : undefined,
+          position: (d.get("position") as string | null) ?? undefined,
         };
         start(async () =>
           setState(
@@ -77,25 +160,7 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
           <input type="checkbox" name="enabled" defaultChecked={s.enabled} /> Show this section on the
           homepage
         </label>
-        {s.type === "hero" && (
-          <div className="grid gap-4 md:grid-cols-2">
-            <MediaPicker
-              name="posterAssetId"
-              label="Background photo"
-              value={String(s.settings.posterAssetId ?? "")}
-              library={p.images}
-              disabled={!p.canEdit}
-            />
-            <MediaPicker
-              name="videoAssetId"
-              label="Background video (optional)"
-              value={String(s.settings.videoAssetId ?? "")}
-              library={p.videos}
-              kind="video"
-              disabled={!p.canEdit}
-            />
-          </div>
-        )}
+        {s.type === "hero" && <HeroMediaFields s={s} p={p} />}
         {s.type in PHOTO_LABEL && (
           <div className="max-w-md">
             <MediaPicker
@@ -115,7 +180,7 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
               name="limit"
               min={1}
               max={12}
-              defaultValue={Number(s.settings.limit ?? 3)}
+              defaultValue={Number(s.settings.limit ?? (s.type === "destinations" ? 8 : s.type === "featured_tours" ? 4 : 3))}
               className={inputClass}
             />
           </label>
@@ -123,7 +188,7 @@ function SectionForm({ s, p }: { s: SectionView; p: Props }) {
         {s.type === "destinations" && (
           <fieldset className="flex flex-col gap-2">
             <legend className={labelText}>
-              Destinations to show (in this order; none chosen shows the first ones)
+              Destinations to show (none chosen shows every published destination, up to the number above)
             </legend>
             <div className="flex flex-wrap gap-3">
               {p.destinations.map((d) => (

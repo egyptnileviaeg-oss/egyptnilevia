@@ -24,6 +24,7 @@ export async function listDestinationsForStaff(actor: StaffActor) {
       key: true,
       status: true,
       sortOrder: true,
+      isFeatured: true,
       heroAsset: { select: { storageKey: true, bucket: true } },
       translations: { select: { locale: true, name: true, status: true, slug: true } },
       _count: { select: { primaryProducts: { where: { deletedAt: null } } } },
@@ -34,6 +35,7 @@ export async function listDestinationsForStaff(actor: StaffActor) {
     key: d.key,
     status: d.status,
     sortOrder: d.sortOrder,
+    isFeatured: d.isFeatured,
     name: d.translations.find((t) => t.locale === "en")?.name ?? d.key,
     languages: d.translations.filter((t) => t.status === "PUBLISHED").map((t) => t.locale),
     hero: mediaUrl(d.heroAsset),
@@ -101,6 +103,7 @@ export async function getDestinationForEdit(actor: StaffActor, id: string) {
     key: d.key,
     status: d.status,
     sortOrder: d.sortOrder,
+    isFeatured: d.isFeatured,
     latitude: d.latitude?.toString() ?? "",
     longitude: d.longitude?.toString() ?? "",
     hero: d.heroAsset
@@ -202,6 +205,7 @@ const destinationSettingsSchema = z.object({
   latitude: coord(-90, 90),
   longitude: coord(-180, 180),
   sortOrder: z.coerce.number().int().min(0).max(10000),
+  isFeatured: z.preprocess((v) => v === true || v === "on", z.boolean()).default(false),
 });
 
 export async function saveDestinationSettings(actor: StaffActor, id: string, raw: unknown) {
@@ -221,6 +225,7 @@ export async function saveDestinationSettings(actor: StaffActor, id: string, raw
       latitude: input.latitude === null ? null : input.latitude.toFixed(6),
       longitude: input.longitude === null ? null : input.longitude.toFixed(6),
       sortOrder: input.sortOrder,
+      isFeatured: input.isFeatured,
     },
   });
   await audit({
@@ -309,9 +314,14 @@ export async function listCategoriesForStaff(actor: StaffActor) {
     sortOrder: c.sortOrder,
     appliesTo: (c.appliesTo ?? []) as string[],
     products: c._count.products,
+    coverAssetId: c.coverAssetId,
+    shown: c.status === "PUBLISHED",
     names: Object.fromEntries(
-      c.translations.map((t) => [t.locale, { name: t.name, slug: t.slug, status: t.status }]),
-    ) as Record<string, { name: string; slug: string; status: string }>,
+      c.translations.map((t) => [
+        t.locale,
+        { name: t.name, slug: t.slug, status: t.status, description: t.description ?? "" },
+      ]),
+    ) as Record<string, { name: string; slug: string; status: string; description: string }>,
   }));
 }
 
@@ -320,9 +330,15 @@ const categorySchema = z.object({
   key: z.string().trim().default(""),
   sortOrder: z.coerce.number().int().min(0).max(10000).default(0),
   appliesTo: z.array(z.enum(["TOUR", "EXCURSION"])).min(1, "Choose tours, excursions or both"),
+  coverAssetId: z.string().max(32).default(""),
+  shown: z.boolean().default(true),
   names: z.partialRecord(
     z.enum(locales),
-    z.object({ name: z.string().trim().max(160), published: z.boolean().default(false) }),
+    z.object({
+      name: z.string().trim().max(160),
+      description: z.string().trim().max(600).default(""),
+      published: z.boolean().default(false),
+    }),
   ),
 });
 
@@ -341,7 +357,7 @@ export async function saveCategory(actor: StaffActor, raw: unknown) {
     throw new EditError("A category with this key already exists.");
   const entries = Object.entries(input.names).filter(([, v]) => v && v.name.length >= 2) as [
     string,
-    { name: string; published: boolean },
+    { name: string; description: string; published: boolean },
   ][];
   const publishing = entries.some(
     ([l, v]) => v.published !== (before?.translations.find((t) => t.locale === l)?.status === "PUBLISHED"),
@@ -355,13 +371,16 @@ export async function saveCategory(actor: StaffActor, raw: unknown) {
     });
     if (clash) throw new EditError(`Another category already uses the ${l} name "${v.name}".`);
   }
+  const coverAssetId = input.coverAssetId || null;
+  if (coverAssetId && !(await db.mediaAsset.count({ where: { id: coverAssetId, kind: "IMAGE", deletedAt: null } })))
+    throw new EditError("The chosen photo no longer exists.");
+  const status = input.shown ? ("PUBLISHED" as const) : ("UNPUBLISHED" as const);
+  if (before && (before.status === "PUBLISHED") !== input.shown) authorize(actor, "product:publish");
+  const common = { appliesTo: input.appliesTo, sortOrder: input.sortOrder, coverAssetId, status };
   const id = await db.$transaction(async (tx) => {
     const c = before
-      ? await tx.category.update({
-          where: { id: before.id },
-          data: { appliesTo: input.appliesTo, sortOrder: input.sortOrder },
-        })
-      : await tx.category.create({ data: { key, appliesTo: input.appliesTo, sortOrder: input.sortOrder } });
+      ? await tx.category.update({ where: { id: before.id }, data: common })
+      : await tx.category.create({ data: { key, ...common } });
     await tx.categoryTranslation.deleteMany({
       where: { categoryId: c.id, locale: { notIn: entries.map(([l]) => l) } },
     });
@@ -369,6 +388,7 @@ export async function saveCategory(actor: StaffActor, raw: unknown) {
       const data = {
         name: v.name,
         slug: slugify(v.name),
+        description: v.description || null,
         status: v.published ? ("PUBLISHED" as const) : ("DRAFT" as const),
       };
       await tx.categoryTranslation.upsert({

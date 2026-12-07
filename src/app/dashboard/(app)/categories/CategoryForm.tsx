@@ -5,6 +5,8 @@ import { localeInfo, locales } from "@/i18n/config";
 import type { ActionState } from "../action-state";
 import { dangerButton, hintText, inputClass, labelText, Message, primaryButton } from "../form-bits";
 import { deleteCategoryAction, saveCategoryAction } from "../destinations/actions";
+import { MediaPicker } from "../content/MediaPicker";
+import type { PickerMedia } from "@/server/modules/media/library";
 
 type Category = {
   id: string;
@@ -12,7 +14,9 @@ type Category = {
   sortOrder: number;
   appliesTo: string[];
   products: number;
-  names: Record<string, { name: string; status: string }>;
+  coverAssetId: string | null;
+  shown: boolean;
+  names: Record<string, { name: string; status: string; description: string }>;
 };
 
 export function CategoryForm({
@@ -20,8 +24,10 @@ export function CategoryForm({
   canEdit,
   canPublish,
   canDelete,
+  images = [],
 }: {
   c?: Category;
+  images?: PickerMedia[];
   canEdit: boolean;
   canPublish: boolean;
   canDelete: boolean;
@@ -40,7 +46,11 @@ export function CategoryForm({
         const names = Object.fromEntries(
           locales.map((l) => [
             l,
-            { name: String(f.get(`name-${l}`) ?? ""), published: f.get(`pub-${l}`) === "on" },
+            {
+              name: String(f.get(`name-${l}`) ?? ""),
+              description: String(f.get(`desc-${l}`) ?? ""),
+              published: f.get(`pub-${l}`) === "on",
+            },
           ]),
         );
         start(async () => {
@@ -48,6 +58,8 @@ export function CategoryForm({
             id: c?.id ?? "",
             sortOrder: f.get("sortOrder"),
             appliesTo: f.getAll("appliesTo"),
+            coverAssetId: String(f.get("coverAssetId") ?? ""),
+            shown: f.get("shown") === "on",
             names,
           });
           setState(r);
@@ -87,11 +99,24 @@ export function CategoryForm({
               className={`${inputClass} w-24`}
             />
           </label>
+          <label className="flex items-center gap-1.5 text-sm">
+            <input type="checkbox" name="shown" defaultChecked={c ? c.shown : true} disabled={!canPublish} />
+            Show in &ldquo;Find your kind of trip&rdquo; on the homepage
+          </label>
           {c && (
             <span className={hintText}>
               Key {c.key} · {c.products} product(s)
             </span>
           )}
+        </div>
+        <div className="max-w-sm">
+          <MediaPicker
+            name="coverAssetId"
+            label="Cover photo (homepage trip-category card)"
+            value={c?.coverAssetId ?? ""}
+            library={images}
+            disabled={!canEdit}
+          />
         </div>
         <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
           {locales.map((l) => (
@@ -107,6 +132,17 @@ export function CategoryForm({
                 dir={localeInfo[l].dir}
                 lang={l}
                 className={inputClass}
+              />
+              <textarea
+                name={`desc-${l}`}
+                aria-label={`${localeInfo[l].englishName} short description`}
+                placeholder="Short description (optional)"
+                defaultValue={c?.names[l]?.description ?? ""}
+                maxLength={600}
+                rows={2}
+                dir={localeInfo[l].dir}
+                lang={l}
+                className="rounded-lg border border-admin-line bg-white p-2 text-sm"
               />
               <label className="flex items-center gap-1.5 text-xs text-grey-500">
                 <input

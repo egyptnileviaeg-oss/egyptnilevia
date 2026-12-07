@@ -18,7 +18,7 @@ const TONE: Record<string, StatusTone> = {
   ARCHIVED: "danger",
 };
 
-export const metadata: Metadata = { title: "Travel guide articles" };
+export const metadata: Metadata = { title: "Blog articles" };
 const STATUS: Record<string, string> = {
   DRAFT: "Draft",
   PUBLISHED: "Published",
@@ -35,10 +35,10 @@ export default async function ArticlesPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Travel guide articles"
+        title="Blog articles"
         description={
           <>
-            Write, schedule and publish travel guide articles. Manage{" "}
+            Write, schedule and publish blog articles (shown at /blog). City guides live under Travel Guides. Manage{" "}
             <Link href="/dashboard/content/article-categories" className={inlineLink}>
               categories
             </Link>

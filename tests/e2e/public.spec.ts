@@ -74,8 +74,8 @@ test.describe("public pages: behaviour", () => {
     await page.getByRole("searchbox").first().fill("Assuan");
     await page.getByRole("searchbox").first().press("Enter");
     await expect(page).toHaveURL(/\/de\/search\?q=Assuan/);
-    await expect(page.getByRole("heading", { name: "Reiseziele" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Assuan", exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("heading", { name: "Reiseziele" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Assuan", exact: true })).toBeVisible();
   });
 
   test("the contact form validates and then sends", async ({ page }) => {

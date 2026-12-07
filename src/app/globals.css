@@ -6,45 +6,50 @@
  * Gold is an accent only: never a background, gradient, button or card fill.
  */
 @theme {
-  --color-navy-950: #00142b;
+  --color-navy-950: #071b30; /* Deep Midnight Navy (D-064 luxury palette) */
   /* Admin dashboard palette (owner palette 2026-12-07, D-063): navy, ocean teal, champagne gold accents. */
-  --color-admin-900: #0b1f35;
-  --color-admin-800: #12304a;
-  --color-admin-canvas: #f5f6f8;
-  --color-admin-bg: #f5f6f8;
-  --color-admin-line: #e7ebf0;
-  --color-admin-ink: #26364a;
-  --color-admin-muted: #788596;
+  --color-admin-900: #0b2742;
+  --color-admin-800: #123f5a;
+  --color-admin-canvas: #f7f8fa;
+  --color-admin-bg: #f7f8fa;
+  --color-admin-line: #e9edf1;
+  --color-admin-ink: #192c40;
+  --color-admin-muted: #5b6b7d;
   --color-admin-royal: #0f6669;
   --color-admin-soft: #eef3f5;
   --color-admin-sky: #e2eef0;
-  --color-admin-teal: #147d80;
+  --color-admin-teal: #167c80;
   --color-admin-teal-ink: #0e5f62;
   --color-admin-mint: #e5f2f1;
-  --color-admin-gold: #c5a46d;
+  --color-admin-gold: #b99a65;
   --color-admin-gold-ink: #7a5e2e;
-  --color-admin-lavender: #f6f0e4;
+  --color-admin-lavender: #eef1f4;
   --color-admin-violet: #7a5e2e;
-  --color-admin-ivory: #faf7f1;
+  --color-admin-ivory: #f7f8fa;
   --shadow-card: 0 1px 2px rgb(6 27 53 / 0.04), 0 2px 8px -2px rgb(6 27 53 / 0.06);
   --shadow-lift: 0 4px 10px -2px rgb(11 31 53 / 0.08), 0 12px 28px -8px rgb(11 31 53 / 0.16);
-  --color-navy-900: #011f42;
-  --color-navy-800: #0b2d57;
-  --color-navy-700: #1a3d69;
-  --color-blue-600: #2f5a85;
-  --color-blue-500: #3a6a93;
-  --color-blue-100: #e3ecf4;
-  --color-ivory-50: #faf7f2;
-  --color-ivory-100: #f3eee5;
-  --color-grey-50: #f7f8f9;
+  --color-navy-900: #0b2742; /* Primary Navy */
+  --color-navy-800: #123f5a; /* Ocean Blue */
+  --color-navy-700: #1a4d6b;
+  --color-blue-600: #167c80; /* Ocean Teal: links and active states */
+  --color-blue-500: #167c80;
+  --color-blue-100: #e3f0f0;
+  --color-ivory-50: #f7f8fa; /* Soft Cool White: beige surfaces retired (D-064) */
+  --color-ivory-100: #e9edf1;
+  --color-grey-50: #f7f8fa;
   --color-grey-100: #f2f3f5;
-  --color-grey-200: #e6e8eb;
+  --color-grey-200: #e9edf1; /* Light Grey */
   --color-grey-300: #d5d9df;
-  --color-grey-500: #5f6773;
-  --color-grey-700: #3c434d;
-  --color-charcoal-900: #1c1f24;
-  --color-gold-500: #bf8b34;
-  --color-gold-400: #d4a653;
+  --color-grey-500: #637387; /* Secondary Text: the brief's #718092, darkened to pass WCAG AA (4.5:1) on white */
+  --color-grey-400: #9aa6b4;
+  --color-grey-600: #5b6b7d;
+  --color-grey-700: #44566a;
+  --color-charcoal-900: #192c40; /* Main Text */
+  --color-gold-500: #b99a65; /* Champagne accent: small details only */
+  --color-gold-700: #8c7044;
+  --color-teal-600: #167c80;
+  --color-teal-700: #11666a;
+  --color-gold-400: #cdb48a;
   --color-success-600: #2f7a55;
   --color-success-50: #e8f3ed;
   --color-warning-600: #8f5a0c;
@@ -75,6 +80,7 @@
   --border: var(--color-grey-300);
   --focus: var(--color-blue-500);
   --accent: var(--color-gold-500);
+  --teal: var(--color-teal-600);
 }
 
 /* Arabic uses Cairo for display and body. Chinese uses system CJK stacks (no multi-MB web fonts). */
@@ -199,6 +205,10 @@ html:lang(ru) {
   }
   .admin-ui main :where(input[type="checkbox"], input[type="radio"]) {
     accent-color: var(--color-admin-royal);
+  }
+  /* Muted text stays AA-readable on hovered and tinted dashboard rows. */
+  .admin-ui {
+    --color-grey-500: #5b6b7d;
   }
   .admin-ui main table thead th {
     font-size: 0.72rem;

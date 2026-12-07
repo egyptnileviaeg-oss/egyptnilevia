@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  BookOpen,
   CalendarCheck,
   ChevronDown,
   CreditCard,
@@ -28,6 +29,7 @@ const ICONS: Record<string, LucideIcon> = {
   tours: MapIcon,
   customers: Users,
   content: FileText,
+  guides: BookOpen,
   media: ImageIcon,
   payments: CreditCard,
   marketing: Megaphone,

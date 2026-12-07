@@ -45,7 +45,7 @@ export function ErrorState({
     >
       <h3 className="text-base font-semibold text-danger-600">{title}</h3>
       {description && <p className="max-w-md text-sm text-charcoal-900">{description}</p>}
-      {reference && <p className="font-mono text-xs text-grey-500">Ref: {reference}</p>}
+      {reference && <p className="font-mono text-xs text-grey-600">Ref: {reference}</p>}
       {action}
     </div>
   );

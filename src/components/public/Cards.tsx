@@ -15,7 +15,7 @@ export function ProductCard({ p, locale, t }: { p: ProductData; locale: Locale; 
   const duration = durationLabel(t, p);
   return (
     <article className="group relative flex flex-col bg-white">
-      <MediaFrame image={p.image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/5]" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" label={t.site.noImage} />
+      <MediaFrame image={p.image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/5] rounded-2xl" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" label={t.site.noImage} />
       <div className="flex flex-1 flex-col gap-3 pt-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.7rem] tracking-[0.14em] text-grey-500 uppercase rtl:tracking-normal">
           {p.destination && (
@@ -55,8 +55,8 @@ export function ProductCard({ p, locale, t }: { p: ProductData; locale: Locale; 
 
 export function DestinationCard({ d, locale, t, index }: { d: DestinationData; locale: Locale; t: Messages; index?: number }) {
   return (
-    <article className="group relative overflow-hidden bg-navy-950 text-ivory-50">
-      <MediaFrame image={d.image} sizes="(min-width: 1024px) 33vw, 50vw" className="aspect-[4/5]" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" />
+    <article className="group relative overflow-hidden rounded-2xl bg-navy-950 text-ivory-50">
+      <MediaFrame image={d.image} sizes="(min-width: 1024px) 33vw, 50vw" className="aspect-[4/5] rounded-2xl" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" />
       <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-navy-950/85 via-navy-950/15 to-transparent p-6">
         {index != null && <span className="mb-2 text-[0.7rem] tracking-[0.3em] text-ivory-50/75">{String(index + 1).padStart(2, "0")}</span>}
         <h3 className="font-display text-4xl font-light">
@@ -74,14 +74,14 @@ export function DestinationCard({ d, locale, t, index }: { d: DestinationData; l
 export function ArticleCard({ a, locale, t, category }: { a: ArticleCardData; locale: Locale; t: Messages; category?: string }) {
   return (
     <article className="group relative flex flex-col gap-4">
-      <MediaFrame image={a.image} sizes="(min-width: 1024px) 33vw, 100vw" className="aspect-[3/2]" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" />
+      <MediaFrame image={a.image} sizes="(min-width: 1024px) 33vw, 100vw" className="aspect-[3/2] rounded-2xl" imgClassName="transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.04]" />
       <div className="flex flex-wrap gap-x-3 text-xs text-grey-500">
         {category && <span className="eyebrow text-navy-900">{category}</span>}
         {a.readingMinutes && <span>{interpolate(t.guide.readingTime, { minutes: a.readingMinutes })}</span>}
         {a.publishedAt && <time dateTime={a.publishedAt}>{formatDate(a.publishedAt, locale)}</time>}
       </div>
       <h3 className="font-display text-2xl leading-tight text-navy-900">
-        <Link href={`/${locale}/travel-guide/${a.slug}`} className="outline-none after:absolute after:inset-0 focus-visible:underline">
+        <Link href={`/${locale}/blog/${a.slug}`} className="outline-none after:absolute after:inset-0 focus-visible:underline">
           {a.title}
         </Link>
       </h3>

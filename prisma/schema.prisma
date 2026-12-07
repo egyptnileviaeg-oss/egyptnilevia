@@ -436,6 +436,8 @@ model Destination {
   primaryProducts Product[]                @relation("PrimaryDestination")
   products        ProductDestination[]
   pickupPoints    PickupPoint[]
+  isFeatured      Boolean                  @default(false)
+  travelGuide     TravelGuide?
 
   @@map("destination")
 }
@@ -483,18 +485,23 @@ model Category {
   updatedAt    DateTime              @updatedAt
   translations CategoryTranslation[]
   products     ProductCategory[]
+  /// Trip-category card on the homepage (D-064): cover photo and whether it is shown publicly.
+  coverAssetId String?               @db.VarChar(32)
+  status       PublishStatus         @default(PUBLISHED)
+  coverAsset   MediaAsset?           @relation("CategoryCover", fields: [coverAssetId], references: [id], onDelete: SetNull)
 
   @@map("category")
 }
 
 model CategoryTranslation {
-  id         String            @id @default(cuid(2)) @db.VarChar(32)
-  categoryId String            @db.VarChar(32)
-  locale     String            @db.VarChar(8)
-  name       String            @db.VarChar(160)
-  slug       String            @db.VarChar(160)
-  status     TranslationStatus @default(DRAFT)
-  category   Category          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  id          String            @id @default(cuid(2)) @db.VarChar(32)
+  categoryId  String            @db.VarChar(32)
+  locale      String            @db.VarChar(8)
+  name        String            @db.VarChar(160)
+  slug        String            @db.VarChar(160)
+  description String?           @db.Text
+  status      TranslationStatus @default(DRAFT)
+  category    Category          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@unique([categoryId, locale])
   @@unique([locale, slug])
@@ -1423,36 +1430,39 @@ model MediaFolder {
 }
 
 model MediaAsset {
-  id               String         @id @default(cuid(2)) @db.VarChar(32)
+  id               String             @id @default(cuid(2)) @db.VarChar(32)
   kind             MediaKind
-  folderId         String?        @db.VarChar(32)
-  storageKey       String         @unique @db.VarChar(255)
-  bucket           String         @db.VarChar(16) // public | private
-  mimeType         String         @db.VarChar(100)
+  folderId         String?            @db.VarChar(32)
+  storageKey       String             @unique @db.VarChar(255)
+  bucket           String             @db.VarChar(16) // public | private
+  mimeType         String             @db.VarChar(100)
   bytes            Int
   width            Int?
   height           Int?
-  durationSec      Decimal?       @db.Decimal(8, 2)
-  originalFilename String         @db.VarChar(255)
-  seoFilename      String?        @db.VarChar(255)
-  checksum         String         @db.Char(64)
-  focalX           Decimal?       @db.Decimal(5, 4)
-  focalY           Decimal?       @db.Decimal(5, 4)
+  durationSec      Decimal?           @db.Decimal(8, 2)
+  originalFilename String             @db.VarChar(255)
+  seoFilename      String?            @db.VarChar(255)
+  checksum         String             @db.Char(64)
+  focalX           Decimal?           @db.Decimal(5, 4)
+  focalY           Decimal?           @db.Decimal(5, 4)
   crops            Json?
   tags             Json? // string[]
-  uploadedById     String         @db.VarChar(32)
-  processingState  String         @default("pending") @db.VarChar(16)
+  uploadedById     String             @db.VarChar(32)
+  processingState  String             @default("pending") @db.VarChar(16)
   videoSettings    Json?
   deletedAt        DateTime?
   translations     Json // {locale:{alt,title,caption,description}}
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  folder           MediaFolder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  folder           MediaFolder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
   variants         MediaVariant[]
   usages           MediaUsage[]
   productGallery   ProductMedia[]
-  productCovers    Product[]      @relation("ProductCover")
-  destinationHeros Destination[]  @relation("DestinationHero")
+  productCovers    Product[]          @relation("ProductCover")
+  destinationHeros Destination[]      @relation("DestinationHero")
+  categoryCovers   Category[]         @relation("CategoryCover")
+  guideItems       TravelGuideMedia[]
+  guideOgImages    TravelGuide[]      @relation("GuideOgImage")
 
   @@index([kind, deletedAt])
   @@map("media_asset")
@@ -1577,4 +1587,71 @@ model RateLimitBucket {
   resetAt DateTime
 
   @@map("rate_limit_bucket")
+}
+
+// ───────────────────── Travel guides (D-064) ─────────────────────
+
+/// Editorial city guide for one existing destination. The destination row stays the single city record;
+/// deleting a destination is refused while it has a guide (Restrict).
+model TravelGuide {
+  id                    String                   @id @default(cuid(2)) @db.VarChar(32)
+  destinationId         String                   @unique @db.VarChar(32)
+  status                PublishStatus            @default(DRAFT)
+  isFeatured            Boolean                  @default(false)
+  sortOrder             Int                      @default(0)
+  ogAssetId             String?                  @db.VarChar(32)
+  relatedProductIds     Json // string[] existing product ids, in display order
+  relatedDestinationIds Json // string[] existing destination ids, in display order
+  createdById           String?                  @db.VarChar(32)
+  updatedById           String?                  @db.VarChar(32)
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+  destination           Destination              @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  ogAsset               MediaAsset?              @relation("GuideOgImage", fields: [ogAssetId], references: [id], onDelete: SetNull)
+  translations          TravelGuideTranslation[]
+  media                 TravelGuideMedia[]
+
+  @@index([status, isFeatured])
+  @@map("travel_guide")
+}
+
+/// One language version. `sections` is a validated array of content blocks (see cms/guides.ts).
+model TravelGuideTranslation {
+  id             String            @id @default(cuid(2)) @db.VarChar(32)
+  guideId        String            @db.VarChar(32)
+  locale         String            @db.VarChar(8)
+  title          String            @db.VarChar(200)
+  slug           String            @db.VarChar(200)
+  excerpt        String?           @db.Text
+  intro          String?           @db.Text
+  sections       Json
+  seoTitle       String?           @db.VarChar(160)
+  seoDescription String?           @db.VarChar(320)
+  canonicalUrl   String?           @db.VarChar(500)
+  noindex        Boolean           @default(false)
+  status         TranslationStatus @default(DRAFT)
+  publishedAt    DateTime?
+  updatedAt      DateTime          @updatedAt
+  guide          TravelGuide       @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@unique([guideId, locale])
+  @@unique([locale, slug])
+  @@index([status, publishedAt])
+  @@map("travel_guide_translation")
+}
+
+/// Gallery photo of a guide. Removing an item never deletes the media asset itself.
+model TravelGuideMedia {
+  id           String      @id @default(cuid(2)) @db.VarChar(32)
+  guideId      String      @db.VarChar(32)
+  assetId      String      @db.VarChar(32)
+  sortOrder    Int         @default(0)
+  isCover      Boolean     @default(false)
+  translations Json // {locale:{caption,alt}}
+  guide        TravelGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  asset        MediaAsset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([guideId, assetId])
+  @@index([guideId, sortOrder])
+  @@map("travel_guide_media")
 }

@@ -111,6 +111,7 @@ export type DestinationCard = {
   intro: string | null;
   image: PublicImage | null;
   productCount: number;
+  isFeatured: boolean;
 };
 
 const destinationVisible = (locale: Locale) => ({
@@ -121,7 +122,7 @@ const destinationVisible = (locale: Locale) => ({
 export async function readDestinations(locale: Locale): Promise<DestinationCard[]> {
   const rows = await db.destination.findMany({
     where: destinationVisible(locale),
-    orderBy: { sortOrder: "asc" },
+    orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }],
     include: {
       translations: { where: { locale } },
       heroAsset: asset,
@@ -140,6 +141,7 @@ export async function readDestinations(locale: Locale): Promise<DestinationCard[
       intro: t.intro,
       image: image(d.heroAsset, locale),
       productCount: ids.size,
+      isFeatured: d.isFeatured,
     };
   });
 }
@@ -185,12 +187,21 @@ export async function readDestination(locale: Locale, slug: string) {
   };
 }
 
-export type CategoryOption = { key: string; name: string; slug: string; appliesTo: string[] };
+export type CategoryOption = {
+  key: string;
+  name: string;
+  slug: string;
+  appliesTo: string[];
+  description: string | null;
+  image: PublicImage | null;
+};
 
+/** Published categories (filters and the homepage trip-category grid, D-064). */
 export async function readCategories(locale: Locale): Promise<CategoryOption[]> {
   const rows = await db.category.findMany({
+    where: { status: "PUBLISHED" },
     orderBy: { sortOrder: "asc" },
-    include: { translations: { where: { locale, status: "PUBLISHED" } } },
+    include: { translations: { where: { locale, status: "PUBLISHED" } }, coverAsset: asset },
   });
   return rows.flatMap((c) =>
     c.translations[0]
@@ -200,6 +211,8 @@ export async function readCategories(locale: Locale): Promise<CategoryOption[]> 
             name: c.translations[0].name,
             slug: c.translations[0].slug,
             appliesTo: Array.isArray(c.appliesTo) ? (c.appliesTo as string[]) : [],
+            description: c.translations[0].description,
+            image: image(c.coverAsset, locale),
           },
         ]
       : [],
@@ -518,7 +531,9 @@ export async function readArticle(locale: Locale, slug: string) {
   const a = t.article;
   if (a.status !== "PUBLISHED" || a.deletedAt) return null;
   const category = pickTranslation<{ name?: string }>(a.category.translations, locale)?.name ?? null;
-  const related = (await readArticleCards(locale)).filter((c) => c.id !== a.id && c.categoryKey === a.category.key).slice(0, 3);
+  const cards = await readArticleCards(locale);
+  const related = cards.filter((c) => c.id !== a.id && c.categoryKey === a.category.key).slice(0, 3);
+  const image = cards.find((c) => c.id === a.id)?.image ?? null;
   return {
     id: a.id,
     title: t.title,
@@ -535,6 +550,7 @@ export async function readArticle(locale: Locale, slug: string) {
     }),
     readingMinutes: a.readingMinutes,
     publishedAt: a.publishedAt?.toISOString() ?? null,
+    image,
     related,
     slugs: Object.fromEntries(a.translations.map((x) => [x.locale, x.slug])) as LocalizedSlugs,
   };
