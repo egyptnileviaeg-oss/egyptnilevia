@@ -59,6 +59,7 @@ export function ItinerarySection({
  */
 export function PricesSection({ p, canEdit }: Props) {
   const s = useSection(p.id, "prices");
+  const sb = useSection(p.id, "prices");
   const perPerson = p.pricingModel === "PER_PERSON";
   const columns: Column[] = [
     {
@@ -156,10 +157,10 @@ export function PricesSection({ p, canEdit }: Props) {
             saveLabel="Save group bands"
             emptyText="No group bands. Normal prices apply to every group size."
             canEdit={canEdit}
-            pending={s.pending}
-            state={s.state}
+            pending={sb.pending}
+            state={sb.state}
             onSave={(rows) =>
-              s.save([
+              sb.save([
                 ...base.map(asRow),
                 ...rows.map((r) => ({ ...r, minGroupSize: r.minGroupSize || "1", label: "", paxType: "ADULT", priority: 0 })),
               ])
