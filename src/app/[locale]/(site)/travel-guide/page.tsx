@@ -25,7 +25,7 @@ export default async function TravelGuidePage() {
         <span aria-hidden className="absolute -end-32 -top-32 -z-10 size-[28rem] rounded-full bg-teal-600/25 blur-3xl" />
         <div className="container-page pt-32 pb-16 lg:pt-40 lg:pb-24">
           <div className="text-white/75 [&_a:hover]:text-white [&_span]:text-white/75">
-            <Breadcrumbs label={t.site.breadcrumb} items={[{ href: `/${locale}`, label: t.nav.home }, { label: t.lux.nav.travelGuide }]} />
+            <Breadcrumbs light label={t.site.breadcrumb} items={[{ href: `/${locale}`, label: t.nav.home }, { label: t.lux.nav.travelGuide }]} />
           </div>
           <p className="mt-10 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.24em] text-gold-400 uppercase rtl:tracking-normal">
             <span aria-hidden className="h-px w-8 bg-gold-500" />

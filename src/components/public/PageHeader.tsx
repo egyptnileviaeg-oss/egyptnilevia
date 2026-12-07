@@ -5,20 +5,20 @@ import type { ReactNode } from "react";
 export type Crumb = { href?: string; label: string };
 
 /** Breadcrumb trail (server-rendered links) with matching BreadcrumbList structured data. */
-export function Breadcrumbs({ label, items }: { label: string; items: Crumb[] }) {
+export function Breadcrumbs({ label, items, light = false }: { label: string; items: Crumb[]; light?: boolean }) {
   return (
     <nav aria-label={label}>
-      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-grey-500">
+      <ol className={`flex flex-wrap items-center gap-1.5 text-sm ${light ? "text-white/80" : "text-grey-500"}`}>
         {items.map((item, i) => {
           const last = i === items.length - 1;
           return (
             <li key={`${item.label}-${i}`} className="flex items-center gap-1.5">
               {item.href && !last ? (
-                <Link href={item.href} className="hover:text-navy-900 hover:underline">
+                <Link href={item.href} className={`${light ? "hover:text-white" : "hover:text-navy-900"} hover:underline`}>
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={last ? "page" : undefined} className={last ? "text-charcoal-900" : undefined}>
+                <span aria-current={last ? "page" : undefined} className={last ? (light ? "text-white" : "text-charcoal-900") : undefined}>
                   {item.label}
                 </span>
               )}

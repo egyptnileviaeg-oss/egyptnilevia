@@ -85,7 +85,9 @@ test.describe("header", () => {
       await page.getByRole("button", { name: "Open menu" }).click();
       await expect(dialog).toBeVisible({ timeout: 1_000 });
     }).toPass();
-    await expect(dialog.getByRole("link", { name: "Excursions" })).toBeVisible();
+    // Tours, excursions and the other trip links sit in the drawer's Tours accordion.
+    await dialog.getByText("Tours", { exact: true }).click();
+    await expect(dialog.getByRole("link", { name: "All Excursions" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });
@@ -103,7 +105,10 @@ test.describe("header", () => {
     test.skip(isMobile, "desktop nav");
     await page.goto("/it");
     const nav = page.getByRole("navigation", { name: "Navigazione principale" }).first();
-    await expect(nav.getByRole("link", { name: "Escursioni" })).toHaveAttribute("href", "/it/excursions");
+    await expect(nav.getByRole("link", { name: "Destinazioni" })).toHaveAttribute("href", "/it/destinations");
+    // Tours and excursions sit in the Tours mega menu.
+    await nav.getByRole("button", { name: "Tour", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Tutte le escursioni" })).toHaveAttribute("href", "/it/excursions");
   });
 });
 

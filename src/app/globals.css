@@ -14,7 +14,7 @@
   --color-admin-bg: #f7f8fa;
   --color-admin-line: #e9edf1;
   --color-admin-ink: #192c40;
-  --color-admin-muted: #718092;
+  --color-admin-muted: #5b6b7d;
   --color-admin-royal: #0f6669;
   --color-admin-soft: #eef3f5;
   --color-admin-sky: #e2eef0;
@@ -40,7 +40,7 @@
   --color-grey-100: #f2f3f5;
   --color-grey-200: #e9edf1; /* Light Grey */
   --color-grey-300: #d5d9df;
-  --color-grey-500: #718092; /* Secondary Text */
+  --color-grey-500: #637387; /* Secondary Text: the brief's #718092, darkened to pass WCAG AA (4.5:1) on white */
   --color-grey-400: #9aa6b4;
   --color-grey-600: #5b6b7d;
   --color-grey-700: #44566a;
@@ -205,6 +205,10 @@ html:lang(ru) {
   }
   .admin-ui main :where(input[type="checkbox"], input[type="radio"]) {
     accent-color: var(--color-admin-royal);
+  }
+  /* Muted text stays AA-readable on hovered and tinted dashboard rows. */
+  .admin-ui {
+    --color-grey-500: #5b6b7d;
   }
   .admin-ui main table thead th {
     font-size: 0.72rem;

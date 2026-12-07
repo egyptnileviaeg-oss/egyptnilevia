@@ -32,7 +32,7 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
         <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/40 to-navy-950/30" />
         <div className="container-page pt-36 pb-14 lg:pb-20">
           <div className="text-white/80 [&_a:hover]:text-white [&_span]:text-white/80 [&_li>span[aria-current]]:text-white">
-            <Breadcrumbs
+            <Breadcrumbs light
               label={t.site.breadcrumb}
               items={[
                 { href: base, label: t.nav.home },
