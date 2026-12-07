@@ -1,5 +1,6 @@
 "use server";
 
+import { searchDashboard } from "@/server/modules/admin/search";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -13,6 +14,7 @@ import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
 import { changeMyPassword } from "@/server/modules/customer/security";
 import {
   inviteStaff,
+  addStaffMember,
   reactivateStaff,
   revokeInvitation,
   setStaffRoles,
@@ -43,6 +45,32 @@ export async function inviteStaffAction(_: ActionState, form: FormData): Promise
   }
   revalidatePath("/dashboard/staff/invitations");
   return { status: "success", message: `Invitation sent to ${email.trim().toLowerCase()}.` };
+}
+
+export type AddStaffState = ActionState & { link?: string };
+
+export async function addStaffAction(_: AddStaffState, form: FormData): Promise<AddStaffState> {
+  const { actor } = await requireStaff();
+  if (!(await consumeAll([`staff-invite:${actor.userId}`], RATE_LIMITS.staffInvite))) {
+    return { status: "error", message: "Too many new staff in the last hour. Try again later." };
+  }
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  try {
+    const { url } = await addStaffMember(actor, {
+      email,
+      name: String(form.get("name") ?? ""),
+      roleIds: form.getAll("roleIds").map(String),
+    });
+    revalidatePath("/dashboard/staff");
+    revalidatePath("/dashboard/staff/invitations");
+    return {
+      status: "success",
+      message: `${email} has been added. We emailed them a one-time set-up link (valid 72 hours). You can also copy it below and send it yourself.`,
+      link: url,
+    };
+  } catch (error) {
+    return failure(error);
+  }
 }
 
 export async function revokeInvitationAction(form: FormData) {
@@ -242,4 +270,9 @@ export async function changeStaffPasswordAction(_: ActionState, form: FormData):
   const r = await changeMyPassword(await headers(), actor.userId, { current: form.get("current"), next: form.get("next") });
   if (!r.ok) return { status: "error", message: PASSWORD_ERRORS[r.error] ?? "The password could not be changed. Try again." };
   return { status: "success", message: "Password changed. Other devices have been signed out." };
+}
+
+export async function dashboardSearchAction(q: string) {
+  const { actor } = await requireStaff();
+  return searchDashboard(actor, String(q ?? ""));
 }

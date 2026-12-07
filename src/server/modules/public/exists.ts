@@ -9,7 +9,7 @@ import { LEGAL_SLUGS } from "./constants";
  * unknown or unpublished address answer with a real 404. Each check is one indexed lookup.
  * Visibility rules match `queries.ts`: published record, published translation in this language.
  */
-const CMS_PAGES = ["about", "heritage", "the-nile", "deserts", "red-sea"];
+const CMS_PAGES = ["about", "heritage", "the-nile", "deserts", "red-sea", "facts"];
 
 export type DetailRoute =
   | { kind: "destination" | "tour" | "excursion" | "article" | "guide" | "legal" | "book"; slug: string }

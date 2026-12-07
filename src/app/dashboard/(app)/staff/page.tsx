@@ -4,7 +4,7 @@ import { requireStaff } from "@/server/modules/auth/session";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { listAssignableRoles, listStaff } from "@/server/modules/staff/staff-service";
 import { NoAccess } from "../NoAccess";
-import { StaffRowActions } from "./StaffClient";
+import { AddStaffButton, StaffRowActions } from "./StaffClient";
 
 export const metadata: Metadata = { title: "Staff members" };
 
@@ -26,11 +26,14 @@ export default async function StaffPage() {
   ]);
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-admin-900">Staff members</h1>
-        <p className="mt-1 text-grey-500">
-          {staff.length} accounts. Role changes apply on the member&apos;s next page load.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-admin-900">Staff members</h1>
+          <p className="mt-1 text-grey-500">
+            {staff.length} accounts. Role changes apply on the member&apos;s next page load.
+          </p>
+        </div>
+        {canEditRoles && <AddStaffButton roles={roles} />}
       </div>
       <div className="relative overflow-x-auto rounded-xl border border-grey-200 bg-white shadow-card">
         <table className="w-full min-w-[760px] text-sm">

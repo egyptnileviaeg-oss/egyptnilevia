@@ -1403,6 +1403,7 @@ model Reel {
   posterAssetId String?       @db.VarChar(32)
   platform      String?       @db.VarChar(32)
   socialUrl     String?       @db.VarChar(500)
+  featureOn     String        @default("home") @db.VarChar(8) // D-067: home | about | both | none
   sortOrder     Int           @default(0)
   status        PublishStatus @default(DRAFT)
   translations  Json

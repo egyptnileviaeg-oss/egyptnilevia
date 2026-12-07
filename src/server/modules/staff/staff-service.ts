@@ -125,8 +125,18 @@ export async function inviteStaff(actor: StaffActor | null, raw: unknown) {
   authorize(actor, "staff:create");
   const input = inviteSchema.parse(raw);
   assertCanAssign(actor, await rolesWithGrants(input.roleIds));
-  const { invitationId } = await createInvitation({ ...input, invitedBy: actor });
-  return { invitationId };
+  const { invitationId, url } = await createInvitation({ ...input, invitedBy: actor });
+  return { invitationId, url };
+}
+
+/**
+ * "Add new staff" (D-067): the same secure flow as an invitation, with the person's name required.
+ * The account is created when they open the one-time link and choose their own password and two-step
+ * sign-in; the link is emailed and also returned so the administrator can share it directly.
+ */
+export async function addStaffMember(actor: StaffActor | null, raw: unknown) {
+  const input = inviteSchema.extend({ name: z.string().trim().min(2, "Enter the person's name.").max(120) }).parse(raw);
+  return inviteStaff(actor, input);
 }
 
 /**

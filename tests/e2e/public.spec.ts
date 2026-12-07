@@ -16,6 +16,8 @@ const pages = [
   "/en/heritage",
   "/zh/red-sea",
   "/en/about",
+  "/en/facts",
+  "/en/legal/cookie-preferences",
   "/en/how-to-pay",
   "/en/faq",
   "/en/legal/privacy-policy",

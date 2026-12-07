@@ -2,9 +2,11 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 import { Globe } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { CustomLogo } from "@/components/brand/CustomLogo";
+import type { LogoSlotView } from "@/server/modules/cms/brand";
 import { LanguageMenu } from "./HeaderControls";
+import { PaymentMarks } from "./PaymentMarks";
 import type { Locale } from "@/i18n/config";
-import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
 import type { CompanyInfo, NavLink } from "@/server/modules/public";
 
@@ -16,11 +18,12 @@ import type { CompanyInfo, NavLink } from "@/server/modules/public";
 export function SiteFooter({
   locale,
   t,
-  year,
   groups,
   company,
   destinations,
   guides,
+  payments = [],
+  logo = null,
 }: {
   locale: Locale;
   t: Messages;
@@ -29,11 +32,16 @@ export function SiteFooter({
   company: CompanyInfo | null;
   destinations: NavLink[];
   guides: NavLink[];
+  payments?: string[];
+  logo?: LogoSlotView | null;
 }) {
   const base = `/${locale}`;
   const menu = (key: string) => groups.find((g) => g.key === key)?.links ?? [];
   const columns: { title: string; links: NavLink[]; more?: NavLink }[] = [
-    { title: t.lux.footer.quickLinks, links: [{ href: base, label: t.nav.home }, ...menu("footer_company"), { href: `${base}/blog`, label: t.lux.nav.blog }] },
+    {
+      title: t.lux.footer.quickLinks,
+      links: [{ href: base, label: t.nav.home }, ...menu("footer_company"), { href: `${base}/blog`, label: t.lux.nav.blog }, { href: `${base}/facts`, label: t.footer.facts }],
+    },
     {
       title: t.lux.footer.tours,
       links: [
@@ -58,7 +66,9 @@ export function SiteFooter({
             aria-label={`Egypt Nilevia — ${t.nav.home}`}
             className="rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           >
-            <Logo variant="full-reversed" height={104} alt="" />
+            <CustomLogo logo={logo}>
+              <Logo variant="full-reversed" height={104} alt="" />
+            </CustomLogo>
           </Link>
           <p className="max-w-xs font-display text-xl text-white/85 italic">{t.lux.footer.tagline}</p>
           {company && <FooterContact company={company} t={t} />}
@@ -102,9 +112,16 @@ export function SiteFooter({
           </ul>
         </div>
       )}
+      <PaymentMarks codes={payments} title={t.footer.acceptedPayments} />
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-4 py-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
-          <p>{interpolate(t.footer.rights, { year })}</p>
+          <p>
+            {t.footer.rightsLine} {t.footer.developedBy}{" "}
+            <a href="https://cyberocto.tech" target="_blank" rel="noopener" className="font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">
+              CyberOcto<span className="sr-only"> ({t.footer.newTab})</span>
+            </a>
+            .
+          </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {legal.map((l) => (
               <Link key={l.href} href={l.href} className="hover:text-white">
@@ -116,7 +133,7 @@ export function SiteFooter({
               <span className="sr-only">{t.footer.currency}: </span>
               <span className="text-white/75">{t.footer.currencyUsd}</span>
             </p>
-            <Link href={`${base}/legal/cookie-policy`} className="hover:text-white">
+            <Link href={`${base}/legal/cookie-preferences`} className="hover:text-white">
               {t.footer.cookiePreferences}
             </Link>
           </div>

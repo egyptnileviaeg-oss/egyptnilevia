@@ -23,3 +23,14 @@ export type SeedContent = {
   pages: Record<"about" | "how-to-pay" | "heritage" | "the-nile" | "deserts" | "red-sea", PageCopy>;
   articleCategories: Record<"heritage" | "the-nile" | "deserts" | "red-sea", string>;
 };
+
+/** D-067: the Facts page and the legal pages, keyed by page key. Seeded once; legal texts await legal review. */
+export type ExtraPageKey =
+  | "facts"
+  | "legal-privacy-policy"
+  | "legal-terms-of-service"
+  | "legal-cookie-policy"
+  | "legal-disclaimer"
+  | "legal-refunds-and-cancellation"
+  | "legal-cookie-preferences";
+export type ExtraPages = Record<ExtraPageKey, PageCopy>;

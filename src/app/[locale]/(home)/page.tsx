@@ -1,3 +1,5 @@
+import { ReelCarousel } from "@/components/public/ReelCarousel";
+import { reelLabels } from "@/components/public/reel-labels";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Mail, Star } from "lucide-react";
@@ -420,35 +422,12 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
       );
     }
     case "reels": {
-      const reels = await getReels(locale, limit(3));
+      const reels = await getReels(locale, limit(9));
       if (reels.length === 0) return null;
       return (
         <section className="container-page py-16 lg:py-24">
           <SectionHeading title={c.title} intro={c.intro} />
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {reels.map((r) => (
-              <li key={r.id} className="flex flex-col gap-3">
-                <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-navy-900 sm:aspect-[4/5]">
-                  {r.video ? (
-                    <video controls preload="none" playsInline poster={r.poster?.url} className="absolute inset-0 size-full object-cover" aria-label={r.title}>
-                      <source src={r.video} />
-                    </video>
-                  ) : (
-                    <iframe src={r.embed!} title={r.title} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" className="absolute inset-0 size-full" />
-                  )}
-                </div>
-                <p className="font-medium text-navy-900">
-                  {r.socialUrl ? (
-                    <a href={r.socialUrl} rel="noopener noreferrer" className="underline-offset-2 hover:underline">
-                      {r.title}
-                    </a>
-                  ) : (
-                    r.title
-                  )}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <ReelCarousel reels={reels} labels={reelLabels(t)} />
         </section>
       );
     }

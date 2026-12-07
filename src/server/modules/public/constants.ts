@@ -23,5 +23,6 @@ export const LEGAL_SLUGS = [
   "cookie-policy",
   "disclaimer",
   "refunds-and-cancellation",
+  "cookie-preferences",
 ] as const;
 export type LegalSlug = (typeof LEGAL_SLUGS)[number];

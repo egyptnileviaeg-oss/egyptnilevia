@@ -86,6 +86,7 @@ const PAGE_PATH: Record<string, string> = {
   "the-nile": "/the-nile",
   deserts: "/deserts",
   "red-sea": "/red-sea",
+  facts: "/facts",
 };
 export const pagePath = (key: string) =>
   PAGE_PATH[key] ?? (key.startsWith("legal-") ? `/legal/${key.slice(6)}` : null);
@@ -104,9 +105,8 @@ export async function listPages(actor: StaffActor) {
     status: p.status,
     path: pagePath(p.key),
     title: p.translations.find((t) => t.locale === "en")?.title ?? p.key,
-    languages: p.translations
-      .filter((t) => t.status === "PUBLISHED" && (p.template !== "LEGAL" || t.legalReviewedAt))
-      .map((t) => t.locale),
+    languages: p.translations.filter((t) => t.status === "PUBLISHED").map((t) => t.locale),
+    reviewed: p.translations.filter((t) => t.legalReviewedAt).map((t) => t.locale),
   }));
 }
 

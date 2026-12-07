@@ -49,6 +49,8 @@ export function DashboardShell({
   userName,
   userRole,
   userMenu,
+  search,
+  websiteHref,
   quickActions = [],
   children,
 }: {
@@ -58,6 +60,9 @@ export function DashboardShell({
   userName: string;
   userRole?: string;
   userMenu?: ReactNode;
+  /** D-067: global search beside the title, and the public website opened in a new tab. */
+  search?: ReactNode;
+  websiteHref?: string;
   quickActions?: { label: string; href: string }[];
   children: ReactNode;
 }) {
@@ -249,7 +254,20 @@ export function DashboardShell({
               </ol>
             </nav>
           )}
+          {search && <div className="hidden min-w-0 flex-1 md:flex">{search}</div>}
           <div className="ms-auto flex items-center gap-2">
+            {websiteHref && (
+              <a
+                href={websiteHref}
+                target="_blank"
+                rel="noopener"
+                className="flex h-10 items-center gap-2 rounded-xl border border-admin-line bg-white px-3 text-[0.84rem] font-medium text-admin-900 hover:border-admin-teal hover:text-admin-teal"
+              >
+                <Globe aria-hidden className="size-4" />
+                <span className="hidden sm:inline">Website</span>
+                <span className="sr-only"> (opens the public website in a new tab)</span>
+              </a>
+            )}
             {quickActions.length > 0 && (
               <details data-menu className="relative">
                 <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl bg-admin-teal px-4 text-[0.84rem] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(20_125_128/0.7)] ring-1 ring-white/10 hover:-translate-y-px hover:bg-admin-teal-ink hover:shadow-lift [&::-webkit-details-marker]:hidden">

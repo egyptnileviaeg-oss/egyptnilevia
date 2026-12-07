@@ -8,6 +8,10 @@ import {
   CalendarDays,
   ChevronDown,
   Compass,
+  Landmark,
+  Mountain,
+  Sailboat,
+  Waves as WavesIcon,
   Heart,
   Map as MapIcon,
   Menu as MenuIcon,
@@ -17,6 +21,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { CustomLogo } from "@/components/brand/CustomLogo";
+import type { LogoSlotView } from "@/server/modules/cms/brand";
 import { money } from "@/components/public/format";
 import { Drawer } from "@/components/ui/Overlay";
 import type { Locale } from "@/i18n/config";
@@ -45,6 +51,7 @@ export type HeaderLabels = {
   planTrip: string;
   megaTitle: string;
   hints: Record<"allTours" | "allExcursions" | "tailorMade" | "travelGuide" | "tourCalendar", string>;
+  themes: Record<"redSea" | "deserts" | "nile" | "heritage", { label: string; hint: string }>;
   from: string;
   language: string;
   search: string;
@@ -67,12 +74,14 @@ export function SiteHeader({
   overlay: overlayProp = false,
   banner = null,
   featured = [],
+  logo = null,
 }: {
   locale: Locale;
   labels: HeaderLabels;
   overlay?: boolean;
   banner?: BannerView | null;
   featured?: MegaMenuItem[];
+  logo?: LogoSlotView | null;
 }) {
   const pathname = usePathname();
   // City guides open on a full-bleed photo, so the header floats over them like on the homepage.
@@ -130,6 +139,10 @@ export function SiteHeader({
     { href: `${base}/tailor-made-tours`, label: labels.tailorMade, hint: labels.hints.tailorMade, icon: PenTool },
   ];
   const discoverLinks = [
+    { href: `${base}/red-sea`, label: labels.themes.redSea.label, hint: labels.themes.redSea.hint, icon: WavesIcon },
+    { href: `${base}/deserts`, label: labels.themes.deserts.label, hint: labels.themes.deserts.hint, icon: Mountain },
+    { href: `${base}/the-nile`, label: labels.themes.nile.label, hint: labels.themes.nile.hint, icon: Sailboat },
+    { href: `${base}/heritage`, label: labels.themes.heritage.label, hint: labels.themes.heritage.hint, icon: Landmark },
     { href: `${base}/travel-guide`, label: labels.travelGuide, hint: labels.hints.travelGuide, icon: BookOpen },
     { href: `${base}/tour-calendar`, label: labels.tourCalendar, hint: labels.hints.tourCalendar, icon: CalendarDays },
   ];
@@ -186,7 +199,9 @@ export function SiteHeader({
           className="shrink-0 rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           aria-label={`Egypt Nilevia — ${labels.home}`}
         >
-          <Logo variant={onDark ? "wordmark-reversed" : "wordmark-color"} height={34} alt="" priority className="lg:!h-9" />
+          <CustomLogo logo={logo} priority>
+            <Logo variant={onDark ? "wordmark-reversed" : "wordmark-color"} height={34} alt="" priority className="lg:!h-9" />
+          </CustomLogo>
         </Link>
 
         <nav aria-label={labels.navLabel} className="hidden flex-1 justify-center lg:flex">

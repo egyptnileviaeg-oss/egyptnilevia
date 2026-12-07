@@ -25,6 +25,8 @@ const PHOTO_LABEL: Record<string, string> = {
   tailor_made_cta: "Background photo (optional)",
   newsletter: "Photo beside the sign-up form (optional)",
 };
+import { LogoEditor } from "./LogoEditor";
+import type { LogoConfig } from "@/server/modules/cms/brand";
 import { addSectionAction, moveSectionAction, removeSectionAction, saveSectionAction } from "./actions";
 
 type PickProduct = { id: string; type: "TOUR" | "EXCURSION"; code: string; title: string; destination: string; image: string | null; isFeatured: boolean };
@@ -38,6 +40,7 @@ type Props = {
   images: PickerMedia[];
   videos: PickerMedia[];
   canEdit: boolean;
+  logos: LogoConfig;
 };
 const WITH_LIMIT = ["featured_tours", "featured_excursions", "destinations", "testimonials", "reels", "experiences", "travel_guide", "journal"];
 const POSITIONS: [string, string][] = [
@@ -421,6 +424,7 @@ export function HomepageBuilder(p: Props) {
   const [selected, setSelected] = useState<string | null>(p.sections[0]?.id ?? null);
   const [state, setState] = useState<ActionState>({ status: "idle" });
   const [pending, start] = useTransition();
+  const logoSlot = selected === "logo-header" ? "header" : selected === "logo-footer" ? "footer" : null;
   const current = p.sections.find((s) => s.id === selected) ?? p.sections[0];
   const index = current ? p.sections.indexOf(current) : -1;
   const toggle = (s: SectionView) =>
@@ -441,9 +445,9 @@ export function HomepageBuilder(p: Props) {
           <ol className="flex flex-col p-2">
             {p.sections.map((s, i) => (
               <li key={s.id}>
-                <div className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 ${current?.id === s.id ? "bg-admin-soft" : "hover:bg-admin-bg"}`}>
+                <div className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 ${!logoSlot && current?.id === s.id ? "bg-admin-soft" : "hover:bg-admin-bg"}`}>
                   <GripVertical aria-hidden className="size-4 shrink-0 text-grey-400" />
-                  <button type="button" onClick={() => setSelected(s.id)} aria-current={current?.id === s.id} className="min-w-0 flex-1 py-1 text-start">
+                  <button type="button" onClick={() => setSelected(s.id)} aria-current={!logoSlot && current?.id === s.id} className="min-w-0 flex-1 py-1 text-start">
                     <span className={`block truncate text-sm font-medium ${s.enabled ? "text-admin-900" : "text-admin-muted line-through decoration-grey-400"}`}>
                       {i + 1}. {s.label}
                     </span>
@@ -461,6 +465,18 @@ export function HomepageBuilder(p: Props) {
                       </button>
                     </>
                   )}
+                </div>
+              </li>
+            ))}
+            {(["header", "footer"] as const).map((w, i) => (
+              <li key={w}>
+                <div className={`flex items-center gap-1 rounded-xl px-2 py-1.5 ${selected === `logo-${w}` ? "bg-admin-soft" : "hover:bg-admin-bg"}`}>
+                  <GripVertical aria-hidden className="size-4 shrink-0 text-transparent" />
+                  <button type="button" onClick={() => setSelected(`logo-${w}`)} aria-current={selected === `logo-${w}`} className="min-w-0 flex-1 py-1 text-start">
+                    <span className="block truncate text-sm font-medium text-admin-900">
+                      {p.sections.length + i + 1}. {w === "header" ? "Header logo" : "Footer logo"}
+                    </span>
+                  </button>
                 </div>
               </li>
             ))}
@@ -493,7 +509,13 @@ export function HomepageBuilder(p: Props) {
         <Message state={state} />
       </aside>
       <section className="min-w-0 rounded-2xl border border-admin-line bg-white shadow-card">
-        {current ? <SectionEditor key={current.id} s={current} p={p} index={index} /> : <p className={`${hintText} p-6`}>No sections yet. Add one on the left.</p>}
+        {logoSlot ? (
+          <LogoEditor key={logoSlot} which={logoSlot} number={p.sections.length + (logoSlot === "header" ? 1 : 2)} config={p.logos} images={p.images} canEdit={p.canEdit} />
+        ) : current ? (
+          <SectionEditor key={current.id} s={current} p={p} index={index} />
+        ) : (
+          <p className={`${hintText} p-6`}>No sections yet. Add one on the left.</p>
+        )}
       </section>
     </div>
   );

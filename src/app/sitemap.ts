@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? LEGAL_SLUGS.find((s) => `legal-${s}` === key)
         ? `/legal/${key.slice(6)}`
         : null
-      : ["about", "heritage", "the-nile", "deserts", "red-sea"].includes(key)
+      : ["about", "facts", "heritage", "the-nile", "deserts", "red-sea"].includes(key)
         ? `/${key}`
         : null;
   return [

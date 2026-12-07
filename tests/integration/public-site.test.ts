@@ -130,10 +130,10 @@ describe("visibility rules", () => {
     }
   });
 
-  it("keeps legal pages hidden until their legal review is recorded", async () => {
+  it("marks legal pages unreviewed until their legal review is recorded", async () => {
     await db.page.create({
       data: {
-        key: "legal-disclaimer",
+        key: "legal-test-notice",
         template: "LEGAL",
         status: "PUBLISHED",
         translations: {
@@ -141,7 +141,7 @@ describe("visibility rules", () => {
             {
               locale: "en",
               title: "Disclaimer",
-              slug: "disclaimer",
+              slug: "test-notice",
               body: { type: "doc", content: [] },
               status: "PUBLISHED",
             },
@@ -150,14 +150,16 @@ describe("visibility rules", () => {
       },
     });
     try {
-      expect(await readPage("en", "legal-disclaimer")).toBeNull();
+      expect((await readPage("en", "legal-test-notice"))?.reviewed).toBe(false);
       await db.pageTranslation.updateMany({
-        where: { page: { key: "legal-disclaimer" } },
+        where: { page: { key: "legal-test-notice" } },
         data: { legalReviewedAt: new Date() },
       });
-      expect((await readPage("en", "legal-disclaimer"))?.title).toBe("Disclaimer");
+      const page = await readPage("en", "legal-test-notice");
+      expect(page?.title).toBe("Disclaimer");
+      expect(page?.reviewed).toBe(true);
     } finally {
-      await db.page.delete({ where: { key: "legal-disclaimer" } });
+      await db.page.delete({ where: { key: "legal-test-notice" } });
     }
   });
 });
