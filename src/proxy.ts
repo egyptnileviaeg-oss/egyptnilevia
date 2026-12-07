@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { localeFromPathname, negotiateLocale } from "@/i18n/negotiate";
 import { matchPortalRoute, portalRecordVisible } from "@/server/modules/customer/exists";
-import { detailExists, matchDetailRoute, movedTo } from "@/server/modules/public/exists";
+import { detailExists, matchDetailRoute, movedTo, storedRedirect } from "@/server/modules/public/exists";
 
 /**
  * Locale routing for the public site and customer portal (D-006).
@@ -23,6 +23,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
   if (locale) return (await missingDetail(request, locale)) ?? NextResponse.next();
+
+  // Old addresses without a language (for example from a previous website) can be sent anywhere
+  // from Dashboard → SEO → Redirect Manager (D-066).
+  if (pathname !== "/" && request.method === "GET") {
+    const target = await storedRedirect(pathname).catch(() => null);
+    if (target) return NextResponse.redirect(new URL(target, request.url), 301);
+  }
 
   const negotiated = negotiateLocale(
     request.headers.get("accept-language"),
@@ -55,7 +62,7 @@ async function missingDetail(
   try {
     if (route ? await detailExists(locale, route) : await portalRecordVisible(request.headers, portal!))
       return null;
-    const target = route ? await movedTo(locale, route) : null;
+    const target = route ? await movedTo(locale, route, request.nextUrl.pathname) : null;
     if (target) return NextResponse.redirect(new URL(target, request.url), 301);
   } catch {
     return null;

@@ -80,6 +80,8 @@ describe("live dashboard navigation", () => {
       "/dashboard/marketing/coupons",
       "/dashboard/marketing/newsletter",
       "/dashboard/marketing/banners",
+      "/dashboard/seo",
+      "/dashboard/seo/redirects",
       "/dashboard/staff",
       "/dashboard/staff/roles",
       "/dashboard/staff/invitations",

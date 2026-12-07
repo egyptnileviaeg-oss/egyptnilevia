@@ -1,0 +1,20 @@
+{
+  "name": "Egypt Nilevia Dashboard",
+  "short_name": "Nilevia Admin",
+  "description": "Bookings, tours and content for the Egypt Nilevia team.",
+  "id": "/dashboard",
+  "start_url": "/dashboard",
+  "scope": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#0d2c45",
+  "icons": [
+    { "src": "/icons/pwa-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/pwa-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/pwa-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Bookings", "url": "/dashboard/bookings" },
+    { "name": "Enquiries", "url": "/dashboard/enquiries" }
+  ]
+}

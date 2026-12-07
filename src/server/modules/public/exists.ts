@@ -97,7 +97,12 @@ export async function detailExists(locale: Locale, route: DetailRoute): Promise<
  * Where a missing detail address moved to (D-064): a stored redirect (a city guide whose address was
  * changed), or a journal article that lived under /travel-guide before the blog moved to /blog.
  */
-export async function movedTo(locale: Locale, route: DetailRoute): Promise<string | null> {
+export async function movedTo(locale: Locale, route: DetailRoute, requestPath?: string): Promise<string | null> {
+  // Redirects added in Dashboard → SEO → Redirect Manager apply to any missing detail address (D-066).
+  if (requestPath) {
+    const manual = await storedRedirect(requestPath);
+    if (manual) return manual;
+  }
   if (route.kind !== "guide" && route.kind !== "article") return null;
   const path = `/${locale}/${route.kind === "guide" ? "travel-guide" : "blog"}/${route.slug}`;
   const r = await db.redirect.findUnique({ where: { fromPath: path } });
@@ -110,4 +115,12 @@ export async function movedTo(locale: Locale, route: DetailRoute): Promise<strin
     if (n > 0) return `/${locale}/blog/${route.slug}`;
   }
   return null;
+}
+
+/** An active stored redirect for this exact path, counting the hit. */
+export async function storedRedirect(path: string): Promise<string | null> {
+  const r = await db.redirect.findUnique({ where: { fromPath: path } });
+  if (!r?.active) return null;
+  await db.redirect.update({ where: { id: r.id }, data: { hits: { increment: 1 } } }).catch(() => undefined);
+  return r.toPath;
 }

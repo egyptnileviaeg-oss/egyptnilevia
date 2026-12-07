@@ -157,8 +157,19 @@ Not yet built (tracked here, never shown as fake controls): global search, notif
 SEO dashboard (page/product/destination/blog SEO, redirects, broken links, image SEO, sitemap, robots, structured data validation); performance pass; dashboard PWA (manifest, icons, Serwist SW, install button with capability detection, update prompt, offline page); security review (headers/CSP, upload hardening, dependency audit, rate limits, secrets), backups + restore drill, error monitoring, security dashboard.
 **Exit:** Lighthouse/PWA installability checks, CSP without `unsafe-inline` for scripts, restore drill documented.
 
+**Status: built 2026-12-07 (D-066), awaiting approval.**
+- [x] Dashboard-only PWA: manifest, icons, service worker (offline page, no data caching), Install app with capability detection (iPhone instructions), update prompt; profile menu with My account, View website, Install app, Sign out
+- [x] My account page for staff (details, two-step status, password change)
+- [x] SEO overview (missing descriptions, long titles, photos without alt text, sitemap and robots links) and Redirect Manager (applied to old addresses)
+- [x] Security headers (HSTS on https, nosniff, referrer, frame, permissions, CSP base directives); dependency audit recorded
+- [x] Database backup script for Hostinger cron, restore steps and a recorded restore drill
+- [ ] Nonce-based script CSP: not enabled, conflicts with prerendered pages (SECURITY.md §4)
+- [ ] Broken-link checker, error monitoring service (needs an account and key), security dashboard: later
+
 ## Phase 11 — Final QA & Deployment
 Full regression (unit, integration, E2E), mobile and cross-browser matrix (Chrome, Safari iOS, Firefox, Edge, Samsung Internet), accessibility audit (WCAG 2.2 AA), load test of booking endpoints, production configuration, go-live checklist, release report.
+
+**Status: started 2026-12-07.** Automated regression and WCAG 2.2 AA checks run on every pull request; `GO_LIVE.md` holds the go-live checklist and release report. Waiting on the owner for the real domain, live PayPal keys, mailbox, legal texts and company details before launch.
 
 ---
 

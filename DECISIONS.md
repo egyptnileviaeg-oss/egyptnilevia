@@ -294,3 +294,10 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - **Pages** carry `galleryAssetIds` (photo carousel, up to 30). The seed replaces the English texts of the six website pages only while nobody has edited them in the dashboard (no `page.translation` audit entry).
 - **City guides**: the seed adds an English starter guide (published) for each destination without a guide; other languages are added in the dashboard. Guides never overwrite existing ones.
 - **Palette**: navy #071C2E / #0D2C45 / #153D59 (owner, supersedes the D-064 navy values).
+
+## D-066 Phase 10: dashboard-only PWA, security headers, SEO tools, backups — Accepted (2026-12-07)
+- **PWA for the dashboard only** (owner): manifest and service worker are linked from the dashboard layout; the public website is not installable. The worker caches only the offline page and icons; dashboard data is always live. The profile menu holds My account, View website, Install app (browser prompt where supported, instructions on iPhone) and Sign out.
+- **Security headers** in `next.config.mjs`; HSTS and `upgrade-insecure-requests` only when `APP_URL` is https. Nonce-based script CSP is deferred because it conflicts with prerendered page shells.
+- **Redirect Manager** stores 301s in `Redirect`; they apply to missing detail addresses and to old addresses without a language prefix (a live page always wins).
+- **SEO overview** flags published texts without a search description (articles and guides fall back to their summary), search titles over 60 characters and photos without English alt text.
+- **Backups**: `scripts/backup-db.sh` for a daily Hostinger cron job (14 days kept, outside the web root), with restore steps and a drill log in DEPLOYMENT.md.
