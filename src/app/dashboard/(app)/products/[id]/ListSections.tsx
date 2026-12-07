@@ -82,9 +82,9 @@ export function PricesSection({ p, canEdit }: Props) {
   const bandColumns: Column[] = [
     { name: "minGroupSize", label: "From travellers", kind: "number", width: "w-24" },
     { name: "maxGroupSize", label: "To travellers", kind: "number", width: "w-24" },
-    { name: "amount", label: "Price per person in US$", kind: "money", width: "w-32" },
-    { name: "validFrom", label: "Season from (optional)", kind: "date" },
-    { name: "validTo", label: "Season to (optional)", kind: "date" },
+    { name: "amount", label: "Band price per person in US$", kind: "money", width: "w-32" },
+    { name: "validFrom", label: "Band season from (optional)", kind: "date" },
+    { name: "validTo", label: "Band season to (optional)", kind: "date" },
   ];
   const initial = base.map((t) => ({
     paxType: t.paxType || "ADULT",
@@ -153,6 +153,7 @@ export function PricesSection({ p, canEdit }: Props) {
             }))}
             blank={{ minGroupSize: "", maxGroupSize: "", amount: "", validFrom: "", validTo: "" }}
             addLabel="Add a group band"
+            saveLabel="Save group bands"
             emptyText="No group bands. Normal prices apply to every group size."
             canEdit={canEdit}
             pending={s.pending}
