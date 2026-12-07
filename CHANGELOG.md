@@ -15,7 +15,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Cookie consent with accept, reject and per-category choices, changeable at any time; analytics loads only after consent.
 - Website Pages grouped into Main, Theme and Legal with languages, review state and preview.
 - Tours mega menu: Red Sea Reefs, Desert and Oases, The Nile, History and Heritage.
-- Footer: accepted payment marks and the CyberOcto credit.
+- Footer: accepted payment marks and the CYBEROCO credit.
 - Header and footer logo uploads (desktop, mobile, size) in the Homepage Builder.
 - Reels "Feature on" (Home, About, Both, none), carousel and video popup with sound.
 - Add staff member button; dashboard global search and Website button.

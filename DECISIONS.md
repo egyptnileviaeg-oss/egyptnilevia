@@ -309,7 +309,7 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - **Website Pages** lists Main, Theme and Legal pages with published languages, legal review state and a preview link.
 - **Logos**: header and footer logos (desktop and mobile file, height) are a setting (`brand.logos`) edited as the last two entries of the Homepage Builder; the built-in wordmark is the fallback.
 - **Reels** gain `featureOn` (home, about, both, none). Featured reels show in a carousel; a click opens a modal that plays with sound.
-- **Footer** shows payment marks only for enabled payment methods (PayPal implies Visa, Mastercard, Amex) and the CyberOcto credit.
+- **Footer** shows payment marks only for enabled payment methods (PayPal implies Visa, Mastercard, Amex) and the CYBEROCO credit.
 - **Add staff member** creates the invitation directly and shows the one-time link to copy; the person still sets their own password and two-step sign-in. Existing invitations are unchanged.
 - **Dashboard search** (Ctrl/⌘K) covers navigation, bookings, customers, tours, destinations, enquiries, tickets, articles and pages, filtered by the viewer's permissions; a Website button opens the site in a new tab.
 

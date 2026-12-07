@@ -117,8 +117,8 @@ export function SiteFooter({
         <div className="container-page flex flex-col gap-4 py-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
           <p>
             {t.footer.rightsLine} {t.footer.developedBy}{" "}
-            <a href="https://cyberocto.tech" target="_blank" rel="noopener" className="font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">
-              CyberOcto<span className="sr-only"> ({t.footer.newTab})</span>
+            <a href="https://www.cyberoco.tech" target="_blank" rel="noopener" className="font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">
+              CYBEROCO<span className="sr-only"> ({t.footer.newTab})</span>
             </a>
             .
           </p>
