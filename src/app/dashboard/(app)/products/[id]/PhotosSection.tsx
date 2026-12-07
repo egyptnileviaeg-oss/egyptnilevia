@@ -17,7 +17,10 @@ async function uploadOne(file: File): Promise<Img> {
   body.set("file", file);
   const res = await fetch("/api/media/upload", { method: "POST", body });
   const json = (await res.json().catch(() => ({}))) as { id?: string; url?: string; error?: string };
-  if (!res.ok || !json.id) throw new Error(`${file.name}: ${json.error ?? "upload failed"}`);
+  if (!res.ok || !json.id)
+    throw new Error(
+      `${file.name}: ${json.error ?? (res.status === 413 ? "the file is larger than the server accepts" : `upload failed (server answered ${res.status})`)}`,
+    );
   return { id: json.id, url: json.url ?? URL.createObjectURL(file), name: file.name };
 }
 
