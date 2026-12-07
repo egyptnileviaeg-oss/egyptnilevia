@@ -3,7 +3,7 @@ import { ToastProvider } from "@/components/ui/Feedback";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { getBanner, getCompany, getDestinations, getGuideCards, getMegaMenu, getMenus } from "@/server/modules/public";
+import { getBanner, getCompany, getDestinations, getGuideCards, getMegaMenu, getLogos, getMenus, getPaymentMethods } from "@/server/modules/public";
 import { FOOTER_MENUS, footerTitle } from "./navigation";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader, type HeaderLabels } from "./SiteHeader";
@@ -53,16 +53,18 @@ async function HeaderWithMenu({
   overlay: boolean;
   labels: HeaderLabels;
 }) {
-  const [featured, banner] = await Promise.all([getMegaMenu(locale), getBanner(locale)]);
-  return <SiteHeader locale={locale} overlay={overlay} labels={labels} banner={banner} featured={featured} />;
+  const [featured, banner, logos] = await Promise.all([getMegaMenu(locale), getBanner(locale), getLogos()]);
+  return <SiteHeader locale={locale} overlay={overlay} labels={labels} banner={banner} featured={featured} logo={logos.header} />;
 }
 
 async function FooterWithMenus({ locale, t }: { locale: Locale; t: Messages }) {
-  const [menus, company, destinations, guides] = await Promise.all([
+  const [menus, company, destinations, guides, payments, logos] = await Promise.all([
     getMenus(locale),
     getCompany(locale),
     getDestinations(locale),
     getGuideCards(locale),
+    getPaymentMethods(locale),
+    getLogos(),
   ]);
   const groups = FOOTER_MENUS.map((key) => ({ key, title: footerTitle(key, t), links: menus[key] ?? [] })).filter(
     (g) => g.links.length > 0,
@@ -74,6 +76,8 @@ async function FooterWithMenus({ locale, t }: { locale: Locale; t: Messages }) {
       year={COPYRIGHT_YEAR}
       groups={groups}
       company={company}
+      payments={payments.map((m) => m.code)}
+      logo={logos.footer}
       destinations={destinations.slice(0, 6).map((d) => ({ href: `/${locale}/destinations/${d.slug}`, label: d.name }))}
       guides={guides.slice(0, 5).map((g) => ({ href: `/${locale}/travel-guide/${g.slug}`, label: g.title }))}
     />
@@ -106,6 +110,12 @@ function headerLabels(t: Messages): HeaderLabels {
       tailorMade: t.lux.nav.tailorMadeHint,
       travelGuide: t.lux.nav.travelGuideHint,
       tourCalendar: t.lux.nav.tourCalendarHint,
+    },
+    themes: {
+      redSea: { label: t.footer.redSea, hint: t.footer.redSeaHint },
+      deserts: { label: t.footer.deserts, hint: t.footer.desertsHint },
+      nile: { label: t.footer.nile, hint: t.footer.nileHint },
+      heritage: { label: t.footer.heritage, hint: t.footer.heritageHint },
     },
     from: t.lux.nav.from,
     language: t.header.language,

@@ -301,3 +301,14 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - **Redirect Manager** stores 301s in `Redirect`; they apply to missing detail addresses and to old addresses without a language prefix (a live page always wins).
 - **SEO overview** flags published texts without a search description (articles and guides fall back to their summary), search titles over 60 characters and photos without English alt text.
 - **Backups**: `scripts/backup-db.sh` for a daily Hostinger cron job (14 days kept, outside the web root), with restore steps and a drill log in DEPLOYMENT.md.
+
+## D-067 Website, CMS, branding and dashboard enhancements — Accepted (2026-12-07)
+- **Legal pages** (Privacy, Terms, Cookie Policy, Disclaimer, Refund & Cancellation, Cookie Preferences) are seeded in all 7 languages, written for Egyptian law (Personal Data Protection Law 151/2020, Consumer Protection Law 181/2018). Provisions that need a lawyer are marked **[Lawyer review]**; the refund tiers are proposed business terms. Supersedes the hide-until-reviewed rule: a published legal page is visible, but stays `noindex` and shows a review notice until "legally reviewed" is ticked per language.
+- **Cookie consent** (supersedes the D-062 yes/no banner): necessary (always on), statistics (Google Analytics) and marketing (unused). Accept all, Reject non-essential, Customise; nothing optional loads before a choice; the choice is stored in the browser (`nilevia.consent.v2`, migrates the old key) and can be changed on /legal/cookie-preferences.
+- **Facts page** (/facts): 12 sourced facts, a CMS page like About.
+- **Website Pages** lists Main, Theme and Legal pages with published languages, legal review state and a preview link.
+- **Logos**: header and footer logos (desktop and mobile file, height) are a setting (`brand.logos`) edited as the last two entries of the Homepage Builder; the built-in wordmark is the fallback.
+- **Reels** gain `featureOn` (home, about, both, none). Featured reels show in a carousel; a click opens a modal that plays with sound.
+- **Footer** shows payment marks only for enabled payment methods (PayPal implies Visa, Mastercard, Amex) and the CyberOcto credit.
+- **Add staff member** creates the invitation directly and shows the one-time link to copy; the person still sets their own password and two-step sign-in. Existing invitations are unchanged.
+- **Dashboard search** (Ctrl/⌘K) covers navigation, bookings, customers, tours, destinations, enquiries, tickets, articles and pages, filtered by the viewer's permissions; a Website button opens the site in a new tab.

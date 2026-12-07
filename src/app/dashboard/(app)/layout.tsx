@@ -7,7 +7,8 @@ import { Skeleton } from "@/components/ui/States";
 import { liveDashboardNav } from "@/lib/dashboard/navigation";
 import { requireStaff } from "@/server/modules/auth/session";
 import { hasPermission } from "@/server/modules/rbac/permissions";
-import { signOutAction } from "./actions";
+import { dashboardSearchAction, signOutAction } from "./actions";
+import { DashboardSearch } from "@/components/dashboard/DashboardSearch";
 import { QUICK_ACTIONS } from "./quick-actions";
 
 /** Signed-in staff area. Every page also authorizes its own permission; the sidebar only hides what is not allowed. */
@@ -33,6 +34,8 @@ async function StaffFrame({ children }: { children: React.ReactNode }) {
       quickActions={QUICK_ACTIONS.filter((a) => hasPermission(actor.permissions, a.permission)).map(
         ({ label, href }) => ({ label, href }),
       )}
+      search={<DashboardSearch search={dashboardSearchAction} />}
+      websiteHref="/en"
       userMenu={
         <>
           <Link href="/dashboard/account" className={menuItem}>

@@ -3,6 +3,7 @@
  * Run: `npm run db:seed` (uses DATABASE_URL). Contains no customer data and no invented prices.
  */
 import { GUIDES_EN } from "./content/guides-en";
+import { EXTRA_PAGES } from "./content/pages";
 import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -542,6 +543,29 @@ async function main() {
           },
         },
       });
+    }
+
+    // D-067: the Facts page and the legal pages. Created once in every language; a page that exists
+    // only gets the missing languages, or the text where its body is still empty. Edited text is kept.
+    for (const key of Object.keys(EXTRA_PAGES.en) as (keyof typeof EXTRA_PAGES.en)[]) {
+      const legal = key.startsWith("legal-");
+      const slug = legal ? key.slice("legal-".length) : key;
+      const page =
+        (await db.page.findUnique({ where: { key }, include: { translations: true } })) ??
+        (await db.page.create({
+          data: { key, template: legal ? "LEGAL" : "STANDARD", status: "PUBLISHED" },
+          include: { translations: true },
+        }));
+      for (const locale of locales) {
+        const copy = EXTRA_PAGES[locale][key];
+        const data = { title: copy.title, body: richTextFromLines(copy.body), seoDescription: copy.description };
+        const t = page.translations.find((x) => x.locale === locale);
+        if (!t) {
+          await db.pageTranslation.create({ data: { ...data, pageId: page.id, locale, slug, status: "PUBLISHED" } });
+        } else if (!((t.body as { content?: unknown[] } | null)?.content?.length)) {
+          await db.pageTranslation.update({ where: { id: t.id }, data: { ...data, status: "PUBLISHED" } });
+        }
+      }
     }
 
     // D-065: an English starter guide for every destination that has no guide yet.

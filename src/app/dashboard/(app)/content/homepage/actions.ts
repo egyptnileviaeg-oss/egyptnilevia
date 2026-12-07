@@ -8,6 +8,7 @@ import {
   removeHomepageSection,
   saveHomepageSection,
 } from "@/server/modules/cms/homepage";
+import { saveLogos } from "@/server/modules/cms/brand";
 import { failure, type ActionState } from "../../action-state";
 import { refreshPublicContent } from "../../public-cache";
 
@@ -37,4 +38,7 @@ export async function addSectionAction(type: string) {
 }
 export async function removeSectionAction(id: string) {
   return run((a) => removeHomepageSection(a, id), "Section removed.");
+}
+export async function saveLogosAction(payload: unknown) {
+  return run((a) => saveLogos(a, payload), "Logos saved. The website shows them now.");
 }

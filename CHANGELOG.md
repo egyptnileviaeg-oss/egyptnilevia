@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Website, CMS, branding and dashboard enhancements (2026-12-07, D-067)
+- Facts page and six legal pages (Privacy, Terms, Cookie Policy, Disclaimer, Refund & Cancellation, Cookie Preferences) in all 7 languages, with lawyer-review markers.
+- Cookie consent with accept, reject and per-category choices, changeable at any time; analytics loads only after consent.
+- Website Pages grouped into Main, Theme and Legal with languages, review state and preview.
+- Tours mega menu: Red Sea Reefs, Desert and Oases, The Nile, History and Heritage.
+- Footer: accepted payment marks and the CyberOcto credit.
+- Header and footer logo uploads (desktop, mobile, size) in the Homepage Builder.
+- Reels "Feature on" (Home, About, Both, none), carousel and video popup with sound.
+- Add staff member button; dashboard global search and Website button.
+
 ### Added — Premium content and catalogue redesign (2026-12-07, D-065)
 - One tour card on every page (home, All Tours, All Excursions, You may also like, destinations, search, guides, saved): 4:3 photo, save heart, destination and duration, serif title, short text and From price.
 - All Tours / All Excursions: navy page header, sticky filter panel with Reset all, mobile filter drawer, active filter chips, sort menu, empty state with reset.

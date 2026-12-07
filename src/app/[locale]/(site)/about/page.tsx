@@ -9,7 +9,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { locales, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { getDestinations, getPage, getProductCards } from "@/server/modules/public";
+import { getDestinations, getPage, getProductCards, getReels } from "@/server/modules/public";
+import { ReelCarousel } from "@/components/public/ReelCarousel";
+import { reelLabels } from "@/components/public/reel-labels";
 
 /** The record is checked before rendering (D-035); unknown addresses are answered with a 404 by the proxy. */
 export const instant = false;
@@ -30,7 +32,12 @@ export default async function AboutPage() {
 
 /** About Us (D-065): photo header, real figures from the catalogue, the CMS text, values and a closing call to action. */
 async function About({ locale, t }: { locale: Locale; t: Messages }) {
-  const [page, destinations, cards] = await Promise.all([getPage(locale, "about"), getDestinations(locale), getProductCards(locale)]);
+  const [page, destinations, cards, reels] = await Promise.all([
+    getPage(locale, "about"),
+    getDestinations(locale),
+    getProductCards(locale),
+    getReels(locale, 9, "about"),
+  ]);
   if (!page) notFound();
   const p = t.pages;
   const stats = [
@@ -73,6 +80,14 @@ async function About({ locale, t }: { locale: Locale; t: Messages }) {
         </div>
         <PageCarousel images={page.gallery} t={t} />
       </section>
+      {reels.length > 0 && (
+        <section aria-labelledby="about-videos" className="container-page pb-14 lg:pb-20">
+          <h2 id="about-videos" className="font-display text-[clamp(2rem,3.4vw,2.9rem)] leading-tight text-navy-900">
+            {p.aboutVideosTitle}
+          </h2>
+          <ReelCarousel reels={reels} labels={reelLabels(t)} />
+        </section>
+      )}
       <section aria-labelledby="about-values" className="bg-grey-50 py-14 lg:py-20">
         <div className="container-page">
           <h2 id="about-values" className="max-w-2xl font-display text-[clamp(2rem,3.4vw,2.9rem)] leading-tight text-navy-900">

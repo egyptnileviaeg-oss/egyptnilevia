@@ -5,6 +5,7 @@ import { RichText } from "@/components/content/RichText";
 import { PageSkeleton } from "@/components/public/ContentPages";
 import { PageHeader } from "@/components/public/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
+import { ConsentForm } from "@/components/public/SiteAnalytics";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
@@ -23,6 +24,7 @@ function label(slug: LegalSlug, t: Messages) {
     "cookie-policy": t.footer.cookies,
     disclaimer: t.footer.disclaimer,
     "refunds-and-cancellation": t.footer.refunds,
+    "cookie-preferences": t.footer.cookiePreferences,
   }[slug];
 }
 
@@ -39,6 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? undefined,
     alternates: alternates(locale, (l) => (page.locales.includes(l) ? `/${l}/legal/${slug}` : null)),
+    // Kept out of search results until a legal review is recorded for this language.
+    ...(page.reviewed ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
@@ -69,6 +73,11 @@ async function Legal({ params, locale, t }: { params: Props["params"]; locale: L
         title={title}
       />
       <div className="container-page max-w-3xl py-12 lg:py-16">
+        {page && !page.reviewed && (
+          <p role="note" className="mb-8 rounded-lg border border-gold-500/50 bg-grey-50 p-4 text-sm text-grey-700">
+            {t.pages.legalUnreviewed}
+          </p>
+        )}
         {page ? (
           <RichText doc={page.body} />
         ) : (
@@ -78,6 +87,11 @@ async function Legal({ params, locale, t }: { params: Props["params"]; locale: L
               {t.pages.contactUs}
             </ButtonLink>
           </>
+        )}
+        {slug === "cookie-preferences" && (
+          <div className="mt-8 rounded-2xl border border-grey-200 bg-white p-6">
+            <ConsentForm labels={t.consent} />
+          </div>
         )}
       </div>
     </>

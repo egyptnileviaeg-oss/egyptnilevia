@@ -377,8 +377,8 @@ export async function readPage(locale: Locale, key: string) {
     include: { translations: { where: { status: "PUBLISHED" } } },
   });
   if (!page || page.status !== "PUBLISHED" || page.deletedAt) return null;
-  // Legal texts stay hidden until a legal review is recorded (FEATURES.md §1).
-  const visible = page.translations.filter((t) => page.template !== "LEGAL" || t.legalReviewedAt);
+  // D-067: legal texts are shown before their legal review, but marked and kept out of search results.
+  const visible = page.translations;
   const t = visible.find((x) => x.locale === locale);
   if (!t) return null;
   const galleryIds = (Array.isArray(page.galleryAssetIds) ? page.galleryAssetIds : []).filter((x): x is string => typeof x === "string");
@@ -398,6 +398,7 @@ export async function readPage(locale: Locale, key: string) {
     seoTitle: t.seoTitle,
     seoDescription: t.seoDescription,
     linkedArticleCategoryId: page.linkedArticleCategoryId,
+    reviewed: page.template !== "LEGAL" || !!t.legalReviewedAt,
     locales: visible.map((x) => x.locale as Locale),
   };
 }
@@ -660,8 +661,13 @@ export async function readTestimonials(locale: Locale, take = 6): Promise<Testim
 
 export type ReelCard = { id: string; title: string; poster: PublicImage | null; video: string | null; embed: string | null; socialUrl: string | null };
 
-export async function readReels(locale: Locale, take = 6, embedFor: (url: string) => string | null): Promise<ReelCard[]> {
-  const rows = await db.reel.findMany({ where: { status: "PUBLISHED" }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: take * 2 });
+export async function readReels(
+  locale: Locale,
+  take = 6,
+  embedFor: (url: string) => string | null,
+  place: "home" | "about" = "home",
+): Promise<ReelCard[]> {
+  const rows = await db.reel.findMany({ where: { status: "PUBLISHED", featureOn: { in: [place, "both"] } }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: take * 2 });
   const ids = rows.flatMap((r) => [r.posterAssetId, r.videoAssetId].filter((x): x is string => !!x));
   const found = ids.length
     ? await db.mediaAsset.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, mimeType: true, ...asset.select } })

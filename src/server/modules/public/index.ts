@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { embedFor } from "@/lib/content/embed";
 import { integrationConfig } from "@/server/modules/integrations/store";
 import * as gq from "./guides";
+import { readLogos } from "@/server/modules/cms/brand";
 import * as q from "./queries";
 
 /**
@@ -128,11 +129,11 @@ async function testimonials(locale: Locale, take: number) {
   cacheTag(CONTENT_TAG);
   return q.readTestimonials(locale, take);
 }
-async function reels(locale: Locale, take: number) {
+async function reels(locale: Locale, take: number, place: "home" | "about" = "home") {
   "use cache";
   cacheLife("minutes");
   cacheTag(CONTENT_TAG);
-  return q.readReels(locale, take, embedFor);
+  return q.readReels(locale, take, embedFor, place);
 }
 async function banner(locale: Locale) {
   "use cache";
@@ -188,6 +189,14 @@ async function guideSitemap() {
   return gq.readGuideSitemap();
 }
 
+async function logos() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return readLogos();
+}
+
+export const getLogos = live(logos);
 export const getGuideCards = live(guideCards);
 export const getGuide = live(guide);
 export const getMegaMenu = live(megaMenu);

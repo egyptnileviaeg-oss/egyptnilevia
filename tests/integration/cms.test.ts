@@ -228,7 +228,7 @@ describe("homepage builder", () => {
 });
 
 describe("pages and articles", () => {
-  it("keeps a new legal page hidden until it is published and its legal review is recorded", async () => {
+  it("shows a published legal page as unreviewed until its legal review is recorded", async () => {
     const { actor } = await makeStaff(["content_manager"]);
     const title = `Cookie policy ${tag()}`;
     const id = await createLegalPage(actor, { title });
@@ -237,9 +237,10 @@ describe("pages and articles", () => {
       "## Cookies\n\nWe use only the cookies needed to run the site.\n\nSee [our privacy page](/legal/privacy).";
     await savePageText(actor, id, "en", { title, slug: "", body, status: "PUBLISHED" });
     await savePageSettings(actor, id, { heroAssetId: "", status: "PUBLISHED" });
-    expect(await readPage("en", page.key)).toBeNull();
+    expect((await readPage("en", page.key))?.reviewed).toBe(false);
     await savePageText(actor, id, "en", { title, slug: "", body, status: "PUBLISHED", legalReviewed: true });
     const live = await readPage("en", page.key);
+    expect(live?.reviewed).toBe(true);
     expect(live?.title).toBe(title);
     expect(JSON.stringify(live?.body)).toContain('"href":"/legal/privacy"');
   });

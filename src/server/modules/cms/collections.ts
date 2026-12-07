@@ -305,7 +305,7 @@ const DEFS = {
   reels: {
     title: "Reels & videos",
     description:
-      "Short videos for the homepage Reels section: a video from the Video library, or a YouTube or Vimeo address. A title in a language shows the reel in that language.",
+      "Short videos: upload a video or use a YouTube or Vimeo address, then choose where it is featured (Home page, About Us, both, or neither to keep it in the library only). Featured reels play in a carousel with a popup player. A title in a language shows the reel in that language.",
     area: "content",
     entity: "Reel",
     fields: () => [
@@ -313,6 +313,17 @@ const DEFS = {
       { name: "embedUrl", label: "Or a YouTube / Vimeo address", type: "text", max: 500 },
       { name: "posterAssetId", label: "Cover photo", type: "image" },
       { name: "socialUrl", label: "Link to the post (optional)", type: "text", max: 500 },
+      {
+        name: "featureOn",
+        label: "Feature on",
+        type: "select",
+        options: [
+          { value: "home", label: "Home page" },
+          { value: "about", label: "About Us page" },
+          { value: "both", label: "Both pages" },
+          { value: "none", label: "Do not feature (library only)" },
+        ],
+      },
       ORDER,
       STATUS,
     ],
@@ -328,6 +339,7 @@ const DEFS = {
             embedUrl: r.embedUrl ?? "",
             posterAssetId: r.posterAssetId ?? "",
             socialUrl: r.socialUrl ?? "",
+            featureOn: r.featureOn,
             sortOrder: String(r.sortOrder),
             status: r.status,
           },
@@ -349,6 +361,7 @@ const DEFS = {
         posterAssetId: orNull(v.posterAssetId),
         platform: embedUrl ? new URL(embedUrl).hostname.replace(/^www\./, "") : null,
         socialUrl: httpsUrl(v.socialUrl, "The post link"),
+        featureOn: ["home", "about", "both", "none"].includes(v.featureOn ?? "") ? v.featureOn! : "home",
         sortOrder: int(v.sortOrder),
         status: asStatus(v.status),
         translations: toJsonTexts(t, L_REELS),
@@ -636,7 +649,8 @@ export async function saveCollectionItem(actor: StaffActor, name: string, id: st
   const fields = d.fields(options);
   const values: Values = {};
   for (const f of fields) {
-    const v = (input.values[f.name] ?? "").trim();
+    let v = (input.values[f.name] ?? "").trim();
+    if (f.type === "select" && !v && !f.required && f.options?.length) v = f.options[0].value;
     if (f.max && v.length > f.max) throw new EditError(`${f.label}: at most ${f.max} characters.`);
     if (f.required && !v) throw new EditError(`Fill in ${f.label.toLowerCase()}.`);
     if (f.type === "number" && v && !/^\d{1,5}$/.test(v))

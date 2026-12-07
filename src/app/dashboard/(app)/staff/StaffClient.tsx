@@ -7,7 +7,8 @@ import { Checkbox, CheckboxGroup } from "@/components/ui/Choice";
 import { Alert } from "@/components/ui/Feedback";
 import { TextField } from "@/components/ui/Field";
 import { ConfirmDialog, Drawer } from "@/components/ui/Overlay";
-import { inviteStaffAction, setRolesAction, setSuspendedAction, type ActionState } from "../actions";
+import { addStaffAction, inviteStaffAction, setRolesAction, setSuspendedAction, type ActionState, type AddStaffState } from "../actions";
+import { UserPlus } from "lucide-react";
 
 export type RoleOption = { id: string; name: string; description: string };
 const idle: ActionState = { status: "idle" };
@@ -62,6 +63,52 @@ export function InviteForm({ roles }: { roles: RoleOption[] }) {
         Send invitation
       </Button>
     </Form>
+  );
+}
+
+/** "Add new staff" (D-067): name, work email and roles; shows the one-time set-up link to share. */
+export function AddStaffButton({ roles }: { roles: RoleOption[] }) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<AddStaffState, FormData>(addStaffAction, idle);
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <Button onPress={() => setOpen(true)} className="self-start">
+        <UserPlus aria-hidden className="size-4" /> Add new staff
+      </Button>
+      <Drawer isOpen={open} onOpenChange={setOpen} title="Add new staff" closeLabel="Close">
+        <Form key={state.status === "success" ? state.link : "add"} action={action} className="flex flex-col gap-5">
+          <Result state={state} />
+          {state.status === "success" && state.link && (
+            <div className="flex flex-col gap-2 rounded-lg border border-grey-200 bg-grey-50 p-3">
+              <p className="text-sm font-medium text-charcoal-900">One-time set-up link</p>
+              <code className="text-xs break-all text-grey-700">{state.link}</code>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="self-start"
+                onPress={() => {
+                  void navigator.clipboard?.writeText(state.link!).then(() => setCopied(true));
+                }}
+              >
+                {copied ? "Copied" : "Copy link"}
+              </Button>
+            </div>
+          )}
+          <TextField name="name" label="Full name" isRequired />
+          <TextField name="email" type="email" label="Work email" isRequired />
+          <RoleChoices roles={roles} />
+          <p className="text-sm text-grey-500">
+            Roles decide which dashboard sections the person can open and change; edit what each role allows under
+            Staff → Roles. The person sets their own password and two-step sign-in from the link, which works once
+            within 72 hours. You can change their roles or suspend their access from the staff list at any time.
+          </p>
+          <Button type="submit" isPending={pending} className="self-start">
+            Add staff member
+          </Button>
+        </Form>
+      </Drawer>
+    </>
   );
 }
 
