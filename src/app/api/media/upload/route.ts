@@ -5,6 +5,7 @@ import { MediaError, uploadImage } from "@/server/modules/media/library";
 import { uploadVideo } from "@/server/modules/media/manage";
 import { EditError } from "@/server/modules/catalog-admin/errors";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
+import { isSameOrigin } from "@/server/modules/security/same-origin";
 import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
 
 /**
@@ -14,8 +15,7 @@ import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
  */
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "no-store" };
-  const origin = request.headers.get("origin");
-  if (!origin || new URL(origin).host !== new URL(request.url).host) {
+  if (!isSameOrigin(request)) {
     return NextResponse.json({ error: "Cross-site request refused." }, { status: 403, headers });
   }
   const actor = await currentStaffActor();

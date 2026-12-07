@@ -7,21 +7,27 @@
  */
 @theme {
   --color-navy-950: #00142b;
-  /* Admin dashboard palette (dashboard redesign, D-059). */
-  --color-admin-900: #061b35;
-  --color-admin-800: #102b4c;
-  --color-admin-canvas: #f5f7fa;
-  --color-admin-royal: #174a83;
-  --color-admin-soft: #eaf2fc;
-  --color-admin-sky: #dcebfa;
-  --color-admin-teal: #159e9a;
-  --color-admin-teal-ink: #0d6e6b;
-  --color-admin-mint: #e4f5ef;
-  --color-admin-lavender: #f0ecff;
-  --color-admin-violet: #5b46b0;
-  --color-admin-ivory: #f8f7f3;
+  /* Admin dashboard palette (owner palette 2026-12-07, D-063): navy, ocean teal, champagne gold accents. */
+  --color-admin-900: #0b1f35;
+  --color-admin-800: #12304a;
+  --color-admin-canvas: #f5f6f8;
+  --color-admin-bg: #f5f6f8;
+  --color-admin-line: #e7ebf0;
+  --color-admin-ink: #26364a;
+  --color-admin-muted: #788596;
+  --color-admin-royal: #0f6669;
+  --color-admin-soft: #eef3f5;
+  --color-admin-sky: #e2eef0;
+  --color-admin-teal: #147d80;
+  --color-admin-teal-ink: #0e5f62;
+  --color-admin-mint: #e5f2f1;
+  --color-admin-gold: #c5a46d;
+  --color-admin-gold-ink: #7a5e2e;
+  --color-admin-lavender: #f6f0e4;
+  --color-admin-violet: #7a5e2e;
+  --color-admin-ivory: #faf7f1;
   --shadow-card: 0 1px 2px rgb(6 27 53 / 0.04), 0 2px 8px -2px rgb(6 27 53 / 0.06);
-  --shadow-lift: 0 4px 10px -2px rgb(6 27 53 / 0.08), 0 12px 28px -8px rgb(23 74 131 / 0.18);
+  --shadow-lift: 0 4px 10px -2px rgb(11 31 53 / 0.08), 0 12px 28px -8px rgb(11 31 53 / 0.16);
   --color-navy-900: #011f42;
   --color-navy-800: #0b2d57;
   --color-navy-700: #1a3d69;
@@ -162,11 +168,8 @@ html:lang(ru) {
  */
 @layer components {
   .admin-ui {
-    background:
-      radial-gradient(900px 420px at 100% -160px, rgb(21 158 154 / 0.12) 0%, transparent 70%),
-      radial-gradient(800px 380px at 20% -200px, rgb(91 70 176 / 0.1) 0%, transparent 70%),
-      linear-gradient(180deg, var(--color-admin-soft) 0, #eef3f9 420px, var(--color-admin-canvas) 900px);
-    background-attachment: fixed;
+    background: var(--color-admin-bg);
+    color: var(--color-admin-ink);
   }
   .admin-ui :where(a, button, summary, input, select, textarea) {
     transition:
@@ -192,7 +195,7 @@ html:lang(ru) {
   .admin-ui main :where(input, select, textarea):focus {
     outline: none;
     border-color: var(--color-admin-royal);
-    box-shadow: 0 0 0 3px rgb(23 74 131 / 0.15);
+    box-shadow: 0 0 0 3px rgb(20 125 128 / 0.16);
   }
   .admin-ui main :where(input[type="checkbox"], input[type="radio"]) {
     accent-color: var(--color-admin-royal);
@@ -202,14 +205,14 @@ html:lang(ru) {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #5a6b80;
+    color: #5f6c7e;
   }
   .admin-ui main table thead {
-    background: linear-gradient(180deg, #f7faff, var(--color-admin-soft));
-    border-bottom: 1px solid var(--color-admin-sky);
+    background: #f8f9fb;
+    border-bottom: 1px solid var(--color-admin-line);
   }
   .admin-ui main table tbody tr:nth-child(even) {
-    background-color: #fbfcfe;
+    background-color: #fcfcfd;
   }
   .admin-ui main table tbody tr:hover {
     background-color: var(--color-admin-soft);
@@ -225,9 +228,9 @@ html:lang(ru) {
   }
   /* Filter bars (GET forms back to a dashboard page). */
   .admin-ui main form[action^="/dashboard"]:not([data-plain]) {
-    border: 1px solid var(--color-grey-200);
+    border: 1px solid var(--color-admin-line);
     border-radius: 0.875rem;
-    background: linear-gradient(180deg, #ffffff, #fafcff);
+    background: #fff;
     padding: 0.75rem 1rem;
     box-shadow: var(--shadow-card);
   }
@@ -294,13 +297,13 @@ html:lang(ru) {
   padding: 0.75rem;
   border-radius: 9999px;
   background: linear-gradient(135deg, var(--color-admin-soft), var(--color-admin-sky));
-  box-shadow: 0 0 0 6px rgb(220 235 250 / 0.45);
+  box-shadow: 0 0 0 6px rgb(226 238 240 / 0.5);
 }
 .admin-ui .border-dashed button {
   border-color: transparent;
-  background: linear-gradient(180deg, var(--color-admin-royal), var(--color-admin-900));
+  background: var(--color-admin-900);
   color: #fff;
-  box-shadow: 0 6px 16px -8px rgb(23 74 131 / 0.8);
+  box-shadow: 0 6px 16px -8px rgb(11 31 53 / 0.7);
 }
 
 /* Filter dropdowns sit side by side; the search form below takes its own line (D-062). */
@@ -326,7 +329,7 @@ html:lang(ru) {
   scrollbar-color: rgb(255 255 255 / 0.28) transparent;
 }
 .admin-ui main .overflow-x-auto:hover {
-  scrollbar-color: rgb(23 74 131 / 0.35) transparent;
+  scrollbar-color: rgb(18 48 74 / 0.3) transparent;
 }
 .admin-ui nav[aria-label="Dashboard"]::-webkit-scrollbar,
 .admin-ui main .overflow-x-auto::-webkit-scrollbar {

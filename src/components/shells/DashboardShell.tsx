@@ -128,7 +128,7 @@ export function DashboardShell({
     <div className="admin-ui flex min-h-[640px] text-sm text-charcoal-900 print:bg-white">
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col bg-[linear-gradient(180deg,#061b35_0%,#0a2647_60%,#0d2e57_100%)] text-white shadow-[4px_0_24px_-12px_rgb(6_27_53/0.5)] transition-[width] duration-200 lg:flex print:hidden",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col bg-[linear-gradient(180deg,#0b1f35_0%,#0f2840_60%,#12304a_100%)] text-white shadow-[4px_0_24px_-12px_rgb(6_27_53/0.5)] transition-[width] duration-200 lg:flex print:hidden",
           collapsed ? "w-[68px]" : "w-64",
         )}
       >
@@ -180,7 +180,7 @@ export function DashboardShell({
             role="dialog"
             aria-modal="true"
             aria-label="Dashboard menu"
-            className="relative flex h-full w-72 max-w-[85vw] flex-col bg-[linear-gradient(180deg,#061b35_0%,#0d2e57_100%)] text-white shadow-lift"
+            className="relative flex h-full w-72 max-w-[85vw] flex-col bg-[linear-gradient(180deg,#0b1f35_0%,#12304a_100%)] text-white shadow-lift"
           >
             <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
               <Logo variant="wordmark-reversed" height={22} alt="Egypt Nilevia" />
@@ -199,7 +199,7 @@ export function DashboardShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-admin-sky/70 bg-white/80 px-4 shadow-[0_1px_0_rgb(255_255_255/0.8),0_8px_24px_-18px_rgb(6_27_53/0.35)] backdrop-blur-md sm:px-6 print:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-admin-line bg-white/90 px-4 shadow-[0_1px_0_rgb(255_255_255/0.8),0_8px_24px_-18px_rgb(6_27_53/0.35)] backdrop-blur-md sm:px-6 print:hidden">
           <button
             type="button"
             aria-label="Open menu"
@@ -252,7 +252,7 @@ export function DashboardShell({
           <div className="ms-auto flex items-center gap-2">
             {quickActions.length > 0 && (
               <details data-menu className="relative">
-                <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl bg-gradient-to-r from-admin-teal-ink via-admin-royal to-admin-900 px-4 text-[0.84rem] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(23_74_131/0.7)] ring-1 ring-white/10 hover:-translate-y-px hover:shadow-lift [&::-webkit-details-marker]:hidden">
+                <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl bg-admin-teal px-4 text-[0.84rem] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(20_125_128/0.7)] ring-1 ring-white/10 hover:-translate-y-px hover:bg-admin-teal-ink hover:shadow-lift [&::-webkit-details-marker]:hidden">
                   <Plus aria-hidden className="size-4" />
                   <span className="hidden sm:inline">Create</span>
                 </summary>

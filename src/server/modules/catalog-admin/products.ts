@@ -34,25 +34,57 @@ function englishOrFirst<T extends { locale: string }>(rows: T[]): T | undefined 
   return rows.find((r) => r.locale === "en") ?? rows[0];
 }
 
+/** Cities (destinations) that have at least one product, for the list's City filter. */
+export async function productCityOptions(actor: StaffActor) {
+  authorize(actor, "product:view");
+  const rows = await db.destination.findMany({
+    where: {
+      deletedAt: null,
+      OR: [
+        { primaryProducts: { some: { deletedAt: null } } },
+        { products: { some: { product: { deletedAt: null } } } },
+      ],
+    },
+    orderBy: [{ sortOrder: "asc" }, { key: "asc" }],
+    select: { id: true, key: true, translations: { where: { locale: "en" }, select: { name: true } } },
+  });
+  return rows.map((d) => ({ id: d.id, name: d.translations[0]?.name ?? d.key }));
+}
+
 export async function listProductsForStaff(
   actor: StaffActor,
-  filter: { type?: string; status?: string; q?: string; page?: number; featured?: boolean } = {},
+  filter: {
+    type?: string;
+    status?: string;
+    q?: string;
+    page?: number;
+    featured?: boolean;
+    city?: string;
+  } = {},
 ) {
   authorize(actor, "product:view");
   const type = filter.type === "TOUR" || filter.type === "EXCURSION" ? filter.type : undefined;
   const statuses = ["DRAFT", "PUBLISHED", "UNPUBLISHED", "ARCHIVED"] as const;
   const status = statuses.find((s) => s === filter.status);
   const q = filter.q?.trim().slice(0, 100);
+  const city = filter.city?.slice(0, 32);
   const where: Prisma.ProductWhereInput = {
     deletedAt: null,
+    ...(city
+      ? { OR: [{ primaryDestinationId: city }, { destinations: { some: { destinationId: city } } }] }
+      : {}),
     ...(filter.featured ? { isFeatured: true } : {}),
     ...(type ? { type } : {}),
     ...(status ? { status } : {}),
     ...(q
       ? {
-          OR: [
-            { code: { contains: q.toUpperCase() } },
-            { translations: { some: { title: { contains: q } } } },
+          AND: [
+            {
+              OR: [
+                { code: { contains: q.toUpperCase() } },
+                { translations: { some: { title: { contains: q } } } },
+              ],
+            },
           ],
         }
       : {}),

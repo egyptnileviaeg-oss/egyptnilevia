@@ -269,3 +269,10 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
   - Bank transfer, InstaPay and Vodafone Cash have no public payment API, so their cards show status and link to the account details in Payment configuration; staff confirm those payments as before.
   - Why us, tailor-made call to action and newsletter sections can now carry a photo.
 - **Consequences:** Changing the encryption key makes saved secrets unreadable; the page then asks for them again.
+
+## D-063 Per-person prices, in-tab photo uploads and the navy, teal and gold dashboard palette — Accepted (2026-12-07)
+- **Prices** are always per traveller: Adult, Child and Infant in US dollars, with optional season dates. The price editor no longer shows a staff label, group size or priority; saving clears label and group size on every row. Group size is product capacity only (Settings: fewest and most travellers) and never changes the price. The Settings tab always saves the pricing model as per person; older group-priced products switch when their settings are next saved.
+- **Photos** are uploaded, replaced, deleted and reordered inside each tour's Photos tab and saved straight away; the media library stays an optional source.
+- **Same-origin check** for uploads accepts the request host, `X-Forwarded-Host`, `Host` and `APP_URL`, so it works behind Hostinger's proxy, where the request URL carries an internal host.
+- **City filter** on the tours and excursions list matches the main destination or any linked destination.
+- **Palette** (owner, supersedes D-059's "no gold"): navy #0B1F35 / #12304A, ocean teal #147D80 (#0F6669 for accent text, for contrast), champagne gold #C5A46D as sparing accents, background #F5F6F8, borders #E7EBF0. Applied through the admin tokens so every page follows.

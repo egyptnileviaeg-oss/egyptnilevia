@@ -80,14 +80,13 @@ export function SettingsSection({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className={labelText}>Pricing</span>
-          <select name="pricingModel" defaultValue={p.pricingModel} className={inputClass}>
-            <option value="PER_PERSON">Per person (adult, child, infant prices)</option>
-            <option value="PER_GROUP">Per group (price by group size)</option>
-            <option value="PRIVATE_FLAT">Private, one price for the group</option>
-          </select>
-        </label>
+          <input type="hidden" name="pricingModel" value="PER_PERSON" />
+          <p className={`${hintText} flex min-h-10 items-center`}>
+            Per person: adult, child and infant prices are set in the Prices tab.
+          </p>
+        </div>
         <fieldset className="flex flex-col gap-1 md:col-span-2">
           <legend className={labelText}>Also visits</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-1">
@@ -129,10 +128,16 @@ export function SettingsSection({
           max={1440}
         />
         <Num name="durationDays" label="Duration in days (tours)" value={p.durationDays} min={1} max={60} />
-        <Num name="minParticipants" label="Smallest group" value={p.minParticipants} min={1} max={500} />
+        <Num
+          name="minParticipants"
+          label="Group size: fewest travellers"
+          value={p.minParticipants}
+          min={1}
+          max={500}
+        />
         <Num
           name="maxParticipants"
-          label="Largest group (empty for no limit)"
+          label="Group size: most travellers (empty for no limit)"
           value={p.maxParticipants}
           min={1}
           max={500}

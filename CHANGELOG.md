@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Changed — Dashboard fixes and new palette (2026-12-07)
+- Photo uploads no longer fail with "Cross-site request refused" on Hostinger.
+- Tour Photos tab: upload the cover and gallery from the computer, with Replace, Delete, Move earlier and Move later; changes save straight away.
+- Tours and excursions list: City filter, cover thumbnails and clearer type, booking, price, language and status badges.
+- Prices tab is now "Traveller prices in USD": Adult, Child and Infant per person, optional season dates; no staff label or group size. Group size lives in Settings as capacity.
+- Tour editor: new header with code, type and booking badges, tab bar, language selector showing Published, Draft or Empty, and the Texts form grouped into sections with a sticky save bar.
+- Media page grouped into Upload and Browse panels.
+- Dashboard palette: navy, ocean teal and champagne gold accents on a light grey background.
+
 ### Added — Integrations, filter dropdowns and more section photos (2026-12-03)
 - Settings → Integrations: Google Analytics 4 (with a cookie consent prompt in 7 languages), Google Search Console verification, and PayPal keys (encrypted, with a connection test); status cards for bank transfer, InstaPay and Vodafone Cash.
 - Filters on every dashboard list are dropdown menus showing the current choice; menus close on an outside click or Escape.

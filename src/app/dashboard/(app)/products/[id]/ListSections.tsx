@@ -52,63 +52,70 @@ export function ItinerarySection({
   );
 }
 
+/**
+ * Prices are always per traveller (owner rule, D-063): an adult, child and infant price in US dollars,
+ * with optional season dates. Group size is product capacity (Settings) and never changes the price.
+ */
 export function PricesSection({ p, canEdit }: Props) {
   const s = useSection(p.id, "prices");
   const perPerson = p.pricingModel === "PER_PERSON";
   const columns: Column[] = [
-    { name: "label", label: "Label (staff only)", max: 120 },
-    ...(perPerson
-      ? [
-          {
-            name: "paxType",
-            label: "Traveller",
-            kind: "select" as const,
-            options: [
-              { value: "ADULT", label: "Adult" },
-              { value: "CHILD", label: "Child" },
-              { value: "INFANT", label: "Infant" },
-            ],
-          },
-        ]
-      : []),
-    { name: "amount", label: "Price in US$", kind: "money", width: "w-28" },
-    { name: "minGroupSize", label: "Group from", kind: "number", width: "w-24" },
-    { name: "maxGroupSize", label: "Group to", kind: "number", width: "w-24" },
-    { name: "validFrom", label: "Season from", kind: "date" },
-    { name: "validTo", label: "Season to", kind: "date" },
-    { name: "priority", label: "Priority", kind: "number", width: "w-20" },
+    {
+      name: "paxType",
+      label: "Traveller",
+      kind: "select",
+      options: [
+        { value: "ADULT", label: "Adult" },
+        { value: "CHILD", label: "Child" },
+        { value: "INFANT", label: "Infant" },
+      ],
+    },
+    { name: "amount", label: "Price per person in US$", kind: "money", width: "w-32" },
+    { name: "validFrom", label: "Season from (optional)", kind: "date" },
+    { name: "validTo", label: "Season to (optional)", kind: "date" },
   ];
+  const initial = p.priceTiers.map((t) => ({
+    paxType: t.paxType || "ADULT",
+    amount: t.amount,
+    validFrom: t.validFrom,
+    validTo: t.validTo,
+    priority: t.priority,
+  }));
   return (
-    <div className="flex flex-col gap-3">
-      <p className={hintText}>
-        {perPerson
-          ? "Add an adult price that applies all year (no season, no group size). Child and infant prices are optional: without a child price children pay the adult price, without an infant price infants travel free."
-          : "One price for the whole group. Add rows by group size if the price changes with the number of travellers."}{" "}
-        Season and group rows win over the all-year price; when two rows match, the higher priority wins.
-      </p>
+    <section aria-labelledby="prices-h" className="flex flex-col gap-3">
+      <div>
+        <h2 id="prices-h" className="text-lg font-semibold text-admin-900">
+          Traveller prices in USD
+        </h2>
+        <p className={hintText}>
+          Each price is per person. Add an adult price without season dates; it applies all year. Child and
+          infant prices are optional: without a child price children pay the adult price, without an infant
+          price infants travel free. A row with season dates replaces the all-year price on those dates.
+        </p>
+      </div>
+      {!perPerson && (
+        <p
+          role="note"
+          className="rounded-xl border border-warning-600/30 bg-warning-50 p-3 text-sm text-grey-700"
+        >
+          This product still uses an older group price. Save the Settings tab once to switch it to per-person
+          prices, then save prices here.
+        </p>
+      )}
       <RowsEditor
         key={JSON.stringify(p.priceTiers)}
-        caption="Prices"
+        caption="Traveller prices in USD"
         columns={columns}
-        initial={p.priceTiers.map((t) => ({ ...t, paxType: perPerson ? t.paxType || "ADULT" : "" }))}
-        blank={{
-          label: "",
-          paxType: perPerson ? "ADULT" : "",
-          amount: "",
-          minGroupSize: "",
-          maxGroupSize: "",
-          validFrom: "",
-          validTo: "",
-          priority: 0,
-        }}
+        initial={initial}
+        blank={{ paxType: "ADULT", amount: "", validFrom: "", validTo: "", priority: 0 }}
         addLabel="Add a price"
-        emptyText="No prices yet. The product cannot be published without one."
+        emptyText="No prices yet. The product cannot be published without an adult price."
         canEdit={canEdit}
         pending={s.pending}
         state={s.state}
-        onSave={(rows) => s.save(rows)}
+        onSave={(rows) => s.save(rows.map((r) => ({ ...r, label: "", minGroupSize: "", maxGroupSize: "" })))}
       />
-    </div>
+    </section>
   );
 }
 

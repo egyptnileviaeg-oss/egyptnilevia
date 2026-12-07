@@ -219,7 +219,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
         {m.topProducts && m.topProducts.length > 0 && (
           <section
             aria-labelledby="top"
-            className="relative isolate flex flex-col gap-4 overflow-hidden rounded-xl bg-[linear-gradient(160deg,#0a2647,#174a83_70%,#1d5e9e)] p-5 text-white shadow-lift"
+            className="relative isolate flex flex-col gap-4 overflow-hidden rounded-xl bg-[linear-gradient(160deg,#0b1f35,#12304a_65%,#147d80)] p-5 text-white shadow-lift"
           >
             <h2 id="top" className="text-[1.05rem] font-semibold">
               Top experiences by booking value
