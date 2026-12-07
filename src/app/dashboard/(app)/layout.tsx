@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { DashboardShell } from "@/components/shells/DashboardShell";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, LogOut, UserRound } from "lucide-react";
+import { InstallAppButton, PwaClient } from "@/components/dashboard/pwa";
 import { Skeleton } from "@/components/ui/States";
 import { liveDashboardNav } from "@/lib/dashboard/navigation";
 import { requireStaff } from "@/server/modules/auth/session";
@@ -32,21 +34,35 @@ async function StaffFrame({ children }: { children: React.ReactNode }) {
         ({ label, href }) => ({ label, href }),
       )}
       userMenu={
-        <form action={signOutAction}>
-          <button
-            type="submit"
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[0.84rem] font-medium text-danger-600 transition-colors hover:bg-danger-50"
-          >
-            <LogOut aria-hidden className="size-4" />
-            Sign out
-          </button>
-        </form>
+        <>
+          <Link href="/dashboard/account" className={menuItem}>
+            <UserRound aria-hidden className="size-4" /> My account
+          </Link>
+          <a href="/en" target="_blank" rel="noreferrer" className={menuItem}>
+            <ExternalLink aria-hidden className="size-4" /> View website
+          </a>
+          <InstallAppButton />
+          <div className="my-1 border-t border-admin-line" />
+          <form action={signOutAction}>
+            <button
+              type="submit"
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[0.84rem] font-medium text-danger-600 transition-colors hover:bg-danger-50"
+            >
+              <LogOut aria-hidden className="size-4" />
+              Sign out
+            </button>
+          </form>
+        </>
       }
     >
       <main id="main-content">{children}</main>
+      <PwaClient />
     </DashboardShell>
   );
 }
+
+const menuItem =
+  "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[0.84rem] font-medium text-admin-ink transition-colors hover:bg-admin-soft";
 
 /** Header "Create" menu: only real creation pages, filtered by permission. */
 

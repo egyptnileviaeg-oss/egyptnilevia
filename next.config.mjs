@@ -10,10 +10,27 @@ const nextConfig = {
   partialPrefetching: true,
   // Travellers send transfer receipts through a server action (PAYMENT_PROOF_MAX_MB, at most 9 MB).
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
-  // Staging sites set SITE_NOINDEX=true so search engines never index them (DEPLOYMENT.md).
+  // Security headers on every response (D-066, SECURITY.md). Staging sites also set SITE_NOINDEX=true
+  // so search engines never index them (DEPLOYMENT.md).
   async headers() {
-    if (process.env.SITE_NOINDEX !== "true") return [];
-    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    const https = (process.env.APP_URL ?? "").startsWith("https://");
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://www.paypal.com\")" },
+      {
+        key: "Content-Security-Policy",
+        value: `frame-ancestors 'self'; base-uri 'self'; object-src 'none'${https ? "; upgrade-insecure-requests" : ""}`,
+      },
+      ...(https ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
+      ...(process.env.SITE_NOINDEX === "true" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
+    ];
+    return [
+      { source: "/:path*", headers: security },
+      // The dashboard service worker must always be fetched fresh so updates reach staff quickly.
+      { source: "/dashboard-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
 };
 

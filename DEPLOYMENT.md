@@ -90,13 +90,16 @@ All configuration through environment variables (see `.env.example`); secrets st
 Steps to go live with PayPal: set the sandbox keys, switch PayPal on in Dashboard → Settings → Payments, make a sandbox payment and a refund, then change `PAYPAL_ENV` to `live` with the live keys and webhook id. Transfer receipts are stored under `MEDIA_ROOT/proofs/` and must be included in backups.
 
 ## 6. Backups and restore
-- PITR ≥ 7 days on PostgreSQL; daily logical dump to a separate, versioned bucket (30 days).
-- R2 object versioning / lifecycle for media; payment proofs retained per accounting rules.
-- Quarterly restore drill into staging, recorded in this file (date, duration, result).
+- **Database (D-066):** Hostinger's own daily backups, plus `scripts/backup-db.sh` from a daily Hostinger cron job: a compressed `mysqldump` (single transaction, routines and triggers) written outside the web root with mode 600, keeping 14 days (`KEEP_DAYS`). Example cron command: `bash /home/u707223003/domains/<site>/public_html/scripts/backup-db.sh /home/u707223003/backups`. Copy one dump a week off the server (download from hPanel File Manager).
+- **Media:** the `MEDIA_ROOT` folder is outside the build output; include it in Hostinger's file backups and download a copy monthly.
+- **Restore:** create an empty database in hPanel, then `gunzip -c nilevia-YYYYMMDD-HHMM.sql.gz | mysql -h HOST -u USER -p NEW_DB`, point `DATABASE_URL` at it and redeploy (migrations are already applied in the dump; `prisma migrate deploy` is a no-op).
+- Restore drill every quarter, recorded below.
 
 | Date | Drill | Result |
 |---|---|---|
-| — | — | Not yet performed |
+| 2026-12-07 | Local MariaDB 11: full dump (1.2 MB) restored into an empty database; row counts compared for products (69), bookings (13), guides (8), media (84) | Identical counts, under 1 minute. Production drill to repeat on Hostinger after go-live. |
 
 ## 7. Go-live checklist (Phase 11)
+The working checklist with owner and status is in `GO_LIVE.md`.
+
 Domain + TLS, HSTS, DNS email records, PayPal live credentials + webhook registered, SMTP verified, legal pages reviewed and published, cookie consent live, sitemap submitted, robots allows production only (staging is `noindex` + basic auth), backups verified, monitoring alerts routed, Super Administrator accounts with 2FA, maintenance-mode tested, load test passed.

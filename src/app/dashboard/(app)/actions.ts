@@ -10,6 +10,7 @@ import { addBookingNote, cancelBooking, confirmBooking } from "@/server/modules/
 import { setTicketStatus, staffReply } from "@/server/modules/customer";
 import { addEnquiryNote, assignEnquiry, EnquiryError, setEnquiryStatus } from "@/server/modules/enquiries";
 import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
+import { changeMyPassword } from "@/server/modules/customer/security";
 import {
   inviteStaff,
   reactivateStaff,
@@ -225,4 +226,20 @@ export async function ticketRowAction(id: string, status: string): Promise<Actio
   if (!r.ok) return { status: "error", message: "This request could not be updated." };
   revalidatePath("/dashboard/support");
   return { status: "success", message: "Status updated." };
+}
+
+const PASSWORD_ERRORS: Record<string, string> = {
+  invalidPassword: "Your current password is not correct.",
+  passwordTooShort: "Use at least 10 characters for the new password.",
+  weakPassword: "This password appears in known data breaches. Choose another one.",
+  tooMany: "Too many attempts. Wait a few minutes and try again.",
+};
+
+/** My account: change the signed-in staff member's password (other devices are signed out). */
+export async function changeStaffPasswordAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  if (form.get("next") !== form.get("confirm")) return { status: "error", message: "The new passwords do not match." };
+  const r = await changeMyPassword(await headers(), actor.userId, { current: form.get("current"), next: form.get("next") });
+  if (!r.ok) return { status: "error", message: PASSWORD_ERRORS[r.error] ?? "The password could not be changed. Try again." };
+  return { status: "success", message: "Password changed. Other devices have been signed out." };
 }

@@ -8,9 +8,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
   title: { default: "Dashboard · Egypt Nilevia", template: "%s · Egypt Nilevia Dashboard" },
   robots: { index: false, follow: false },
+  // Installable app for staff only (D-066); the public website has no manifest.
+  manifest: "/dashboard.webmanifest",
+  appleWebApp: { capable: true, title: "Nilevia Admin", statusBarStyle: "default" },
+  icons: { apple: "/icons/pwa-192.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#011f42", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#0d2c45", colorScheme: "light" };
 
 export default function DashboardRootLayout({ children }: { children: React.ReactNode }) {
   return (

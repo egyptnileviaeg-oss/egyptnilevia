@@ -155,8 +155,8 @@ export const dashboardNav: DashboardNavGroup[] = [
     label: "SEO",
     icon: "seo",
     items: [
-      { label: "SEO Overview", href: d("/seo"), permission: "seo:view" },
-      { label: "Redirect Manager", href: d("/seo/redirects"), permission: "seo:edit" },
+      { label: "SEO Overview", href: d("/seo"), permission: "seo:view", ready: true },
+      { label: "Redirect Manager", href: d("/seo/redirects"), permission: "seo:view", ready: true },
       { label: "Broken Links", href: d("/seo/links"), permission: "seo:view" },
     ],
   },

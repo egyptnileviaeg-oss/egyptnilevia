@@ -113,6 +113,19 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expectNoAxeViolations(page);
   }
+  // Phase 10 (D-066): the profile menu holds My account, View website and Sign out; the dashboard is an installable app.
+  await page.goto("/dashboard");
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/dashboard.webmanifest");
+  await page.locator("header details[data-menu] > summary").last().click();
+  await expect(page.getByRole("link", { name: "My account" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/en");
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.getByRole("link", { name: "My account" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "My account" })).toBeVisible();
+  await expectNoAxeViolations(page);
+  const manifest = await (await page.request.get("/dashboard.webmanifest")).json();
+  expect(manifest.scope).toBe("/dashboard");
+
   await page.goto("/dashboard/marketing/coupons?new=1");
   const coupon = `E2E${Date.now().toString(36).toUpperCase()}`;
   await page.getByLabel("Code").fill(coupon);
