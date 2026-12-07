@@ -14,6 +14,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Categories: cover photo, description and visibility. Destinations: Featured flag.
 - Translations of all new text in the 7 languages.
 
+### Fixed — Upload errors explain themselves (2026-12-07)
+- A photo upload that fails on the server now says why (media folder missing or read-only, disk full, image processing error, or the server's HTTP status) instead of "upload failed", and the error is written to the server log.
+
 ### Changed — Dashboard fixes and new palette (2026-12-07)
 - Photo uploads no longer fail with "Cross-site request refused" on Hostinger.
 - Tour Photos tab: upload the cover and gallery from the computer, with Replace, Delete, Move earlier and Move later; changes save straight away.

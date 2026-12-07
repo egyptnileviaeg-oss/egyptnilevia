@@ -1,3 +1,4 @@
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { env } from "@/server/env";
 import { currentStaffActor } from "@/server/modules/auth/session";
@@ -44,6 +45,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: e.message }, { status: 403, headers });
     if (e instanceof MediaError || e instanceof EditError)
       return NextResponse.json({ error: e.message }, { status: 400, headers });
-    throw e;
+    console.error("[media upload]", e);
+    return NextResponse.json({ error: explain(e) }, { status: 500, headers });
   }
+}
+
+/**
+ * A plain reason for a server-side failure, shown to signed-in staff only, so a hosting problem
+ * (media folder missing or read-only, image library unavailable) can be fixed without reading logs.
+ */
+function explain(e: unknown): string {
+  const code = (e as { code?: string } | null)?.code;
+  if (code && ["EACCES", "EPERM", "EROFS", "ENOENT", "ENOTDIR", "ENOSPC"].includes(code)) {
+    const folder = path.resolve(process.cwd(), env().MEDIA_ROOT);
+    return code === "ENOSPC"
+      ? "The server disk is full, so the photo could not be saved."
+      : `The server could not save the photo in the media folder (${folder}, ${code}). Check that MEDIA_ROOT points to a folder that exists and the app can write to.`;
+  }
+  const message = e instanceof Error ? e.message : String(e);
+  if (/sharp|libvips|vips/i.test(message))
+    return `The server could not process the image (${message.slice(0, 200)}).`;
+  return `The server could not finish the upload (${message.slice(0, 200)}).`;
 }
