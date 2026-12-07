@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GroupBands } from "./booking/GroupBands";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Clock, Headset, MapPin, MessageCircle, ShieldCheck, Star, Users, X } from "lucide-react";
@@ -322,6 +323,7 @@ async function BookingCta({ locale, t, slug, code }: { locale: Locale; t: Messag
   if (!b?.bookable) return <EnquireBlock t={t} href={enquire} />;
   return (
     <>
+      <GroupBands bands={b.groupBands} currency={b.currency} locale={locale} t={t.booking} />
       <p className="mt-6 text-sm text-grey-700">{b.bookingMode === "INSTANT" ? t.booking.ctaInstant : t.booking.ctaRequest}</p>
       <ButtonLink href={`/${locale}/book/${b.slug}`} className="mt-5 w-full">
         {b.bookingMode === "INSTANT" ? t.booking.bookNow : t.booking.requestToBook}

@@ -12,7 +12,7 @@ import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
 import { env } from "@/server/env";
-import { getPayView } from "@/server/modules/payments";
+import { getPayView, readBankAccounts } from "@/server/modules/payments";
 
 type Props = PageProps<"/[locale]/pay/[reference]">;
 
@@ -62,7 +62,7 @@ async function Pay({
 }) {
   await connection();
   const p = t.pay;
-  const view = await getPayView(reference, k, locale);
+  const [view, bankAccounts] = await Promise.all([getPayView(reference, k, locale), readBankAccounts()]);
   if (!view)
     return (
       <div className="space-y-4">
@@ -158,7 +158,7 @@ async function Pay({
               </h2>
               <p className="mt-2 text-grey-700">{p.manualBody}</p>
               <div className="mt-5">
-                <ManualPaymentForm {...formProps} methods={manual} />
+                <ManualPaymentForm {...formProps} methods={manual} bankAccounts={bankAccounts} />
               </div>
             </section>
           )}

@@ -54,7 +54,8 @@ export function ItinerarySection({
 
 /**
  * Prices are always per traveller (owner rule, D-063): an adult, child and infant price in US dollars,
- * with optional season dates. Group size is product capacity (Settings) and never changes the price.
+ * with optional season dates. Optional group price bands (D-068) replace the adult price for a range of
+ * group sizes (adults plus children).
  */
 export function PricesSection({ p, canEdit }: Props) {
   const s = useSection(p.id, "prices");
@@ -74,7 +75,18 @@ export function PricesSection({ p, canEdit }: Props) {
     { name: "validFrom", label: "Season from (optional)", kind: "date" },
     { name: "validTo", label: "Season to (optional)", kind: "date" },
   ];
-  const initial = p.priceTiers.map((t) => ({
+  const isBand = (t: (typeof p.priceTiers)[number]) => t.minGroupSize !== "" || t.maxGroupSize !== "";
+  const base = p.priceTiers.filter((t) => !isBand(t));
+  const bands = p.priceTiers.filter(isBand);
+  const asRow = (t: (typeof p.priceTiers)[number]) => ({ ...t, label: "", minGroupSize: String(t.minGroupSize), maxGroupSize: String(t.maxGroupSize) });
+  const bandColumns: Column[] = [
+    { name: "minGroupSize", label: "From travellers", kind: "number", width: "w-24" },
+    { name: "maxGroupSize", label: "To travellers", kind: "number", width: "w-24" },
+    { name: "amount", label: "Price per person in US$", kind: "money", width: "w-32" },
+    { name: "validFrom", label: "Season from (optional)", kind: "date" },
+    { name: "validTo", label: "Season to (optional)", kind: "date" },
+  ];
+  const initial = base.map((t) => ({
     paxType: t.paxType || "ADULT",
     amount: t.amount,
     validFrom: t.validFrom,
@@ -113,8 +125,47 @@ export function PricesSection({ p, canEdit }: Props) {
         canEdit={canEdit}
         pending={s.pending}
         state={s.state}
-        onSave={(rows) => s.save(rows.map((r) => ({ ...r, label: "", minGroupSize: "", maxGroupSize: "" })))}
+        onSave={(rows) =>
+          s.save([...rows.map((r) => ({ ...r, label: "", minGroupSize: "", maxGroupSize: "" })), ...bands.map(asRow)])
+        }
       />
+      {perPerson && (
+        <>
+          <div className="mt-4">
+            <h3 className="font-semibold text-admin-900">Group price bands (optional)</h3>
+            <p className={hintText}>
+              A price per person for a group size, for example 1 to 5 travellers at $80 and 6 to 10 at $70. Adults and
+              children count towards the group; infants do not. Every adult pays the band price, children and infants
+              keep their own prices. A group that fits no band pays the normal prices above. Leave empty to use only
+              the normal prices.
+            </p>
+          </div>
+          <RowsEditor
+            key={`bands-${JSON.stringify(p.priceTiers)}`}
+            caption="Group price bands in USD"
+            columns={bandColumns}
+            initial={bands.map((t) => ({
+              minGroupSize: t.minGroupSize,
+              maxGroupSize: t.maxGroupSize,
+              amount: t.amount,
+              validFrom: t.validFrom,
+              validTo: t.validTo,
+            }))}
+            blank={{ minGroupSize: "", maxGroupSize: "", amount: "", validFrom: "", validTo: "" }}
+            addLabel="Add a group band"
+            emptyText="No group bands. Normal prices apply to every group size."
+            canEdit={canEdit}
+            pending={s.pending}
+            state={s.state}
+            onSave={(rows) =>
+              s.save([
+                ...base.map(asRow),
+                ...rows.map((r) => ({ ...r, minGroupSize: r.minGroupSize || "1", label: "", paxType: "ADULT", priority: 0 })),
+              ])
+            }
+          />
+        </>
+      )}
     </section>
   );
 }

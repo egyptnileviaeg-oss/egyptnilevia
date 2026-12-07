@@ -420,6 +420,14 @@ const en = {
     },
   },
   pay: {
+    viaPaypal: "PayPal account",
+    viaPaypalBody: "Log in to PayPal and pay with your balance or saved card.",
+    viaCard: "Debit or credit card",
+    viaCardBody: "Pay by card without a PayPal account. The card form is provided securely by PayPal.",
+    cardButton: "Pay by card",
+    accountHolder: "Account holder",
+    accountNumber: "Account number",
+    useReference: "Write your booking reference {reference} in the transfer note.",
     title: "Pay for your booking",
     intro: "Booking {reference}",
     notFound:
@@ -523,6 +531,12 @@ const en = {
       "It may have expired or been used already. You can subscribe again from the footer of any page.",
   },
   booking: {
+    groupPrices: "Group prices",
+    groupRange: "{min}–{max} travellers",
+    groupFrom: "{min}+ travellers",
+    groupNote: "Price per adult. Adults and children count towards the group; children keep their own price.",
+    yourBand: "Your group",
+    toCheckout: "Taking you to checkout…",
     title: "Book: {title}",
     requestTitle: "Request: {title}",
     intro:

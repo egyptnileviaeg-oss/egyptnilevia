@@ -330,13 +330,13 @@ describe("booking requests", () => {
     expect(b).toMatchObject({ seatState: "NONE", departureId: null });
   });
 
-  it("does not sell an instant product that has no departures", async () => {
+  it("sells an instant product without departures on the chosen date and sends it to checkout (D-068)", async () => {
     const p = await makeProduct({ bookingMode: "INSTANT", rule: false });
     const date = addDays(cairoDate(new Date()), 20);
-    expect(await createBooking("en", booking(p.id, undefined, { date }), { headers: headers() })).toEqual({
-      ok: false,
-      error: "unavailable",
-    });
+    const r = await createBooking("en", booking(p.id, undefined, { date }), { headers: headers() });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.booking.travelDate).toBe(date);
+    expect(r.booking.payPath).toContain(r.booking.reference);
   });
 });
 

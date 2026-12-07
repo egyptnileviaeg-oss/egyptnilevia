@@ -25,6 +25,7 @@ export async function payPalAction(_: PayActionState, form: FormData): Promise<P
     choice,
     isLocale(locale) ? locale : "en",
     await headers(),
+    form.get("via") === "card" ? "card" : "paypal",
   );
   return result.ok ? { status: "redirect", url: result.url } : { status: "error", error: result.error };
 }

@@ -429,6 +429,14 @@ const de: Messages = {
     },
   },
   pay: {
+    viaPaypal: "PayPal-Konto",
+    viaPaypalBody: "Melden Sie sich bei PayPal an und zahlen Sie mit Guthaben oder gespeicherter Karte.",
+    viaCard: "Debit- oder Kreditkarte",
+    viaCardBody: "Zahlen Sie per Karte ohne PayPal-Konto. Das Kartenformular stellt PayPal sicher bereit.",
+    cardButton: "Mit Karte bezahlen",
+    accountHolder: "Kontoinhaber",
+    accountNumber: "Kontonummer",
+    useReference: "Geben Sie Ihre Buchungsnummer {reference} im Verwendungszweck an.",
     title: "Buchung bezahlen",
     intro: "Buchung {reference}",
     notFound:
@@ -540,6 +548,12 @@ const de: Messages = {
       "Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Sie können sich in der Fußzeile jeder Seite erneut anmelden.",
   },
   booking: {
+    groupPrices: "Gruppenpreise",
+    groupRange: "{min}–{max} Reisende",
+    groupFrom: "ab {min} Reisende",
+    groupNote: "Preis pro Erwachsenem. Erwachsene und Kinder zählen zur Gruppe; Kinder behalten ihren eigenen Preis.",
+    yourBand: "Ihre Gruppe",
+    toCheckout: "Weiter zur Kasse…",
     title: "Buchen: {title}",
     requestTitle: "Anfragen: {title}",
     intro:

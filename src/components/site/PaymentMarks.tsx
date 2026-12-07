@@ -37,6 +37,22 @@ const marks: Record<string, { label: string; node: ReactNode }[]> = {
   CASH_ON_SITE: [{ label: "Cash", node: <Banknote aria-hidden className="size-4 text-navy-900" /> }],
 };
 
+/** A row of marks, e.g. ["Visa","Mastercard"] or ["PayPal"], for the checkout page. */
+export function PaymentLogos({ labels, className = "" }: { labels: string[]; className?: string }) {
+  const all = Object.values(marks).flat();
+  const items = labels.flatMap((l) => all.filter((m) => m.label === l));
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`}>
+      {items.map((m) => (
+        <li key={m.label} className={`${card} ring-1 ring-grey-200`} title={m.label}>
+          {m.node}
+          <span className="sr-only">{m.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function PaymentMarks({ codes, title }: { codes: string[]; title: string }) {
   const items = codes.flatMap((c) => marks[c] ?? []);
   if (items.length === 0) return null;

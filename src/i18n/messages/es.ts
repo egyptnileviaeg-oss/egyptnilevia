@@ -424,6 +424,14 @@ const es: Messages = {
     },
   },
   pay: {
+    viaPaypal: "Cuenta de PayPal",
+    viaPaypalBody: "Inicie sesión en PayPal y pague con su saldo o una tarjeta guardada.",
+    viaCard: "Tarjeta de débito o crédito",
+    viaCardBody: "Pague con tarjeta sin cuenta de PayPal. PayPal ofrece el formulario de tarjeta de forma segura.",
+    cardButton: "Pagar con tarjeta",
+    accountHolder: "Titular",
+    accountNumber: "Número de cuenta",
+    useReference: "Indique su referencia de reserva {reference} en el concepto de la transferencia.",
     title: "Paga tu reserva",
     intro: "Reserva {reference}",
     notFound:
@@ -529,6 +537,12 @@ const es: Messages = {
       "Puede que haya caducado o que ya se haya usado. Puedes volver a suscribirte desde el pie de cualquier página.",
   },
   booking: {
+    groupPrices: "Precios para grupos",
+    groupRange: "{min}–{max} viajeros",
+    groupFrom: "{min}+ viajeros",
+    groupNote: "Precio por adulto. Adultos y niños cuentan para el grupo; los niños mantienen su propio precio.",
+    yourBand: "Su grupo",
+    toCheckout: "Llevándole al pago…",
     title: "Reservar: {title}",
     requestTitle: "Solicitar: {title}",
     intro:

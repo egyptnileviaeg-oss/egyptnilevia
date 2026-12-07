@@ -10,6 +10,7 @@ import type { Messages } from "@/i18n/messages/en";
 import { cn } from "@/lib/cn";
 import type { BookingError, BookingProduct, CreatedBooking, Quote } from "@/server/modules/booking";
 import { intlLocale, money } from "../format";
+import { GroupBands } from "./GroupBands";
 import { describedBy, Field, FormAlert, Honeypot, inputClass } from "../forms/shared";
 
 type Pax = { ADULT: number; CHILD: number; INFANT: number };
@@ -171,6 +172,8 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
     startSubmit(async () => {
       const result = await createBookingAction(locale, input, String(form.get("website") ?? ""));
       if (result.ok) {
+        // Bookings with something to pay go straight to the checkout page (D-068).
+        if (result.booking.payPath) window.location.assign(result.booking.payPath);
         setDone(result.booking);
         window.scrollTo({ top: 0 });
         focusHeading();
@@ -334,6 +337,12 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
                   : interpolate(t.partyMax, { max: 50 })}
                 {product.minAge != null && <> {interpolate(t.minAgeNote, { age: product.minAge })}</>}
               </p>
+              <GroupBands bands={product.groupBands} currency={product.currency} locale={locale} t={t} group={pax.ADULT + pax.CHILD} />
+              {q && Number(q.total) > 0 && (
+                <p aria-live="polite" className="text-sm text-navy-900" data-testid="live-total">
+                  {t.total}: <strong><bdi>{money(q.total, q.currency, locale)}</bdi></strong>
+                </p>
+              )}
               {quoteError && ["noAdult", "tooFew", "tooMany", "soldOut", "noPrice"].includes(quoteError) && (
                 <p role="alert" className="text-sm text-danger-600">
                   {t.errors[quoteError as keyof typeof t.errors]}

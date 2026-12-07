@@ -3,7 +3,7 @@
 import { useActionState, useState, useTransition } from "react";
 import type { ActionState } from "../../action-state";
 import { areaClass, hintText, inputClass, labelText, Message, primaryButton } from "../../form-bits";
-import { savePaymentMethodAction, setPrepaymentAction } from "../../payments/actions";
+import { saveBankAccountsAction, savePaymentMethodAction, setPrepaymentAction } from "../../payments/actions";
 
 type Method = {
   code: string;
@@ -168,6 +168,72 @@ export function MethodForm({
       <button type="button" onClick={save} disabled={pending} className={`${primaryButton} self-start`}>
         {pending ? "Saving…" : `Save ${name}`}
       </button>
+      <Message state={state} />
+    </section>
+  );
+}
+
+type Account = { bankName: string; holder: string; accountNumber: string; iban: string; swift: string; currency: string };
+const blankAccount: Account = { bankName: "", holder: "", accountNumber: "", iban: "", swift: "", currency: "USD" };
+
+/** Bank accounts shown at checkout for bank transfers (D-068). */
+export function BankAccountsForm({ initial }: { initial: Account[] }) {
+  const [rows, setRows] = useState<Account[]>(initial);
+  const [state, setState] = useState<ActionState>({ status: "idle" });
+  const [pending, start] = useTransition();
+  const set = (i: number, k: keyof Account, v: string) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const field = (i: number, k: keyof Account, label: string) => (
+    <label className="flex flex-col gap-1">
+      <span className={labelText}>{label}</span>
+      <input value={rows[i][k]} onChange={(e) => set(i, k, e.target.value)} className={inputClass} dir="ltr" />
+    </label>
+  );
+  return (
+    <section aria-labelledby="bank-h" className="rounded-xl border border-grey-200 bg-white p-5 shadow-card">
+      <h2 id="bank-h" className="text-base font-semibold text-admin-900">
+        Bank accounts for transfers
+      </h2>
+      <p className={hintText}>
+        Shown on the checkout page when Bank transfer is on, for example a US dollar account and an Egyptian pound
+        account. Travellers see every account listed here.
+      </p>
+      <ul className="mt-4 flex flex-col gap-4">
+        {rows.map((_, i) => (
+          <li key={i} className="rounded-lg border border-grey-200 p-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {field(i, "bankName", "Bank name")}
+              {field(i, "holder", "Account holder")}
+              <label className="flex flex-col gap-1">
+                <span className={labelText}>Currency</span>
+                <select value={rows[i].currency} onChange={(e) => set(i, "currency", e.target.value)} className={inputClass}>
+                  <option value="USD">US dollar (USD)</option>
+                  <option value="EGP">Egyptian pound (EGP)</option>
+                  <option value="EUR">Euro (EUR)</option>
+                </select>
+              </label>
+              {field(i, "accountNumber", "Account number")}
+              {field(i, "iban", "IBAN")}
+              {field(i, "swift", "SWIFT / BIC")}
+            </div>
+            <button type="button" onClick={() => setRows(rows.filter((__, j) => j !== i))} className="mt-3 text-sm text-danger-600 underline">
+              Remove this account
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => setRows([...rows, { ...blankAccount }])} className="rounded-lg border border-grey-300 px-4 py-2 text-sm font-medium">
+          {rows.length ? "Add another bank account" : "Add a bank account"}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => start(async () => setState(await saveBankAccountsAction(rows)))}
+          className={primaryButton}
+        >
+          {pending ? "Saving…" : "Save bank accounts"}
+        </button>
+      </div>
       <Message state={state} />
     </section>
   );

@@ -167,6 +167,7 @@ export async function startPayPal(
   choice: PayChoice,
   locale: Locale,
   headers: Headers,
+  via: "paypal" | "card" = "paypal",
 ): Promise<{ ok: true; url: string } | { ok: false; error: StartError }> {
   const ref = reference.toUpperCase();
   if (!checkPayToken(ref, token)) return { ok: false, error: "notFound" };
@@ -208,6 +209,7 @@ export async function startPayPal(
       cancelUrl: cancel.toString(),
       locale,
       requestId: `order-${payment.id}`,
+      via,
     });
     await db.payment.update({ where: { id: payment.id }, data: { providerOrderId: order.id } });
     // Earlier unfinished attempts are no longer offered; a late capture of one is still recorded.
