@@ -140,6 +140,8 @@ export async function createOrder(input: {
   cancelUrl: string;
   locale: string;
   requestId: string;
+  /** "card" opens PayPal's guest card form, so the traveller pays by card without an account (D-068). */
+  via?: "paypal" | "card";
 }): Promise<{ id: string; approveUrl: string }> {
   const order = await call<PayPalOrder>(
     "POST",
@@ -159,6 +161,7 @@ export async function createOrder(input: {
           experience_context: {
             brand_name: "Egypt Nilevia",
             user_action: "PAY_NOW",
+            landing_page: input.via === "card" ? "GUEST_CHECKOUT" : "LOGIN",
             shipping_preference: "NO_SHIPPING",
             return_url: input.returnUrl,
             cancel_url: input.cancelUrl,

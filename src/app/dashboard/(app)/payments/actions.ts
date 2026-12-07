@@ -5,6 +5,7 @@ import { requireStaff } from "@/server/modules/auth/session";
 import {
   recordPayment,
   refundPayment,
+  saveBankAccounts,
   savePaymentMethod,
   setRequirePrepayment,
   verifyPayment,
@@ -103,4 +104,16 @@ export async function setPrepaymentAction(_: ActionState, form: FormData): Promi
       ? "Saved. New bookings now wait for payment before they are confirmed."
       : "Saved. New bookings are confirmed without waiting for payment.",
   };
+}
+
+export async function saveBankAccountsAction(payload: unknown): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  try {
+    await saveBankAccounts(actor, payload);
+  } catch (e) {
+    return failure(e);
+  }
+  refreshPublicContent();
+  revalidatePath("/dashboard/settings/payments");
+  return { status: "success", message: "Bank accounts saved. Checkout shows them now." };
 }

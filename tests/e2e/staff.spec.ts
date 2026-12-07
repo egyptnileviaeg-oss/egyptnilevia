@@ -268,6 +268,8 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   const dismiss = page.getByRole("button", { name: "Dismiss" });
   while ((await dismiss.count()) > 0) await dismiss.first().click({ timeout: 2000 }).catch(() => {});
   await expect(page.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
+  // Back to the top, so the sticky dashboard header does not sit over the cover photo buttons.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expectNoAxeViolations(page);
 
   await page.getByRole("link", { name: "Prices", exact: true }).click();
@@ -275,6 +277,9 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await page.getByLabel("Price per person in US$, row 1").fill("55");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Prices saved.")).toBeVisible();
+  // The saved-notice floats over the group band buttons below the prices until it is dismissed.
+  while ((await dismiss.count()) > 0) await dismiss.first().click({ timeout: 2000 }).catch(() => {});
+  await expect(page.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
   await expectNoAxeViolations(page);
 
   await page.getByRole("link", { name: "Availability", exact: true }).click();

@@ -423,6 +423,15 @@ const it: Messages = {
     },
   },
   pay: {
+    bookedNotice: "La prenotazione {reference} è salvata. Scegli qui sotto come pagare.",
+    viaPaypal: "Account PayPal",
+    viaPaypalBody: "Accedi a PayPal e paga con il saldo o una carta salvata.",
+    viaCard: "Carta di debito o di credito",
+    viaCardBody: "Paga con carta senza account PayPal. Il modulo della carta è fornito in modo sicuro da PayPal.",
+    cardButton: "Paga con carta",
+    accountHolder: "Intestatario",
+    accountNumber: "Numero di conto",
+    useReference: "Indica il codice di prenotazione {reference} nella causale del bonifico.",
     title: "Paga la prenotazione",
     intro: "Prenotazione {reference}",
     notFound:
@@ -534,6 +543,12 @@ const it: Messages = {
       "Potrebbe essere scaduto o già stato usato. Puoi iscriverti di nuovo dal piè di pagina di qualsiasi pagina.",
   },
   booking: {
+    groupPrices: "Prezzi per gruppi",
+    groupRange: "{min}–{max} viaggiatori",
+    groupFrom: "{min}+ viaggiatori",
+    groupNote: "Prezzo per adulto. Adulti e bambini contano per il gruppo; i bambini mantengono il proprio prezzo.",
+    yourBand: "Il tuo gruppo",
+    toCheckout: "Ti portiamo al pagamento…",
     title: "Prenota: {title}",
     requestTitle: "Richiedi: {title}",
     intro:

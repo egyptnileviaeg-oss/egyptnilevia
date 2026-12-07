@@ -309,6 +309,12 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - **Website Pages** lists Main, Theme and Legal pages with published languages, legal review state and a preview link.
 - **Logos**: header and footer logos (desktop and mobile file, height) are a setting (`brand.logos`) edited as the last two entries of the Homepage Builder; the built-in wordmark is the fallback.
 - **Reels** gain `featureOn` (home, about, both, none). Featured reels show in a carousel; a click opens a modal that plays with sound.
-- **Footer** shows payment marks only for enabled payment methods (PayPal implies Visa, Mastercard, Amex) and the CyberOcto credit.
+- **Footer** shows payment marks only for enabled payment methods (PayPal implies Visa, Mastercard, Amex) and the CYBEROCO credit.
 - **Add staff member** creates the invitation directly and shows the one-time link to copy; the person still sets their own password and two-step sign-in. Existing invitations are unchanged.
 - **Dashboard search** (Ctrl/⌘K) covers navigation, bookings, customers, tours, destinations, enquiries, tickets, articles and pages, filtered by the viewer's permissions; a Website button opens the site in a new tab.
+
+## D-068 Group price bands and online checkout — Accepted (2026-12-07)
+- **Group price bands** (owner, supersedes the D-063 rule that group size never changes the price): optional per-person bands per product (Prices tab). Adults and children count towards the group, infants do not; the band price replaces the adult price, children and infants keep their own prices; a group outside every band pays the normal prices. Overlapping bands are refused. All-year bands are listed on the tour page and in the booking flow, where the total updates live.
+- **Online booking**: every priced product books online; without scheduled departures the traveller picks a date. Unpriced products keep the enquiry. A booking with an amount due goes straight to the checkout (pay) page.
+- **Checkout**: PayPal offers two options, PayPal account (`landing_page: LOGIN`) and debit/credit card without an account (`landing_page: GUEST_CHECKOUT`, needs "PayPal account optional" on in the PayPal business account). Manual methods show as cards with marks.
+- **Bank accounts**: several accounts (bank, holder, number, IBAN, SWIFT, USD/EGP/EUR) in Settings → Payment configuration (`payments.bankAccounts`), all shown at checkout for bank transfer.

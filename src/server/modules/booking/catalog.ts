@@ -32,7 +32,7 @@ export async function readBookingProduct(locale: Locale, slug: string, now = new
       product: {
         include: {
           translations: { where: { status: "PUBLISHED" }, select: { locale: true, slug: true } },
-          priceTiers: { select: { id: true } },
+          priceTiers: { select: { id: true, paxType: true, minGroupSize: true, maxGroupSize: true, amount: true, validFrom: true, validTo: true } },
           options: { where: { active: true }, orderBy: { sortOrder: "asc" } },
         },
       },
@@ -72,8 +72,13 @@ export async function readBookingProduct(locale: Locale, slug: string, now = new
     durationMinutes: p.durationMinutes,
     usesDepartures: departures,
     earliestDate: earliestRequestDate(p.cutoffHours, now),
-    /** Online booking needs a price, and either departures or request mode (D-042). */
-    bookable: hasPrice && (departures || p.bookingMode === "ON_REQUEST"),
+    /** Every priced product books online (D-068); without departures the traveller picks a date. */
+    bookable: hasPrice,
+    /** All-year group price bands per person (D-068), smallest group first. */
+    groupBands: p.priceTiers
+      .filter((x) => (x.minGroupSize != null || x.maxGroupSize != null) && !x.validFrom && !x.validTo && x.paxType !== "CHILD" && x.paxType !== "INFANT")
+      .sort((a, b) => (a.minGroupSize ?? 1) - (b.minGroupSize ?? 1))
+      .map((x) => ({ min: x.minGroupSize ?? 1, max: x.maxGroupSize, amount: x.amount.toString() })),
     options: p.options.flatMap((o) => {
       const name = localizedField(o.translations, locale, "name");
       return name

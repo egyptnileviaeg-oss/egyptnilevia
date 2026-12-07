@@ -5,6 +5,7 @@ import { db } from "@/server/db";
 import { audit } from "@/server/modules/audit/audit";
 import { getBookingSettings } from "@/server/modules/booking/settings";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
+import { readBankAccounts } from "./bank-accounts";
 import { paypalConfig, paypalConfigured } from "./paypal";
 import { PAYMENT_METHODS, PaymentError } from "./staff";
 
@@ -53,7 +54,12 @@ export async function savePaymentMethod(actor: StaffActor, code: string, raw: un
   const en = input.translations.en;
   if (input.enabled) {
     if (!en?.label) throw new PaymentError("Add the English name before switching the method on.");
-    if (method !== "PAYPAL" && method !== "CASH_ON_SITE" && !en.instructions)
+    if (
+      method !== "PAYPAL" &&
+      method !== "CASH_ON_SITE" &&
+      !en.instructions &&
+      !(method === "BANK_TRANSFER" && (await readBankAccounts()).length > 0)
+    )
       throw new PaymentError(
         "Add the English payment details (account, wallet number) before switching the method on.",
       );

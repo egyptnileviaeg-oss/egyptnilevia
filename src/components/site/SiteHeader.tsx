@@ -241,7 +241,7 @@ export function SiteHeader({
           <Link href={`${base}/saved`} className={cn(iconLink, "hidden xl:flex")} aria-label={labels.saved}>
             <Heart aria-hidden className="size-[1.1rem]" />
           </Link>
-          <div className="hidden md:flex">
+          <div className="flex">
             <LanguageMenu locale={locale} label={labels.language} tone={tone === "dark" || solidDark ? "dark" : "light"} />
           </div>
           <Link href={`${base}/login`} className={cn(iconLink, "hidden md:flex")} aria-label={labels.login}>
@@ -404,9 +404,6 @@ export function SiteHeader({
               {label}
             </Link>
           ))}
-        </div>
-        <div className="mt-8 flex items-center gap-2 border-t border-grey-200 pt-6 md:hidden">
-          <LanguageMenu locale={locale} label={labels.language} tone="light" />
         </div>
       </Drawer>
     </header>

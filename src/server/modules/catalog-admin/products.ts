@@ -664,6 +664,15 @@ export async function savePrices(actor: StaffActor, id: string, raw: unknown) {
     throw new EditError(
       "Per-person products need an adult price that applies all year (no season dates, no group size).",
     );
+  const bands = tiers.filter((t) => t.minGroupSize !== null || t.maxGroupSize !== null);
+  const span = (t: (typeof tiers)[number]) => [t.minGroupSize ?? 1, t.maxGroupSize ?? 500] as const;
+  const dates = (t: (typeof tiers)[number]) => [t.validFrom ?? "0000", t.validTo ?? "9999"] as const;
+  for (const [i, a] of bands.entries())
+    for (const b of bands.slice(i + 1)) {
+      const [a1, a2] = span(a), [b1, b2] = span(b), [ad1, ad2] = dates(a), [bd1, bd2] = dates(b);
+      if ((a.paxType ?? "") === (b.paxType ?? "") && a1 <= b2 && b1 <= a2 && ad1 <= bd2 && bd1 <= ad2)
+        throw new EditError(`Group price bands ${a1}–${a2} and ${b1}–${b2} overlap. Each group size needs one price.`);
+    }
   if (p.pricingModel !== "PER_PERSON" && tiers.some((t) => t.paxType))
     throw new EditError("Group and private prices are for the whole group: leave the traveller type empty.");
   await db.$transaction(async (tx) => {

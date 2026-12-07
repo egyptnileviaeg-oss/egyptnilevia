@@ -4,12 +4,18 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Group prices and online checkout (2026-12-07, D-068)
+- Optional group price bands per tour and excursion, shown on the tour page with a live total while choosing travellers.
+- Priced tours and excursions book online and go to a checkout page; unpriced ones keep the enquiry.
+- Checkout: PayPal account or debit/credit card without an account, bank transfer, InstaPay and Vodafone Cash, with logos.
+- Several bank accounts (for example USD and EGP) with "Add another bank account" in payment settings.
+
 ### Added — Website, CMS, branding and dashboard enhancements (2026-12-07, D-067)
 - Facts page and six legal pages (Privacy, Terms, Cookie Policy, Disclaimer, Refund & Cancellation, Cookie Preferences) in all 7 languages, with lawyer-review markers.
 - Cookie consent with accept, reject and per-category choices, changeable at any time; analytics loads only after consent.
 - Website Pages grouped into Main, Theme and Legal with languages, review state and preview.
 - Tours mega menu: Red Sea Reefs, Desert and Oases, The Nile, History and Heritage.
-- Footer: accepted payment marks and the CyberOcto credit.
+- Footer: accepted payment marks and the CYBEROCO credit.
 - Header and footer logo uploads (desktop, mobile, size) in the Homepage Builder.
 - Reels "Feature on" (Home, About, Both, none), carousel and video popup with sound.
 - Add staff member button; dashboard global search and Website button.

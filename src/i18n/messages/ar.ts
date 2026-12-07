@@ -407,6 +407,15 @@ const ar: Messages = {
     },
   },
   pay: {
+    bookedNotice: "تم حفظ الحجز {reference}. اختر طريقة الدفع أدناه.",
+    viaPaypal: "حساب PayPal",
+    viaPaypalBody: "سجّل الدخول إلى PayPal وادفع من رصيدك أو بطاقتك المحفوظة.",
+    viaCard: "بطاقة خصم أو ائتمان",
+    viaCardBody: "ادفع بالبطاقة دون حساب PayPal. يوفّر PayPal نموذج البطاقة بشكل آمن.",
+    cardButton: "ادفع بالبطاقة",
+    accountHolder: "صاحب الحساب",
+    accountNumber: "رقم الحساب",
+    useReference: "اكتب رقم حجزك {reference} في ملاحظة التحويل.",
     title: "ادفع ثمن حجزك",
     intro: "الحجز {reference}",
     notFound:
@@ -508,6 +517,12 @@ const ar: Messages = {
     invalidBody: "ربما انتهت صلاحيته أو استُخدم من قبل. يمكنك الاشتراك مجددًا من أسفل أي صفحة.",
   },
   booking: {
+    groupPrices: "أسعار المجموعات",
+    groupRange: "{min}–{max} مسافرين",
+    groupFrom: "{min} مسافرين فأكثر",
+    groupNote: "السعر لكل بالغ. يُحسب البالغون والأطفال ضمن المجموعة، ويحتفظ الأطفال بسعرهم الخاص.",
+    yourBand: "مجموعتك",
+    toCheckout: "جارٍ نقلك إلى الدفع…",
     title: "احجز: {title}",
     requestTitle: "طلب حجز: {title}",
     intro: "اختر التاريخ وعدد المسافرين. الأسعار بالدولار الأمريكي وتظهر لك كاملة قبل إرسال أي شيء.",

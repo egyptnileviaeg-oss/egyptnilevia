@@ -368,3 +368,27 @@ describe("booking references", () => {
     for (const r of refs) expect(r).toMatch(REFERENCE_PATTERN);
   });
 });
+
+describe("group price bands (D-068)", () => {
+  const tiers = [
+    tier("100.00", { paxType: "ADULT" }),
+    tier("60.00", { paxType: "CHILD" }),
+    tier("80.00", { paxType: "ADULT", minGroupSize: 1, maxGroupSize: 5 }),
+    tier("70.00", { paxType: "ADULT", minGroupSize: 6, maxGroupSize: 10 }),
+  ];
+  const unit = (pax: QuoteInput["pax"], type: "ADULT" | "CHILD" = "ADULT") =>
+    quote({ tiers, pax }).lines.find((l) => l.paxType === type)?.unitAmount;
+
+  it("charges the band price per adult for the group size", () => {
+    expect(unit({ ADULT: 3, CHILD: 0, INFANT: 0 })).toBe("80.00");
+    expect(unit({ ADULT: 6, CHILD: 0, INFANT: 0 })).toBe("70.00");
+  });
+  it("counts children but not infants, and keeps the child price", () => {
+    expect(unit({ ADULT: 4, CHILD: 2, INFANT: 0 })).toBe("70.00");
+    expect(unit({ ADULT: 4, CHILD: 2, INFANT: 0 }, "CHILD")).toBe("60.00");
+    expect(unit({ ADULT: 5, CHILD: 0, INFANT: 2 })).toBe("80.00");
+  });
+  it("falls back to the normal price outside every band", () => {
+    expect(quote({ tiers, pax: { ADULT: 11, CHILD: 0, INFANT: 0 }, product: { ...product, maxParticipants: 20 } }).lines[0].unitAmount).toBe("100.00");
+  });
+});

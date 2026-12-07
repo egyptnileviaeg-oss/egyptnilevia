@@ -201,8 +201,7 @@ async function resolve(locale: Locale, s: z.output<typeof selectionSchema>, now:
       throw new BookingFailure("soldOut");
     departure = { id: d.id, startsAt: d.startsAt };
   } else {
-    // Without fixed departures only requests are possible; staff confirm the date (D-042).
-    if (p.bookingMode !== "ON_REQUEST") throw new BookingFailure("unavailable");
+    // Without fixed departures the traveller picks a date (D-068; requests only before, D-042).
     if (!s.date) throw new BookingFailure("invalid");
     travelDate = s.date;
     const blackouts = await blackoutDates(p.id, travelDate, travelDate);
@@ -421,7 +420,7 @@ export async function createBooking(
   let paymentDueAt: Date | null = null;
   if (r.product.bookingMode === "INSTANT") {
     status = payNow ? "AWAITING_PAYMENT" : "CONFIRMED";
-    seatState = payNow ? "HELD" : "RESERVED";
+    seatState = !r.departure ? "NONE" : payNow ? "HELD" : "RESERVED";
     if (payNow) holdUntil = paymentDueAt = new Date(now.getTime() + settings.paymentHoldHours * 3600_000);
   } else {
     status = "PENDING";

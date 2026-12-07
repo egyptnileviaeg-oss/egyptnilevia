@@ -129,6 +129,10 @@ function inBand(t: PricingTier, size: number) {
   );
 }
 
+/** A group price band (D-068): a tier limited to a range of group sizes. */
+export const isBand = (t: Pick<PricingTier, "minGroupSize" | "maxGroupSize">) =>
+  t.minGroupSize != null || t.maxGroupSize != null;
+
 /**
  * The tier that applies: valid on the date, matching the group size, for the traveller type (or for all
  * types). Ties go to higher priority, then a type-specific tier, then a dated (seasonal) tier, then the
@@ -146,6 +150,7 @@ export function pickTier(
   candidates.sort(
     (a, b) =>
       b.priority - a.priority ||
+      Number(isBand(b)) - Number(isBand(a)) ||
       Number(b.paxType !== null) - Number(a.paxType !== null) ||
       Number(b.validFrom !== null || b.validTo !== null) -
         Number(a.validFrom !== null || a.validTo !== null) ||
@@ -194,7 +199,9 @@ export function computeQuote(
   };
 
   if (product.pricingModel === "PER_PERSON") {
-    const adult = pickTier(input.tiers, date, travellers, "ADULT");
+    // Group price bands count adults and children; infants never change the band (D-068).
+    const group = pax.ADULT + pax.CHILD;
+    const adult = pickTier(input.tiers, date, group, "ADULT");
     if (!adult) return { ok: false, error: "noPrice" };
     add(
       { kind: "PAX", label: adult.label ?? "", paxType: "ADULT", quantity: pax.ADULT, refId: adult.id },
@@ -202,7 +209,7 @@ export function computeQuote(
     );
     if (pax.CHILD > 0) {
       // Without a child price, children pay the adult price.
-      const child = pickTier(input.tiers, date, travellers, "CHILD") ?? adult;
+      const child = pickTier(input.tiers.filter((t) => !isBand(t)), date, group, "CHILD") ?? adult;
       add(
         { kind: "PAX", label: child.label ?? "", paxType: "CHILD", quantity: pax.CHILD, refId: child.id },
         new Decimal(child.amount),

@@ -34,6 +34,7 @@ export function RowsEditor({
   pending,
   state,
   onSave,
+  saveLabel = "Save",
   lockRow,
 }: {
   caption: string;
@@ -46,6 +47,7 @@ export function RowsEditor({
   pending: boolean;
   state: ActionState;
   onSave: (rows: Record<string, string | number | boolean>[]) => void;
+  saveLabel?: string;
   lockRow?: (row: Record<string, string | number | boolean>) => string | null;
 }) {
   const [rows, setRows] = useState<Row[]>(() => initial.map((r) => ({ ...r, _key: key() })));
@@ -189,7 +191,7 @@ export function RowsEditor({
               onSave(rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => k !== "_key"))))
             }
           >
-            {pending ? "Saving…" : "Save"}
+            {pending ? "Saving…" : saveLabel}
           </button>
         </div>
       )}

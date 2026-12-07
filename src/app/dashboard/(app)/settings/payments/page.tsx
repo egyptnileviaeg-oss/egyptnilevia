@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { localeInfo, locales } from "@/i18n/config";
 import { requireStaff } from "@/server/modules/auth/session";
-import { getPaymentSettings, METHOD_LABEL } from "@/server/modules/payments";
+import { getPaymentSettings, METHOD_LABEL, readBankAccounts } from "@/server/modules/payments";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { NoAccess } from "../../NoAccess";
 import { PageHeader } from "../../ui";
-import { MethodForm, PrepaymentForm } from "./PaymentSettingsForms";
+import { BankAccountsForm, MethodForm, PrepaymentForm } from "./PaymentSettingsForms";
 
 export const metadata: Metadata = { title: "Payment configuration" };
 
 export default async function PaymentSettingsPage() {
   const { actor } = await requireStaff();
   if (!hasPermission(actor.permissions, "settings:manage")) return <NoAccess />;
-  const s = await getPaymentSettings(actor);
+  const [s, accounts] = await Promise.all([getPaymentSettings(actor), readBankAccounts()]);
   const langs = locales.map((l) => ({ code: l, name: localeInfo[l].englishName }));
   return (
     <div className="flex flex-col gap-6">
@@ -42,6 +42,7 @@ export default async function PaymentSettingsPage() {
         )}
       </section>
       <PrepaymentForm value={s.requirePrepayment} />
+      <BankAccountsForm initial={accounts} />
       {s.methods.map((m) => (
         <MethodForm
           key={m.code}
