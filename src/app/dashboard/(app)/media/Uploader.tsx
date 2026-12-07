@@ -47,7 +47,16 @@ export function Uploader({
             ok: true,
             message: json.duplicate ? "already in the library" : "uploaded",
           });
-        } else done.push({ name: file.name, ok: false, message: json.error ?? "upload failed" });
+        } else
+          done.push({
+            name: file.name,
+            ok: false,
+            message:
+              json.error ??
+              (res.status === 413
+                ? "the file is larger than the server accepts"
+                : `upload failed (server answered ${res.status})`),
+          });
       } catch {
         done.push({ name: file.name, ok: false, message: "the connection failed" });
       }
