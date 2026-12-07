@@ -429,6 +429,7 @@ const de: Messages = {
     },
   },
   pay: {
+    bookedNotice: "Buchung {reference} ist gespeichert. Wählen Sie unten, wie Sie bezahlen möchten.",
     viaPaypal: "PayPal-Konto",
     viaPaypalBody: "Melden Sie sich bei PayPal an und zahlen Sie mit Guthaben oder gespeicherter Karte.",
     viaCard: "Debit- oder Kreditkarte",

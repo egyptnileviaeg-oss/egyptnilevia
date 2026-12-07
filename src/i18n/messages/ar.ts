@@ -407,6 +407,7 @@ const ar: Messages = {
     },
   },
   pay: {
+    bookedNotice: "تم حفظ الحجز {reference}. اختر طريقة الدفع أدناه.",
     viaPaypal: "حساب PayPal",
     viaPaypalBody: "سجّل الدخول إلى PayPal وادفع من رصيدك أو بطاقتك المحفوظة.",
     viaCard: "بطاقة خصم أو ائتمان",

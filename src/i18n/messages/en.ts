@@ -420,6 +420,7 @@ const en = {
     },
   },
   pay: {
+    bookedNotice: "Booking {reference} is saved. Choose how you would like to pay below.",
     viaPaypal: "PayPal account",
     viaPaypalBody: "Log in to PayPal and pay with your balance or saved card.",
     viaCard: "Debit or credit card",

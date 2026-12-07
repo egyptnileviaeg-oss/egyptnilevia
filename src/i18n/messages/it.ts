@@ -423,6 +423,7 @@ const it: Messages = {
     },
   },
   pay: {
+    bookedNotice: "La prenotazione {reference} è salvata. Scegli qui sotto come pagare.",
     viaPaypal: "Account PayPal",
     viaPaypalBody: "Accedi a PayPal e paga con il saldo o una carta salvata.",
     viaCard: "Carta di debito o di credito",

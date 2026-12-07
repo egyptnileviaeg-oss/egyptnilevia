@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { createBookingAction, quoteBookingAction } from "@/app/[locale]/(site)/book/actions";
 import type { Locale } from "@/i18n/config";
@@ -81,6 +82,7 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
   const [quote, setQuote] = useState<{ key: string; result: Awaited<ReturnType<typeof quoteBookingAction>> } | null>(null);
   const [error, setError] = useState<BookingError | null>(null);
   const [done, setDone] = useState<CreatedBooking | null>(null);
+  const router = useRouter();
   const [submitting, startSubmit] = useTransition();
 
   const travellerCount = pax.ADULT + pax.CHILD + pax.INFANT;
@@ -173,7 +175,9 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
       const result = await createBookingAction(locale, input, String(form.get("website") ?? ""));
       if (result.ok) {
         // Bookings with something to pay go straight to the checkout page (D-068).
-        if (result.booking.payPath) window.location.assign(result.booking.payPath);
+        // Only when a payment method is switched on; otherwise the confirmation explains the next step.
+        if (result.booking.payPath && product.paymentMethods.length > 0)
+          router.push(`${result.booking.payPath}${result.booking.payPath.includes("?") ? "&" : "?"}result=booked`);
         setDone(result.booking);
         window.scrollTo({ top: 0 });
         focusHeading();

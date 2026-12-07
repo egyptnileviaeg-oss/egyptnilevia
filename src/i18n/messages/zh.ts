@@ -401,6 +401,7 @@ const zh: Messages = {
     },
   },
   pay: {
+    bookedNotice: "预订 {reference} 已保存。请在下方选择付款方式。",
     viaPaypal: "PayPal 账户",
     viaPaypalBody: "登录 PayPal，使用余额或已保存的银行卡付款。",
     viaCard: "借记卡或信用卡",

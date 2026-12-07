@@ -416,6 +416,7 @@ const ru: Messages = {
     },
   },
   pay: {
+    bookedNotice: "Бронирование {reference} сохранено. Выберите ниже способ оплаты.",
     viaPaypal: "Аккаунт PayPal",
     viaPaypalBody: "Войдите в PayPal и оплатите с баланса или сохранённой карты.",
     viaCard: "Дебетовая или кредитная карта",

@@ -98,6 +98,9 @@ async function Pay({
   ];
   return (
     <div className="flex flex-col gap-8">
+      {result === "booked" && view.payable && (
+        <FormAlert tone="success">{interpolate(p.bookedNotice, { reference: view.reference })}</FormAlert>
+      )}
       {shown && (
         <FormAlert tone={shown === "paid" || shown === "pending" ? "success" : "error"}>
           {p.results[shown]}

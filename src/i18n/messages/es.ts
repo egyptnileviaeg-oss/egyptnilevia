@@ -424,6 +424,7 @@ const es: Messages = {
     },
   },
   pay: {
+    bookedNotice: "La reserva {reference} está guardada. Elija abajo cómo desea pagar.",
     viaPaypal: "Cuenta de PayPal",
     viaPaypalBody: "Inicie sesión en PayPal y pague con su saldo o una tarjeta guardada.",
     viaCard: "Tarjeta de débito o crédito",
