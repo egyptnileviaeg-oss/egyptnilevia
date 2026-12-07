@@ -108,7 +108,7 @@ test.describe("header", () => {
     await expect(nav.getByRole("link", { name: "Destinazioni" })).toHaveAttribute("href", "/it/destinations");
     // Tours and excursions sit in the Tours mega menu.
     await nav.getByRole("button", { name: "Tour", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Tutte le escursioni" })).toHaveAttribute("href", "/it/excursions");
+    await expect(page.getByRole("link", { name: "Tutte le escursioni" }).first()).toHaveAttribute("href", "/it/excursions");
   });
 });
 

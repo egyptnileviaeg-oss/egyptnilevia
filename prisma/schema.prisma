@@ -1191,6 +1191,7 @@ model Page {
   status                  PublishStatus     @default(DRAFT)
   publishAt               DateTime?
   heroAssetId             String?           @db.VarChar(32)
+  galleryAssetIds         Json? // string[] photos for the page carousel, in order
   linkedArticleCategoryId String?           @db.VarChar(32)
   deletedAt               DateTime?
   createdAt               DateTime          @default(now())
@@ -1332,6 +1333,8 @@ model Article {
   categoryId     String               @db.VarChar(32)
   authorId       String?              @db.VarChar(32)
   coverAssetId   String?              @db.VarChar(32)
+  ogAssetId      String?              @db.VarChar(32) // social share photo; the cover is used when empty
+  ogAsset        MediaAsset?          @relation("ArticleOgImage", fields: [ogAssetId], references: [id], onDelete: SetNull)
   status         PublishStatus        @default(DRAFT)
   publishAt      DateTime?
   publishedAt    DateTime?
@@ -1360,6 +1363,9 @@ model ArticleTranslation {
   body           Json
   seoTitle       String?           @db.VarChar(160)
   seoDescription String?           @db.VarChar(320)
+  focusKeyword   String?           @db.VarChar(100)
+  canonicalUrl   String?           @db.VarChar(500)
+  noindex        Boolean           @default(false)
   status         TranslationStatus @default(DRAFT)
   article        Article           @relation(fields: [articleId], references: [id], onDelete: Cascade)
 
@@ -1463,6 +1469,7 @@ model MediaAsset {
   categoryCovers   Category[]         @relation("CategoryCover")
   guideItems       TravelGuideMedia[]
   guideOgImages    TravelGuide[]      @relation("GuideOgImage")
+  articleOgImages  Article[]          @relation("ArticleOgImage")
 
   @@index([kind, deletedAt])
   @@map("media_asset")

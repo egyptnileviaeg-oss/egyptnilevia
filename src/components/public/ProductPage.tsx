@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Clock, MapPin, Star, Users, X } from "lucide-react";
+import { Check, Clock, Headset, MapPin, MessageCircle, ShieldCheck, Star, Users, X } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { RichText } from "@/components/content/RichText";
@@ -15,7 +15,9 @@ import { getSession } from "@/server/modules/auth/session";
 import { readBookingProduct } from "@/server/modules/booking";
 import { getProduct, type ProductDetail } from "@/server/modules/public";
 import { listFavoriteIds } from "@/server/modules/public/forms";
-import { FaqList, ProductCard, productHref } from "./Cards";
+import { FaqList, ProductGrid, productHref } from "./Cards";
+import { ProductGallery } from "./Gallery";
+import { galleryLabels } from "./gallery-labels";
 import { durationLabel, money } from "./format";
 import { JsonLd } from "./JsonLd";
 import { MediaFrame } from "./Media";
@@ -51,138 +53,198 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
         : null;
   const url = siteUrl(`${base}/${section(type)}/${p.slug}`);
 
+  const hasDoc = (d: unknown) => Array.isArray((d as { content?: unknown[] } | null)?.content);
+  const tabs = [
+    hasDoc(p.description) && { id: "overview", label: t.product.overview },
+    p.itinerary.length > 0 && { id: "itinerary", label: t.product.itinerary },
+    p.included.length > 0 && { id: "included", label: t.product.included },
+    p.excluded.length > 0 && { id: "excluded", label: t.product.excluded },
+    p.faqs.length > 0 && { id: "faq", label: t.product.faq },
+    p.reviews.length > 0 && { id: "reviews", label: t.product.reviews },
+  ].filter((x): x is { id: string; label: string } => !!x);
+  const h2 = "font-display text-[2rem] leading-tight text-navy-900";
+  const card = "scroll-mt-40 rounded-2xl border border-grey-200 bg-white p-6 sm:p-8";
+
   return (
-    <article>
+    <article className="bg-grey-50">
       <ProductJsonLd p={p} url={url} t={t} base={base} listLabel={listLabel} section={section(type)} />
-      <div className="container-page pt-8">
-        <Breadcrumbs
-          label={t.site.breadcrumb}
-          items={[{ href: base, label: t.nav.home }, { href: `${base}/${section(type)}`, label: listLabel }, { label: p.title }]}
-        />
-      </div>
-      <header className="container-page grid gap-8 pt-6 pb-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-end">
-        <div>
-          {p.categories.length > 0 && <p className="eyebrow text-gold-700">{p.categories.join(" · ")}</p>}
-          <h1 className="mt-3 text-display-lg text-balance text-navy-900">{p.title}</h1>
-          {p.summary && <p className="mt-4 max-w-2xl text-lg text-grey-700">{p.summary}</p>}
-          {p.rating && (
-            <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-charcoal-900">
-              <Star aria-hidden className="size-4 fill-gold-500 text-gold-500" />
-              {interpolate(t.product.ratingSummary, { rating: p.rating.average.toFixed(1), count: p.rating.count })}
+      <header className="relative overflow-hidden bg-navy-950 text-white">
+        {p.images[0] && (
+          <MediaFrame image={p.images[0]} sizes="100vw" className="absolute! inset-0 opacity-35" imgClassName="blur-[2px] scale-105" />
+        )}
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy-950/70 via-navy-950/80 to-navy-950" />
+        <div className="container-page relative pt-10 pb-12 lg:pt-14 lg:pb-16">
+          <Breadcrumbs
+            light
+            label={t.site.breadcrumb}
+            items={[
+              { href: base, label: t.nav.home },
+              { href: `${base}/${section(type)}`, label: listLabel },
+              ...(p.destination ? [{ href: `${base}/destinations/${p.destination.slug}`, label: p.destination.name }] : []),
+              { label: p.title },
+            ]}
+          />
+          {p.categories.length > 0 && (
+            <p className="mt-8 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.24em] text-gold-400 uppercase rtl:tracking-normal">
+              <span aria-hidden className="h-px w-8 bg-gold-500" />
+              {p.categories.join(" · ")}
             </p>
           )}
+          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-balance">{p.title}</h1>
+          {p.summary && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/80">{p.summary}</p>}
+          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+            {p.destination && (
+              <Fact icon={<MapPin aria-hidden className="size-4" />} label={t.product.destination}>
+                <Link href={`${base}/destinations/${p.destination.slug}`} className="underline-offset-2 hover:underline">
+                  {p.destination.name}
+                </Link>
+              </Fact>
+            )}
+            {duration && <Fact icon={<Clock aria-hidden className="size-4" />} label={t.product.duration}>{duration}</Fact>}
+            {group && <Fact icon={<Users aria-hidden className="size-4" />} label={t.product.groupSize}>{group}</Fact>}
+            {p.minAge != null && <Fact label={t.product.minAge}>{interpolate(t.product.minAgeValue, { age: p.minAge })}</Fact>}
+            {p.rating && (
+              <Fact icon={<Star aria-hidden className="size-4 fill-gold-500 text-gold-500" />} label={t.product.reviews}>
+                {interpolate(t.product.ratingSummary, { rating: p.rating.average.toFixed(1), count: p.rating.count })}
+              </Fact>
+            )}
+          </dl>
         </div>
-        <dl className="grid grid-cols-2 gap-4 border-s-2 border-gold-500 ps-5 text-sm">
-          {p.destination && (
-            <Fact icon={<MapPin aria-hidden className="size-4" />} label={t.product.destination}>
-              <Link href={`${base}/destinations/${p.destination.slug}`} className="underline-offset-2 hover:underline">
-                {p.destination.name}
-              </Link>
-            </Fact>
-          )}
-          {duration && <Fact icon={<Clock aria-hidden className="size-4" />} label={t.product.duration}>{duration}</Fact>}
-          {group && <Fact icon={<Users aria-hidden className="size-4" />} label={t.product.groupSize}>{group}</Fact>}
-          {p.minAge != null && <Fact label={t.product.minAge}>{interpolate(t.product.minAgeValue, { age: p.minAge })}</Fact>}
-        </dl>
       </header>
 
-      <div className="container-page">
-        <Gallery p={p} t={t} />
+      <div className="container-page pt-8">
+        <ProductGallery images={p.images} labels={galleryLabels(t)} />
       </div>
 
-      <div className="container-page grid gap-12 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:py-16">
-        <div className="space-y-14">
-          {Array.isArray((p.description as { content?: unknown[] } | null)?.content) && (
-            <section aria-labelledby="overview">
-              <h2 id="overview" className="text-display-md text-navy-900">{t.product.overview}</h2>
-              <RichText doc={p.description} className="mt-6" />
+      {tabs.length > 1 && (
+        <nav aria-label={t.product.onThisPage} className="sticky top-18 z-20 lg:top-20 mt-8 border-y border-grey-200 bg-white/95 backdrop-blur">
+          <ul className="container-page flex gap-1 overflow-x-auto [scrollbar-width:none]">
+            {tabs.map((x) => (
+              <li key={x.id} className="shrink-0">
+                <a href={`#${x.id}`} className="block border-b-2 border-transparent px-4 py-4 text-sm font-medium text-grey-700 hover:border-gold-500 hover:text-navy-900">
+                  {x.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <div className="container-page grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12 lg:py-14">
+        <div className="space-y-6">
+          {hasDoc(p.description) && (
+            <section id="overview" aria-labelledby="overview-h" className={card}>
+              <h2 id="overview-h" className={h2}>{t.product.overview}</h2>
+              <RichText doc={p.description} className="mt-5" />
             </section>
           )}
           {p.itinerary.length > 0 && (
-            <section aria-labelledby="itinerary">
-              <h2 id="itinerary" className="text-display-md text-navy-900">{t.product.itinerary}</h2>
-              <ol className="mt-6 space-y-6 border-s border-grey-200 ps-6">
+            <section id="itinerary" aria-labelledby="itinerary-h" className={card}>
+              <h2 id="itinerary-h" className={h2}>{t.product.itinerary}</h2>
+              <ol className="relative mt-8 space-y-8 before:absolute before:start-[0.95rem] before:top-2 before:bottom-2 before:w-px before:bg-grey-300">
                 {p.itinerary.map((s, i) => (
-                  <li key={s.id} className="relative">
-                    <span aria-hidden className="absolute -start-[1.92rem] top-1 flex size-3.5 items-center justify-center rounded-full border-2 border-gold-500 bg-white" />
-                    <p className="text-xs font-medium tracking-wide text-gold-700 uppercase">
+                  <li key={s.id} className="relative ps-12">
+                    <span aria-hidden className="absolute start-0 top-0 flex size-8 items-center justify-center rounded-full border border-gold-500 bg-white font-display text-sm text-navy-900">
+                      {s.day ?? i + 1}
+                    </span>
+                    <p className="text-xs font-semibold tracking-[0.14em] text-teal-700 uppercase rtl:tracking-normal">
                       {s.day ? interpolate(t.product.day, { day: s.day }) : String(i + 1).padStart(2, "0")}
                       {s.time && <span className="ms-2 tabular-nums">{s.time}</span>}
                     </p>
-                    <h3 className="mt-1 font-semibold text-navy-900">{s.title}</h3>
-                    {s.text && <p className="mt-1 whitespace-pre-line text-grey-700">{s.text}</p>}
+                    <h3 className="mt-1 font-display text-xl text-navy-900">{s.title}</h3>
+                    {s.text && <p className="mt-2 leading-relaxed whitespace-pre-line text-grey-700">{s.text}</p>}
                   </li>
                 ))}
               </ol>
             </section>
           )}
           {(p.included.length > 0 || p.excluded.length > 0) && (
-            <section className="grid gap-8 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               {p.included.length > 0 && (
-                <div>
-                  <h2 className="font-display text-2xl text-navy-900">{t.product.included}</h2>
-                  <ul className="mt-4 space-y-2">
+                <section id="included" aria-labelledby="included-h" className={card}>
+                  <h2 id="included-h" className="font-display text-2xl text-navy-900">{t.product.included}</h2>
+                  <ul className="mt-5 space-y-3">
                     {p.included.map((x) => (
-                      <li key={x} className="flex gap-2 text-grey-700">
-                        <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success-600" />
+                      <li key={x} className="flex gap-3 text-grey-700">
+                        <Check aria-hidden className="mt-0.5 size-5 shrink-0 rounded-full bg-success-50 p-0.5 text-success-600" />
                         {x}
                       </li>
                     ))}
                   </ul>
-                </div>
+                </section>
               )}
               {p.excluded.length > 0 && (
-                <div>
-                  <h2 className="font-display text-2xl text-navy-900">{t.product.excluded}</h2>
-                  <ul className="mt-4 space-y-2">
+                <section id="excluded" aria-labelledby="excluded-h" className={card}>
+                  <h2 id="excluded-h" className="font-display text-2xl text-navy-900">{t.product.excluded}</h2>
+                  <ul className="mt-5 space-y-3">
                     {p.excluded.map((x) => (
-                      <li key={x} className="flex gap-2 text-grey-700">
-                        <X aria-hidden className="mt-0.5 size-4 shrink-0 text-grey-500" />
+                      <li key={x} className="flex gap-3 text-grey-700">
+                        <X aria-hidden className="mt-0.5 size-5 shrink-0 rounded-full bg-grey-100 p-0.5 text-grey-600" />
                         {x}
                       </li>
                     ))}
                   </ul>
-                </div>
+                </section>
               )}
+            </div>
+          )}
+          {p.videos.length > 0 && (
+            <section aria-labelledby="videos-h" className={card}>
+              <h2 id="videos-h" className={h2}>{t.product.videos}</h2>
+              <div className="mt-5 grid gap-4">
+                {p.videos.map((v) => (
+                  <video key={v.url} controls preload="metadata" playsInline className="aspect-video w-full rounded-xl bg-navy-950">
+                    <source src={v.url} type={v.type} />
+                  </video>
+                ))}
+              </div>
             </section>
           )}
           {[
             { id: "info", title: t.product.importantInfo, doc: p.importantInfo },
             { id: "requirements", title: t.product.requirements, doc: p.requirements },
-            { id: "cancellation", title: t.product.cancellation, doc: p.cancellationPolicy },
           ].map((s) =>
-            Array.isArray((s.doc as { content?: unknown[] } | null)?.content) ? (
-              <section key={s.id} aria-labelledby={s.id}>
-                <h2 id={s.id} className="font-display text-2xl text-navy-900">{s.title}</h2>
+            hasDoc(s.doc) ? (
+              <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className={card}>
+                <h2 id={`${s.id}-h`} className="font-display text-2xl text-navy-900">{s.title}</h2>
                 <RichText doc={s.doc} className="mt-4 text-base" />
               </section>
             ) : null,
           )}
           {(p.meetingInfo || p.pickupPoints.length > 0) && (
-            <section aria-labelledby="meeting">
-              <h2 id="meeting" className="font-display text-2xl text-navy-900">{t.product.meeting}</h2>
+            <section id="meeting" aria-labelledby="meeting-h" className={card}>
+              <h2 id="meeting-h" className="font-display text-2xl text-navy-900">{t.product.meeting}</h2>
               {p.meetingInfo && <p className="mt-4 whitespace-pre-line text-grey-700">{p.meetingInfo}</p>}
               {p.pickupPoints.length > 0 && (
-                <ul className="mt-4 grid gap-1 text-sm text-grey-700 sm:grid-cols-2">
+                <ul className="mt-4 grid gap-2 text-sm text-grey-700 sm:grid-cols-2">
                   {p.pickupPoints.map((pp) => (
-                    <li key={pp.id}>{pp.name}</li>
+                    <li key={pp.id} className="flex items-center gap-2">
+                      <MapPin aria-hidden className="size-4 shrink-0 text-teal-600" />
+                      {pp.name}
+                    </li>
                   ))}
                 </ul>
               )}
             </section>
           )}
+          {hasDoc(p.cancellationPolicy) && (
+            <section id="cancellation" aria-labelledby="cancellation-h" className={card}>
+              <h2 id="cancellation-h" className="font-display text-2xl text-navy-900">{t.product.cancellation}</h2>
+              <RichText doc={p.cancellationPolicy} className="mt-4 text-base" />
+            </section>
+          )}
           {p.faqs.length > 0 && (
-            <section aria-labelledby="faq">
-              <h2 id="faq" className="font-display text-2xl text-navy-900">{t.product.faq}</h2>
+            <section id="faq" aria-labelledby="faq-h" className={card}>
+              <h2 id="faq-h" className={h2}>{t.product.faq}</h2>
               <div className="mt-4"><FaqList items={p.faqs} /></div>
             </section>
           )}
           {p.reviews.length > 0 && (
-            <section aria-labelledby="reviews">
-              <h2 id="reviews" className="font-display text-2xl text-navy-900">{t.product.reviews}</h2>
+            <section id="reviews" aria-labelledby="reviews-h" className={card}>
+              <h2 id="reviews-h" className={h2}>{t.product.reviews}</h2>
               <ul className="mt-6 space-y-6">
                 {p.reviews.map((r) => (
-                  <li key={r.id} className="border-b border-grey-200 pb-6">
+                  <li key={r.id} className="border-b border-grey-200 pb-6 last:border-0 last:pb-0">
                     <p className="flex items-center gap-0.5" aria-label={interpolate(t.home.ratingOutOf, { rating: r.rating })}>
                       {Array.from({ length: 5 }, (_, i) => (
                         <Star key={i} aria-hidden className={`size-4 ${i < r.rating ? "fill-gold-500 text-gold-500" : "text-grey-300"}`} />
@@ -198,38 +260,53 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="border border-grey-200 bg-ivory-50 p-6">
-            <p className="text-sm text-grey-700">
+        <aside className="lg:sticky lg:top-36 lg:self-start">
+          <div className="overflow-hidden rounded-2xl border border-grey-200 bg-white shadow-[0_24px_60px_-36px_rgba(7,28,46,0.55)]">
+            <div className="bg-navy-950 px-6 py-5 text-white">
               {p.fromPrice ? (
-                <>
+                <p className="text-sm text-white/75">
                   {t.site.from}{" "}
-                  <bdi className="block font-display text-4xl text-navy-900">{money(p.fromPrice, p.currency, locale)}</bdi>
-                  <span className="text-grey-500">{t.site.perPerson}</span>
-                </>
+                  <bdi className="block font-display text-[2.6rem] leading-none text-white tabular-nums">{money(p.fromPrice, p.currency, locale)}</bdi>
+                  <span className="mt-1 block">{t.site.perPerson}</span>
+                </p>
               ) : (
-                <span className="font-display text-2xl text-navy-900">{t.site.priceOnRequest}</span>
+                <p className="font-display text-3xl">{t.site.priceOnRequest}</p>
               )}
-            </p>
-            <Suspense fallback={<EnquireBlock t={t} href={`${base}/contact?product=${encodeURIComponent(p.code)}`} />}>
-              <BookingCta locale={locale} t={t} slug={p.slug} code={p.code} />
-            </Suspense>
-            <Suspense fallback={null}>
-              <SaveState locale={locale} t={t} productId={p.id} returnTo={`${base}/${section(type)}/${p.slug}`} />
-            </Suspense>
+            </div>
+            <div className="p-6">
+              <Suspense fallback={<EnquireBlock t={t} href={`${base}/contact?product=${encodeURIComponent(p.code)}`} />}>
+                <BookingCta locale={locale} t={t} slug={p.slug} code={p.code} />
+              </Suspense>
+              <Suspense fallback={null}>
+                <SaveState locale={locale} t={t} productId={p.id} returnTo={`${base}/${section(type)}/${p.slug}`} />
+              </Suspense>
+              <ul className="mt-6 space-y-2.5 border-t border-grey-200 pt-5 text-sm text-grey-700">
+                {[
+                  [ShieldCheck, t.product.trustSecure],
+                  [Headset, t.product.trustLocal],
+                  [MessageCircle, t.product.trustReply],
+                ].map(([Icon, text]) => {
+                  const I = Icon as typeof ShieldCheck;
+                  return (
+                    <li key={text as string} className="flex items-center gap-2.5">
+                      <I aria-hidden className="size-4 shrink-0 text-teal-600" />
+                      {text as string}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </aside>
       </div>
 
       {p.related.length > 0 && (
-        <section className="bg-ivory-50 py-16">
+        <section className="border-t border-grey-200 bg-white py-16 lg:py-20">
           <div className="container-page">
-            <h2 className="text-display-md text-navy-900">{t.product.related}</h2>
-            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {p.related.map((r) => (
-                <li key={r.id}><ProductCard p={r} locale={locale} t={t} /></li>
-              ))}
-            </ul>
+            <h2 className="font-display text-[clamp(2rem,3.4vw,2.75rem)] text-navy-900">{t.product.related}</h2>
+            <div className="mt-8">
+              <ProductGrid items={p.related} locale={locale} t={t} />
+            </div>
           </div>
         </section>
       )}
@@ -271,24 +348,8 @@ function EnquireBlock({ t, href }: { t: Messages; href: string }) {
 function Fact({ icon, label, children }: { icon?: ReactNode; label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="flex items-center gap-1.5 text-grey-500">{icon}{label}</dt>
-      <dd className="mt-1 font-medium text-navy-900">{children}</dd>
-    </div>
-  );
-}
-
-function Gallery({ p, t }: { p: ProductDetail; t: Messages }) {
-  const [first, ...rest] = p.images;
-  return (
-    <div className="grid gap-2 md:grid-cols-[2fr_1fr]" aria-label={t.product.photos}>
-      <MediaFrame image={first ?? null} sizes="(min-width: 768px) 66vw, 100vw" priority className="aspect-[16/10]" label={t.site.noImage} />
-      {rest.length > 0 && (
-        <div className="hidden grid-rows-2 gap-2 md:grid">
-          {rest.slice(0, 2).map((img) => (
-            <MediaFrame key={img.url} image={img} sizes="33vw" className="h-full" />
-          ))}
-        </div>
-      )}
+      <dt className="flex items-center gap-1.5 text-xs tracking-wide text-white/65 uppercase rtl:tracking-normal">{icon}{label}</dt>
+      <dd className="mt-1 font-medium text-white">{children}</dd>
     </div>
   );
 }
@@ -331,7 +392,10 @@ function ProductJsonLd({ p, url, t, base, listLabel, section }: { p: ProductDeta
           itemListElement: [
             { "@type": "ListItem", position: 1, name: t.nav.home, item: siteUrl(base) },
             { "@type": "ListItem", position: 2, name: listLabel, item: siteUrl(`${base}/${section}`) },
-            { "@type": "ListItem", position: 3, name: p.title },
+            ...(p.destination
+              ? [{ "@type": "ListItem", position: 3, name: p.destination.name, item: siteUrl(`${base}/destinations/${p.destination.slug}`) }]
+              : []),
+            { "@type": "ListItem", position: p.destination ? 4 : 3, name: p.title },
           ],
         }}
       />

@@ -29,6 +29,7 @@ export default async function TravelGuidePage({ searchParams }: Props) {
   return (
     <>
       <PageHeader
+        dark
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.lux.blog.title }]}
         eyebrow={t.lux.blog.eyebrow}

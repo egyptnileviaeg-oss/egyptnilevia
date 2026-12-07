@@ -11,7 +11,20 @@ import { alternates } from "@/lib/seo";
 import { getArticleCards, getArticleCategories, getDestinations, getPage } from "@/server/modules/public";
 import { THEMES, type ThemeKey } from "@/server/modules/public/constants";
 import { ArticleCard, DestinationCard } from "./Cards";
+import { PhotoCarousel } from "./Gallery";
+import { galleryLabels } from "./gallery-labels";
 import { PageHeader } from "./PageHeader";
+import type { PublicImage } from "@/server/modules/public";
+
+/** The page's photo carousel (uploaded in Content > Pages), shown under the text when it has photos. */
+export function PageCarousel({ images, t }: { images: PublicImage[]; t: Messages }) {
+  if (images.length === 0) return null;
+  return (
+    <div className="mx-auto mt-12 max-w-5xl">
+      <PhotoCarousel images={images} labels={galleryLabels(t)} />
+    </div>
+  );
+}
 
 /**
  * Pages whose text is a CMS `Page` record (about, themes, how to pay). A page only exists in the
@@ -60,14 +73,18 @@ export async function CmsPage({
   return (
     <>
       <PageHeader
+        dark
+        image={page.hero}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: page.title }]}
         title={page.title}
+        intro={page.seoDescription}
       />
       <div className="container-page py-12 lg:py-16">
         <Prose>
-          <RichText doc={page.body} />
+          <RichText doc={page.body} className="text-[1.05rem] leading-[1.85]" />
         </Prose>
+        <PageCarousel images={page.gallery} t={t} />
         {children}
       </div>
     </>
@@ -102,15 +119,19 @@ async function ThemeContent({ theme, locale, t }: { theme: ThemeKey; locale: Loc
   return (
     <>
       <PageHeader
+        dark
+        image={page.hero}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: page.title }]}
         eyebrow={t.guide.themes}
         title={page.title}
+        intro={page.seoDescription}
       />
       <div className="container-page py-12 lg:py-16">
         <Prose>
-          <RichText doc={page.body} />
+          <RichText doc={page.body} className="text-[1.05rem] leading-[1.85]" />
         </Prose>
+        <PageCarousel images={page.gallery} t={t} />
       </div>
       {places.length > 0 && (
         <section aria-labelledby="theme-places" className="bg-ivory-50 py-14 lg:py-20">

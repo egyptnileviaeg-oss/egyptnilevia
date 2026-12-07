@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
+import type { PublicImage } from "@/server/modules/public";
+import { MediaFrame } from "./Media";
 
 export type Crumb = { href?: string; label: string };
 
@@ -38,7 +40,11 @@ export function PageHeader({
   title,
   intro,
   children,
+  dark = false,
+  image,
 }: {
+  dark?: boolean;
+  image?: PublicImage | null;
   crumbs: Crumb[];
   crumbLabel: string;
   eyebrow?: string;
@@ -47,12 +53,31 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="border-b border-grey-200 bg-gradient-to-b from-grey-50 to-white">
-      <div className="container-page py-10 lg:py-14">
-        <Breadcrumbs label={crumbLabel} items={crumbs} />
-        {eyebrow && <p className="mt-8 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.24em] text-gold-700 uppercase rtl:tracking-normal"><span aria-hidden className="h-px w-8 bg-gold-500" />{eyebrow}</p>}
-        <h1 className="mt-4 font-display text-[clamp(2.5rem,4.6vw,4rem)] leading-[1.05] font-normal text-balance text-navy-900">{title}</h1>
-        {intro && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-grey-700">{intro}</p>}
+    <header
+      className={
+        dark
+          ? "relative overflow-hidden bg-navy-950 text-white"
+          : "border-b border-grey-200 bg-gradient-to-b from-grey-50 to-white"
+      }
+    >
+      {dark && image && <MediaFrame image={image} sizes="100vw" priority className="absolute! inset-0 opacity-45" />}
+      {dark && image && <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/70 to-navy-950/35" />}
+      {dark && !image && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_85%_-10%,rgba(22,124,128,0.28),transparent_60%),radial-gradient(40rem_24rem_at_0%_120%,rgba(21,61,89,0.9),transparent_70%)]"
+        />
+      )}
+      <div className={`container-page relative ${dark ? (image ? "pt-16 pb-16 lg:pt-24 lg:pb-24" : "py-14 lg:py-20") : "py-10 lg:py-14"}`}>
+        <Breadcrumbs label={crumbLabel} items={crumbs} light={dark} />
+        {eyebrow && (
+          <p className={`mt-8 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.24em] uppercase rtl:tracking-normal ${dark ? "text-gold-400" : "text-gold-700"}`}>
+            <span aria-hidden className="h-px w-8 bg-gold-500" />
+            {eyebrow}
+          </p>
+        )}
+        <h1 className={`mt-4 font-display text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.05] font-normal text-balance ${dark ? "text-white" : "text-navy-900"}`}>{title}</h1>
+        {intro && <p className={`mt-5 max-w-3xl text-lg leading-relaxed ${dark ? "text-white/80" : "text-grey-700"}`}>{intro}</p>}
         {children}
       </div>
     </header>

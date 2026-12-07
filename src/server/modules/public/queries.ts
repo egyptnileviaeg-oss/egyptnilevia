@@ -295,7 +295,7 @@ export async function readProduct(locale: Locale, type: "TOUR" | "EXCURSION", sl
           itinerary: { orderBy: [{ dayNumber: "asc" }, { sortOrder: "asc" }] },
           priceTiers: { orderBy: { priority: "desc" } },
           pickupPoints: { orderBy: { name: "asc" } },
-          gallery: { orderBy: { sortOrder: "asc" }, include: { asset: asset } },
+          gallery: { orderBy: { sortOrder: "asc" }, include: { asset: { select: { ...asset.select, kind: true, mimeType: true } } } },
           coverAsset: asset,
           reviews: {
             where: { status: "APPROVED" },
@@ -353,9 +353,13 @@ export async function readProduct(locale: Locale, type: "TOUR" | "EXCURSION", sl
     }),
     // Pickup point names are proper names (hotels, meeting points) and are not translated.
     pickupPoints: p.pickupPoints.map((pp) => ({ id: pp.id, name: pp.name, offsetMinutes: pp.pickupTimeOffsetMin })),
-    images: [image(p.coverAsset, locale), ...p.gallery.map((g) => image(g.asset, locale))].filter(
+    images: [image(p.coverAsset, locale), ...p.gallery.filter((g) => g.asset.kind === "IMAGE").map((g) => image(g.asset, locale))].filter(
       (x): x is PublicImage => !!x,
     ),
+    videos: p.gallery.flatMap((g) => {
+      const url = g.asset.kind === "VIDEO" ? mediaUrl(g.asset) : null;
+      return url ? [{ url, type: g.asset.mimeType }] : [];
+    }),
     reviews: p.reviews.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
     rating: ratings._count > 0 ? { average: Number(ratings._avg.rating ?? 0), count: ratings._count } : null,
     faqs,
@@ -377,9 +381,18 @@ export async function readPage(locale: Locale, key: string) {
   const visible = page.translations.filter((t) => page.template !== "LEGAL" || t.legalReviewedAt);
   const t = visible.find((x) => x.locale === locale);
   if (!t) return null;
+  const galleryIds = (Array.isArray(page.galleryAssetIds) ? page.galleryAssetIds : []).filter((x): x is string => typeof x === "string");
+  const ids = page.heroAssetId ? [page.heroAssetId, ...galleryIds] : galleryIds;
+  const assets = ids.length ? await db.mediaAsset.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, ...asset.select } }) : [];
+  const pic = (id: string | null | undefined) => image(assets.find((a) => a.id === id), locale);
   return {
     key: page.key,
     template: page.template,
+    hero: pic(page.heroAssetId),
+    gallery: galleryIds.flatMap((id) => {
+      const x = pic(id);
+      return x ? [x] : [];
+    }),
     title: t.title,
     body: t.body,
     seoTitle: t.seoTitle,
@@ -521,6 +534,7 @@ export async function readArticle(locale: Locale, slug: string) {
         include: {
           author: { select: { name: true } },
           category: true,
+          ogAsset: asset,
           tags: { include: { tag: true } },
           translations: { where: { status: "PUBLISHED" }, select: { locale: true, slug: true } },
         },
@@ -533,7 +547,7 @@ export async function readArticle(locale: Locale, slug: string) {
   const category = pickTranslation<{ name?: string }>(a.category.translations, locale)?.name ?? null;
   const cards = await readArticleCards(locale);
   const related = cards.filter((c) => c.id !== a.id && c.categoryKey === a.category.key).slice(0, 3);
-  const image = cards.find((c) => c.id === a.id)?.image ?? null;
+  const cover = cards.find((c) => c.id === a.id)?.image ?? null;
   return {
     id: a.id,
     title: t.title,
@@ -542,6 +556,9 @@ export async function readArticle(locale: Locale, slug: string) {
     body: t.body,
     seoTitle: t.seoTitle,
     seoDescription: t.seoDescription,
+    canonicalUrl: t.canonicalUrl,
+    noindex: t.noindex,
+    ogImage: image(a.ogAsset, locale),
     author: a.author?.name ?? null,
     category: category ? { key: a.category.key, name: category } : null,
     tags: a.tags.flatMap((x) => {
@@ -550,7 +567,7 @@ export async function readArticle(locale: Locale, slug: string) {
     }),
     readingMinutes: a.readingMinutes,
     publishedAt: a.publishedAt?.toISOString() ?? null,
-    image,
+    image: cover,
     related,
     slugs: Object.fromEntries(a.translations.map((x) => [x.locale, x.slug])) as LocalizedSlugs,
   };
@@ -582,7 +599,7 @@ export async function readSitemapEntries() {
       select: { locale: true, slug: true, productId: true, updatedAt: true, product: { select: { type: true } } },
     }),
     db.articleTranslation.findMany({
-      where: { status: "PUBLISHED", article: published },
+      where: { status: "PUBLISHED", noindex: false, canonicalUrl: null, article: published },
       select: { locale: true, slug: true, articleId: true, article: { select: { updatedAt: true } } },
     }),
     db.page.findMany({

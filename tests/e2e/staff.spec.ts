@@ -251,6 +251,10 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await page.getByRole("button", { name: "Delete photo 2 from the gallery" }).click();
   await expect(page.getByRole("heading", { name: "Gallery (1)" })).toBeVisible();
   await expect(page.getByText("Photos saved.")).toBeVisible();
+  // The saved-notices float over the page corner (and the buttons under it) until they are dismissed.
+  const dismiss = page.getByRole("button", { name: "Dismiss" });
+  while ((await dismiss.count()) > 0) await dismiss.first().click({ timeout: 2000 }).catch(() => {});
+  await expect(page.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
   await expectNoAxeViolations(page);
 
   await page.getByRole("link", { name: "Prices", exact: true }).click();

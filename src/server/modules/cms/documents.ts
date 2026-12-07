@@ -1,4 +1,5 @@
 import "server-only";
+import { mediaUrl } from "@/server/modules/media/urls";
 import { z } from "zod";
 import { Prisma, type PageTemplate } from "@/generated/prisma/client";
 import { locales, type Locale } from "@/i18n/config";
@@ -25,6 +26,9 @@ export type DocText = {
   seoDescription: string;
   status: string;
   legalReviewed?: boolean;
+  focusKeyword?: string;
+  canonicalUrl?: string;
+  noindex?: boolean;
 };
 const isLocaleKey = (l: string): l is Locale => (locales as readonly string[]).includes(l);
 const s = (max: number) => z.string().trim().max(max).default("");
@@ -37,6 +41,9 @@ const textSchema = z.object({
   seoDescription: s(320),
   status: z.enum(["DRAFT", "PUBLISHED"]),
   legalReviewed: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()).default(false),
+  focusKeyword: s(100),
+  canonicalUrl: s(500).refine((v) => !v || /^https:\/\/[^\s]+$/.test(v) || /^\/[^\s]*$/.test(v), "The canonical address must start with https:// or /."),
+  noindex: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()).default(false),
 });
 
 function slugFor(input: { slug: string; title: string }) {
@@ -53,6 +60,9 @@ const docText = (t: {
   seoDescription: string | null;
   status: string;
   legalReviewedAt?: Date | null;
+  focusKeyword?: string | null;
+  canonicalUrl?: string | null;
+  noindex?: boolean;
 }): DocText => ({
   title: t.title,
   slug: t.slug,
@@ -62,6 +72,9 @@ const docText = (t: {
   seoDescription: t.seoDescription ?? "",
   status: t.status,
   legalReviewed: !!t.legalReviewedAt,
+  focusKeyword: t.focusKeyword ?? "",
+  canonicalUrl: t.canonicalUrl ?? "",
+  noindex: t.noindex ?? false,
 });
 
 // ───────────── Pages ─────────────
@@ -97,6 +110,21 @@ export async function listPages(actor: StaffActor) {
   }));
 }
 
+/** The page carousel photos, in order, with their addresses (missing or deleted files are left out). */
+async function galleryOf(raw: unknown) {
+  const ids = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
+  if (!ids.length) return [];
+  const rows = await db.mediaAsset.findMany({
+    where: { id: { in: ids }, deletedAt: null },
+    select: { id: true, storageKey: true, bucket: true, originalFilename: true },
+  });
+  return ids.flatMap((id) => {
+    const r = rows.find((x) => x.id === id);
+    const url = r && mediaUrl(r);
+    return r && url ? [{ id, url, name: r.originalFilename }] : [];
+  });
+}
+
 export async function getPageForEdit(actor: StaffActor, id: string) {
   authorize(actor, "content:view");
   const p = await db.page.findFirst({ where: { id, deletedAt: null }, include: { translations: true } });
@@ -108,6 +136,7 @@ export async function getPageForEdit(actor: StaffActor, id: string) {
     status: p.status,
     path: pagePath(p.key),
     heroAssetId: p.heroAssetId ?? "",
+    gallery: await galleryOf(p.galleryAssetIds),
     texts: Object.fromEntries(p.translations.map((t) => [t.locale, docText(t)])) as Partial<
       Record<Locale, DocText>
     >,
@@ -166,6 +195,7 @@ export async function savePageText(actor: StaffActor, id: string, locale: string
 
 const pageSettingsSchema = z.object({
   heroAssetId: z.string().max(32).default(""),
+  galleryAssetIds: z.array(z.string().max(32)).max(30).default([]),
   status: z.enum(["DRAFT", "PUBLISHED", "UNPUBLISHED"]),
 });
 
@@ -179,14 +209,20 @@ export async function savePageSettings(actor: StaffActor, id: string, raw: unkno
     !(await db.mediaAsset.count({ where: { id: input.heroAssetId, kind: "IMAGE", deletedAt: null } }))
   )
     throw new EditError("This photo no longer exists.");
+  const gallery = [...new Set(input.galleryAssetIds)];
+  if (gallery.length && (await db.mediaAsset.count({ where: { id: { in: gallery }, kind: "IMAGE", deletedAt: null } })) !== gallery.length)
+    throw new EditError("One of the carousel photos no longer exists.");
   if (input.status === "PUBLISHED" && !p.translations.some((t) => t.status === "PUBLISHED"))
     throw new EditError("Publish the text in at least one language first.");
   await db.$transaction(async (tx) => {
     await tx.page.update({
       where: { id },
-      data: { heroAssetId: input.heroAssetId || null, status: input.status },
+      data: { heroAssetId: input.heroAssetId || null, galleryAssetIds: gallery, status: input.status },
     });
-    await setMediaUsage(tx, "Page", id, { heroAssetId: input.heroAssetId || null });
+    await setMediaUsage(tx, "Page", id, {
+      heroAssetId: input.heroAssetId || null,
+      ...Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`gallery${i}`, gallery[i] ?? null])),
+    });
     await audit(
       {
         actorId: actor.userId,
@@ -270,33 +306,15 @@ export async function articleFormOptions() {
   };
 }
 
-export async function createArticle(actor: StaffActor, raw: unknown) {
+export async function createArticle(actor: StaffActor, raw: unknown = {}) {
   authorize(actor, "content:edit");
-  const input = z
-    .object({
-      title: z.string().trim().min(2, "Enter a title").max(200),
-      categoryId: z.string().min(1, "Choose a category").max(32),
-    })
-    .parse(raw);
-  if (!(await db.articleCategory.count({ where: { id: input.categoryId } })))
-    throw new EditError("Choose a category.");
-  const slug = slugFor({ slug: "", title: input.title });
-  if (await db.articleTranslation.findFirst({ where: { locale: "en", slug } }))
-    throw new EditError("Another article already uses this title. Choose a different one.");
-  const a = await db.article.create({
-    data: {
-      categoryId: input.categoryId,
-      translations: {
-        create: {
-          locale: "en",
-          title: input.title,
-          slug,
-          body: { type: "doc", content: [] },
-          status: "DRAFT",
-        },
-      },
-    },
-  });
+  // "New article" opens an empty editor: the article starts as a draft with no texts yet.
+  const input = z.object({ categoryId: z.string().max(32).optional() }).parse(raw);
+  const category =
+    (input.categoryId && (await db.articleCategory.findUnique({ where: { id: input.categoryId }, select: { id: true } }))) ||
+    (await db.articleCategory.findFirst({ orderBy: { sortOrder: "asc" }, select: { id: true } }));
+  if (!category) throw new EditError("Add a blog category first.");
+  const a = await db.article.create({ data: { categoryId: category.id } });
   await audit({
     actorId: actor.userId,
     action: "article.create",
@@ -320,6 +338,7 @@ export async function getArticleForEdit(actor: StaffActor, id: string) {
     categoryId: a.categoryId,
     authorId: a.authorId ?? "",
     coverAssetId: a.coverAssetId ?? "",
+    ogAssetId: a.ogAssetId ?? "",
     isFeatured: a.isFeatured,
     readingMinutes: a.readingMinutes,
     publishAt: a.publishAt ? `${cairoDate(a.publishAt)}T${cairoTime(a.publishAt)}` : "",
@@ -354,6 +373,9 @@ export async function saveArticleText(actor: StaffActor, id: string, locale: str
     body: body ?? { type: "doc", content: [] },
     seoTitle: input.seoTitle || null,
     seoDescription: input.seoDescription || null,
+    focusKeyword: input.focusKeyword || null,
+    canonicalUrl: input.canonicalUrl || null,
+    noindex: input.noindex,
     status: input.status,
   };
   await db.$transaction(async (tx) => {
@@ -388,6 +410,7 @@ const articleSettingsSchema = z.object({
   categoryId: z.string().min(1).max(32),
   authorId: z.string().max(32).default(""),
   coverAssetId: z.string().max(32).default(""),
+  ogAssetId: z.string().max(32).default(""),
   isFeatured: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()),
   tagIds: z.array(z.string().max(32)).max(20).default([]),
 });
@@ -407,6 +430,8 @@ export async function saveArticleSettings(actor: StaffActor, id: string, raw: un
     !(await db.mediaAsset.count({ where: { id: input.coverAssetId, kind: "IMAGE", deletedAt: null } }))
   )
     throw new EditError("This photo no longer exists.");
+  if (input.ogAssetId && !(await db.mediaAsset.count({ where: { id: input.ogAssetId, kind: "IMAGE", deletedAt: null } })))
+    throw new EditError("The social sharing photo no longer exists.");
   if (
     input.tagIds.length &&
     (await db.tag.count({ where: { id: { in: input.tagIds } } })) !== new Set(input.tagIds).size
@@ -419,6 +444,7 @@ export async function saveArticleSettings(actor: StaffActor, id: string, raw: un
         categoryId: input.categoryId,
         authorId: input.authorId || null,
         coverAssetId: input.coverAssetId || null,
+        ogAssetId: input.ogAssetId || null,
         isFeatured: input.isFeatured,
       },
     });
@@ -427,7 +453,7 @@ export async function saveArticleSettings(actor: StaffActor, id: string, raw: un
       await tx.articleTag.createMany({
         data: [...new Set(input.tagIds)].map((tagId) => ({ articleId: id, tagId })),
       });
-    await setMediaUsage(tx, "Article", id, { coverAssetId: input.coverAssetId || null });
+    await setMediaUsage(tx, "Article", id, { coverAssetId: input.coverAssetId || null, ogAssetId: input.ogAssetId || null });
     await audit(
       {
         actorId: actor.userId,

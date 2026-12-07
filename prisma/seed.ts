@@ -2,6 +2,7 @@
  * Reference data seed (DATABASE_SCHEMA.md §12). Idempotent: safe to run on every deploy.
  * Run: `npm run db:seed` (uses DATABASE_URL). Contains no customer data and no invented prices.
  */
+import { GUIDES_EN } from "./content/guides-en";
 import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -507,7 +508,20 @@ async function main() {
     }
 
     for (const p of PAGES) {
-      if (await db.page.findUnique({ where: { key: p.key } })) continue; // created once, then edited in the dashboard
+      const existing = await db.page.findUnique({ where: { key: p.key }, select: { id: true } });
+      if (existing) {
+        // D-065: the longer English texts replace the first seeded ones, but only where nobody has
+        // edited the page's texts in the dashboard yet.
+        const edited = await db.auditLog.count({ where: { entityType: "Page", entityId: existing.id, action: "page.translation" } });
+        if (!edited) {
+          const copy = content.en.pages[p.key];
+          await db.pageTranslation.updateMany({
+            where: { pageId: existing.id, locale: "en" },
+            data: { body: richTextFromLines(copy.body), seoDescription: copy.description },
+          });
+        }
+        continue; // created once, then edited in the dashboard
+      }
       await db.page.create({
         data: {
           key: p.key,
@@ -525,6 +539,54 @@ async function main() {
                 status: "PUBLISHED" as const,
               };
             }),
+          },
+        },
+      });
+    }
+
+    // D-065: an English starter guide for every destination that has no guide yet.
+    for (const [key, g] of Object.entries(GUIDES_EN)) {
+      const d = await db.destination.findFirst({
+        where: { key, deletedAt: null },
+        include: { travelGuide: { select: { id: true } }, translations: { where: { locale: "en" } } },
+      });
+      if (!d || d.travelGuide) continue;
+      const name = d.translations[0]?.name ?? key;
+      const base = d.translations[0]?.slug ?? key;
+      const slug = (await db.travelGuideTranslation.findFirst({ where: { locale: "en", slug: base } })) ? `${base}-guide` : base;
+      const items = (list: [string, string][]) => list.map(([title, text]) => ({ title, text, assetId: "" }));
+      const sec = (id: string, type: string, body = "", list: [string, string][] = []) => ({
+        id, type, heading: "", body, items: items(list), videoUrl: "", visible: true,
+      });
+      await db.travelGuide.create({
+        data: {
+          destinationId: d.id,
+          status: "PUBLISHED",
+          relatedProductIds: [],
+          relatedDestinationIds: [],
+          ...(d.heroAssetId ? { media: { create: { assetId: d.heroAssetId, isCover: true, translations: {} } } } : {}),
+          translations: {
+            create: {
+              locale: "en",
+              title: name,
+              slug,
+              excerpt: g.excerpt,
+              intro: g.intro,
+              seoDescription: g.excerpt,
+              status: "PUBLISHED",
+              publishedAt: new Date(),
+              sections: [
+                sec("s1", "about", g.about),
+                sec("s2", "history", g.history),
+                sec("s3", "attractions", "", g.attractions),
+                sec("s4", "things_to_do", "", g.thingsToDo),
+                sec("s5", "best_time", g.bestTime),
+                sec("s6", "food", "", g.food),
+                sec("s7", "tips", "", g.tips),
+                sec("s8", "stay", g.stay),
+                sec("s9", "gallery"),
+              ],
+            },
           },
         },
       });

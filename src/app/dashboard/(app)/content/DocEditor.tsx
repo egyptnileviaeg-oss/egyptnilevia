@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import type { DocText } from "@/server/modules/cms/documents";
 import type { PickerMedia } from "@/server/modules/media/library";
@@ -23,6 +24,7 @@ import {
   saveDocTextAction,
   savePageSettingsAction,
 } from "./doc-actions";
+import { GalleryUploader, type GalleryPhoto } from "./GalleryUploader";
 import { MediaPicker } from "./MediaPicker";
 
 const idle: ActionState = { status: "idle" };
@@ -92,7 +94,7 @@ export function DocTextForm({
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.currentTarget));
         const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-        r.run(() => saveDocTextAction(kind, id, locale, { ...data, status: submitter?.value ?? status }));
+        r.run(() => saveDocTextAction(kind, id, locale, { ...data, noindex: data.noindex === "on", status: submitter?.value ?? status }));
       }}
     >
       <p className={hintText}>
@@ -119,8 +121,25 @@ export function DocTextForm({
           16,
           "Paragraphs separated by an empty line. ## heading, ### subheading, - bullet, **bold**, *italic*, [link text](/tours or https://…).",
         )}
-        {field("seoTitle", "Search engine title (optional)", 160)}
-        {field("seoDescription", "Search engine description (optional)", 320, 2)}
+        {kind === "article" ? (
+          <fieldset className="flex flex-col gap-4 rounded-xl border border-admin-line bg-admin-bg/60 p-4">
+            <legend className="px-1 text-sm font-semibold text-admin-900">Search engines and sharing</legend>
+            <div className="grid gap-4 md:grid-cols-2">
+              {field("seoTitle", "Meta title", 160, undefined, "Up to about 60 characters. Leave empty to use the title.")}
+              {field("focusKeyword", "Focus keyword (optional)", 100, undefined, "The search phrase this article answers, for your own checks.")}
+            </div>
+            {field("seoDescription", "Meta description", 320, 2, "Up to about 155 characters. Leave empty to use the summary.")}
+            {field("canonicalUrl", "Canonical address (optional)", 500, undefined, "Only when this text first appeared elsewhere: https://… or a path such as /blog/… .")}
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="noindex" defaultChecked={!!text?.noindex} /> Hide this language from search engines (noindex)
+            </label>
+          </fieldset>
+        ) : (
+          <>
+            {field("seoTitle", "Search engine title (optional)", 160)}
+            {field("seoDescription", "Search engine description (optional)", 320, 2)}
+          </>
+        )}
         {legal && (
           <label className="flex items-start gap-2 text-sm">
             <input
@@ -164,12 +183,14 @@ export function DocTextForm({
 export function PageSettingsForm({
   id,
   heroAssetId,
+  gallery,
   status,
   images,
   canPublish,
 }: {
   id: string;
   heroAssetId: string;
+  gallery: GalleryPhoto[];
   status: string;
   images: PickerMedia[];
   canPublish: boolean;
@@ -180,7 +201,14 @@ export function PageSettingsForm({
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        r.run(() => savePageSettingsAction(id, Object.fromEntries(new FormData(e.currentTarget))));
+        const d = new FormData(e.currentTarget);
+        r.run(() =>
+          savePageSettingsAction(id, {
+            heroAssetId: d.get("heroAssetId"),
+            status: d.get("status"),
+            galleryAssetIds: d.getAll("galleryAssetIds").map(String),
+          }),
+        );
       }}
     >
       <fieldset disabled={!canPublish} className="flex flex-col gap-4">
@@ -189,6 +217,13 @@ export function PageSettingsForm({
           label="Header photo (optional)"
           value={heroAssetId}
           library={images}
+          disabled={!canPublish}
+        />
+        <GalleryUploader
+          name="galleryAssetIds"
+          label="Photo carousel"
+          hint="Shown as a swipeable carousel on the page, in this order. Leave empty for no carousel."
+          value={gallery}
           disabled={!canPublish}
         />
         <label className="flex max-w-xs flex-col gap-1">
@@ -230,6 +265,7 @@ export function ArticleSettingsForm({
     categoryId: string;
     authorId: string;
     coverAssetId: string;
+    ogAssetId: string;
     isFeatured: boolean;
     tagIds: string[];
   };
@@ -249,6 +285,7 @@ export function ArticleSettingsForm({
             categoryId: d.get("categoryId"),
             authorId: d.get("authorId"),
             coverAssetId: d.get("coverAssetId"),
+            ogAssetId: d.get("ogAssetId"),
             isFeatured: d.get("isFeatured") === "on",
             tagIds: d.getAll("tagIds").map(String),
           }),
@@ -279,13 +316,16 @@ export function ArticleSettingsForm({
             </select>
           </label>
         </div>
-        <MediaPicker
-          name="coverAssetId"
-          label="Cover photo"
-          value={a.coverAssetId}
-          library={images}
-          disabled={!canEdit}
-        />
+        <div className="grid gap-4">
+          <MediaPicker name="coverAssetId" label="Cover photo" value={a.coverAssetId} library={images} disabled={!canEdit} />
+          <MediaPicker
+            name="ogAssetId"
+            label="Social sharing photo (optional, 1200 × 630)"
+            value={a.ogAssetId}
+            library={images}
+            disabled={!canEdit}
+          />
+        </div>
         {options.tags.length > 0 && (
           <fieldset className="flex flex-col gap-2">
             <legend className={labelText}>Tags</legend>
@@ -402,27 +442,14 @@ export function ArticleStatusPanel({
   );
 }
 
-export function NewArticleForm({ categories }: { categories: Opt[] }) {
+/** "New article": creates an empty draft and opens its editor, where the title and everything else are written. */
+export function NewArticleForm() {
   const [state, action, pending] = useActionState(createArticleAction, idle);
-  if (categories.length === 0) return <p className={hintText}>Add a travel guide category first.</p>;
   return (
-    <form action={action} className="flex flex-wrap items-end gap-2">
-      <label className="flex flex-col gap-1">
-        <span className={labelText}>English title</span>
-        <input name="title" required maxLength={200} className={`${inputClass} w-72`} />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className={labelText}>Category</span>
-        <select name="categoryId" className={inputClass}>
-          {categories.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button type="submit" disabled={pending} className={secondaryButton}>
-        New article
+    <form action={action} className="flex flex-wrap items-center gap-3">
+      <button type="submit" disabled={pending} className={primaryButton}>
+        <Plus aria-hidden className="size-4" />
+        {pending ? "Creating…" : "New article"}
       </button>
       <Message state={state} />
     </form>

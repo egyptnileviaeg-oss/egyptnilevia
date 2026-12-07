@@ -47,6 +47,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/das
         <PageSettingsForm
           id={p.id}
           heroAssetId={p.heroAssetId}
+          gallery={p.gallery}
           status={p.status}
           images={images}
           canPublish={can("content:publish")}

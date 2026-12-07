@@ -284,3 +284,13 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - **Tour Calendar** lists only real OPEN departures (excluding blackouts, cut-off and full ones); there are no invented dates. "Book this date" opens the experience page, because the booking page has no date parameter yet.
 - **Homepage** gains a `travel_guide` banner section (added by the migration after "Where to go"), hero mobile image, video/photo mode, overlay strength and focus point. Hero video never loads on phones, with reduced motion or with Save-Data.
 - **Categories** get a cover photo, description per language and a "Show in Find your kind of trip" switch; **destinations** get a Featured flag (featured first).
+
+## D-065 Premium catalogue and content: one tour card, uploads everywhere, homepage builder workspace — Accepted (2026-12-07)
+- **One card** (`ProductCard` in `components/public/Cards.tsx`) renders every tour and excursion on the website; listings use `ProductGrid`. The card's save heart sends signed-out visitors to sign in.
+- **Uploads**: dashboard photo and video fields upload from the computer (`MediaPicker`, `GalleryUploader`); choosing from the Media page is no longer offered in editors. The Media section stays for management.
+- **Product videos** are `ProductMedia` rows whose asset is a VIDEO, ordered after the photos (sort order from 1000); the tour page shows them in their own section.
+- **Homepage featured tours/excursions**: optional hand-picked `settings.productIds` in order; when empty, products marked Featured are shown as before.
+- **Blog SEO**: per-language focus keyword, canonical address (https:// or a site path) and noindex; per-article social sharing photo (`ogAssetId`, falls back to the cover). Noindex or canonicalised articles are left out of the sitemap. "New article" creates an empty draft in the first blog category.
+- **Pages** carry `galleryAssetIds` (photo carousel, up to 30). The seed replaces the English texts of the six website pages only while nobody has edited them in the dashboard (no `page.translation` audit entry).
+- **City guides**: the seed adds an English starter guide (published) for each destination without a guide; other languages are added in the dashboard. Guides never overwrite existing ones.
+- **Palette**: navy #071C2E / #0D2C45 / #153D59 (owner, supersedes the D-064 navy values).

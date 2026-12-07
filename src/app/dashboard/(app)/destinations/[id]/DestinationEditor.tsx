@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaPicker } from "../../content/MediaPicker";
 import { useActionState, useState, useTransition } from "react";
 import type { DestinationForEdit } from "@/server/modules/catalog-admin/destinations";
 import type { ActionState } from "../../action-state";
@@ -136,8 +137,6 @@ export function DestinationSettings({
 }) {
   const s = useSave(d.id, "settings");
   const [hero, setHero] = useState(d.hero?.id ?? "");
-  const current =
-    library.find((m) => m.id === hero)?.thumbUrl ?? (hero === d.hero?.id ? d.hero?.url : undefined);
   return (
     <form
       className="flex flex-col gap-4"
@@ -170,36 +169,14 @@ export function DestinationSettings({
           <input type="checkbox" name="isFeatured" defaultChecked={d.isFeatured} /> Featured destination (shown first on the homepage &ldquo;Where to go&rdquo; grid)
         </label>
       </fieldset>
-      <div className="flex flex-col gap-2">
-        <span className={labelText}>Main photo</span>
-        {current ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={current} alt="Chosen main photo" className="h-32 w-48 rounded-md object-cover" />
-        ) : (
-          <p className={hintText}>No main photo yet.</p>
-        )}
-        {canEdit && (
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-8">
-            {library.map((m) => (
-              <li key={m.id}>
-                <button
-                  type="button"
-                  aria-pressed={hero === m.id}
-                  onClick={() => setHero(hero === m.id ? "" : m.id)}
-                  className="block w-full rounded-md border-2 border-transparent aria-pressed:border-admin-900"
-                  aria-label={`Use ${m.filename} as main photo`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.thumbUrl} alt="" className="aspect-[3/2] w-full rounded-[2px] object-cover" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {canEdit && library.length === 0 && (
-          <p className={hintText}>Upload photos in the Media library first.</p>
-        )}
-      </div>
+      <MediaPicker
+        name="heroUpload"
+        label="Main photo"
+        value={hero}
+        library={[...library, ...(d.hero ? [{ id: d.hero.id, thumbUrl: d.hero.url, filename: "Current photo" }] : [])]}
+        disabled={!canEdit}
+        onChange={setHero}
+      />
       <Message state={s.state} />
       {canEdit && (
         <button type="submit" disabled={s.pending} className={`${primaryButton} self-start`}>

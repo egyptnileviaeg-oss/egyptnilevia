@@ -77,7 +77,8 @@ export async function createArticleAction(_: ActionState, form: FormData): Promi
   const { actor } = await requireStaff();
   let id: string;
   try {
-    id = await createArticle(actor, { title: form.get("title"), categoryId: form.get("categoryId") });
+    void form;
+    id = await createArticle(actor);
   } catch (error) {
     return failure(error);
   }

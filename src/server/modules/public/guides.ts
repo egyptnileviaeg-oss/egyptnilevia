@@ -124,6 +124,7 @@ export async function readGuide(locale: Locale, by: { slug: string } | { id: str
     title: t.title,
     slug: t.slug,
     city: g.destination.translations[0]?.name ?? t.title,
+    destinationKey: g.destination.key,
     destinationSlug: g.destination.status === "PUBLISHED" ? (g.destination.translations[0]?.slug ?? null) : null,
     excerpt: t.excerpt,
     intro: t.intro,

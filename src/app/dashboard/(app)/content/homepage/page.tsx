@@ -25,8 +25,8 @@ export default async function HomepagePage() {
         title="Homepage builder"
         description={
           <>
-            Order, show or hide the homepage sections and edit their texts. Featured tours and excursions are
-            chosen on each product (Featured). Changes are live at once.{" "}
+            Choose a section on the left to edit its texts, photos and settings; pick the featured tours and
+            excursions under Settings. Changes are live once saved.{" "}
             <Link href="/en" target="_blank" className={inlineLink}>
               Open the homepage
             </Link>
