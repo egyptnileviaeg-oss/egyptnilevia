@@ -104,6 +104,9 @@ export const dashboardNav: DashboardNavGroup[] = [
       { label: "Testimonials", href: d("/content/testimonials"), permission: "content:view", ready: true },
       { label: "FAQs", href: d("/content/faqs"), permission: "content:view", ready: true },
       { label: "Reels & Videos", href: d("/content/reels"), permission: "content:view", ready: true },
+      { label: "Transfer Categories", href: d("/content/transfer-categories"), permission: "content:view", ready: true },
+      { label: "Transfer Vehicles", href: d("/content/transfer-vehicles"), permission: "content:view", ready: true },
+      { label: "Transfer Services", href: d("/content/transfer-services"), permission: "content:view", ready: true },
     ],
   },
   {

@@ -72,27 +72,37 @@ async function Legal({ params, locale, t }: { params: Props["params"]; locale: L
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: title }]}
         title={title}
       />
-      <div className="container-page max-w-3xl py-12 lg:py-16">
-        {page && !page.reviewed && (
-          <p role="note" className="mb-8 rounded-lg border border-gold-500/50 bg-grey-50 p-4 text-sm text-grey-700">
-            {t.pages.legalUnreviewed}
-          </p>
-        )}
-        {page ? (
-          <RichText doc={page.body} />
-        ) : (
-          <>
-            <p className="text-lg text-grey-700">{t.pages.legalPending}</p>
-            <ButtonLink href={`/${locale}/contact`} variant="secondary" className="mt-6">
-              {t.pages.contactUs}
-            </ButtonLink>
-          </>
-        )}
-        {slug === "cookie-preferences" && (
-          <div className="mt-8 rounded-2xl border border-grey-200 bg-white p-6">
-            <ConsentForm labels={t.consent} />
-          </div>
-        )}
+      <div className="bg-grey-50">
+        <div className="container-page max-w-4xl py-12 lg:py-16">
+          {page && !page.reviewed && (
+            <p
+              role="note"
+              className="mb-8 rounded-lg border border-gold-500/50 bg-grey-50 p-4 text-sm text-grey-700"
+            >
+              {t.pages.legalUnreviewed}
+            </p>
+          )}
+          {page ? (
+            <article className="rounded-2xl border border-grey-200 bg-white p-6 sm:p-10">
+              <RichText
+                doc={page.body}
+                className="text-grey-800 [&_li::marker]:text-gold-600 leading-[1.85] [&_h2]:mt-12 [&_h2]:border-t [&_h2]:border-grey-200 [&_h2]:pt-8 [&_h2]:text-2xl [&_h2:first-child]:mt-0 [&_h2:first-child]:border-0 [&_h2:first-child]:pt-0 [&_h3]:mt-8 [&_h3]:text-xl [&_li]:ps-1 [&_strong]:text-navy-900"
+              />
+            </article>
+          ) : (
+            <>
+              <p className="text-lg text-grey-700">{t.pages.legalPending}</p>
+              <ButtonLink href={`/${locale}/contact`} variant="secondary" className="mt-6">
+                {t.pages.contactUs}
+              </ButtonLink>
+            </>
+          )}
+          {slug === "cookie-preferences" && (
+            <div className="mt-8 rounded-2xl border border-grey-200 bg-white p-6">
+              <ConsentForm labels={t.consent} />
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

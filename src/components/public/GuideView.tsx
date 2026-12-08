@@ -10,7 +10,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { ProductGrid } from "./Cards";
 import { PhotoCarousel } from "./Gallery";
 import { galleryLabels } from "./gallery-labels";
-import { Breadcrumbs } from "./PageHeader";
 import { MediaFrame } from "./Media";
 
 /**
@@ -34,21 +33,7 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
         )}
         <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/40 to-navy-950/30" />
         <div className="container-page pt-36 pb-14 lg:pb-20">
-          <div className="text-white/80 [&_a:hover]:text-white [&_span]:text-white/80 [&_li>span[aria-current]]:text-white">
-            <Breadcrumbs light
-              label={t.site.breadcrumb}
-              items={[
-                { href: base, label: t.nav.home },
-                { href: `${base}/travel-guide`, label: t.lux.nav.travelGuide },
-                { label: g.city },
-              ]}
-            />
-          </div>
-          <p className="mt-8 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.24em] text-gold-400 uppercase rtl:tracking-normal">
-            <span aria-hidden className="h-px w-8 bg-gold-500" />
-            {t.lux.guide.eyebrow}
-          </p>
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(3rem,7vw,6rem)] leading-[0.98] text-balance">{g.title}</h1>
+          <h1 className="max-w-4xl font-display text-[clamp(3rem,7vw,6rem)] leading-[0.98] text-balance">{g.title}</h1>
           {g.excerpt && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">{g.excerpt}</p>}
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href={`${base}/tours?destination=${g.destinationKey}`} variant="light">

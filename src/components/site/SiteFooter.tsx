@@ -216,7 +216,7 @@ const SOCIAL_PATHS: Record<string, string> = {
 };
 
 /** Brand marks for the configured social accounts; an unknown platform falls back to a globe. */
-function SocialIcon({ platform }: { platform: string }) {
+export function SocialIcon({ platform }: { platform: string }) {
   const d = SOCIAL_PATHS[platform.toLowerCase()];
   if (!d) return <Globe aria-hidden className="size-4" />;
   const stroke = platform.toLowerCase() === "instagram";

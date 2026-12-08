@@ -16,6 +16,7 @@ import {
   Map as MapIcon,
   Menu as MenuIcon,
   PenTool,
+  Car,
   Search,
   UserRound,
 } from "lucide-react";
@@ -44,13 +45,14 @@ export type HeaderLabels = {
   tailorMade: string;
   travelGuide: string;
   tourCalendar: string;
+  premiumTransfers: string;
   exploreTours: string;
   discoverEgypt: string;
   featured: string;
   viewAllTours: string;
   planTrip: string;
   megaTitle: string;
-  hints: Record<"allTours" | "allExcursions" | "tailorMade" | "travelGuide" | "tourCalendar", string>;
+  hints: Record<"allTours" | "allExcursions" | "tailorMade" | "travelGuide" | "tourCalendar" | "premiumTransfers", string>;
   themes: Record<"redSea" | "deserts" | "nile" | "heritage", { label: string; hint: string }>;
   from: string;
   language: string;
@@ -63,10 +65,13 @@ export type HeaderLabels = {
   closeMenu: string;
 };
 
+const HERO_PAGES =
+  /^\/[a-z]{2}\/(tours|excursions|tailor-made-tours|red-sea|deserts|the-nile|heritage|tour-calendar|about|contact|premium-transfers|travel-guide(\/[^/]+)?|destinations\/[^/]+)\/?$/;
+
 /**
  * Compact luxury header (D-064): six primary links, a desktop-only Tours mega menu whose featured
  * experiences are chosen in the dashboard, and a slide-out drawer with a Tours accordion on smaller
- * screens. Over a dark hero (`overlay`) it starts transparent and turns solid navy after 24px.
+ * screens. Over a dark hero (`overlay`) it starts transparent and turns white after 24px.
  */
 export function SiteHeader({
   locale,
@@ -84,8 +89,8 @@ export function SiteHeader({
   logo?: LogoSlotView | null;
 }) {
   const pathname = usePathname();
-  // City guides open on a full-bleed photo, so the header floats over them like on the homepage.
-  const overlay = overlayProp || /^\/[a-z]{2}\/travel-guide(\/|$)/.test(pathname);
+  // Pages that open on a full-width photo: the header floats over it like on the homepage.
+  const overlay = overlayProp || HERO_PAGES.test(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   // The menu belongs to the page it was opened on, so it closes by itself on navigation.
@@ -133,13 +138,14 @@ export function SiteHeader({
   const hasFeatured = shownFeatured.length > 0;
   const transparent = overlay && !scrolled && !menuOpen && !megaOpen;
   const tone = transparent ? "dark" : "light";
-  const solidDark = overlay && !transparent;
-  const onDark = transparent || solidDark;
+  // Once the visitor scrolls (or opens a menu) the floating header turns white, like on every other page.
+  const onDark = transparent;
 
   const tourLinks = [
     { href: `${base}/tours`, label: labels.allTours, hint: labels.hints.allTours, icon: Compass },
     { href: `${base}/excursions`, label: labels.allExcursions, hint: labels.hints.allExcursions, icon: MapIcon },
     { href: `${base}/tailor-made-tours`, label: labels.tailorMade, hint: labels.hints.tailorMade, icon: PenTool },
+    { href: `${base}/premium-transfers`, label: labels.premiumTransfers, hint: labels.hints.premiumTransfers, icon: Car },
   ];
   const discoverLinks = [
     { href: `${base}/red-sea`, label: labels.themes.redSea.label, hint: labels.themes.redSea.hint, icon: WavesIcon },
@@ -178,9 +184,7 @@ export function SiteHeader({
         overlay ? "fixed" : "sticky",
         transparent
           ? "border-b border-white/10 bg-gradient-to-b from-[rgba(7,27,48,0.6)] to-transparent"
-          : solidDark
-            ? "border-b border-white/10 bg-navy-950/95 shadow-[0_8px_30px_-12px_rgba(7,27,48,0.6)] backdrop-blur-md"
-            : "border-b border-grey-200 bg-white/95 backdrop-blur-md",
+          : "border-b border-grey-200 bg-white/95 backdrop-blur-md",
       )}
     >
       {banner && (
@@ -245,7 +249,7 @@ export function SiteHeader({
             <Heart aria-hidden className="size-[1.1rem]" />
           </Link>
           <div className="flex">
-            <LanguageMenu locale={locale} label={labels.language} tone={tone === "dark" || solidDark ? "dark" : "light"} />
+            <LanguageMenu locale={locale} label={labels.language} tone={tone} />
           </div>
           <Link href={`${base}/login`} className={cn(iconLink, "hidden md:flex")} aria-label={labels.login}>
             <UserRound aria-hidden className="size-[1.1rem]" />

@@ -94,6 +94,7 @@ export async function getDestinationForEdit(actor: StaffActor, id: string) {
     include: {
       translations: true,
       heroAsset: { select: { id: true, storageKey: true, bucket: true, originalFilename: true } },
+      bannerAsset: { select: { id: true, storageKey: true, bucket: true, originalFilename: true } },
       _count: { select: { primaryProducts: { where: { deletedAt: null } } } },
     },
   });
@@ -106,6 +107,9 @@ export async function getDestinationForEdit(actor: StaffActor, id: string) {
     isFeatured: d.isFeatured,
     latitude: d.latitude?.toString() ?? "",
     longitude: d.longitude?.toString() ?? "",
+    banner: d.bannerAsset
+      ? { id: d.bannerAsset.id, url: mediaUrl(d.bannerAsset)!, name: d.bannerAsset.originalFilename }
+      : null,
     hero: d.heroAsset
       ? { id: d.heroAsset.id, url: mediaUrl(d.heroAsset)!, name: d.heroAsset.originalFilename }
       : null,
@@ -202,6 +206,7 @@ const coord = (min: number, max: number) =>
   z.preprocess((v) => (v === "" || v === null ? null : v), z.coerce.number().min(min).max(max).nullable());
 const destinationSettingsSchema = z.object({
   heroAssetId: z.preprocess((v) => (v === "" ? null : v), z.string().max(32).nullable()),
+  bannerAssetId: z.preprocess((v) => (v === "" || v === undefined ? null : v), z.string().max(32).nullable()),
   latitude: coord(-90, 90),
   longitude: coord(-180, 180),
   sortOrder: z.coerce.number().int().min(0).max(10000),
@@ -211,17 +216,16 @@ const destinationSettingsSchema = z.object({
 export async function saveDestinationSettings(actor: StaffActor, id: string, raw: unknown) {
   authorize(actor, "destination:edit");
   const input = destinationSettingsSchema.parse(raw);
-  if (
-    input.heroAssetId &&
-    !(await db.mediaAsset.count({ where: { id: input.heroAssetId, deletedAt: null, kind: "IMAGE" } }))
-  )
-    throw new EditError("This photo no longer exists.");
+  for (const photo of [input.heroAssetId, input.bannerAssetId])
+    if (photo && !(await db.mediaAsset.count({ where: { id: photo, deletedAt: null, kind: "IMAGE" } })))
+      throw new EditError("This photo no longer exists.");
   if (!(await db.destination.count({ where: { id, deletedAt: null } })))
     throw new EditError("This destination no longer exists.");
   await db.destination.update({
     where: { id },
     data: {
       heroAssetId: input.heroAssetId,
+      bannerAssetId: input.bannerAssetId,
       latitude: input.latitude === null ? null : input.latitude.toFixed(6),
       longitude: input.longitude === null ? null : input.longitude.toFixed(6),
       sortOrder: input.sortOrder,

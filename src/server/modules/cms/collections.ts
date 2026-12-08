@@ -60,6 +60,8 @@ type Def = {
   isPublished: (id: string) => Promise<boolean>;
   remove: (tx: Prisma.TransactionClient, id: string) => Promise<void>;
   entity: string;
+  /** For collections not stored in their own table: writes the new order (ids, first to last). */
+  reorder?: (tx: Prisma.TransactionClient, ids: string[]) => Promise<void>;
 };
 
 const STATUS: Field = {
@@ -161,6 +163,86 @@ const L_ARTICLE_CATEGORIES: Field[] = [
   { name: "description", label: "Description (optional)", type: "textarea", max: 500 },
 ];
 const L_TAGS: Field[] = [{ name: "name", label: "Name", type: "text", max: 60, required: true }];
+
+/**
+ * Premium Transfers collections (categories, vehicles, services). They are small lists, so each one is
+ * kept as a JSON array in a company setting instead of its own table.
+ */
+type JsonRow = { id: string; values: Values; text: Texts; sortOrder: number };
+export const TRANSFER_KEYS = {
+  transferCategories: "transfers.categories",
+  transferVehicles: "transfers.vehicles",
+  transferServices: "transfers.services",
+} as const;
+async function readRows(key: string, client: Prisma.TransactionClient = db): Promise<JsonRow[]> {
+  const row = await client.companySetting.findUnique({ where: { key } });
+  const arr = Array.isArray(row?.value) ? (row.value as unknown as JsonRow[]) : [];
+  return arr
+    .filter((r) => r && typeof r.id === "string")
+    .map((r) => ({ id: r.id, values: r.values ?? {}, text: jsonTexts(r.text), sortOrder: Number(r.sortOrder) || 0 }))
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+async function writeRows(tx: Prisma.TransactionClient, key: string, rows: JsonRow[]) {
+  const value = rows as unknown as Prisma.InputJsonValue;
+  await tx.companySetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+}
+function jsonCollection(
+  key: string,
+  meta: { title: string; description: string; entity: string; summary: string },
+  fields: Def["fields"],
+  localized: Field[],
+  options?: Def["options"],
+): Def {
+  return {
+    ...meta,
+    area: "content",
+    fields,
+    localized,
+    options,
+    list: async () =>
+      (await readRows(key)).map((r) => ({
+        id: r.id,
+        summary: r.text.en?.[meta.summary] || "(no name yet)",
+        values: { ...r.values, sortOrder: String(r.sortOrder) },
+        text: r.text,
+      })),
+    isPublished: async (id) => (await readRows(key)).some((r) => r.id === id && r.values.status === "PUBLISHED"),
+    save: async (tx, id, v, t) => {
+      const rows = await readRows(key, tx);
+      const { sortOrder, ...values } = v;
+      const row: JsonRow = {
+        id: id ?? crypto.randomUUID().replace(/-/g, "").slice(0, 24),
+        values,
+        text: toJsonTexts(t, localized) as Texts,
+        sortOrder: sortOrder ? int(sortOrder) : rows.length + 1,
+      };
+      const at = rows.findIndex((r) => r.id === id);
+      if (id && at < 0) throw new EditError("This item no longer exists.");
+      if (at >= 0) rows[at] = row;
+      else rows.push(row);
+      await writeRows(tx, key, rows);
+      return row.id;
+    },
+    remove: async (tx, id) => {
+      const rows = await readRows(key, tx);
+      if (!rows.some((r) => r.id === id)) throw new EditError("This item no longer exists.");
+      await writeRows(tx, key, rows.filter((r) => r.id !== id));
+    },
+    reorder: async (tx, ids) => {
+      const rows = await readRows(key, tx);
+      for (const r of rows) r.sortOrder = ids.indexOf(r.id) + 1 || rows.length + 1;
+      await writeRows(tx, key, rows);
+    },
+  };
+}
+const L_NAME_DESC: Field[] = [
+  { name: "name", label: "Name", type: "text", max: 120, required: true },
+  { name: "description", label: "Description", type: "textarea", max: 1500 },
+];
+const L_VEHICLES: Field[] = [
+  ...L_NAME_DESC,
+  { name: "features", label: "Features (one per line)", type: "textarea", max: 1500 },
+];
 
 const DEFS = {
   faqs: {
@@ -594,6 +676,55 @@ const DEFS = {
       await tx.author.delete({ where: { id } });
     },
   },
+  transferCategories: jsonCollection(
+    TRANSFER_KEYS.transferCategories,
+    {
+      title: "Transfer categories",
+      description: "Groups of vehicles on the Premium Transfers page, such as Sedans, Vans or Buses.",
+      entity: "TransferCategory",
+      summary: "name",
+    },
+    () => [{ name: "image", label: "Photo (optional)", type: "image" }, ORDER, STATUS],
+    L_NAME_DESC,
+  ),
+  transferVehicles: jsonCollection(
+    TRANSFER_KEYS.transferVehicles,
+    {
+      title: "Transfer vehicles",
+      description: "The vehicles shown on the Premium Transfers page, with photos, a video and their specifications.",
+      entity: "TransferVehicle",
+      summary: "name",
+    },
+    (o) => [
+      { name: "category", label: "Category", type: "select", required: true, options: o.category ?? [] },
+      { name: "image", label: "Main photo", type: "image" },
+      { name: "image2", label: "Photo 2 (optional)", type: "image" },
+      { name: "image3", label: "Photo 3 (optional)", type: "image" },
+      { name: "video", label: "Video (optional)", type: "video" },
+      { name: "passengers", label: "Passengers", type: "number" },
+      { name: "luggage", label: "Suitcases", type: "number" },
+      ORDER,
+      STATUS,
+    ],
+    L_VEHICLES,
+    async () => ({
+      category: (await readRows(TRANSFER_KEYS.transferCategories)).map((r) => ({
+        value: r.id,
+        label: r.text.en?.name || r.id,
+      })),
+    }),
+  ),
+  transferServices: jsonCollection(
+    TRANSFER_KEYS.transferServices,
+    {
+      title: "Transfer services",
+      description: "The services listed on the Premium Transfers page, such as airport pick-up or private drivers.",
+      entity: "TransferService",
+      summary: "name",
+    },
+    () => [{ name: "image", label: "Photo (optional)", type: "image" }, ORDER, STATUS],
+    L_NAME_DESC,
+  ),
 } satisfies Record<string, Def>;
 
 export type CollectionName = keyof typeof DEFS;
@@ -757,9 +888,12 @@ export async function moveCollectionItem(
   [group[at], group[to]] = [group[to]!, group[at]!];
   const model = d.entity.charAt(0).toLowerCase() + d.entity.slice(1);
   await db.$transaction(async (tx) => {
-    const delegate = (tx as unknown as Record<string, { update: (a: object) => Promise<unknown> }>)[model]!;
-    for (const [n, it] of group.entries())
-      await delegate.update({ where: { id: it.id }, data: { sortOrder: n + 1 } });
+    if (d.reorder) await d.reorder(tx, group.map((i) => i.id));
+    else {
+      const delegate = (tx as unknown as Record<string, { update: (a: object) => Promise<unknown> }>)[model]!;
+      for (const [n, it] of group.entries())
+        await delegate.update({ where: { id: it.id }, data: { sortOrder: n + 1 } });
+    }
     await audit(
       {
         actorId: actor.userId,

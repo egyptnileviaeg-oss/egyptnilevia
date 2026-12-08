@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { Breadcrumbs } from "@/components/public/PageHeader";
+import { PageHeader } from "@/components/public/PageHeader";
 import { MediaFrame } from "@/components/public/Media";
 import { EmptyState, Skeleton } from "@/components/ui/States";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
 import { sameInAll } from "@/lib/seo";
-import { getGuideCards } from "@/server/modules/public";
+import { getGuideCards, getPageHero } from "@/server/modules/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
@@ -17,24 +17,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Travel Guide landing (D-064): every published city guide, featured guides first. */
+/** Reads the page's banner photo before rendering, like the other content pages. */
+export const instant = false;
+
 export default async function TravelGuidePage() {
   const { locale, t } = await getMessages();
   return (
     <>
-      <header className="relative isolate overflow-hidden bg-navy-950 text-white">
-        <span aria-hidden className="absolute -end-32 -top-32 -z-10 size-[28rem] rounded-full bg-teal-600/25 blur-3xl" />
-        <div className="container-page pt-32 pb-16 lg:pt-40 lg:pb-24">
-          <div className="text-white/75 [&_a:hover]:text-white [&_span]:text-white/75">
-            <Breadcrumbs light label={t.site.breadcrumb} items={[{ href: `/${locale}`, label: t.nav.home }, { label: t.lux.nav.travelGuide }]} />
-          </div>
-          <p className="mt-10 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.24em] text-gold-400 uppercase rtl:tracking-normal">
-            <span aria-hidden className="h-px w-8 bg-gold-500" />
-            {t.lux.guide.eyebrow}
-          </p>
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.8rem,6vw,5.2rem)] leading-[1.02] text-balance">{t.lux.guide.title}</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/78">{t.lux.guide.intro}</p>
-        </div>
-      </header>
+      <PageHeader
+        hero
+        image={await getPageHero("travelGuide")}
+        crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.lux.nav.travelGuide }]}
+        title={t.lux.guide.title}
+        intro={t.lux.guide.intro}
+      />
       <Suspense fallback={<GridSkeleton />}>
         <Guides locale={locale} t={t} />
       </Suspense>

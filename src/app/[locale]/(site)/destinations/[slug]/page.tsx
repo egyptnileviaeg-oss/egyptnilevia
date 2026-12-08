@@ -5,7 +5,6 @@ import { RichText } from "@/components/content/RichText";
 import { DestinationCard, ProductCard } from "@/components/public/Cards";
 import { JsonLd } from "@/components/public/JsonLd";
 import { MediaFrame } from "@/components/public/Media";
-import { Breadcrumbs } from "@/components/public/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/States";
 import type { Locale } from "@/i18n/config";
@@ -77,20 +76,11 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
           ],
         }}
       />
-      <header className="relative isolate bg-navy-950 text-ivory-50">
-        <MediaFrame image={d.image} sizes="100vw" priority className="absolute inset-0 -z-10 opacity-70" />
-        <div className="container-page flex min-h-[52vh] flex-col justify-end pt-16 pb-12 lg:pb-16">
-          <div className="[&_a]:text-ivory-50/80 [&_li]:text-ivory-50/80 [&_span]:text-ivory-50">
-            <Breadcrumbs
-              label={t.site.breadcrumb}
-              items={[
-                { href: base, label: t.nav.home },
-                { href: `${base}/destinations`, label: t.destinations.title },
-                { label: d.name },
-              ]}
-            />
-          </div>
-          <h1 className="mt-6 text-display-xl">{d.name}</h1>
+      <header className="relative isolate overflow-hidden bg-navy-950 text-ivory-50">
+        <MediaFrame image={d.banner} sizes="100vw" priority className="absolute! inset-0 -z-20" />
+        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-navy-950/45" />
+        <div className="container-page flex min-h-[60vh] flex-col justify-end pt-32 pb-12 lg:pb-16">
+          <h1 className="text-display-xl">{d.name}</h1>
           {d.intro && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory-50/90">{d.intro}</p>}
         </div>
       </header>

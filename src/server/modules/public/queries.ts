@@ -73,8 +73,12 @@ export type CompanyInfo = {
   whatsapp: string | null;
   address: string | null;
   licence: string | null;
+  extraPhones: string[];
+  extraEmails: string[];
   social: { platform: string; url: string }[];
 };
+
+const lines = (v: string | null) => (v ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
 export async function readCompany(locale: Locale): Promise<CompanyInfo> {
   const [settings, social] = await Promise.all([
@@ -97,6 +101,8 @@ export async function readCompany(locale: Locale): Promise<CompanyInfo> {
     whatsapp: get("whatsapp"),
     address: get("address"),
     licence: get("licence"),
+    extraPhones: lines(get("extraPhones")),
+    extraEmails: lines(get("extraEmails")),
     social: social.map((s) => ({ platform: s.platform, url: s.url })),
   };
 }
@@ -153,6 +159,7 @@ export async function readDestination(locale: Locale, slug: string) {
       destination: {
         include: {
           heroAsset: asset,
+          bannerAsset: asset,
           translations: { where: { status: "PUBLISHED" }, select: { locale: true, slug: true } },
           highlights: { orderBy: { sortOrder: "asc" } },
         },
@@ -180,6 +187,8 @@ export async function readDestination(locale: Locale, slug: string) {
     seoTitle: t.seoTitle,
     seoDescription: t.seoDescription,
     image: image(d.heroAsset, locale),
+    /** Top-banner photo: the dedicated banner upload, else the card photo. */
+    banner: image(d.bannerAsset, locale) ?? image(d.heroAsset, locale),
     highlights,
     tours: products.filter((p) => p.type === "TOUR"),
     excursions: products.filter((p) => p.type === "EXCURSION"),
@@ -705,4 +714,74 @@ export async function readBanner(locale: Locale): Promise<BannerView | null> {
     return { id: b.id, text: t.text, linkLabel: t.linkLabel && href ? t.linkLabel : null, href };
   }
   return null;
+}
+
+// ───────────── Premium Transfers ─────────────
+
+type TransferRow = { id: string; values?: Record<string, string>; text?: unknown; sortOrder?: number };
+export type TransferCategory = { id: string; name: string; description: string; image: PublicImage | null };
+export type TransferVehicle = TransferCategory & {
+  category: string;
+  photos: PublicImage[];
+  video: string | null;
+  passengers: number | null;
+  luggage: number | null;
+  features: string[];
+};
+export type TransfersView = { categories: TransferCategory[]; vehicles: TransferVehicle[]; services: TransferCategory[] };
+
+/** Premium Transfers lists (kept as JSON settings, edited under Content): published items in this language only. */
+export async function readTransfers(locale: Locale): Promise<TransfersView> {
+  const keys = ["transfers.categories", "transfers.vehicles", "transfers.services"];
+  const settings = await db.companySetting.findMany({ where: { key: { in: keys } } });
+  const rowsOf = (key: string) => {
+    const v = settings.find((s) => s.key === key)?.value;
+    return (Array.isArray(v) ? (v as unknown as TransferRow[]) : [])
+      .filter((r) => r?.values?.status === "PUBLISHED")
+      .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+  };
+  const [cats, vehicles, services] = keys.map(rowsOf) as [TransferRow[], TransferRow[], TransferRow[]];
+  const ids = [...cats, ...vehicles, ...services].flatMap((r) =>
+    ["image", "image2", "image3", "video"].map((f) => r.values?.[f]).filter((x): x is string => !!x),
+  );
+  const found = ids.length ? await db.mediaAsset.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, ...asset.select } }) : [];
+  const map = new Map(found.map((a) => [a.id, a]));
+  const pic = (id?: string) => (id ? image(map.get(id), locale) : null);
+  const base = (r: TransferRow) => {
+    const t = pickTranslation<{ name?: string; description?: string; features?: string }>(r.text, locale);
+    if (!t?.name) return null;
+    return { id: r.id, name: t.name, description: t.description ?? "", features: t.features ?? "", image: pic(r.values?.image) };
+  };
+  const simple = (rows: TransferRow[]) =>
+    rows.flatMap((r) => {
+      const b = base(r);
+      return b ? [{ id: b.id, name: b.name, description: b.description, image: b.image }] : [];
+    });
+  const categories = simple(cats);
+  const live = new Set(categories.map((c) => c.id));
+  const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : null);
+  return {
+    categories,
+    services: simple(services),
+    vehicles: vehicles.flatMap((r) => {
+      const b = base(r);
+      const v = r.values ?? {};
+      if (!b || !live.has(v.category ?? "")) return [];
+      const videoUrl = v.video ? mediaUrl(map.get(v.video)) : null;
+      return [
+        {
+          id: b.id,
+          name: b.name,
+          description: b.description,
+          image: b.image,
+          category: v.category!,
+          photos: [v.image, v.image2, v.image3].map(pic).filter((x): x is PublicImage => !!x),
+          video: videoUrl,
+          passengers: num(v.passengers),
+          luggage: num(v.luggage),
+          features: b.features.split("\n").map((s) => s.trim()).filter(Boolean),
+        },
+      ];
+    }),
+  };
 }
