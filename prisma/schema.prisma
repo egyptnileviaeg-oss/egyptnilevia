@@ -423,6 +423,8 @@ model Destination {
   id              String                   @id @default(cuid(2)) @db.VarChar(32)
   key             String                   @unique @db.VarChar(64)
   heroAssetId     String?                  @db.VarChar(32)
+  /// Optional wide photo for the destination page's top banner; the card photo is used when empty.
+  bannerAssetId   String?                  @db.VarChar(32)
   latitude        Decimal?                 @db.Decimal(9, 6)
   longitude       Decimal?                 @db.Decimal(9, 6)
   sortOrder       Int                      @default(0)
@@ -431,6 +433,7 @@ model Destination {
   createdAt       DateTime                 @default(now())
   updatedAt       DateTime                 @updatedAt
   heroAsset       MediaAsset?              @relation("DestinationHero", fields: [heroAssetId], references: [id], onDelete: SetNull)
+  bannerAsset     MediaAsset?              @relation("DestinationBanner", fields: [bannerAssetId], references: [id], onDelete: SetNull)
   translations    DestinationTranslation[]
   highlights      DestinationHighlight[]
   primaryProducts Product[]                @relation("PrimaryDestination")
@@ -1467,6 +1470,7 @@ model MediaAsset {
   productGallery   ProductMedia[]
   productCovers    Product[]          @relation("ProductCover")
   destinationHeros Destination[]      @relation("DestinationHero")
+  destinationBanners Destination[]    @relation("DestinationBanner")
   categoryCovers   Category[]         @relation("CategoryCover")
   guideItems       TravelGuideMedia[]
   guideOgImages    TravelGuide[]      @relation("GuideOgImage")

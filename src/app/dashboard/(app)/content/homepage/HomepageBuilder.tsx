@@ -26,6 +26,8 @@ const PHOTO_LABEL: Record<string, string> = {
   newsletter: "Photo beside the sign-up form (optional)",
 };
 import { LogoEditor } from "./LogoEditor";
+import { PageHeroEditor } from "./PageHeroEditor";
+import type { PageHeroesEdit } from "@/server/modules/cms/page-heroes";
 import type { LogoConfig } from "@/server/modules/cms/brand";
 import { addSectionAction, moveSectionAction, removeSectionAction, saveSectionAction } from "./actions";
 
@@ -41,6 +43,8 @@ type Props = {
   videos: PickerMedia[];
   canEdit: boolean;
   logos: LogoConfig;
+  heroes: PageHeroesEdit;
+  heroSlots: readonly { key: string; label: string; path: string }[];
 };
 const WITH_LIMIT = ["featured_tours", "featured_excursions", "destinations", "testimonials", "reels", "experiences", "travel_guide", "journal"];
 const POSITIONS: [string, string][] = [
@@ -424,7 +428,8 @@ export function HomepageBuilder(p: Props) {
   const [selected, setSelected] = useState<string | null>(p.sections[0]?.id ?? null);
   const [state, setState] = useState<ActionState>({ status: "idle" });
   const [pending, start] = useTransition();
-  const logoSlot = selected === "logo-header" ? "header" : selected === "logo-footer" ? "footer" : null;
+  const heroesOpen = selected === "page-heroes";
+  const logoSlot = heroesOpen ? "heroes" : selected === "logo-header" ? "header" : selected === "logo-footer" ? "footer" : null;
   const current = p.sections.find((s) => s.id === selected) ?? p.sections[0];
   const index = current ? p.sections.indexOf(current) : -1;
   const toggle = (s: SectionView) =>
@@ -480,6 +485,14 @@ export function HomepageBuilder(p: Props) {
                 </div>
               </li>
             ))}
+            <li>
+              <div className={`flex items-center gap-1 rounded-xl px-2 py-1.5 ${heroesOpen ? "bg-admin-soft" : "hover:bg-admin-bg"}`}>
+                <GripVertical aria-hidden className="size-4 shrink-0 text-transparent" />
+                <button type="button" onClick={() => setSelected("page-heroes")} aria-current={heroesOpen} className="min-w-0 flex-1 py-1 text-start">
+                  <span className="block truncate text-sm font-medium text-admin-900">{p.sections.length + 3}. Page banner photos</span>
+                </button>
+              </div>
+            </li>
           </ol>
           {p.canEdit && p.addable.length > 0 && (
             <form
@@ -509,7 +522,9 @@ export function HomepageBuilder(p: Props) {
         <Message state={state} />
       </aside>
       <section className="min-w-0 rounded-2xl border border-admin-line bg-white shadow-card">
-        {logoSlot ? (
+        {heroesOpen ? (
+          <PageHeroEditor number={p.sections.length + 3} slots={p.heroSlots} config={p.heroes} images={p.images} canEdit={p.canEdit} />
+        ) : logoSlot && logoSlot !== "heroes" ? (
           <LogoEditor key={logoSlot} which={logoSlot} number={p.sections.length + (logoSlot === "header" ? 1 : 2)} config={p.logos} images={p.images} canEdit={p.canEdit} />
         ) : current ? (
           <SectionEditor key={current.id} s={current} p={p} index={index} />

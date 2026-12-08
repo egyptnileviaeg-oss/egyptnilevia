@@ -22,7 +22,6 @@ import { galleryLabels } from "./gallery-labels";
 import { durationLabel, money } from "./format";
 import { JsonLd } from "./JsonLd";
 import { MediaFrame } from "./Media";
-import { Breadcrumbs } from "./PageHeader";
 import { SaveButton } from "./SaveButton";
 
 type Type = "TOUR" | "EXCURSION";
@@ -75,23 +74,7 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
         )}
         <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy-950/70 via-navy-950/80 to-navy-950" />
         <div className="container-page relative pt-10 pb-12 lg:pt-14 lg:pb-16">
-          <Breadcrumbs
-            light
-            label={t.site.breadcrumb}
-            items={[
-              { href: base, label: t.nav.home },
-              { href: `${base}/${section(type)}`, label: listLabel },
-              ...(p.destination ? [{ href: `${base}/destinations/${p.destination.slug}`, label: p.destination.name }] : []),
-              { label: p.title },
-            ]}
-          />
-          {p.categories.length > 0 && (
-            <p className="mt-8 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.24em] text-gold-400 uppercase rtl:tracking-normal">
-              <span aria-hidden className="h-px w-8 bg-gold-500" />
-              {p.categories.join(" · ")}
-            </p>
-          )}
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-balance">{p.title}</h1>
+          <h1 className="max-w-4xl font-display text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-balance">{p.title}</h1>
           {p.summary && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/80">{p.summary}</p>}
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
             {p.destination && (

@@ -5,6 +5,7 @@ import { requireStaff } from "@/server/modules/auth/session";
 import { contentQuality, translationOverview, TYPE_LABEL } from "@/server/modules/cms/translations";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { NoAccess } from "../../NoAccess";
+import { TranslationFiles } from "./TranslationFiles";
 import { inlineLink, PageHeader, str, tableWrap, td, th } from "../../ui";
 
 export const metadata: Metadata = { title: "Languages & translations" };
@@ -69,6 +70,12 @@ export default async function TranslationsPage({
             </tbody>
           </table>
         </div>
+      </section>
+      <section aria-labelledby="t-files" className="flex flex-col gap-3">
+        <h2 id="t-files" className="text-lg font-semibold text-admin-900">
+          Export and import
+        </h2>
+        <TranslationFiles canImport={hasPermission(actor.permissions, "translation:edit")} />
       </section>
       <section aria-labelledby="t-todo" className="flex flex-col gap-3">
         <h2 id="t-todo" className="text-lg font-semibold text-admin-900">

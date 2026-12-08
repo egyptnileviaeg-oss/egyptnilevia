@@ -9,8 +9,11 @@ import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
 import { countryOptions } from "@/lib/countries";
 import { sameInAll } from "@/lib/seo";
-import { getCategories, getDestinations } from "@/server/modules/public";
+import { getCategories, getDestinations, getPageHero } from "@/server/modules/public";
 import { BUDGETS, COMFORT_LEVELS, PACES, TRAVELLER_STYLES } from "@/server/modules/public/constants";
+
+/** Reads the page's banner photo before rendering, like the other content pages. */
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
@@ -26,6 +29,8 @@ export default async function TailorMadePage() {
   return (
     <>
       <PageHeader
+        hero
+        image={await getPageHero("tailorMade")}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.tailorMade.title }]}
         title={t.tailorMade.title}

@@ -6,10 +6,10 @@ import { RichText } from "@/components/content/RichText";
 import { cmsPageMetadata, PageCarousel, PageSkeleton } from "@/components/public/ContentPages";
 import { PageHeader } from "@/components/public/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
-import { locales, type Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { getDestinations, getPage, getProductCards, getReels } from "@/server/modules/public";
+import { getPage, getPageHero, getReels } from "@/server/modules/public";
 import { ReelCarousel } from "@/components/public/ReelCarousel";
 import { reelLabels } from "@/components/public/reel-labels";
 
@@ -32,20 +32,13 @@ export default async function AboutPage() {
 
 /** About Us (D-065): photo header, real figures from the catalogue, the CMS text, values and a closing call to action. */
 async function About({ locale, t }: { locale: Locale; t: Messages }) {
-  const [page, destinations, cards, reels] = await Promise.all([
+  const [page, reels, banner] = await Promise.all([
     getPage(locale, "about"),
-    getDestinations(locale),
-    getProductCards(locale),
     getReels(locale, 9, "about"),
+    getPageHero("about"),
   ]);
   if (!page) notFound();
   const p = t.pages;
-  const stats = [
-    [destinations.length, p.aboutStatDestinations],
-    [cards.filter((c) => c.type === "TOUR").length, p.aboutStatTours],
-    [cards.filter((c) => c.type === "EXCURSION").length, p.aboutStatExcursions],
-    [locales.length, p.aboutStatLanguages],
-  ].filter(([n]) => Number(n) > 0) as [number, string][];
   const pillars = [
     [Compass, p.aboutPillar1Title, p.aboutPillar1Body],
     [HeartHandshake, p.aboutPillar2Title, p.aboutPillar2Body],
@@ -54,26 +47,13 @@ async function About({ locale, t }: { locale: Locale; t: Messages }) {
   return (
     <>
       <PageHeader
-        dark
-        image={page.hero}
+        hero
+        image={banner ?? page.hero}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: page.title }]}
-        eyebrow={p.aboutEyebrow}
         title={page.title}
         intro={page.seoDescription}
       />
-      {stats.length > 0 && (
-        <div className="border-b border-grey-200 bg-white">
-          <dl className="container-page grid grid-cols-2 gap-6 py-10 md:grid-cols-4">
-            {stats.map(([n, label]) => (
-              <div key={label} className="border-s border-gold-500/60 ps-5">
-                <dt className="text-sm text-grey-600">{label}</dt>
-                <dd className="mt-1 font-display text-5xl leading-none text-navy-900 tabular-nums">{n}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
       <section className="container-page py-14 lg:py-20">
         <div className="mx-auto max-w-3xl">
           <RichText doc={page.body} className="text-[1.075rem] leading-[1.85]" />

@@ -6,6 +6,7 @@ import { embedFor } from "@/lib/content/embed";
 import { integrationConfig } from "@/server/modules/integrations/store";
 import * as gq from "./guides";
 import { readLogos } from "@/server/modules/cms/brand";
+import { readPageHero, type PageHeroKey } from "@/server/modules/cms/page-heroes";
 import * as q from "./queries";
 
 /**
@@ -196,7 +197,24 @@ async function logos() {
   return readLogos();
 }
 
+async function pageHero(key: PageHeroKey) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return readPageHero(key);
+}
+
+async function transfers(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readTransfers(locale);
+}
+
 export const getLogos = live(logos);
+export const getTransfers = live(transfers);
+/** Banner photo of a landing page chosen in the Homepage Builder (null = page default). */
+export const getPageHero = live(pageHero);
 export const getGuideCards = live(guideCards);
 export const getGuide = live(guide);
 export const getMegaMenu = live(megaMenu);
@@ -228,6 +246,9 @@ export const getSitemapEntries = live(sitemap);
 
 export { applyCatalogueFilters, PAGE_SIZE } from "./queries";
 export type {
+  TransfersView,
+  TransferVehicle,
+  TransferCategory,
   ArticleCard,
   ArticleCategoryView,
   BannerView,

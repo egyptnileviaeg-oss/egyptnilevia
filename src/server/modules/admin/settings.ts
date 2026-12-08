@@ -10,7 +10,7 @@ import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
  * General settings (Phase 6): the company details shown in the footer and contact page, where staff
  * notices go, and booking hold times. Online payment settings arrive with payments in Phase 9.
  */
-const COMPANY_KEYS = ["legalName", "email", "phone", "whatsapp", "address", "licence"] as const;
+const COMPANY_KEYS = ["legalName", "email", "phone", "whatsapp", "address", "licence", "extraPhones", "extraEmails"] as const;
 export const SOCIAL_PLATFORMS = [
   "instagram",
   "facebook",
@@ -76,6 +76,14 @@ const settingsSchema = z.object({
       )
       .default(""),
     address: z.string().trim().max(500).default(""),
+    // Extra numbers and addresses for the contact page, one per line.
+    extraPhones: z.string().trim().max(500).default(""),
+    extraEmails: z
+      .string()
+      .trim()
+      .max(1000)
+      .default("")
+      .refine((v) => v.split(/\r?\n/).every((l) => !l.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l.trim())), "Enter one valid email address per line"),
     licence: z.string().trim().max(120).default(""),
   }),
   enquiryEmail: optionalEmail.default(""),

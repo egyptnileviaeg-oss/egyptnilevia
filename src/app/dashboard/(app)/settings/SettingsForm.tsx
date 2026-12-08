@@ -6,7 +6,7 @@ import { areaClass, hintText, inputClass, labelText, Message, primaryButton } fr
 import { saveSettingsAction } from "./actions";
 
 type Settings = {
-  company: Record<"legalName" | "email" | "phone" | "whatsapp" | "address" | "licence", string>;
+  company: Record<"legalName" | "email" | "phone" | "whatsapp" | "address" | "licence" | "extraPhones" | "extraEmails", string>;
   enquiryEmail: string;
   bookingEmail: string;
   paymentHoldHours: number;
@@ -74,6 +74,8 @@ export function SettingsForm({ s }: { s: Settings }) {
                 whatsapp: g("whatsapp"),
                 address: g("address"),
                 licence: g("licence"),
+                extraPhones: g("extraPhones"),
+                extraEmails: g("extraEmails"),
               },
               enquiryEmail: g("enquiryEmail"),
               bookingEmail: g("bookingEmail"),
@@ -104,6 +106,16 @@ export function SettingsForm({ s }: { s: Settings }) {
           hint: "With the country code. Travellers get a WhatsApp link.",
         })}
         {field("address", "Office address", s.company.address, { max: 500, rows: 3 })}
+        {field("extraPhones", "More phone numbers (optional)", s.company.extraPhones, {
+          max: 500,
+          rows: 3,
+          hint: "One per line, shown on the contact page. Add a name after a dash if you like: +20 100 000 0000 – Reservations",
+        })}
+        {field("extraEmails", "More email addresses (optional)", s.company.extraEmails, {
+          max: 1000,
+          rows: 3,
+          hint: "One per line, shown on the contact page.",
+        })}
       </fieldset>
       <fieldset className="grid gap-4 rounded-xl border border-grey-200 bg-white p-5 shadow-card md:grid-cols-2">
         <legend className="px-1 text-lg font-semibold text-admin-900">Social networks</legend>

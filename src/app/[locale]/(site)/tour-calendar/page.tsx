@@ -13,9 +13,12 @@ import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
 import { cn } from "@/lib/cn";
 import { sameInAll } from "@/lib/seo";
-import { getTourCalendar } from "@/server/modules/public";
+import { getTourCalendar, getPageHero } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/tour-calendar">;
+
+/** Reads the page's banner photo before rendering, like the other content pages. */
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
@@ -31,9 +34,10 @@ export default async function TourCalendarPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader
+        hero
+        image={await getPageHero("tourCalendar")}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.lux.calendar.title }]}
-        eyebrow={t.lux.calendar.eyebrow}
         title={t.lux.calendar.title}
         intro={t.lux.calendar.intro}
       />

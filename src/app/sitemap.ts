@@ -40,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/travel-guide",
     "/blog",
     "/tour-calendar",
+    "/premium-transfers",
     "/contact",
     "/faq",
     "/how-to-pay",

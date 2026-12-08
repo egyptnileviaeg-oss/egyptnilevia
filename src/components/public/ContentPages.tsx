@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
 import { alternates } from "@/lib/seo";
-import { getArticleCards, getArticleCategories, getDestinations, getPage } from "@/server/modules/public";
+import { getArticleCards, getArticleCategories, getDestinations, getPage, getPageHero } from "@/server/modules/public";
 import { THEMES, type ThemeKey } from "@/server/modules/public/constants";
 import { ArticleCard, DestinationCard } from "./Cards";
 import { PhotoCarousel } from "./Gallery";
@@ -91,6 +91,8 @@ export async function CmsPage({
   );
 }
 
+const THEME_HERO = { "red-sea": "redSea", deserts: "deserts", "the-nile": "nile", heritage: "heritage" } as const satisfies Record<ThemeKey, string>;
+
 /** A theme page: editorial text, the destinations where the theme is lived and its travel-guide articles. */
 export function ThemeRoute({ theme }: { theme: ThemeKey }) {
   return async function Theme() {
@@ -107,10 +109,11 @@ export function ThemeRoute({ theme }: { theme: ThemeKey }) {
 async function ThemeContent({ theme, locale, t }: { theme: ThemeKey; locale: Locale; t: Messages }) {
   const page = await getPage(locale, theme);
   if (!page) notFound();
-  const [categories, articles, destinations] = await Promise.all([
+  const [categories, articles, destinations, banner] = await Promise.all([
     getArticleCategories(locale),
     getArticleCards(locale),
     getDestinations(locale),
+    getPageHero(THEME_HERO[theme]),
   ]);
   const category = categories.find((c) => c.key === theme);
   const themeArticles = articles.filter((a) => a.categoryKey === theme).slice(0, 6);
@@ -119,11 +122,10 @@ async function ThemeContent({ theme, locale, t }: { theme: ThemeKey; locale: Loc
   return (
     <>
       <PageHeader
-        dark
-        image={page.hero}
+        hero
+        image={banner ?? page.hero}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: page.title }]}
-        eyebrow={t.guide.themes}
         title={page.title}
         intro={page.seoDescription}
       />

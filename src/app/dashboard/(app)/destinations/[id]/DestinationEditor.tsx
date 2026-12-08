@@ -137,12 +137,13 @@ export function DestinationSettings({
 }) {
   const s = useSave(d.id, "settings");
   const [hero, setHero] = useState(d.hero?.id ?? "");
+  const [banner, setBanner] = useState(d.banner?.id ?? "");
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        s.save({ ...Object.fromEntries(new FormData(e.currentTarget)), heroAssetId: hero });
+        s.save({ ...Object.fromEntries(new FormData(e.currentTarget)), heroAssetId: hero, bannerAssetId: banner });
       }}
     >
       <fieldset disabled={!canEdit} className="grid gap-4 md:grid-cols-3">
@@ -176,6 +177,14 @@ export function DestinationSettings({
         library={[...library, ...(d.hero ? [{ id: d.hero.id, thumbUrl: d.hero.url, filename: "Current photo" }] : [])]}
         disabled={!canEdit}
         onChange={setHero}
+      />
+      <MediaPicker
+        name="bannerUpload"
+        label="Page banner photo (optional, wide). Empty: the main photo is used at the top of the destination page."
+        value={banner}
+        library={[...library, ...(d.banner ? [{ id: d.banner.id, thumbUrl: d.banner.url, filename: "Current banner" }] : [])]}
+        disabled={!canEdit}
+        onChange={setBanner}
       />
       <Message state={s.state} />
       {canEdit && (

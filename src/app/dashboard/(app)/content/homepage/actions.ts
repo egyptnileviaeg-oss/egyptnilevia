@@ -9,6 +9,7 @@ import {
   saveHomepageSection,
 } from "@/server/modules/cms/homepage";
 import { saveLogos } from "@/server/modules/cms/brand";
+import { savePageHeroes } from "@/server/modules/cms/page-heroes";
 import { failure, type ActionState } from "../../action-state";
 import { refreshPublicContent } from "../../public-cache";
 
@@ -41,4 +42,7 @@ export async function removeSectionAction(id: string) {
 }
 export async function saveLogosAction(payload: unknown) {
   return run((a) => saveLogos(a, payload), "Logos saved. The website shows them now.");
+}
+export async function savePageHeroesAction(payload: unknown) {
+  return run((a) => savePageHeroes(a, payload), "Banner photos saved. The website shows them now.");
 }

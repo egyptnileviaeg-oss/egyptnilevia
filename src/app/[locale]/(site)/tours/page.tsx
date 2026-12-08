@@ -5,6 +5,10 @@ import { PageHeader } from "@/components/public/PageHeader";
 import { Skeleton } from "@/components/ui/States";
 import { getMessages } from "@/i18n/dictionary";
 import { sameInAll } from "@/lib/seo";
+import { getPageHero } from "@/server/modules/public";
+
+/** Reads the page's banner photo before rendering, like the other content pages. */
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
@@ -20,7 +24,8 @@ export default async function CataloguePage({ searchParams }: PageProps<"/[local
   return (
     <>
       <PageHeader
-        dark
+        hero
+        image={await getPageHero("tours")}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.catalog.toursTitle }]}
         title={t.catalog.toursTitle}
