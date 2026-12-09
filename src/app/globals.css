@@ -375,3 +375,8 @@ html:lang(zh) {
   background: linear-gradient(100deg, transparent 20%, rgba(217, 164, 65, 0.35) 50%, transparent 80%);
   animation: luxe-sweep 1.4s ease-in-out infinite;
 }
+
+/* Sign-in page: only the copyright bar of the footer (owner request). */
+body:has([data-compact-footer]) .footer-main {
+  display: none;
+}

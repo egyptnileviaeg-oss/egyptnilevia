@@ -88,7 +88,7 @@ async function Article({ params, locale, t }: { params: Props["params"]; locale:
         {a.image && <MediaFrame image={a.image} sizes="100vw" priority className="absolute! inset-0 opacity-40" />}
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/75 to-navy-950/40" />
         <div className="container-page relative max-w-4xl pt-12 pb-16 lg:pt-16 lg:pb-24">
-          <h1 className="font-display text-[clamp(2.4rem,5vw,4.25rem)] leading-[1.05] text-balance">{a.title}</h1>
+          <h1 className="font-display text-[clamp(1.9rem,4.4vw,4rem)] leading-[1.05] text-balance">{a.title}</h1>
           {a.excerpt && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/80">{a.excerpt}</p>}
           <p className="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-t border-white/15 pt-5 text-sm text-white/75">
             {a.author && <span>{interpolate(t.guide.byAuthor, { author: a.author })}</span>}

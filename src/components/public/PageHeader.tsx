@@ -56,7 +56,7 @@ export function PageHeader({
     <header
       className={
         onDark
-          ? `relative overflow-hidden bg-navy-950 text-white ${hero ? "flex min-h-[26rem] items-end lg:min-h-[32rem]" : ""}`
+          ? `relative overflow-hidden bg-navy-950 text-white ${hero ? "flex min-h-[22rem] items-end lg:min-h-[32rem]" : ""}`
           : "border-b border-grey-200 bg-gradient-to-b from-grey-50 to-white"
       }
     >
@@ -76,11 +76,11 @@ export function PageHeader({
       )}
       <div
         className={`container-page relative w-full ${
-          hero ? "pt-32 pb-14 lg:pt-40 lg:pb-20" : dark ? (image ? "pt-16 pb-16 lg:pt-24 lg:pb-24" : "py-14 lg:py-20") : "py-10 lg:py-14"
+          hero ? "pt-28 pb-10 lg:pt-40 lg:pb-20" : dark ? (image ? "pt-16 pb-16 lg:pt-24 lg:pb-24" : "py-14 lg:py-20") : "py-10 lg:py-14"
         }`}
       >
-        <h1 className={`font-display text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.05] font-normal text-balance ${onDark ? "text-white" : "text-navy-900"}`}>{title}</h1>
-        {intro && <p className={`mt-5 max-w-3xl text-lg leading-relaxed ${onDark ? "text-white/85" : "text-grey-700"}`}>{intro}</p>}
+        <h1 className={`font-display text-[clamp(1.9rem,4.2vw,4rem)] leading-[1.05] font-normal text-balance ${onDark ? "text-white" : "text-navy-900"}`}>{title}</h1>
+        {intro && <p className={`mt-4 line-clamp-2 max-w-3xl text-base leading-relaxed lg:mt-5 lg:text-lg ${onDark ? "text-white/85" : "text-grey-700"}`}>{intro}</p>}
         {children}
       </div>
     </header>

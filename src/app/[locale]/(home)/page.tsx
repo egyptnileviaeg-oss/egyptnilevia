@@ -110,7 +110,6 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
               />
             }
             overlay={overlay}
-            eyebrow={c.eyebrow}
             title={c.title}
             body={c.body}
             primary={c.primaryLabel ? { href: `${base}${c.primaryHref ?? "/tours"}`, label: c.primaryLabel } : null}
@@ -630,7 +629,6 @@ function PlaceCard({ d, locale, t, large }: { d: DestinationData; locale: Locale
 function HeroFrame({
   media,
   overlay = 0.45,
-  eyebrow,
   title,
   body,
   primary,
@@ -638,14 +636,13 @@ function HeroFrame({
 }: {
   media?: React.ReactNode;
   overlay?: number;
-  eyebrow?: string;
   title?: string;
   body?: string;
   primary: { href: string; label: string } | null;
   secondary: { href: string; label: string } | null;
 }) {
   return (
-    <section className="relative isolate flex min-h-[88svh] items-center overflow-hidden bg-navy-950 text-white lg:min-h-[92svh]">
+    <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-navy-950 text-white lg:min-h-[92svh]">
       {media}
       <div aria-hidden className="absolute inset-0 -z-10 bg-navy-950" style={{ opacity: overlay * 0.55 }} />
       <div
@@ -654,31 +651,26 @@ function HeroFrame({
         style={{ opacity: Math.min(1, overlay * 1.6) }}
       />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-navy-950/60 to-transparent" />
-      <div className="container-page pt-28 pb-32 lg:pb-40">
-        <div className="max-w-2xl">
-          {eyebrow && (
-            <div data-hero-item>
-              <Eyebrow light>{eyebrow}</Eyebrow>
-            </div>
-          )}
-          <h1 data-hero-item className="mt-6 font-display text-[clamp(2.9rem,6.4vw,5.6rem)] leading-[0.98] font-normal text-balance">
+      <div className="container-page pt-28 pb-24 sm:pb-28 lg:pb-36">
+        <div className="max-w-xl lg:max-w-2xl">
+          <h1 data-hero-item className="font-display text-[clamp(2rem,4.4vw,3.9rem)] leading-[1.05] font-normal text-balance">
             {title}
           </h1>
           {body && (
-            <p data-hero-item className="mt-6 max-w-xl text-base leading-relaxed text-white/85 lg:text-lg">
+            <p data-hero-item className="mt-4 line-clamp-2 max-w-xl text-[0.95rem] leading-relaxed text-white/85 lg:mt-5 lg:text-lg">
               {body}
             </p>
           )}
           {(primary || secondary) && (
-            <div data-hero-item className="mt-10 flex flex-wrap items-center gap-4">
+            <div data-hero-item className="mt-7 grid max-w-md grid-cols-2 gap-3 sm:flex sm:max-w-none sm:gap-4 lg:mt-9">
               {primary && (
-                <Link href={primary.href} className={goldBtn}>
+                <Link href={primary.href} className={`${goldBtn} max-sm:px-4 max-sm:py-3 max-sm:text-[0.8rem]`}>
                   {primary.label}
-                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                  <ArrowRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
                 </Link>
               )}
               {secondary && (
-                <Link href={secondary.href} className={ghostBtn}>
+                <Link href={secondary.href} className={`${ghostBtn} max-sm:px-4 max-sm:py-3 max-sm:text-[0.8rem]`}>
                   {secondary.label}
                 </Link>
               )}
@@ -694,7 +686,6 @@ function HeroFrame({
 function HeroShell({ t, locale }: { t: Messages; locale: Locale }) {
   return (
     <HeroFrame
-      eyebrow={t.home.eyebrow}
       title={t.home.heroTitle}
       body={t.home.heroBody}
       primary={{ href: `/${locale}/tours`, label: t.home.ctaExplore }}

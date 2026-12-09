@@ -176,6 +176,70 @@ export async function submitTailorMade(raw: unknown, ctx: EnquiryContext): Promi
   return { ok: true };
 }
 
+export const transferSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    email,
+    phone: z.string().trim().min(5).max(40),
+    preferredContact: preferredContact.default("whatsapp"),
+    transferType: optionalText(120),
+    mode: z.enum(["car", "bus", "air"]).optional(),
+    vehicle: optionalText(120),
+    pickup: z.string().trim().min(2).max(200),
+    dropoff: z.string().trim().min(2).max(200),
+    arrivalDate: z.iso.date(),
+    arrivalTime: optionalText(5),
+    departureDate: z.iso.date().optional().or(z.literal("").transform(() => undefined)),
+    flight: optionalText(40),
+    adults: z.coerce.number().int().min(1).max(60),
+    children: z.coerce.number().int().min(0).max(40).default(0),
+    luggage: z.coerce.number().int().min(0).max(100).default(0),
+    notes: optionalText(3000),
+    consent: z.literal(true),
+  })
+  .refine((v) => v.arrivalDate >= new Date().toISOString().slice(0, 10), { path: ["arrivalDate"], message: "past" })
+  .refine((v) => !v.departureDate || v.departureDate >= v.arrivalDate, { path: ["departureDate"], message: "past" });
+
+/** A Premium Transfers request: stored as an enquiry with every detail readable in the dashboard. */
+export async function submitTransfer(raw: unknown, ctx: EnquiryContext): Promise<FormResult> {
+  if (ctx.honeypot) return { ok: true };
+  const parsed = transferSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  if (await limited(ctx.headers, "enquiry", v.email)) return { ok: false, error: "tooManyRequests" };
+  const data = {
+    "Transfer type": v.transferType,
+    "Travel by": v.mode,
+    Vehicle: v.vehicle,
+    "Pick-up": v.pickup,
+    "Drop-off": v.dropoff,
+    "Arrival date": v.arrivalDate,
+    "Arrival time": v.arrivalTime,
+    "Departure date": v.departureDate,
+    "Flight number": v.flight,
+    Adults: v.adults,
+    Children: v.children,
+    Suitcases: v.luggage,
+  };
+  const enquiry = await db.enquiry.create({
+    data: {
+      type: "GENERAL",
+      name: v.name,
+      email: v.email,
+      phone: v.phone,
+      preferredContact: v.preferredContact,
+      subject: `Premium transfer: ${v.pickup} → ${v.dropoff}`.slice(0, 200),
+      message: v.notes,
+      sourcePage: ctx.sourcePage?.slice(0, 500),
+      locale: ctx.locale,
+      consentAt: new Date(),
+      data: Object.fromEntries(Object.entries(data).filter(([, x]) => x !== undefined && x !== "")),
+    },
+  });
+  await notify(enquiry);
+  return { ok: true };
+}
+
 // ───────────── Newsletter (double opt-in) ─────────────
 
 const NEWSLETTER_CONSENT =

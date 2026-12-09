@@ -27,15 +27,15 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
       {preview && (
         <p className="sticky top-0 z-50 bg-gold-500 px-4 py-2 text-center text-sm font-medium text-navy-950">{t.lux.guide.preview}</p>
       )}
-      <header className="relative isolate flex min-h-[70svh] items-end overflow-hidden bg-navy-950 text-white">
+      <header className="relative isolate flex min-h-[60svh] lg:min-h-[70svh] items-end overflow-hidden bg-navy-950 text-white">
         {g.hero && (
           <MediaFrame image={g.hero} sizes="100vw" priority className="absolute! inset-0 -z-20" />
         )}
         <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/40 to-navy-950/30" />
-        <div className="container-page pt-36 pb-14 lg:pb-20">
-          <h1 className="max-w-4xl font-display text-[clamp(3rem,7vw,6rem)] leading-[0.98] text-balance">{g.title}</h1>
-          {g.excerpt && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">{g.excerpt}</p>}
-          <div className="mt-8 flex flex-wrap gap-3">
+        <div className="container-page pt-32 pb-10 lg:pb-20">
+          <h1 className="max-w-4xl font-display text-[clamp(2.1rem,5.4vw,5rem)] leading-[1.02] text-balance">{g.title}</h1>
+          {g.excerpt && <p className="mt-4 line-clamp-2 max-w-2xl text-base leading-relaxed text-white/85 lg:mt-5 lg:text-lg">{g.excerpt}</p>}
+          <div className="mt-6 flex flex-wrap gap-3 max-sm:[&>a]:px-4 max-sm:[&>a]:text-[0.8rem] lg:mt-8">
             <ButtonLink href={`${base}/tours?destination=${g.destinationKey}`} variant="light">
               {interpolate(t.product.exploreTours, { city: g.city })}
             </ButtonLink>
@@ -52,10 +52,10 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
             <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-gold-700 uppercase rtl:tracking-normal">
               {t.lux.guide.inThisGuide}
             </p>
-            <ol className="mt-4 flex flex-col gap-2 border-s border-grey-200 text-sm max-lg:flex-row max-lg:flex-wrap max-lg:gap-x-5 max-lg:border-s-0">
+            <ol className="mt-4 flex flex-col gap-2 border-s border-grey-200 text-sm max-lg:grid max-lg:grid-cols-2 max-lg:border-s-0 max-sm:gap-2 sm:max-lg:grid-cols-3">
               {toc.map((s, i) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} className="-ms-px block border-s border-transparent ps-4 text-grey-600 hover:border-teal-600 hover:text-navy-900 max-lg:ps-0">
+                  <a href={`#${s.id}`} className="-ms-px flex h-full items-center border-s border-transparent ps-4 text-grey-600 hover:border-teal-600 hover:text-navy-900 max-lg:ms-0 max-lg:rounded-xl max-lg:border max-lg:border-grey-200 max-lg:bg-white max-lg:px-3 max-lg:py-2.5 max-lg:text-[0.8rem] max-lg:leading-snug max-lg:shadow-sm">
                     <span className="me-2 font-display text-gold-700">{String(i + 1).padStart(2, "0")}</span>
                     {heading(s)}
                   </a>

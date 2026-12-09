@@ -71,6 +71,7 @@ describe("live dashboard navigation", () => {
       "/dashboard/content/reels",
       "/dashboard/content/transfer-categories",
       "/dashboard/content/transfer-vehicles",
+      "/dashboard/content/transfer-types",
       "/dashboard/content/transfer-services",
       "/dashboard/media",
       "/dashboard/media/videos",
