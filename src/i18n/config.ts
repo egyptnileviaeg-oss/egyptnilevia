@@ -1,4 +1,4 @@
-export const locales = ["en", "ar", "ru", "it", "de", "zh", "es"] as const;
+export const locales = ["en", "ar", "ru", "it", "de", "zh", "es", "fr", "pt", "tr"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 
@@ -16,6 +16,9 @@ export const localeInfo: Record<
   de: { nativeName: "Deutsch", englishName: "German", dir: "ltr", hreflang: "de" },
   zh: { nativeName: "简体中文", englishName: "Chinese (Simplified)", dir: "ltr", hreflang: "zh-Hans" },
   es: { nativeName: "Español", englishName: "Spanish", dir: "ltr", hreflang: "es" },
+  fr: { nativeName: "Français", englishName: "French", dir: "ltr", hreflang: "fr" },
+  pt: { nativeName: "Português", englishName: "Portuguese", dir: "ltr", hreflang: "pt" },
+  tr: { nativeName: "Türkçe", englishName: "Turkish", dir: "ltr", hreflang: "tr" },
 };
 
 export function isLocale(value: string | undefined | null): value is Locale {

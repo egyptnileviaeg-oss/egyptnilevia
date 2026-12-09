@@ -81,6 +81,9 @@ const LOCALE_NAMES: Record<Locale, string> = {
   de: "German",
   zh: "Chinese",
   es: "Spanish",
+  fr: "French",
+  pt: "Portuguese",
+  tr: "Turkish",
 };
 
 const str = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));

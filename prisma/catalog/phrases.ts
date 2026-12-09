@@ -1,4 +1,4 @@
-import type { Locale } from "../../src/i18n/config";
+import type { Locale } from "../seed-locales";
 import { EXTRA_ITEMS } from "./phrases-extra";
 
 type L = Record<Locale, string>;

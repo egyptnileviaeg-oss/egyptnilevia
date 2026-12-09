@@ -53,6 +53,24 @@ const copy: Record<Locale, SupportCopy> = {
     action: "Leer la respuesta",
     signoff: "El equipo de Egypt Nilevia",
   },
+  fr: {
+    subject: "Nouvelle réponse à votre demande {ref}",
+    intro: "Notre équipe a répondu à votre demande « {subject} ». Connectez-vous à votre compte pour lire la réponse et répondre.",
+    action: "Lire la réponse",
+    signoff: "L'équipe Egypt Nilevia",
+  },
+  pt: {
+    subject: "Nova resposta ao seu pedido {ref}",
+    intro: "A nossa equipa respondeu ao seu pedido “{subject}”. Inicie sessão na sua conta para ler a resposta e responder.",
+    action: "Ler a resposta",
+    signoff: "A equipa Egypt Nilevia",
+  },
+  tr: {
+    subject: "{ref} numaralı talebinize yeni yanıt",
+    intro: "Ekibimiz “{subject}” talebinizi yanıtladı. Yanıtı okumak ve cevap vermek için hesabınıza giriş yapın.",
+    action: "Yanıtı oku",
+    signoff: "Egypt Nilevia ekibi",
+  },
 };
 
 const fill = (s: string, values: Record<string, string>) =>

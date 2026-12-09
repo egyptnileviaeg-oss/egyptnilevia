@@ -7,7 +7,7 @@ import { EXTRA_PAGES } from "./content/pages";
 import "dotenv/config";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { localeInfo, locales, type Locale } from "../src/i18n/config";
+import { localeInfo, locales, type Locale } from "./seed-locales";
 import ar from "../src/i18n/messages/ar";
 import de from "../src/i18n/messages/de";
 import en, { type Messages } from "../src/i18n/messages/en";
