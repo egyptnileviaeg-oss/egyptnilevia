@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t.meta.description,
     applicationName: t.meta.siteName,
     openGraph: { siteName: t.meta.siteName, locale: localeInfo[locale].hreflang, type: "website" },
+    twitter: { card: "summary_large_image" },
   };
 }
 

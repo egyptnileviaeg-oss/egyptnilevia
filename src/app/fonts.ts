@@ -6,21 +6,19 @@ import { Noto_Naskh_Arabic, Noto_Sans, Noto_Sans_Arabic, Noto_Sans_SC, Oswald } 
  */
 export const oswald = Oswald({
   subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
+  // Variable font: one file per script covers every weight (smaller than four static files).
   variable: "--font-oswald",
   display: "swap",
 });
 
 export const notoSans = Noto_Sans({
   subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-noto-sans",
   display: "swap",
 });
 
 export const notoSansArabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-noto-sans-arabic",
   display: "swap",
   preload: false,
@@ -28,7 +26,6 @@ export const notoSansArabic = Noto_Sans_Arabic({
 
 export const notoNaskhArabic = Noto_Naskh_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-noto-naskh-arabic",
   display: "swap",
   preload: false,

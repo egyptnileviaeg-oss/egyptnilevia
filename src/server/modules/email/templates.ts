@@ -122,7 +122,7 @@ export function layout(
   footer: string[],
 ) {
   const dir = localeInfo[locale].dir;
-  const logo = new URL("/brand/logo-full-color.png", env().APP_URL).toString();
+  const logo = new URL("/brand/v2/logo-full-color.png", env().APP_URL).toString();
   const p = (t: string) =>
     `<p style="margin:0 0 16px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#1c1f24">${escapeHtml(t)}</p>`;
   const small = (t: string) =>
