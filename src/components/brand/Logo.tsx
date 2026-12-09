@@ -6,14 +6,14 @@ import { cn } from "@/lib/cn";
  * Never re-typeset the wordmark or change proportions; width/height keep the source ratio.
  */
 const variants = {
-  "full-color": { src: "/brand/logo-full-color.png", width: 1140, height: 824 },
-  "full-reversed": { src: "/brand/logo-reversed.png", width: 1140, height: 824 },
-  "full-mono-navy": { src: "/brand/logo-mono-navy.png", width: 1140, height: 824 },
-  "full-mono-ivory": { src: "/brand/logo-mono-ivory.png", width: 1140, height: 824 },
-  "mark-color": { src: "/brand/mark-color.png", width: 677, height: 520 },
-  "mark-reversed": { src: "/brand/mark-reversed.png", width: 677, height: 520 },
-  "wordmark-color": { src: "/brand/wordmark-color.png", width: 1140, height: 280 },
-  "wordmark-reversed": { src: "/brand/wordmark-reversed.png", width: 1140, height: 280 },
+  "full-color": { src: "/brand/v2/logo-full-color.png", width: 1140, height: 1188 },
+  "full-reversed": { src: "/brand/v2/logo-reversed.png", width: 1140, height: 1182 },
+  "full-mono-navy": { src: "/brand/v2/logo-mono-navy.png", width: 1140, height: 1188 },
+  "full-mono-ivory": { src: "/brand/v2/logo-mono-ivory.png", width: 1140, height: 1188 },
+  "mark-color": { src: "/brand/v2/mark-color.png", width: 677, height: 493 },
+  "mark-reversed": { src: "/brand/v2/mark-reversed.png", width: 677, height: 479 },
+  "wordmark-color": { src: "/brand/v2/wordmark-color.png", width: 1140, height: 301 },
+  "wordmark-reversed": { src: "/brand/v2/wordmark-reversed.png", width: 1140, height: 296 },
 } as const;
 
 export type LogoVariant = keyof typeof variants;

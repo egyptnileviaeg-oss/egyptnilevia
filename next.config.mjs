@@ -7,6 +7,8 @@
  */
 const nextConfig = {
   cacheComponents: true,
+  poweredByHeader: false,
+  images: { minimumCacheTTL: 2678400 },
   partialPrefetching: true,
   // Travellers send transfer receipts through a server action (PAYMENT_PROOF_MAX_MB, at most 9 MB).
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
@@ -29,6 +31,8 @@ const nextConfig = {
     return [
       { source: "/:path*", headers: security },
       // The dashboard service worker must always be fetched fresh so updates reach staff quickly.
+      { source: "/brand/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
+      { source: "/icons/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
       { source: "/dashboard-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },

@@ -67,7 +67,7 @@ export function SiteFooter({
             className="rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           >
             <CustomLogo logo={logo}>
-              <Logo variant="full-reversed" height={104} alt="" />
+              <Logo variant="full-reversed" height={150} alt="" />
             </CustomLogo>
           </Link>
           <p className="max-w-xs font-display text-xl text-white/85 italic">{t.lux.footer.tagline}</p>

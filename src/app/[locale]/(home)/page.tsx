@@ -70,7 +70,7 @@ async function Sections({ locale, t }: { locale: Locale; t: Messages }) {
           "@type": "TravelAgency",
           name: "Egypt Nilevia",
           url: siteUrl(`/${locale}`),
-          logo: siteUrl("/brand/logo-full-color.png"),
+          logo: siteUrl("/brand/v2/logo-full-color.png"),
           ...(company.email ? { email: company.email } : {}),
           ...(company.phone ? { telephone: company.phone } : {}),
           ...(company.social.length ? { sameAs: company.social.map((s) => s.url) } : {}),

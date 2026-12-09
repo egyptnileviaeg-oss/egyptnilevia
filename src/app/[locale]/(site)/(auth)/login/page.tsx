@@ -33,7 +33,7 @@ export default async function LoginPage() {
       <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#092D49]/35 via-[#092D49]/20 to-[#092D49]/55" />
       <div className="relative w-full max-w-[440px] overflow-hidden rounded-[22px] border border-[#D9A441]/70 bg-[#FFFDF8] shadow-[0_40px_80px_-30px_rgba(5,20,35,0.75)]">
         <div className="px-6 pt-7 pb-24 sm:px-9 sm:pt-8">
-          <Image src="/brand/logo-full-color.png" alt="Egypt Nilevia" width={220} height={88} priority className="mx-auto h-auto w-32 sm:w-36" />
+          <Image src="/brand/v2/logo-full-color.png" alt="Egypt Nilevia" width={220} height={229} priority className="mx-auto h-auto w-28 sm:w-32" />
           <span aria-hidden className="mx-auto mt-4 block h-px w-2/3 bg-gradient-to-r from-transparent via-[#D9A441] to-transparent" />
           <h1 className="mt-4 text-center text-[clamp(1.6rem,4vw,2.1rem)] leading-tight font-semibold text-[#092D49]">{t.auth.signInTitle}</h1>
           <p className="mx-auto mt-2 max-w-sm text-center text-sm leading-relaxed text-[#172B40]/80">{t.auth.signInIntro}</p>
