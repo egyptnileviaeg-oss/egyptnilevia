@@ -660,6 +660,8 @@ const de: Messages = {
     },
     paymentTitle: "Zahlung",
     paymentChoose: "Wie möchten Sie bezahlen?",
+    methodBank: "Banküberweisung",
+    methodCash: "Bargeld",
     paymentLater: "Jetzt wird nichts berechnet. Die Zahlungsdetails senden wir Ihnen per E-Mail.",
     terms: "Ich akzeptiere die Buchungsbedingungen und die Stornobedingungen dieses Erlebnisses.",
     termsLink: "Buchungsbedingungen lesen",
@@ -725,6 +727,11 @@ const de: Messages = {
   },
   auth: {
     signInTitle: "Anmelden",
+    signingIn: "Anmeldung läuft…",
+    emailPlaceholder: "E-Mail-Adresse eingeben",
+    passwordPlaceholder: "Passwort eingeben",
+    showPassword: "Passwort anzeigen",
+    hidePassword: "Passwort verbergen",
     signInIntro:
       "Willkommen zurück. Melden Sie sich an, um Ihre Buchungen und gespeicherten Erlebnisse zu sehen.",
     email: "E-Mail-Adresse",
@@ -763,6 +770,7 @@ const de: Messages = {
 
     errors: {
       invalidCredentials: "E-Mail-Adresse oder Passwort ist nicht korrekt.",
+      captcha: "Bitte schließen Sie die Sicherheitsprüfung ab und versuchen Sie es erneut.",
       emailNotVerified:
         "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Wir haben Ihnen einen neuen Bestätigungslink gesendet.",
       tooManyAttempts: "Zu viele Versuche. Bitte warten Sie einige Minuten und versuchen Sie es erneut.",

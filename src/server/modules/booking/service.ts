@@ -1,4 +1,5 @@
 import "server-only";
+import { readBankAccounts } from "@/server/modules/payments/bank-accounts";
 import { payPath, payUrl } from "@/server/modules/payments/token";
 import { notify } from "@/server/modules/customer/notifications";
 import { z } from "zod";
@@ -555,6 +556,24 @@ function trackUrl(locale: string) {
   return new URL(`/${locale}/track-booking`, env().APP_URL).toString();
 }
 
+/** The chosen way to pay, with its account or phone numbers: shown in the email, not on the website. */
+async function paymentDetails(code: string | null, locale: string, tx: Tx): Promise<string[]> {
+  if (!code) return [];
+  const m = await tx.paymentMethod.findFirst({ where: { code: code as never, enabled: true } });
+  if (!m) return [];
+  const all = (m.translations ?? {}) as Record<string, { label?: string; instructions?: string } | undefined>;
+  const t = all[locale]?.label ? all[locale]! : (all.en ?? {});
+  const lines = [t.label, t.instructions].filter((x): x is string => !!x?.trim());
+  if (code === "BANK_TRANSFER")
+    for (const a of await readBankAccounts())
+      lines.push(
+        [a.bankName, a.holder, a.accountNumber && `No. ${a.accountNumber}`, a.iban && `IBAN ${a.iban}`, a.swift && `SWIFT ${a.swift}`, a.currency]
+          .filter(Boolean)
+          .join(" · "),
+      );
+  return lines;
+}
+
 /** Sends the traveller email that matches the booking's current state. */
 export async function sendBookingEmail(bookingId: string, kind: BookingEmailKind, tx: Tx = db) {
   const b = await tx.booking.findUnique({ where: { id: bookingId } });
@@ -577,6 +596,7 @@ export async function sendBookingEmail(bookingId: string, kind: BookingEmailKind
       paymentDueAt: b.paymentDueAt,
       trackUrl: trackUrl(b.locale),
       payUrl: payUrl(b.locale, b.reference),
+      paymentDetails: kind === "awaiting" ? await paymentDetails(b.preferredPaymentMethod, b.locale, tx) : undefined,
     }),
   });
   // Customers with an account also see it in their account (links are stored without the language prefix).

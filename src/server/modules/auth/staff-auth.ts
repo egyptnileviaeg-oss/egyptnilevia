@@ -21,6 +21,7 @@ const MESSAGES = {
   nameRequired: "Enter your full name.",
   passwordRequired: "Enter your password.",
   generic: "Something went wrong. Please try again.",
+  captcha: "Please complete the security check and try again.",
 } as const;
 
 export async function staffSignIn(

@@ -39,6 +39,9 @@ const schema = z.object({
   /** Webhook id from the PayPal app; webhooks are rejected while it is missing. */
   PAYPAL_WEBHOOK_ID: z.string().min(5).optional(),
   PAYPAL_ENV: z.enum(["sandbox", "live"]).default("sandbox"),
+  /** Cloudflare Turnstile on sign-in forms; both keys must be set to turn it on. */
+  TURNSTILE_SECRET_KEY: z.string().optional(),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
   /** Key for integration secrets saved in the dashboard (D-062). Falls back to BETTER_AUTH_SECRET. */
   INTEGRATIONS_SECRET: z.string().min(32).optional(),
   /** Largest payment proof (photo or PDF of a transfer receipt), in megabytes. */

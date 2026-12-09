@@ -684,8 +684,8 @@ export async function readReels(
   const map = new Map(found.map((a) => [a.id, a]));
   return rows
     .flatMap((r) => {
-      const title = pickTranslation<{ title?: string }>(r.translations, locale)?.title;
-      if (!title) return [];
+      // Uploaded videos need no title; a title, where one exists, still shows in its language.
+      const title = pickTranslation<{ title?: string }>(r.translations, locale)?.title ?? "";
       const video = r.videoAssetId ? mediaUrl(map.get(r.videoAssetId)) : null;
       const embed = r.embedUrl ? embedFor(r.embedUrl) : null;
       if (!video && !embed) return [];

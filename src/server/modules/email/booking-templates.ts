@@ -13,6 +13,7 @@ type BookingCopy = {
   introAwaiting: string;
   payNow: string;
   dueNote: string;
+  payHeading: string;
   introCancelled: string;
   reference: string;
   experience: string;
@@ -37,6 +38,7 @@ const copy: Record<Locale, BookingCopy> = {
       "Your places are reserved. The booking is confirmed once payment is received. Use the button below to pay online or to see the other ways to pay.",
     payNow: "Pay for your booking",
     dueNote: "Unpaid places are released on {due} (Cairo time).",
+    payHeading: "How to pay",
     introCancelled:
       "Your booking has been cancelled. If you did not expect this, please contact us and quote your booking reference.",
     reference: "Booking reference",
@@ -60,6 +62,7 @@ const copy: Record<Locale, BookingCopy> = {
       "أماكنك محجوزة. يُؤكَّد الحجز بعد استلام الدفع. استخدم الزر أدناه للدفع عبر الإنترنت أو للاطلاع على طرق الدفع الأخرى.",
     payNow: "ادفع ثمن حجزك",
     dueNote: "تُلغى الأماكن غير المدفوعة في {due} (بتوقيت القاهرة).",
+    payHeading: "طريقة الدفع",
     introCancelled: "تم إلغاء حجزك. إذا لم تكن تتوقع ذلك، يُرجى التواصل معنا وذكر رقم الحجز.",
     reference: "رقم الحجز",
     experience: "التجربة",
@@ -82,6 +85,7 @@ const copy: Record<Locale, BookingCopy> = {
       "Места за вами закреплены. Бронирование будет подтверждено после оплаты. Нажмите кнопку ниже, чтобы оплатить онлайн или выбрать другой способ оплаты.",
     payNow: "Оплатить бронирование",
     dueNote: "Неоплаченные места освобождаются {due} (по каирскому времени).",
+    payHeading: "Как оплатить",
     introCancelled:
       "Ваше бронирование отменено. Если вы этого не ожидали, свяжитесь с нами и укажите номер бронирования.",
     reference: "Номер бронирования",
@@ -106,6 +110,7 @@ const copy: Record<Locale, BookingCopy> = {
       "I tuoi posti sono riservati. La prenotazione sarà confermata alla ricezione del pagamento. Usa il pulsante qui sotto per pagare online o per vedere gli altri metodi di pagamento.",
     payNow: "Paga la prenotazione",
     dueNote: "I posti non pagati vengono rilasciati il {due} (ora del Cairo).",
+    payHeading: "Come pagare",
     introCancelled:
       "La tua prenotazione è stata annullata. Se non te lo aspettavi, contattaci indicando il codice di prenotazione.",
     reference: "Codice di prenotazione",
@@ -130,6 +135,7 @@ const copy: Record<Locale, BookingCopy> = {
       "Ihre Plätze sind reserviert. Die Buchung wird nach Zahlungseingang bestätigt. Über die Schaltfläche unten können Sie online bezahlen oder die anderen Zahlungsarten ansehen.",
     payNow: "Buchung bezahlen",
     dueNote: "Nicht bezahlte Plätze werden am {due} (Kairoer Zeit) freigegeben.",
+    payHeading: "So bezahlen Sie",
     introCancelled:
       "Ihre Buchung wurde storniert. Falls Sie das nicht erwartet haben, kontaktieren Sie uns bitte unter Angabe Ihrer Buchungsnummer.",
     reference: "Buchungsnummer",
@@ -151,6 +157,7 @@ const copy: Record<Locale, BookingCopy> = {
     introAwaiting: "您的名额已为您保留。收到付款后预订即告确认。请点击下方按钮在线付款，或查看其他付款方式。",
     payNow: "支付预订费用",
     dueNote: "未付款的名额将于 {due}（开罗时间）释放。",
+    payHeading: "付款方式",
     introCancelled: "您的预订已取消。如有疑问，请联系我们并提供预订编号。",
     reference: "预订编号",
     experience: "行程",
@@ -173,6 +180,7 @@ const copy: Record<Locale, BookingCopy> = {
       "Tus plazas están reservadas. La reserva se confirma al recibir el pago. Usa el botón de abajo para pagar en línea o ver las otras formas de pago.",
     payNow: "Pagar la reserva",
     dueNote: "Las plazas sin pagar se liberan el {due} (hora de El Cairo).",
+    payHeading: "Cómo pagar",
     introCancelled:
       "Tu reserva ha sido cancelada. Si no lo esperabas, contacta con nosotros indicando tu código de reserva.",
     reference: "Código de reserva",
@@ -203,6 +211,8 @@ export type BookingEmailInput = {
   trackUrl: string;
   /** Pay page link; used as the button of the "awaiting" email. */
   payUrl?: string;
+  /** Details of the way to pay the traveller chose (account numbers, phone numbers); "awaiting" only. */
+  paymentDetails?: string[];
 };
 
 const fill = (s: string, values: Record<string, string>) =>
@@ -247,6 +257,7 @@ export function renderBookingEmail(input: BookingEmailInput): RenderedEmail {
     }).format(input.paymentDueAt);
     body.push(fill(c.dueNote, { due }));
   }
+  if (input.kind === "awaiting" && input.paymentDetails?.length) body.push(`${c.payHeading}:`, ...input.paymentDetails);
   const footer = input.kind === "cancelled" ? [c.signoff] : [c.keepReference, c.signoff];
   const action =
     input.kind === "awaiting" && input.payUrl

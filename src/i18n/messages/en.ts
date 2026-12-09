@@ -642,6 +642,8 @@ const en = {
     },
     paymentTitle: "Payment",
     paymentChoose: "How would you like to pay?",
+    methodBank: "Bank transfer",
+    methodCash: "Cash",
     paymentLater: "Nothing is charged now. We send you the payment details by email.",
     terms: "I accept the booking terms and this experience's cancellation policy.",
     termsLink: "Read the booking terms",
@@ -703,6 +705,11 @@ const en = {
   },
   auth: {
     signInTitle: "Sign in",
+    signingIn: "Signing in…",
+    emailPlaceholder: "Enter your email address",
+    passwordPlaceholder: "Enter your password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     signInIntro: "Welcome back. Sign in to see your bookings and saved experiences.",
     email: "Email address",
     password: "Password",
@@ -739,6 +746,7 @@ const en = {
 
     errors: {
       invalidCredentials: "The email address or password is not correct.",
+      captcha: "Please complete the security check and try again.",
       emailNotVerified: "Please confirm your email address first. We have sent you a new confirmation link.",
       tooManyAttempts: "Too many attempts. Please wait a few minutes and try again.",
       accountUnavailable: "This account is not available. Please contact us for help.",

@@ -653,6 +653,8 @@ const it: Messages = {
     },
     paymentTitle: "Pagamento",
     paymentChoose: "Come preferisci pagare?",
+    methodBank: "Bonifico bancario",
+    methodCash: "Contanti",
     paymentLater: "Ora non addebitiamo nulla. Ti inviamo i dati per il pagamento via email.",
     terms: "Accetto le condizioni di prenotazione e la politica di cancellazione di questa esperienza.",
     termsLink: "Leggi le condizioni di prenotazione",
@@ -715,6 +717,11 @@ const it: Messages = {
   },
   auth: {
     signInTitle: "Accedi",
+    signingIn: "Accesso in corso…",
+    emailPlaceholder: "Inserisci il tuo indirizzo email",
+    passwordPlaceholder: "Inserisci la password",
+    showPassword: "Mostra password",
+    hidePassword: "Nascondi password",
     signInIntro: "Bentornato. Accedi per vedere le tue prenotazioni e le esperienze salvate.",
     email: "Indirizzo email",
     password: "Password",
@@ -751,6 +758,7 @@ const it: Messages = {
 
     errors: {
       invalidCredentials: "L'indirizzo email o la password non sono corretti.",
+      captcha: "Completa il controllo di sicurezza e riprova.",
       emailNotVerified:
         "Conferma prima il tuo indirizzo email. Ti abbiamo inviato un nuovo link di conferma.",
       tooManyAttempts: "Troppi tentativi. Attendi qualche minuto e riprova.",

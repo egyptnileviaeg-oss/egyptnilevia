@@ -648,6 +648,8 @@ const es: Messages = {
     },
     paymentTitle: "Pago",
     paymentChoose: "¿Cómo prefieres pagar?",
+    methodBank: "Transferencia bancaria",
+    methodCash: "Efectivo",
     paymentLater: "Ahora no se cobra nada. Te enviamos los datos de pago por correo electrónico.",
     terms: "Acepto las condiciones de reserva y la política de cancelación de esta experiencia.",
     termsLink: "Leer las condiciones de reserva",
@@ -709,6 +711,11 @@ const es: Messages = {
   },
   auth: {
     signInTitle: "Iniciar sesión",
+    signingIn: "Iniciando sesión…",
+    emailPlaceholder: "Introduce tu correo electrónico",
+    passwordPlaceholder: "Introduce tu contraseña",
+    showPassword: "Mostrar contraseña",
+    hidePassword: "Ocultar contraseña",
     signInIntro:
       "Te damos la bienvenida de nuevo. Inicia sesión para ver tus reservas y experiencias guardadas.",
     email: "Correo electrónico",
@@ -746,6 +753,7 @@ const es: Messages = {
 
     errors: {
       invalidCredentials: "El correo electrónico o la contraseña no son correctos.",
+      captcha: "Completa la verificación de seguridad e inténtalo de nuevo.",
       emailNotVerified:
         "Confirma primero tu correo electrónico. Te hemos enviado un enlace de confirmación nuevo.",
       tooManyAttempts: "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",

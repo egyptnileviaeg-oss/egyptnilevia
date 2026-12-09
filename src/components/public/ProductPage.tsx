@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { GroupBands } from "./booking/GroupBands";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Clock, Headset, MapPin, MessageCircle, ShieldCheck, Star, Users, X } from "lucide-react";
+import { Check, ChevronRight, Clock, Headset, MapPin, MessageCircle, ShieldCheck, Star, Users, X } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { RichText } from "@/components/content/RichText";
@@ -21,7 +21,8 @@ import { ProductGallery } from "./Gallery";
 import { galleryLabels } from "./gallery-labels";
 import { durationLabel, money } from "./format";
 import { JsonLd } from "./JsonLd";
-import { MediaFrame } from "./Media";
+import { ReelCarousel } from "./ReelCarousel";
+import { reelLabels } from "./reel-labels";
 import { SaveButton } from "./SaveButton";
 
 type Type = "TOUR" | "EXCURSION";
@@ -68,37 +69,66 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
   return (
     <article className="bg-grey-50">
       <ProductJsonLd p={p} url={url} t={t} base={base} listLabel={listLabel} section={section(type)} />
-      <header className="relative overflow-hidden bg-navy-950 text-white">
-        {p.images[0] && (
-          <MediaFrame image={p.images[0]} sizes="100vw" className="absolute! inset-0 opacity-35" imgClassName="blur-[2px] scale-105" />
-        )}
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy-950/70 via-navy-950/80 to-navy-950" />
-        <div className="container-page relative pt-10 pb-12 lg:pt-14 lg:pb-16">
-          <h1 className="max-w-4xl font-display text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-balance">{p.title}</h1>
-          {p.summary && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/80">{p.summary}</p>}
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+      <div className="container-page pt-8 lg:pt-10">
+        <nav aria-label={t.site.breadcrumb}>
+          <ol className="flex flex-wrap items-center gap-1.5 text-sm text-grey-600">
+            <li>
+              <Link href={base} className="hover:text-navy-900 hover:underline">{t.nav.home}</Link>
+            </li>
+            <li aria-hidden><ChevronRight className="size-3.5 rtl:rotate-180" /></li>
+            <li>
+              <Link href={`${base}/${section(type)}`} className="hover:text-navy-900 hover:underline">{listLabel}</Link>
+            </li>
             {p.destination && (
-              <Fact icon={<MapPin aria-hidden className="size-4" />} label={t.product.destination}>
-                <Link href={`${base}/destinations/${p.destination.slug}`} className="underline-offset-2 hover:underline">
-                  {p.destination.name}
-                </Link>
-              </Fact>
+              <>
+                <li aria-hidden><ChevronRight className="size-3.5 rtl:rotate-180" /></li>
+                <li>
+                  <Link href={`${base}/destinations/${p.destination.slug}`} className="hover:text-navy-900 hover:underline">{p.destination.name}</Link>
+                </li>
+              </>
             )}
-            {duration && <Fact icon={<Clock aria-hidden className="size-4" />} label={t.product.duration}>{duration}</Fact>}
-            {group && <Fact icon={<Users aria-hidden className="size-4" />} label={t.product.groupSize}>{group}</Fact>}
-            {p.minAge != null && <Fact label={t.product.minAge}>{interpolate(t.product.minAgeValue, { age: p.minAge })}</Fact>}
-            {p.rating && (
-              <Fact icon={<Star aria-hidden className="size-4 fill-gold-500 text-gold-500" />} label={t.product.reviews}>
-                {interpolate(t.product.ratingSummary, { rating: p.rating.average.toFixed(1), count: p.rating.count })}
-              </Fact>
-            )}
-          </dl>
-        </div>
-      </header>
-
-      <div className="container-page pt-8">
-        <ProductGallery images={p.images} labels={galleryLabels(t)} />
+            <li aria-hidden><ChevronRight className="size-3.5 rtl:rotate-180" /></li>
+            <li aria-current="page" className="font-medium text-navy-900">{p.title}</li>
+          </ol>
+        </nav>
+        <h1 className="mt-5 max-w-4xl text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[1.1] font-semibold text-balance text-navy-900">{p.title}</h1>
+        {p.summary && <p className="mt-4 max-w-3xl text-lg leading-relaxed text-grey-700">{p.summary}</p>}
       </div>
+
+      <section aria-labelledby="photos-h" className="container-page pt-8">
+        <h2 id="photos-h" className="sr-only">{t.product.photos}</h2>
+        <ProductGallery images={p.images} labels={galleryLabels(t)} />
+      </section>
+
+      <div className="container-page pt-6">
+        <dl className="flex flex-wrap gap-3">
+          {p.destination && (
+            <Fact icon={<MapPin aria-hidden className="size-5" />} label={t.product.destination}>
+              <Link href={`${base}/destinations/${p.destination.slug}`} className="underline-offset-2 hover:underline">
+                {p.destination.name}
+              </Link>
+            </Fact>
+          )}
+          {duration && <Fact icon={<Clock aria-hidden className="size-5" />} label={t.product.duration}>{duration}</Fact>}
+          {group && <Fact icon={<Users aria-hidden className="size-5" />} label={t.product.groupSize}>{group}</Fact>}
+          {p.minAge != null && <Fact icon={<ShieldCheck aria-hidden className="size-5" />} label={t.product.minAge}>{interpolate(t.product.minAgeValue, { age: p.minAge })}</Fact>}
+          {p.rating && (
+            <Fact icon={<Star aria-hidden className="size-5 fill-gold-500 text-gold-500" />} label={t.product.reviews}>
+              {interpolate(t.product.ratingSummary, { rating: p.rating.average.toFixed(1), count: p.rating.count })}
+            </Fact>
+          )}
+        </dl>
+      </div>
+
+      {p.videos.length > 0 && (
+        <section aria-labelledby="videos-h" className="container-page pt-10">
+          <h2 id="videos-h" className="text-[clamp(1.75rem,3vw,2.4rem)] leading-tight font-semibold text-navy-900">{t.product.videos}</h2>
+          <ReelCarousel
+            reels={p.videos.map((v) => ({ id: v.url, title: "", poster: null, video: v.url, embed: null, socialUrl: null }))}
+            labels={reelLabels(t)}
+          />
+        </section>
+      )}
 
       {tabs.length > 1 && (
         <nav aria-label={t.product.onThisPage} className="sticky top-18 z-20 lg:top-20 mt-8 border-y border-grey-200 bg-white/95 backdrop-blur">
@@ -171,18 +201,6 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
                 </section>
               )}
             </div>
-          )}
-          {p.videos.length > 0 && (
-            <section aria-labelledby="videos-h" className={card}>
-              <h2 id="videos-h" className={h2}>{t.product.videos}</h2>
-              <div className="mt-5 grid gap-4">
-                {p.videos.map((v) => (
-                  <video key={v.url} controls preload="metadata" playsInline className="aspect-video w-full rounded-xl bg-navy-950">
-                    <source src={v.url} type={v.type} />
-                  </video>
-                ))}
-              </div>
-            </section>
           )}
           {[
             { id: "info", title: t.product.importantInfo, doc: p.importantInfo },
@@ -332,9 +350,12 @@ function EnquireBlock({ t, href }: { t: Messages; href: string }) {
 
 function Fact({ icon, label, children }: { icon?: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className="flex items-center gap-1.5 text-xs tracking-wide text-white/65 uppercase rtl:tracking-normal">{icon}{label}</dt>
-      <dd className="mt-1 font-medium text-white">{children}</dd>
+    <div className="flex min-w-[46%] flex-1 items-center gap-3 rounded-2xl border border-grey-200 bg-white px-4 py-4 sm:min-w-[30%] sm:px-5 lg:min-w-0">
+      {icon && <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navy-950 text-gold-400">{icon}</span>}
+      <div className="min-w-0">
+        <dt className="text-xs tracking-wide text-grey-600 uppercase rtl:tracking-normal">{label}</dt>
+        <dd className="mt-0.5 font-semibold text-navy-900">{children}</dd>
+      </div>
     </div>
   );
 }

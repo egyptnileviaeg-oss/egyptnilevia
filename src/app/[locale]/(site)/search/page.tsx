@@ -75,7 +75,7 @@ function SearchForm({ locale, t, q = "" }: { locale: Locale; t: Messages; q?: st
       />
       <button
         type="submit"
-        className="inline-flex h-12 shrink-0 items-center justify-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        className="inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
       >
         {t.search.button}
       </button>

@@ -25,6 +25,7 @@ import {
   getGuideCards,
   getHomepageSections,
   getLatestReviews,
+  getPageHero,
   getProductCards,
   getReels,
   getTestimonials,
@@ -32,6 +33,8 @@ import {
   type HomepageSectionView,
 } from "@/server/modules/public";
 import { MediaFrame } from "@/components/public/Media";
+import { AnkhDivider, EgyptSkyline } from "@/components/public/EgyptDecor";
+import { SocialIcon } from "@/components/site/SiteFooter";
 import { getHeroMedia } from "@/server/modules/public/hero";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -483,49 +486,65 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
       );
     }
     case "newsletter": {
-      const company = await getCompany(locale);
+      const [company, bg] = await Promise.all([getCompany(locale), getPageHero("newsletter")]);
       return (
-        <section className="border-t border-grey-200 bg-white py-12 lg:py-14">
-          <div data-reveal className="container-page grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto] lg:items-center lg:gap-12">
-            <div className="flex items-start gap-5">
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-grey-200 text-navy-900">
-                <Mail aria-hidden className="size-6" strokeWidth={1.4} />
-              </span>
-              <div>
-                <h2 className="font-display text-3xl leading-tight text-navy-900">{c.title || t.newsletter.title}</h2>
-                <p className="mt-1.5 text-sm text-grey-600">{c.body || t.newsletter.body}</p>
+        <section aria-labelledby="newsletter-title" className="relative isolate overflow-hidden bg-[#0B2F4A] px-4 py-14 lg:py-20">
+          {bg ? (
+            <MediaFrame image={bg} sizes="100vw" className="absolute! inset-0 -z-10" />
+          ) : (
+            <span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_80%_0%,rgba(217,164,65,0.25),transparent_60%),radial-gradient(40rem_24rem_at_0%_100%,rgba(16,59,96,0.9),transparent_70%)]" />
+          )}
+          <div
+            data-reveal
+            className="relative mx-auto max-w-[1360px] overflow-hidden rounded-[28px] border border-[#D9A441]/70 bg-[#FFFDF7]/95 shadow-[0_30px_70px_-35px_rgba(5,20,35,0.8)] backdrop-blur-sm"
+          >
+            <div className="grid gap-8 px-6 pt-9 pb-28 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] lg:items-start lg:gap-10 lg:pb-24">
+              <div className="flex items-start gap-5 lg:border-e lg:border-[#D9A441]/50 lg:pe-10">
+                <span className="flex size-16 shrink-0 items-center justify-center rounded-full border border-[#D9A441] bg-white text-[#0B2F4A]">
+                  <Mail aria-hidden className="size-7" strokeWidth={1.5} />
+                </span>
+                <div>
+                  <h2 id="newsletter-title" className="text-[clamp(1.75rem,3vw,2.4rem)] leading-tight font-semibold text-[#0B2F4A]">
+                    {c.title || t.newsletter.title}
+                  </h2>
+                  <p className="mt-2 leading-relaxed text-[#475569]">{c.body || t.newsletter.body}</p>
+                </div>
               </div>
+              <NewsletterForm
+                locale={locale}
+                labels={{
+                  email: t.newsletter.email,
+                  consent: t.newsletter.consent,
+                  subscribe: t.newsletter.subscribe,
+                  sending: t.forms.sending,
+                  sent: t.newsletter.sent,
+                  invalidEmail: t.forms.invalidEmail,
+                  consentRequired: t.forms.consentRequired,
+                  tooManyRequests: t.forms.tooManyRequests,
+                  generic: t.forms.generic,
+                  honeypot: t.forms.honeypot,
+                }}
+              />
+              {company.social.length > 0 && (
+                <ul className="flex flex-wrap justify-center gap-3 lg:border-s lg:border-[#D9A441]/50 lg:ps-10 lg:pt-2" aria-label={t.footer.social}>
+                  {company.social.map((x) => (
+                    <li key={x.url}>
+                      <a
+                        href={x.url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        aria-label={x.platform}
+                        className="flex size-14 items-center justify-center rounded-full border border-[#D9A441] bg-white text-[#0B2F4A] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0B2F4A] hover:text-[#D9A441] focus-visible:ring-4 focus-visible:ring-[#D9A441]/40 focus-visible:outline-none [&_svg]:size-6"
+                      >
+                        <SocialIcon platform={x.platform} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <NewsletterForm
-              locale={locale}
-              labels={{
-                email: t.newsletter.email,
-                consent: t.newsletter.consent,
-                subscribe: t.newsletter.subscribe,
-                sending: t.forms.sending,
-                sent: t.newsletter.sent,
-                invalidEmail: t.forms.invalidEmail,
-                consentRequired: t.forms.consentRequired,
-                tooManyRequests: t.forms.tooManyRequests,
-                generic: t.forms.generic,
-                honeypot: t.forms.honeypot,
-              }}
-            />
-            {company.social.length > 0 && (
-              <ul className="flex flex-wrap gap-2" aria-label={t.footer.social}>
-                {company.social.map((x) => (
-                  <li key={x.url}>
-                    <a
-                      href={x.url}
-                      rel="noopener noreferrer"
-                      className="flex h-10 items-center rounded-full border border-grey-200 px-4 text-xs font-medium text-navy-900 capitalize hover:border-teal-600 hover:text-teal-600"
-                    >
-                      {x.platform}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <AnkhDivider className="absolute inset-x-0 bottom-16 mx-auto w-full max-w-md px-6" />
+            <EgyptSkyline className="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full" />
           </div>
         </section>
       );

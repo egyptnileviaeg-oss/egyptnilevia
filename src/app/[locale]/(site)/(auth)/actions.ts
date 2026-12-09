@@ -13,6 +13,8 @@ import {
   resetPassword,
 } from "@/server/modules/auth/customer-auth";
 import { verifyMySecondFactor } from "@/server/modules/customer/security";
+import { clientIp } from "@/server/modules/security/request";
+import { verifyTurnstile } from "@/server/modules/security/turnstile";
 
 export type AuthFormState =
   | { status: "idle" }
@@ -28,7 +30,9 @@ export async function signInAction(_: AuthFormState, form: FormData): Promise<Au
   const locale = localeFrom(form);
   const t = await loadMessages(locale);
   const email = String(form.get("email") ?? "");
-  const result = await customerSignIn({ email, password: form.get("password") }, locale, await headers());
+  const h = await headers();
+  if (!(await verifyTurnstile(form, clientIp(h)))) return { status: "error", message: t.auth.errors.captcha, email };
+  const result = await customerSignIn({ email, password: form.get("password") }, locale, h);
   if (!result.ok) return { status: "error", message: t.auth.errors[result.error], email };
   const next = safeNextPath(String(form.get("next") ?? ""), `/${locale}/`, `/${locale}/customer`);
   if (result.twoFactor) redirect(`/${locale}/login/verify?next=${encodeURIComponent(next)}`);

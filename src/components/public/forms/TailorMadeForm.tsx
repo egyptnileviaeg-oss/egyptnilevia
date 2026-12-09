@@ -315,7 +315,7 @@ export function TailorMadeForm({
           <span />
         )}
         {step < last ? (
-          <button type="button" onClick={() => go(step + 1)} className="inline-flex h-12 items-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+          <button type="button" onClick={() => go(step + 1)} className="inline-flex h-12 items-center rounded-full bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
             {labels.next}
           </button>
         ) : (
