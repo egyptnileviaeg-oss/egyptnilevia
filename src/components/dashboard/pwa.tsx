@@ -20,9 +20,11 @@ const subscribe = (l: () => void) => {
 };
 
 if (typeof window !== "undefined") {
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferred = e as InstallEvent;
+  // The layout's inline script catches the event early (it can fire before this module loads).
+  const w = window as Window & { __nvInstall?: InstallEvent };
+  deferred = w.__nvInstall ?? null;
+  window.addEventListener("nv-install", () => {
+    deferred = w.__nvInstall ?? null;
     emit();
   });
   window.addEventListener("appinstalled", () => {
@@ -81,22 +83,28 @@ export function PwaClient() {
 
 const item = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[0.84rem] font-medium text-admin-ink transition-colors hover:bg-admin-soft";
 
-/** "Install app" in the profile menu: the browser's install prompt where supported, otherwise iPhone instructions. */
+/** "Install app" in the profile menu: the browser's install prompt where supported, otherwise how to install by hand. */
 export function InstallAppButton() {
   const state = useSyncExternalStore(
     subscribe,
-    () => (installed || standalone() ? "installed" : deferred ? "ready" : isIos() ? "ios" : "none"),
+    () => (installed || standalone() ? "installed" : deferred ? "ready" : isIos() ? "ios" : "manual"),
     () => "none",
   );
   const [hint, setHint] = useState(false);
   if (state === "installed" || state === "none") return null;
-  if (state === "ios")
+  if (state === "ios" || state === "manual")
     return (
       <div>
         <button type="button" className={item} onClick={() => setHint(!hint)} aria-expanded={hint}>
           <Smartphone aria-hidden className="size-4" /> Install app
         </button>
-        {hint && <p className="px-3 pb-2 text-xs text-admin-muted">In Safari, tap Share, then “Add to Home Screen”.</p>}
+        {hint && (
+          <p className="px-3 pb-2 text-xs text-admin-muted">
+            {state === "ios"
+              ? "In Safari, tap Share, then “Add to Home Screen”."
+              : "In Chrome, tap the ⋮ menu, then “Install app” or “Add to Home screen”."}
+          </p>
+        )}
       </div>
     );
   return (

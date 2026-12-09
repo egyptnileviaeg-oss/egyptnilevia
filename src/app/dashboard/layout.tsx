@@ -20,6 +20,13 @@ export default function DashboardRootLayout({ children }: { children: React.Reac
   return (
     <html lang="en" dir="ltr" className={fontVariables}>
       <body className="min-h-dvh bg-grey-100">
+        {/* Android Chrome can fire beforeinstallprompt before the app's scripts load: keep it for "Install app". */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__nvInstall=e;dispatchEvent(new Event('nv-install'))});",
+          }}
+        />
         <AppProviders locale="en">{children}</AppProviders>
       </body>
     </html>
