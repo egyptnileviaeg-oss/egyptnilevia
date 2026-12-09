@@ -25,6 +25,8 @@ export const PAGE_HERO_SLOTS = [
   { key: "about", label: "About", path: "/about" },
   { key: "contact", label: "Contact", path: "/contact" },
   { key: "premiumTransfers", label: "Premium Transfers", path: "/premium-transfers" },
+  { key: "signIn", label: "Customer sign-in (background)", path: "/login" },
+  { key: "newsletter", label: "Newsletter band (background)", path: "/" },
 ] as const;
 export type PageHeroKey = (typeof PAGE_HERO_SLOTS)[number]["key"];
 

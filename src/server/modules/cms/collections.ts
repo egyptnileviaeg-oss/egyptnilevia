@@ -8,7 +8,6 @@ import { EditError } from "@/server/modules/catalog-admin/errors";
 import { clearMediaUsage, setMediaUsage } from "@/server/modules/media/usage";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 import { hasPermission, type Permission } from "@/server/modules/rbac/permissions";
-import { embedFor } from "@/lib/content/embed";
 
 /**
  * Small content collections edited in one generic dashboard screen (Phase 7, D-051): FAQs, testimonials,
@@ -145,7 +144,6 @@ const L_FAQS: Field[] = [
   { name: "q", label: "Question", type: "text", max: 300, required: true },
   { name: "a", label: "Answer", type: "textarea", max: 4000, required: true },
 ];
-const L_REELS: Field[] = [{ name: "title", label: "Title", type: "text", max: 120, required: true }];
 const L_BANNERS: Field[] = [
   { name: "text", label: "Message", type: "text", max: 200, required: true },
   { name: "linkLabel", label: "Link text (optional)", type: "text", max: 60 },
@@ -387,68 +385,35 @@ const DEFS = {
   reels: {
     title: "Reels & videos",
     description:
-      "Short videos: upload a video or use a YouTube or Vimeo address, then choose where it is featured (Home page, About Us, both, or neither to keep it in the library only). Featured reels play in a carousel with a popup player. A title in a language shows the reel in that language.",
+      "Upload a video and it appears in the video carousel on the home page. Visitors open it in a popup that plays with sound; closing the popup stops it.",
     area: "content",
     entity: "Reel",
-    fields: () => [
-      { name: "videoAssetId", label: "Video from the library", type: "video" },
-      { name: "embedUrl", label: "Or a YouTube / Vimeo address", type: "text", max: 500 },
-      { name: "posterAssetId", label: "Cover photo", type: "image" },
-      { name: "socialUrl", label: "Link to the post (optional)", type: "text", max: 500 },
-      {
-        name: "featureOn",
-        label: "Feature on",
-        type: "select",
-        options: [
-          { value: "home", label: "Home page" },
-          { value: "about", label: "About Us page" },
-          { value: "both", label: "Both pages" },
-          { value: "none", label: "Do not feature (library only)" },
-        ],
-      },
-      ORDER,
-      STATUS,
-    ],
-    localized: L_REELS,
-    list: async () =>
-      (await db.reel.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] })).map((r) => {
+    fields: () => [{ name: "videoAssetId", label: "Video", type: "video", required: true }, ORDER],
+    localized: [],
+    list: async () => {
+      const rows = await db.reel.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
+      const assets = await db.mediaAsset.findMany({
+        where: { id: { in: rows.flatMap((r) => (r.videoAssetId ? [r.videoAssetId] : [])) } },
+        select: { id: true, originalFilename: true },
+      });
+      const names = new Map(assets.map((a) => [a.id, a.originalFilename]));
+      return rows.map((r) => {
         const text = jsonTexts(r.translations);
         return {
           id: r.id,
-          summary: text.en?.title || "(no title yet)",
-          values: {
-            videoAssetId: r.videoAssetId ?? "",
-            embedUrl: r.embedUrl ?? "",
-            posterAssetId: r.posterAssetId ?? "",
-            socialUrl: r.socialUrl ?? "",
-            featureOn: r.featureOn,
-            sortOrder: String(r.sortOrder),
-            status: r.status,
-          },
+          summary: text.en?.title || (r.videoAssetId && names.get(r.videoAssetId)) || r.embedUrl || "Video",
+          values: { videoAssetId: r.videoAssetId ?? "", sortOrder: String(r.sortOrder) },
           text,
         };
-      }),
+      });
+    },
     isPublished: async (id) => (await db.reel.count({ where: { id, status: "PUBLISHED" } })) > 0,
-    save: async (tx, id, v, t) => {
-      const embedUrl = httpsUrl(v.embedUrl, "The video address");
-      if (embedUrl && !embedFor(embedUrl))
-        throw new EditError("Use a YouTube or Vimeo address, or choose a video from the library.");
-      if (!embedUrl && !v.videoAssetId)
-        throw new EditError("Choose a video or enter a YouTube or Vimeo address.");
-      if (v.status === "PUBLISHED" && !v.posterAssetId)
-        throw new EditError("Choose a cover photo before publishing.");
-      const data = {
-        videoAssetId: orNull(v.videoAssetId),
-        embedUrl,
-        posterAssetId: orNull(v.posterAssetId),
-        platform: embedUrl ? new URL(embedUrl).hostname.replace(/^www\./, "") : null,
-        socialUrl: httpsUrl(v.socialUrl, "The post link"),
-        featureOn: ["home", "about", "both", "none"].includes(v.featureOn ?? "") ? v.featureOn! : "home",
-        sortOrder: int(v.sortOrder),
-        status: asStatus(v.status),
-        translations: toJsonTexts(t, L_REELS),
-      };
-      const row = id ? await tx.reel.update({ where: { id }, data }) : await tx.reel.create({ data });
+    save: async (tx, id, v) => {
+      if (!v.videoAssetId) throw new EditError("Choose a video.");
+      const data = { videoAssetId: v.videoAssetId, sortOrder: int(v.sortOrder), status: "PUBLISHED" as const };
+      const row = id
+        ? await tx.reel.update({ where: { id }, data })
+        : await tx.reel.create({ data: { ...data, featureOn: "home", translations: {} } });
       return row.id;
     },
     remove: async (tx, id) => {

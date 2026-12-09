@@ -57,10 +57,10 @@
   --color-danger-600: #b3261e;
   --color-danger-50: #fbeaea;
 
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-caps: var(--font-cinzel), var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-arabic: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+  --font-display: var(--font-noto-serif), "Noto Serif", Georgia, "Times New Roman", serif;
+  --font-caps: var(--font-display);
+  --font-sans: var(--font-noto-sans), "Noto Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: var(--font-noto-sans-arabic), "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
 
   --ease-brand: cubic-bezier(0.2, 0.7, 0.2, 1);
   --radius-control: 6px;
@@ -83,20 +83,16 @@
   --teal: var(--color-teal-600);
 }
 
-/* Arabic uses Cairo for display and body. Chinese uses system CJK stacks (no multi-MB web fonts). */
+/* Arabic: Noto Naskh Arabic for headings, Noto Sans Arabic for text. Chinese: Noto Serif SC / Noto Sans SC. */
 html:lang(ar) {
-  --font-display: var(--font-arabic);
-  --font-caps: var(--font-arabic);
-  --font-sans: var(--font-arabic);
+  --font-display: var(--font-noto-naskh-arabic), var(--font-noto-serif), serif;
+  --font-caps: var(--font-display);
+  --font-sans: var(--font-arabic), var(--font-noto-sans), sans-serif;
 }
 html:lang(zh) {
-  --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif;
-  --font-caps: var(--font-sans);
-  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-}
-/* Cinzel has no Cyrillic glyphs: Russian caps labels fall back to Cormorant. */
-html:lang(ru) {
-  --font-caps: var(--font-cormorant), Georgia, serif;
+  --font-display: var(--font-noto-serif), var(--font-noto-serif-sc), "Noto Serif SC", serif;
+  --font-caps: var(--font-display);
+  --font-sans: var(--font-noto-sans), var(--font-noto-sans-sc), "Noto Sans SC", system-ui, sans-serif;
 }
 
 @layer base {
@@ -113,6 +109,13 @@ html:lang(ru) {
   }
   html:lang(ar) body {
     line-height: 1.75;
+  }
+  /* Headings use the serif on the website; the staff dashboard keeps its sans headings. */
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-display);
+  }
+  :where(.admin-ui) :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-sans);
   }
   :focus-visible {
     outline: 2px solid var(--focus);
@@ -357,4 +360,18 @@ html:lang(ru) {
 .admin-ui main .overflow-x-auto::-webkit-scrollbar-thumb {
   border-radius: 9999px;
   background: rgb(23 74 131 / 0.3);
+}
+
+/* Sign-in button while signing in: a slow gold light sweeping across the navy button. */
+@keyframes luxe-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.luxe-shimmer {
+  background: linear-gradient(100deg, transparent 20%, rgba(217, 164, 65, 0.35) 50%, transparent 80%);
+  animation: luxe-sweep 1.4s ease-in-out infinite;
 }

@@ -158,7 +158,7 @@ export function ManualPaymentForm(props: Props & { bankAccounts?: BankAccountVie
           type="file"
           accept="image/jpeg,image/png,image/webp,application/pdf"
           aria-describedby="pay-proof-hint"
-          className="block w-full text-sm file:me-3 file:rounded-[2px] file:border file:border-navy-900 file:bg-white file:px-4 file:py-2 file:text-sm file:text-navy-900"
+          className="block w-full text-sm file:me-3 file:rounded-full file:border file:border-navy-900 file:bg-white file:px-4 file:py-2 file:text-sm file:text-navy-900"
         />
       </Field>
       <SubmitButton pending={pending} label={t.send} pendingLabel={t.sending} />

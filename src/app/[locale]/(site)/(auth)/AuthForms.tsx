@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Form } from "react-aria-components";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Feedback";
 import { TextField } from "@/components/ui/Field";
+import { Turnstile } from "@/components/ui/Turnstile";
 import type { Locale } from "@/i18n/config";
 import {
   forgotPasswordAction,
@@ -48,47 +50,113 @@ function Status({ state, successTitle }: { state: AuthFormState; successTitle?: 
   return null;
 }
 
+export type SignInExtras = {
+  signingIn: string;
+  emailPlaceholder: string;
+  passwordPlaceholder: string;
+  showPassword: string;
+  hidePassword: string;
+};
+
+const luxeInput =
+  "h-13 w-full rounded-xl border border-[#BFD3E6] bg-[#EEF4FB] ps-11 pe-4 text-[0.95rem] text-[#172B40] placeholder:text-[#7A8CA0] " +
+  "outline-none transition focus:border-[#0B3558] focus:bg-white focus:ring-4 focus:ring-[#D9A441]/25 aria-[invalid=true]:border-danger-600";
+
+/** Customer sign-in (luxury card): icon fields, password toggle, Turnstile and an animated "Signing in" button. */
 export function SignInForm({
   locale,
   labels,
+  extras,
   expired,
 }: {
   locale: Locale;
   labels: AuthLabels;
+  extras: SignInExtras;
   expired?: string;
 }) {
   const [state, action, pending] = useActionState(signInAction, initial);
+  const [show, setShow] = useState(false);
   const params = useSearchParams();
   const next = params.get("next") ?? "";
   const email = state.status === "error" ? state.email : undefined;
+  const error = state.status === "error";
   return (
-    <Form action={action} className="flex flex-col gap-5">
+    <form action={action} className="flex flex-col gap-5" aria-busy={pending}>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
-      {expired && params.get("expired") === "1" && state.status === "idle" && (
-        <Alert tone="warning">{expired}</Alert>
-      )}
+      {expired && params.get("expired") === "1" && state.status === "idle" && <Alert tone="warning">{expired}</Alert>}
       <Status state={state} />
-      <TextField
-        key={`email-${email ?? ""}`}
-        name="email"
-        type="email"
-        autoComplete="email"
-        label={labels.email}
-        defaultValue={email}
-        isRequired
-      />
-      <TextField
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        label={labels.password}
-        isRequired
-      />
-      <Button type="submit" isPending={pending} className="mt-1 w-full">
-        {pending ? labels.submitting : labels.submit}
-      </Button>
-    </Form>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="signin-email" className="text-sm font-semibold text-[#172B40]">
+          {labels.email}
+        </label>
+        <div className="relative">
+          <Mail aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-[#0B3558]" />
+          <input
+            key={`email-${email ?? ""}`}
+            id="signin-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            maxLength={254}
+            defaultValue={email}
+            placeholder={extras.emailPlaceholder}
+            aria-invalid={error || undefined}
+            className={luxeInput}
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="signin-password" className="text-sm font-semibold text-[#172B40]">
+          {labels.password}
+        </label>
+        <div className="relative">
+          <Lock aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-[#0B3558]" />
+          <input
+            id="signin-password"
+            name="password"
+            type={show ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            maxLength={128}
+            placeholder={extras.passwordPlaceholder}
+            aria-invalid={error || undefined}
+            className={`${luxeInput} pe-12`}
+          />
+          <button
+            type="button"
+            onClick={() => setShow((v) => !v)}
+            aria-label={show ? extras.hidePassword : extras.showPassword}
+            aria-pressed={show}
+            className="absolute end-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-[#0B3558] outline-none hover:bg-[#0B3558]/10 focus-visible:ring-2 focus-visible:ring-[#D9A441]"
+          >
+            {show ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
+          </button>
+        </div>
+      </div>
+      <Turnstile resetKey={state} language={locale} />
+      <button
+        type="submit"
+        disabled={pending}
+        className="luxe-button group relative mt-1 flex h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-full border border-[#D9A441] bg-[#092D49] px-6 text-base font-semibold tracking-wide text-white shadow-[0_14px_30px_-14px_rgba(9,45,73,0.8)] outline-none transition duration-300 hover:-translate-y-0.5 hover:bg-[#0B3558] hover:shadow-[0_20px_36px_-14px_rgba(9,45,73,0.9)] focus-visible:ring-4 focus-visible:ring-[#D9A441]/40 disabled:cursor-wait disabled:hover:translate-y-0"
+      >
+        {pending ? (
+          <>
+            <span aria-hidden className="luxe-shimmer absolute inset-0" />
+            <span aria-hidden className="relative size-5 animate-spin rounded-full border-2 border-[#D9A441]/30 border-t-[#D9A441]" />
+            <span className="relative" role="status">
+              {extras.signingIn}
+            </span>
+          </>
+        ) : (
+          <>
+            {labels.submit}
+            <ArrowRight aria-hidden className="size-5 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+          </>
+        )}
+      </button>
+    </form>
   );
 }
 

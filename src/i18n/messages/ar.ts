@@ -625,6 +625,8 @@ const ar: Messages = {
     },
     paymentTitle: "الدفع",
     paymentChoose: "كيف تفضّل الدفع؟",
+    methodBank: "تحويل بنكي",
+    methodCash: "نقداً",
     paymentLater: "لن نخصم أي مبلغ الآن. سنرسل لك تفاصيل الدفع عبر البريد الإلكتروني.",
     terms: "أوافق على شروط الحجز وسياسة الإلغاء الخاصة بهذه التجربة.",
     termsLink: "اقرأ شروط الحجز",
@@ -685,6 +687,11 @@ const ar: Messages = {
   },
   auth: {
     signInTitle: "تسجيل الدخول",
+    signingIn: "جارٍ تسجيل الدخول…",
+    emailPlaceholder: "أدخل بريدك الإلكتروني",
+    passwordPlaceholder: "أدخل كلمة المرور",
+    showPassword: "إظهار كلمة المرور",
+    hidePassword: "إخفاء كلمة المرور",
     signInIntro: "مرحبًا بعودتك. سجّل دخولك لعرض حجوزاتك وتجاربك المحفوظة.",
     email: "البريد الإلكتروني",
     password: "كلمة المرور",
@@ -719,6 +726,7 @@ const ar: Messages = {
 
     errors: {
       invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      captcha: "يرجى إكمال التحقق الأمني ثم المحاولة مرة أخرى.",
       emailNotVerified: "يُرجى تأكيد بريدك الإلكتروني أولًا. أرسلنا إليك رابط تأكيد جديدًا.",
       tooManyAttempts: "محاولات كثيرة جدًا. يُرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى.",
       accountUnavailable: "هذا الحساب غير متاح. يُرجى التواصل معنا للمساعدة.",

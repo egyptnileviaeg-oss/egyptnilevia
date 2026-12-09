@@ -13,6 +13,7 @@ import {
 import { requireStaff } from "@/server/modules/auth/session";
 import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
 import { clientIp } from "@/server/modules/security/request";
+import { verifyTurnstile } from "@/server/modules/security/turnstile";
 import { acceptInvitation, StaffError } from "@/server/modules/staff/staff-service";
 
 export type StaffFormState =
@@ -24,7 +25,10 @@ export type StaffFormState =
 
 export async function staffSignInAction(_: StaffFormState, form: FormData): Promise<StaffFormState> {
   const email = String(form.get("email") ?? "");
-  const result = await staffSignIn({ email, password: form.get("password") }, await headers());
+  const h = await headers();
+  if (!(await verifyTurnstile(form, clientIp(h))))
+    return { status: "error", message: "Please complete the security check and try again.", email };
+  const result = await staffSignIn({ email, password: form.get("password") }, h);
   if (!result.ok) return { status: "error", message: result.message, email };
   if (result.twoFactor) return { status: "two-factor" };
   redirect("/dashboard"); // no 2FA yet: the dashboard sends them to setup

@@ -69,7 +69,7 @@ export function TrackForm({ locale, labels }: { locale: Locale; labels: TrackLab
           {state.booking.payKey && (
             <a
               href={`/${locale}/pay/${state.booking.reference}?k=${state.booking.payKey}`}
-              className="mt-6 inline-flex h-12 items-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700"
+              className="mt-6 inline-flex h-12 items-center rounded-full bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700"
             >
               {labels.payNow}
             </a>

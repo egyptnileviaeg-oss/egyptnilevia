@@ -1,5 +1,6 @@
 "use client";
 
+import { MethodLogos } from "@/components/site/PaymentMarks";
 import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -214,7 +215,7 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
         <p className="mt-6 text-sm text-grey-700">{t.doneKeep}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           {done.payPath && (
-            <a href={done.payPath} className="inline-flex h-12 items-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700">
+            <a href={done.payPath} className="inline-flex h-12 items-center rounded-full bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700">
               {t.payNow}
             </a>
           )}
@@ -222,13 +223,13 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
             href={links.track}
             className={
               done.payPath
-                ? "inline-flex h-12 items-center rounded-[2px] border border-navy-900 px-6 text-sm font-medium text-navy-900 hover:bg-white"
-                : "inline-flex h-12 items-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700"
+                ? "inline-flex h-12 items-center rounded-full border border-navy-900 px-6 text-sm font-medium text-navy-900 hover:bg-white"
+                : "inline-flex h-12 items-center rounded-full bg-navy-900 px-6 text-sm font-medium text-ivory-50 hover:bg-navy-700"
             }
           >
             {t.doneTrack}
           </Link>
-          <Link href={links.more} className="inline-flex h-12 items-center rounded-[2px] border border-navy-900 px-6 text-sm font-medium text-navy-900 hover:bg-white">
+          <Link href={links.more} className="inline-flex h-12 items-center rounded-full border border-navy-900 px-6 text-sm font-medium text-navy-900 hover:bg-white">
             {t.doneMore}
           </Link>
         </div>
@@ -518,11 +519,11 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
                     aria-describedby="coupon-status"
                   />
                   {coupon ? (
-                    <button type="button" onClick={() => { setCoupon(undefined); setCouponInput(""); }} className="h-11 shrink-0 rounded-[2px] border border-grey-300 px-4 text-sm">
+                    <button type="button" onClick={() => { setCoupon(undefined); setCouponInput(""); }} className="h-11 shrink-0 rounded-full border border-grey-300 px-4 text-sm">
                       {t.removeCoupon}
                     </button>
                   ) : (
-                    <button type="button" onClick={() => setCoupon(couponInput.trim().toUpperCase() || undefined)} className="h-11 shrink-0 rounded-[2px] border border-navy-900 px-4 text-sm font-medium text-navy-900">
+                    <button type="button" onClick={() => setCoupon(couponInput.trim().toUpperCase() || undefined)} className="h-11 shrink-0 rounded-full border border-navy-900 px-4 text-sm font-medium text-navy-900">
                       {t.applyCoupon}
                     </button>
                   )}
@@ -539,12 +540,9 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
                   <div className="mt-3 space-y-2">
                     <p className="text-sm text-grey-700">{t.paymentChoose}</p>
                     {product.paymentMethods.map((m) => (
-                      <label key={m.code} className="flex items-start gap-3 border border-grey-200 px-4 py-3 text-sm has-[:checked]:border-navy-900 has-[:checked]:bg-ivory-50">
-                        <input type="radio" name="paymentMethod" value={m.code} checked={paymentMethod === m.code} onChange={() => setPaymentMethod(m.code)} className="mt-0.5 size-4 accent-navy-900" />
-                        <span>
-                          <span className="font-medium text-navy-900">{m.label}</span>
-                          {m.instructions && <span className="mt-0.5 block text-grey-500">{m.instructions}</span>}
-                        </span>
+                      <label key={m.code} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-grey-200 px-4 py-3 text-sm transition-colors hover:border-navy-700 has-[:checked]:border-navy-900 has-[:checked]:bg-ivory-50">
+                        <input type="radio" name="paymentMethod" value={m.code} checked={paymentMethod === m.code} onChange={() => setPaymentMethod(m.code)} className="size-4 accent-navy-900" />
+                        <MethodLogos code={m.code} names={{ bank: t.methodBank, cash: t.methodCash }} />
                       </label>
                     ))}
                   </div>
@@ -567,7 +565,7 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
 
         <div className="mt-10 flex flex-wrap items-center gap-3">
           {step > 0 && (
-            <button type="button" onClick={() => go(step - 1)} className="inline-flex h-12 items-center gap-1 rounded-[2px] border border-grey-300 px-5 text-sm font-medium text-charcoal-900 hover:border-navy-900">
+            <button type="button" onClick={() => go(step - 1)} className="inline-flex h-12 items-center gap-1 rounded-full border border-grey-300 px-5 text-sm font-medium text-charcoal-900 hover:border-navy-900">
               <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
               {t.back}
             </button>
@@ -576,12 +574,12 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
             <button
               type="submit"
               disabled={submitting || !q}
-              className="inline-flex h-12 items-center justify-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium tracking-wide text-ivory-50 transition-colors hover:bg-navy-700 disabled:opacity-60"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-navy-900 px-6 text-sm font-medium tracking-wide text-ivory-50 transition-colors hover:bg-navy-700 disabled:opacity-60"
             >
               {submitting ? t.submitting : product.bookingMode === "INSTANT" ? t.submitInstant : t.submitRequest}
             </button>
           ) : (
-            <button type="button" onClick={() => go(step + 1)} className="inline-flex h-12 items-center gap-1 rounded-[2px] bg-navy-900 px-6 text-sm font-medium tracking-wide text-ivory-50 hover:bg-navy-700">
+            <button type="button" onClick={() => go(step + 1)} className="inline-flex h-12 items-center gap-1 rounded-full bg-navy-900 px-6 text-sm font-medium tracking-wide text-ivory-50 hover:bg-navy-700">
               {t.continue}
               <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
             </button>
@@ -651,13 +649,13 @@ function Counter({
         {hint && <p className="text-sm text-grey-500">{hint}</p>}
       </div>
       <div role="group" aria-labelledby={`${id}-label`} className="flex items-center gap-1">
-        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={interpolate(t.fewer, { label })} className="flex size-10 items-center justify-center rounded-[2px] border border-grey-300 disabled:opacity-40">
+        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={interpolate(t.fewer, { label })} className="flex size-10 items-center justify-center rounded-full border border-grey-300 disabled:opacity-40">
           <Minus aria-hidden className="size-4" />
         </button>
         <output id={id} aria-live="polite" className="w-10 text-center font-medium tabular-nums">
           {value}
         </output>
-        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={interpolate(t.more, { label })} className="flex size-10 items-center justify-center rounded-[2px] border border-grey-300 disabled:opacity-40">
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={interpolate(t.more, { label })} className="flex size-10 items-center justify-center rounded-full border border-grey-300 disabled:opacity-40">
           <Plus aria-hidden className="size-4" />
         </button>
       </div>
@@ -704,11 +702,11 @@ function Calendar({
   return (
     <div className="max-w-md">
       <div className="flex items-center justify-between">
-        <button type="button" onClick={() => onMonth(shiftMonth(month, -1))} disabled={month <= monthOf(today)} aria-label={t.previousMonth} className="flex size-10 items-center justify-center rounded-[2px] border border-grey-300 disabled:opacity-40">
+        <button type="button" onClick={() => onMonth(shiftMonth(month, -1))} disabled={month <= monthOf(today)} aria-label={t.previousMonth} className="flex size-10 items-center justify-center rounded-full border border-grey-300 disabled:opacity-40">
           <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
         </button>
         <p className="font-semibold text-navy-900" aria-live="polite">{title}</p>
-        <button type="button" onClick={() => onMonth(shiftMonth(month, 1))} disabled={month >= shiftMonth(monthOf(today), 13)} aria-label={t.nextMonth} className="flex size-10 items-center justify-center rounded-[2px] border border-grey-300 disabled:opacity-40">
+        <button type="button" onClick={() => onMonth(shiftMonth(month, 1))} disabled={month >= shiftMonth(monthOf(today), 13)} aria-label={t.nextMonth} className="flex size-10 items-center justify-center rounded-full border border-grey-300 disabled:opacity-40">
           <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
         </button>
       </div>

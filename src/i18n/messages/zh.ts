@@ -617,6 +617,8 @@ const zh: Messages = {
     },
     paymentTitle: "付款",
     paymentChoose: "您希望如何付款？",
+    methodBank: "银行转账",
+    methodCash: "现金",
     paymentLater: "现在不会扣款。我们会通过电子邮件把付款信息发给您。",
     terms: "我接受预订条款及本行程的取消政策。",
     termsLink: "阅读预订条款",
@@ -676,6 +678,11 @@ const zh: Messages = {
   },
   auth: {
     signInTitle: "登录",
+    signingIn: "正在登录…",
+    emailPlaceholder: "请输入电子邮箱",
+    passwordPlaceholder: "请输入密码",
+    showPassword: "显示密码",
+    hidePassword: "隐藏密码",
     signInIntro: "欢迎回来。登录后即可查看您的预订和收藏的体验。",
     email: "电子邮箱",
     password: "密码",
@@ -709,6 +716,7 @@ const zh: Messages = {
 
     errors: {
       invalidCredentials: "电子邮箱或密码不正确。",
+      captcha: "请完成安全验证后重试。",
       emailNotVerified: "请先确认您的电子邮箱。我们已向您发送新的确认链接。",
       tooManyAttempts: "尝试次数过多，请稍等几分钟后再试。",
       accountUnavailable: "此账户不可用，请联系我们获取帮助。",

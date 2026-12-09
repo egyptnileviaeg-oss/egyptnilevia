@@ -1,5 +1,6 @@
 "use client";
 
+import { Turnstile } from "@/components/ui/Turnstile";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
@@ -101,8 +102,9 @@ export function StaffSignInForm() {
         autoComplete="current-password"
         isRequired
       />
+      <Turnstile resetKey={state} language="en" />
       <Button type="submit" isPending={pending} className="w-full">
-        Continue
+        {pending ? "Signing in…" : "Continue"}
       </Button>
       <Link href="/dashboard/forgot-password" className={linkClass}>
         Forgot your password?

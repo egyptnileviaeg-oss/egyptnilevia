@@ -30,7 +30,7 @@ export function SaveButton({
           await setFavoriteAction(locale, productId, !saved);
         })
       }
-      className="mt-4 flex w-full items-center justify-center gap-2 rounded-[2px] border border-navy-900 px-4 py-2.5 text-sm font-medium text-navy-900 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+      className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-navy-900 px-4 py-2.5 text-sm font-medium text-navy-900 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
     >
       <Heart aria-hidden className={cn("size-4", saved && "fill-danger-600 text-danger-600")} />
       {saved ? labels.saved : labels.save}

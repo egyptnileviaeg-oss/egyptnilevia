@@ -104,7 +104,7 @@ export function HomeSearch({
       <div className="p-2 lg:!border-0 lg:ps-3">
         <button
           type="submit"
-          className="flex h-13 w-full items-center justify-center gap-3 rounded-xl bg-navy-900 px-8 text-sm font-medium text-white transition-colors hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 lg:w-auto"
+          className="flex h-13 w-full items-center justify-center gap-3 rounded-full bg-navy-900 px-8 text-sm font-medium text-white transition-colors hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 lg:w-auto"
         >
           <Search aria-hidden className="size-4" />
           {labels.search}

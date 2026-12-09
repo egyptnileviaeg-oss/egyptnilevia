@@ -125,14 +125,14 @@ test.describe("customer account", () => {
     await page.goto("/en/register");
     await page.getByLabel("Full name").fill("Laila Hassan");
     await page.getByLabel("Email address").fill(email);
-    await page.getByLabel("Password").fill("Nile-river-2026!");
+    await page.getByLabel("Password", { exact: true }).fill("Nile-river-2026!");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("status")).toContainText("Check your inbox");
 
     // Not verified yet: sign-in is refused and a fresh link is sent.
     await page.goto("/en/login");
     await page.getByLabel("Email address").fill(email);
-    await page.getByLabel("Password").fill("Nile-river-2026!");
+    await page.getByLabel("Password", { exact: true }).fill("Nile-river-2026!");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("alert").filter({ hasText: /\S/ }).first()).toContainText(
       "Please confirm your email address first",
@@ -205,7 +205,7 @@ test.describe("customer account", () => {
   }) => {
     await page.goto("/en/login");
     await page.getByLabel("Email address").fill(`nobody-${Date.now()}@example.com`);
-    await page.getByLabel("Password").fill("not-the-password");
+    await page.getByLabel("Password", { exact: true }).fill("not-the-password");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("alert").filter({ hasText: /\S/ }).first()).toHaveText(
       "The email address or password is not correct.",

@@ -69,7 +69,7 @@ export function FileDropZone({
         allowsMultiple={multiple}
         onSelect={(list) => list && handle(Array.from(list))}
       >
-        <Button className="rounded-[2px] border border-navy-900 px-4 py-2 text-sm font-medium text-navy-900 outline-none data-[focus-visible]:ring-2 data-[focus-visible]:ring-blue-500 data-[hovered]:bg-navy-900 data-[hovered]:text-white">
+        <Button className="rounded-full border border-navy-900 px-4 py-2 text-sm font-medium text-navy-900 outline-none data-[focus-visible]:ring-2 data-[focus-visible]:ring-blue-500 data-[hovered]:bg-navy-900 data-[hovered]:text-white">
           {browseLabel}
         </Button>
       </FileTrigger>

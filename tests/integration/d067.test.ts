@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
 import { searchDashboard } from "@/server/modules/admin/search";
 import { readLogos, saveLogos } from "@/server/modules/cms/brand";
-import { saveCollectionItem } from "@/server/modules/cms/collections";
 import { uploadImage } from "@/server/modules/media/library";
 import { readReels } from "@/server/modules/public/queries";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
@@ -20,12 +19,12 @@ const roleId = async (key: string) => (await db.role.findUniqueOrThrow({ where: 
 describe("D-067 enhancements", () => {
   it("features reels on the home page, the About page or both", async () => {
     const { actor } = await makeStaff(["content_manager"]);
-    const img = await uploadImage(actor, { name: "cover.jpg", bytes: await jpeg() });
-    const make = (title: string, featureOn: string) =>
-      saveCollectionItem(actor, "reels", null, {
-        values: { videoAssetId: "", embedUrl: "https://youtu.be/dQw4w9WgXcQ", posterAssetId: img.id, socialUrl: "", featureOn, sortOrder: "0", status: "PUBLISHED" },
-        text: { en: { title } },
+    const make = async (title: string, featureOn: string) => {
+      const video = await db.mediaAsset.create({
+        data: { kind: "VIDEO", storageKey: `videos/${title}/v.mp4`, bucket: "public", mimeType: "video/mp4", bytes: 10, originalFilename: "v.mp4", seoFilename: "v.mp4", checksum: `${title}-${uniqueEmail()}`, uploadedById: actor.userId, processingState: "ready", translations: {} },
       });
+      await db.reel.create({ data: { videoAssetId: video.id, featureOn, sortOrder: 0, status: "PUBLISHED", translations: { en: { title } } } });
+    };
     await make("R-home", "home");
     await make("R-about", "about");
     await make("R-both", "both");

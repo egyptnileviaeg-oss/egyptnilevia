@@ -127,38 +127,21 @@ describe("content collections", () => {
     expect((await readTestimonials("en", 50)).map((t) => t.author)).toContain(author);
     expect((await readTestimonials("de", 50)).map((t) => t.author)).not.toContain(author);
 
+    // Reels are video-only: no title, no cover, no link.
     await expect(
-      saveCollectionItem(actor, "reels", null, {
-        values: {
-          videoAssetId: "",
-          embedUrl: "https://example.com/v",
-          posterAssetId: img.id,
-          socialUrl: "",
-          sortOrder: "0",
-          status: "PUBLISHED",
-        },
-        text: { en: { title: "Snorkelling" } },
-      }),
-    ).rejects.toThrow(/YouTube or Vimeo/);
-    const title = `Giftun ${tag()}`;
-    const reel = await saveCollectionItem(actor, "reels", null, {
-      values: {
-        videoAssetId: "",
-        embedUrl: "https://youtu.be/dQw4w9WgXcQ",
-        posterAssetId: img.id,
-        socialUrl: "",
-        sortOrder: "0",
-        status: "PUBLISHED",
-      },
-      text: { en: { title } },
+      saveCollectionItem(actor, "reels", null, { values: { videoAssetId: "", sortOrder: "0" } }),
+    ).rejects.toThrow(/video/i);
+    const clip = await uploadVideo(actor, {
+      name: "Giftun.mp4",
+      bytes: Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from(`ftypisom${tag()}`), Buffer.alloc(2000, 7)]),
     });
+    const reel = await saveCollectionItem(actor, "reels", null, { values: { videoAssetId: clip.id, sortOrder: "0" } });
     const reels = await readReels("en", 50, embedFor);
-    expect(reels.find((r) => r.title === title)?.embed).toBe(
-      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
-    );
-    // The poster is in use, so it cannot go to the Trash.
-    await expect(trashMedia(actor, img.id)).rejects.toMatchObject({ code: "inUse" });
+    expect(reels.find((r) => r.id === reel)).toMatchObject({ title: "", video: clip.url, poster: null });
+    // The video is in use, so it cannot go to the Trash.
+    await expect(trashMedia(actor, clip.id)).rejects.toMatchObject({ code: "inUse" });
     await deleteCollectionItem(actor, "reels", reel);
+    await trashMedia(actor, clip.id);
     await trashMedia(actor, img.id);
 
     await db.banner.deleteMany();

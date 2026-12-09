@@ -67,7 +67,7 @@ export function SubmitButton({ pending, label, pendingLabel, className }: { pend
       disabled={pending}
       aria-disabled={pending}
       className={cn(
-        "inline-flex h-12 items-center justify-center rounded-[2px] bg-navy-900 px-6 text-sm font-medium tracking-wide text-ivory-50 transition-colors hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-60",
+        "inline-flex h-12 items-center justify-center rounded-full bg-navy-900 px-6 text-sm font-medium tracking-wide text-ivory-50 transition-colors hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-60",
         className,
       )}
     >

@@ -53,6 +53,23 @@ export function PaymentLogos({ labels, className = "" }: { labels: string[]; cla
   );
 }
 
+/** Logos of one way to pay (checkout). Bank transfer and cash show an icon with their name. */
+export function MethodLogos({ code, names }: { code: string; names: { bank: string; cash: string } }) {
+  const items = marks[code] ?? [];
+  const name = code === "BANK_TRANSFER" ? names.bank : code === "CASH_ON_SITE" ? names.cash : null;
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      {items.map((m) => (
+        <span key={m.label} className={`${card} ring-1 ring-grey-200`} title={m.label}>
+          {m.node}
+          {!name && <span className="sr-only">{m.label}</span>}
+        </span>
+      ))}
+      {name && <span className="font-medium text-navy-900">{name}</span>}
+    </span>
+  );
+}
+
 export function PaymentMarks({ codes, title }: { codes: string[]; title: string }) {
   const items = codes.flatMap((c) => marks[c] ?? []);
   if (items.length === 0) return null;

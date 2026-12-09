@@ -45,12 +45,17 @@ export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: Ree
             <button
               type="button"
               onClick={() => setOpen(r)}
-              aria-label={labels.play.replace("{title}", r.title)}
-              className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-navy-900 outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+              aria-label={labels.play.replace("{title}", r.title).trim()}
+              className="group relative block aspect-[9/14] w-full overflow-hidden rounded-[22px] bg-navy-900 shadow-[0_18px_40px_-24px_rgba(7,28,46,0.7)] outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
             >
-              {r.poster && (
+              {r.poster ? (
                 // eslint-disable-next-line @next/next/no-img-element -- uploaded covers are already optimised WebP
                 <img src={r.poster.url} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+              ) : (
+                r.video && (
+                  // The video's first frame is the cover: no separate photo is needed.
+                  <video src={`${r.video}#t=0.1`} muted playsInline preload="metadata" aria-hidden tabIndex={-1} className="pointer-events-none absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                )
               )}
               <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent" />
               <span aria-hidden className="absolute inset-0 flex items-center justify-center">
@@ -58,7 +63,7 @@ export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: Ree
                   <Play className="size-7 translate-x-0.5 fill-current" />
                 </span>
               </span>
-              <span className="absolute inset-x-0 bottom-0 p-4 text-start font-medium text-white">{r.title}</span>
+              {r.title && <span className="absolute inset-x-0 bottom-0 p-4 text-start font-medium text-white">{r.title}</span>}
             </button>
           </li>
         ))}
@@ -96,7 +101,7 @@ export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: Ree
                 />
               )}
             </div>
-            <p className="mt-3 text-center text-white">
+            {(open.title || open.socialUrl) && <p className="mt-3 text-center text-white">
               {open.socialUrl ? (
                 <a href={open.socialUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
                   {open.title}
@@ -104,7 +109,7 @@ export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: Ree
               ) : (
                 open.title
               )}
-            </p>
+            </p>}
           </div>
         )}
       </dialog>
