@@ -11,6 +11,7 @@ import {
   Landmark,
   Mountain,
   Sailboat,
+  Ship,
   Waves as WavesIcon,
   Heart,
   Map as MapIcon,
@@ -46,13 +47,14 @@ export type HeaderLabels = {
   travelGuide: string;
   tourCalendar: string;
   premiumTransfers: string;
+  cruises: string;
   exploreTours: string;
   discoverEgypt: string;
   featured: string;
   viewAllTours: string;
   planTrip: string;
   megaTitle: string;
-  hints: Record<"allTours" | "allExcursions" | "tailorMade" | "travelGuide" | "tourCalendar" | "premiumTransfers", string>;
+  hints: Record<"allTours" | "allExcursions" | "tailorMade" | "travelGuide" | "tourCalendar" | "premiumTransfers" | "cruises", string>;
   themes: Record<"redSea" | "deserts" | "nile" | "heritage", { label: string; hint: string }>;
   from: string;
   language: string;
@@ -144,6 +146,7 @@ export function SiteHeader({
   const tourLinks = [
     { href: `${base}/tours`, label: labels.allTours, hint: labels.hints.allTours, icon: Compass },
     { href: `${base}/excursions`, label: labels.allExcursions, hint: labels.hints.allExcursions, icon: MapIcon },
+    { href: `${base}/nile-cruises`, label: labels.cruises, hint: labels.hints.cruises, icon: Ship },
     { href: `${base}/tailor-made-tours`, label: labels.tailorMade, hint: labels.hints.tailorMade, icon: PenTool },
     { href: `${base}/premium-transfers`, label: labels.premiumTransfers, hint: labels.hints.premiumTransfers, icon: Car },
   ];
@@ -157,6 +160,7 @@ export function SiteHeader({
   ];
   const primary = [
     { href: base, label: labels.home },
+    { href: `${base}/nile-cruises`, label: labels.cruises },
     { href: `${base}/destinations`, label: labels.destinations },
     { href: `${base}/about`, label: labels.about },
     { href: `${base}/contact`, label: labels.contact },
