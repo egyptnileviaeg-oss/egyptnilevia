@@ -728,11 +728,13 @@ export type TransferVehicle = TransferCategory & {
   luggage: number | null;
   features: string[];
 };
-export type TransfersView = { categories: TransferCategory[]; vehicles: TransferVehicle[]; services: TransferCategory[] };
+export type TransferType = TransferCategory & { photos: PublicImage[]; video: string | null };
+export type TransferService = TransferType & { type: string | null; mode: "car" | "bus" | "air" | null };
+export type TransfersView = { categories: TransferCategory[]; vehicles: TransferVehicle[]; services: TransferService[]; types: TransferType[] };
 
 /** Premium Transfers lists (kept as JSON settings, edited under Content): published items in this language only. */
 export async function readTransfers(locale: Locale): Promise<TransfersView> {
-  const keys = ["transfers.categories", "transfers.vehicles", "transfers.services"];
+  const keys = ["transfers.categories", "transfers.vehicles", "transfers.services", "transfers.types"];
   const settings = await db.companySetting.findMany({ where: { key: { in: keys } } });
   const rowsOf = (key: string) => {
     const v = settings.find((s) => s.key === key)?.value;
@@ -740,8 +742,8 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
       .filter((r) => r?.values?.status === "PUBLISHED")
       .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
   };
-  const [cats, vehicles, services] = keys.map(rowsOf) as [TransferRow[], TransferRow[], TransferRow[]];
-  const ids = [...cats, ...vehicles, ...services].flatMap((r) =>
+  const [cats, vehicles, services, types] = keys.map(rowsOf) as [TransferRow[], TransferRow[], TransferRow[], TransferRow[]];
+  const ids = [...cats, ...vehicles, ...services, ...types].flatMap((r) =>
     ["image", "image2", "image3", "video"].map((f) => r.values?.[f]).filter((x): x is string => !!x),
   );
   const found = ids.length ? await db.mediaAsset.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, ...asset.select } }) : [];
@@ -757,12 +759,24 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
       const b = base(r);
       return b ? [{ id: b.id, name: b.name, description: b.description, image: b.image }] : [];
     });
+  const media = (r: TransferRow) => ({
+    photos: [r.values?.image, r.values?.image2, r.values?.image3].map(pic).filter((x): x is PublicImage => !!x),
+    video: r.values?.video ? mediaUrl(map.get(r.values.video)) : null,
+  });
   const categories = simple(cats);
+  const typeList = simple(types).map((b) => ({ ...b, ...media(types.find((r) => r.id === b.id)!) }));
+  const liveTypes = new Set(typeList.map((x) => x.id));
+  const modeOf = (m?: string) => (m === "car" || m === "bus" || m === "air" ? m : null);
   const live = new Set(categories.map((c) => c.id));
   const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : null);
   return {
     categories,
-    services: simple(services),
+    types: typeList,
+    services: simple(services).map((b) => {
+      const r = services.find((x) => x.id === b.id)!;
+      const ty = r.values?.type;
+      return { ...b, ...media(r), type: ty && liveTypes.has(ty) ? ty : null, mode: modeOf(r.values?.mode) };
+    }),
     vehicles: vehicles.flatMap((r) => {
       const b = base(r);
       const v = r.values ?? {};

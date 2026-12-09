@@ -79,9 +79,9 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
       <header className="relative isolate overflow-hidden bg-navy-950 text-ivory-50">
         <MediaFrame image={d.banner} sizes="100vw" priority className="absolute! inset-0 -z-20" />
         <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-navy-950/45" />
-        <div className="container-page flex min-h-[60vh] flex-col justify-end pt-32 pb-12 lg:pb-16">
-          <h1 className="text-display-xl">{d.name}</h1>
-          {d.intro && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory-50/90">{d.intro}</p>}
+        <div className="container-page flex min-h-[50vh] flex-col justify-end pt-28 pb-10 lg:min-h-[60vh] lg:pt-32 lg:pb-16">
+          <h1 className="font-display text-[clamp(2.1rem,5vw,4.75rem)] leading-[1.03]">{d.name}</h1>
+          {d.intro && <p className="mt-4 line-clamp-2 max-w-2xl text-base leading-relaxed text-ivory-50/90 lg:mt-5 lg:text-lg">{d.intro}</p>}
         </div>
       </header>
 

@@ -171,7 +171,10 @@ export const TRANSFER_KEYS = {
   transferCategories: "transfers.categories",
   transferVehicles: "transfers.vehicles",
   transferServices: "transfers.services",
+  transferTypes: "transfers.types",
 } as const;
+/** How a transfer travels; fixed list, translated on the website. */
+export const TRANSFER_MODES = ["car", "bus", "air"] as const;
 async function readRows(key: string, client: Prisma.TransactionClient = db): Promise<JsonRow[]> {
   const row = await client.companySetting.findUnique({ where: { key } });
   const arr = Array.isArray(row?.value) ? (row.value as unknown as JsonRow[]) : [];
@@ -679,16 +682,57 @@ const DEFS = {
       })),
     }),
   ),
+  transferTypes: jsonCollection(
+    TRANSFER_KEYS.transferTypes,
+    {
+      title: "Transfer types",
+      description:
+        "The kinds of transfer on the Premium Transfers page, such as Airport to hotel or City to city. Each type gets its own page with photos, a video, its transfers and a request form.",
+      entity: "TransferType",
+      summary: "name",
+    },
+    () => [
+      { name: "image", label: "Main photo", type: "image" },
+      { name: "image2", label: "Photo 2 (optional)", type: "image" },
+      { name: "image3", label: "Photo 3 (optional)", type: "image" },
+      { name: "video", label: "Video (optional)", type: "video" },
+      ORDER,
+      STATUS,
+    ],
+    L_NAME_DESC,
+  ),
   transferServices: jsonCollection(
     TRANSFER_KEYS.transferServices,
     {
-      title: "Transfer services",
-      description: "The services listed on the Premium Transfers page, such as airport pick-up or private drivers.",
+      title: "Transfers",
+      description:
+        "Individual transfers, such as Hurghada Airport to Luxor by premium car. Choose the transfer type they belong to and how they travel (car, bus or air).",
       entity: "TransferService",
       summary: "name",
     },
-    () => [{ name: "image", label: "Photo (optional)", type: "image" }, ORDER, STATUS],
+    (o) => [
+      { name: "type", label: "Transfer type", type: "select", options: o.type ?? [] },
+      {
+        name: "mode",
+        label: "Travel by",
+        type: "select",
+        options: [
+          { value: "car", label: "Premium car" },
+          { value: "bus", label: "Bus" },
+          { value: "air", label: "Air" },
+        ],
+      },
+      { name: "image", label: "Main photo", type: "image" },
+      { name: "image2", label: "Photo 2 (optional)", type: "image" },
+      { name: "image3", label: "Photo 3 (optional)", type: "image" },
+      { name: "video", label: "Video (optional)", type: "video" },
+      ORDER,
+      STATUS,
+    ],
     L_NAME_DESC,
+    async () => ({
+      type: (await readRows(TRANSFER_KEYS.transferTypes)).map((r) => ({ value: r.id, label: r.text.en?.name || r.id })),
+    }),
   ),
 } satisfies Record<string, Def>;
 

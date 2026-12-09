@@ -59,7 +59,7 @@ export type SignInExtras = {
 };
 
 const luxeInput =
-  "h-13 w-full rounded-xl border border-[#BFD3E6] bg-[#EEF4FB] ps-11 pe-4 text-[0.95rem] text-[#172B40] placeholder:text-[#7A8CA0] " +
+  "h-12 w-full rounded-xl border border-[#BFD3E6] bg-[#EEF4FB] ps-11 pe-4 text-[0.95rem] text-[#172B40] placeholder:text-[#7A8CA0] " +
   "outline-none transition focus:border-[#0B3558] focus:bg-white focus:ring-4 focus:ring-[#D9A441]/25 aria-[invalid=true]:border-danger-600";
 
 /** Customer sign-in (luxury card): icon fields, password toggle, Turnstile and an animated "Signing in" button. */
@@ -81,7 +81,7 @@ export function SignInForm({
   const email = state.status === "error" ? state.email : undefined;
   const error = state.status === "error";
   return (
-    <form action={action} className="flex flex-col gap-5" aria-busy={pending}>
+    <form action={action} className="flex flex-col gap-4" aria-busy={pending}>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
       {expired && params.get("expired") === "1" && state.status === "idle" && <Alert tone="warning">{expired}</Alert>}
@@ -139,7 +139,7 @@ export function SignInForm({
       <button
         type="submit"
         disabled={pending}
-        className="luxe-button group relative mt-1 flex h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-full border border-[#D9A441] bg-[#092D49] px-6 text-base font-semibold tracking-wide text-white shadow-[0_14px_30px_-14px_rgba(9,45,73,0.8)] outline-none transition duration-300 hover:-translate-y-0.5 hover:bg-[#0B3558] hover:shadow-[0_20px_36px_-14px_rgba(9,45,73,0.9)] focus-visible:ring-4 focus-visible:ring-[#D9A441]/40 disabled:cursor-wait disabled:hover:translate-y-0"
+        className="luxe-button group relative mt-1 flex h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-full border border-[#D9A441] bg-[#092D49] px-6 text-base font-semibold tracking-wide text-white shadow-[0_14px_30px_-14px_rgba(9,45,73,0.8)] outline-none transition duration-300 hover:-translate-y-0.5 hover:bg-[#0B3558] hover:shadow-[0_20px_36px_-14px_rgba(9,45,73,0.9)] focus-visible:ring-4 focus-visible:ring-[#D9A441]/40 disabled:cursor-wait disabled:hover:translate-y-0"
       >
         {pending ? (
           <>

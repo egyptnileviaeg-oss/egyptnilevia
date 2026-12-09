@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Briefcase, Check, PlayCircle, Users } from "lucide-react";
+import { ArrowRight, Briefcase, Check, PlayCircle, Users } from "lucide-react";
+import Link from "next/link";
 import { MediaFrame } from "@/components/public/Media";
 import { PageHeader } from "@/components/public/PageHeader";
-import { ButtonLink } from "@/components/ui/Button";
+import { TransferCard, TransferRequest } from "@/components/public/TransferBlocks";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import { sameInAll } from "@/lib/seo";
-import { getPageHero, getTransfers } from "@/server/modules/public";
+import { getDestinations, getPageHero, getTransfers } from "@/server/modules/public";
 
 /** Reads the page's banner photo and the published transfer lists before rendering. */
 export const instant = false;
@@ -23,7 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PremiumTransfersPage() {
   const { locale, t } = await getMessages();
   const p = t.lux.transfers;
-  const [hero, { categories, vehicles, services }] = await Promise.all([getPageHero("premiumTransfers"), getTransfers(locale)]);
+  const [hero, data, destinations] = await Promise.all([getPageHero("premiumTransfers"), getTransfers(locale), getDestinations(locale)]);
+  const { categories, vehicles, services, types } = data;
+  const loose = services.filter((x) => !x.type);
   const groups = categories.map((c) => ({ ...c, items: vehicles.filter((v) => v.category === c.id) })).filter((c) => c.items.length);
   const h2 = "font-display text-[clamp(2rem,3.4vw,2.9rem)] leading-tight text-navy-900";
   return (
@@ -35,6 +38,36 @@ export default async function PremiumTransfersPage() {
         title={p.title}
         intro={p.intro}
       />
+      {types.length > 0 && (
+        <section aria-labelledby="types" className="container-page pt-14 lg:pt-20">
+          <h2 id="types" className={h2}>{p.typesTitle}</h2>
+          <p className="mt-3 max-w-2xl leading-relaxed text-grey-700">{p.typesIntro}</p>
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {types.map((ty) => (
+              <li key={ty.id}>
+                <Link
+                  href={`/${locale}/premium-transfers/${ty.id}`}
+                  className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[24px] bg-navy-900 text-white shadow-[0_24px_50px_-30px_rgba(7,28,46,0.8)] outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                >
+                  {ty.photos[0] && (
+                    <MediaFrame image={ty.photos[0]} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="absolute! inset-0 transition-transform duration-700 group-hover:scale-105" />
+                  )}
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/40 to-transparent" />
+                  <span className="relative p-6">
+                    <span aria-hidden className="mb-3 block h-px w-10 bg-gold-500" />
+                    <span className="block font-display text-2xl leading-tight">{ty.name}</span>
+                    {ty.description && <span className="mt-2 line-clamp-2 block text-sm text-white/75">{ty.description}</span>}
+                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-gold-400">
+                      {p.view}
+                      <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section aria-labelledby="fleet" className="container-page py-14 lg:py-20">
         <h2 id="fleet" className={h2}>{p.fleet}</h2>
         {groups.length === 0 && <p className="mt-6 max-w-2xl text-lg text-grey-700">{p.empty}</p>}
@@ -96,33 +129,19 @@ export default async function PremiumTransfersPage() {
           </div>
         ))}
       </section>
-      {services.length > 0 && (
+      {loose.length > 0 && (
         <section aria-labelledby="services" className="bg-grey-50 py-14 lg:py-20">
           <div className="container-page">
             <h2 id="services" className={h2}>{p.services}</h2>
             <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {services.map((s) => (
-                <li key={s.id} className="overflow-hidden rounded-2xl border border-grey-200 bg-white">
-                  {s.image && <MediaFrame image={s.image} sizes="(min-width:1024px) 33vw, 100vw" className="aspect-[16/9]" />}
-                  <div className="p-6">
-                    <h3 className="font-display text-2xl text-navy-900">{s.name}</h3>
-                    {s.description && <p className="mt-2 leading-relaxed text-grey-700">{s.description}</p>}
-                  </div>
-                </li>
+              {loose.map((x) => (
+                <TransferCard key={x.id} s={x} t={t} />
               ))}
             </ul>
           </div>
         </section>
       )}
-      <section className="bg-navy-950 py-16 text-white lg:py-20">
-        <div className="container-page flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-[clamp(2rem,3.4vw,2.9rem)] leading-tight">{p.ctaTitle}</h2>
-            <p className="mt-3 text-lg text-white/80">{p.ctaBody}</p>
-          </div>
-          <ButtonLink href={`/${locale}/contact`} variant="light">{p.ctaButton}</ButtonLink>
-        </div>
-      </section>
+      <TransferRequest t={t} locale={locale} data={data} places={destinations.map((d) => d.name)} sourcePage={`/${locale}/premium-transfers`} />
     </>
   );
 }

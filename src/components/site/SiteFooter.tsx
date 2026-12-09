@@ -59,7 +59,7 @@ export function SiteFooter({
   return (
     <footer className="relative mt-auto overflow-hidden bg-navy-950 text-white">
       <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-500/50 to-transparent" />
-      <div className="container-page grid gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,3.2fr)] lg:gap-16 lg:py-20">
+      <div className="footer-main container-page grid gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,3.2fr)] lg:gap-16 lg:py-20">
         <div className="flex flex-col items-start gap-5">
           <Link
             href={base}
@@ -100,7 +100,7 @@ export function SiteFooter({
         </div>
       </div>
       {support.length > 0 && (
-        <div className="container-page">
+        <div className="footer-main container-page">
           <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 py-5 text-xs text-white/60">
             {support.map((l) => (
               <li key={l.href}>
@@ -112,7 +112,9 @@ export function SiteFooter({
           </ul>
         </div>
       )}
-      <PaymentMarks codes={payments} title={t.footer.acceptedPayments} />
+      <div className="footer-main">
+        <PaymentMarks codes={payments} title={t.footer.acceptedPayments} />
+      </div>
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-4 py-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
           <p>
