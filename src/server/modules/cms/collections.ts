@@ -15,7 +15,7 @@ import { hasPermission, type Permission } from "@/server/modules/rbac/permission
  * one service validates, saves, records media usage and writes the audit log for all of them.
  */
 
-export type FieldType = "text" | "textarea" | "number" | "select" | "date" | "checkbox" | "image" | "video";
+export type FieldType = "text" | "textarea" | "number" | "select" | "date" | "checkbox" | "image" | "video" | "gallery" | "videos";
 export type Option = { value: string; label: string };
 export type Field = {
   name: string;
@@ -204,7 +204,13 @@ function jsonCollection(
       (await readRows(key)).map((r) => ({
         id: r.id,
         summary: r.text.en?.[meta.summary] || "(no name yet)",
-        values: { ...r.values, sortOrder: String(r.sortOrder) },
+        values: {
+          ...r.values,
+          // Older items kept up to three single photos and one video.
+          photos: r.values.photos ?? [r.values.image, r.values.image2, r.values.image3].filter(Boolean).join(","),
+          videos: r.values.videos ?? (r.values.video || ""),
+          sortOrder: String(r.sortOrder),
+        },
         text: r.text,
       })),
     isPublished: async (id) => (await readRows(key)).some((r) => r.id === id && r.values.status === "PUBLISHED"),
@@ -652,7 +658,12 @@ const DEFS = {
       entity: "TransferCategory",
       summary: "name",
     },
-    () => [{ name: "image", label: "Photo (optional)", type: "image" }, ORDER, STATUS],
+    () => [
+      { name: "photos", label: "Photos", type: "gallery", hint: "Add as many photos as you like; the first one is the cover." },
+      { name: "videos", label: "Videos (up to 10)", type: "videos" },
+      ORDER,
+      STATUS,
+    ],
     L_NAME_DESC,
   ),
   transferVehicles: jsonCollection(
@@ -665,10 +676,8 @@ const DEFS = {
     },
     (o) => [
       { name: "category", label: "Category", type: "select", required: true, options: o.category ?? [] },
-      { name: "image", label: "Main photo", type: "image" },
-      { name: "image2", label: "Photo 2 (optional)", type: "image" },
-      { name: "image3", label: "Photo 3 (optional)", type: "image" },
-      { name: "video", label: "Video (optional)", type: "video" },
+      { name: "photos", label: "Photos", type: "gallery", hint: "Add as many photos as you like; the first one is the cover." },
+      { name: "videos", label: "Videos (up to 10)", type: "videos" },
       { name: "passengers", label: "Passengers", type: "number" },
       { name: "luggage", label: "Suitcases", type: "number" },
       ORDER,
@@ -692,10 +701,8 @@ const DEFS = {
       summary: "name",
     },
     () => [
-      { name: "image", label: "Main photo", type: "image" },
-      { name: "image2", label: "Photo 2 (optional)", type: "image" },
-      { name: "image3", label: "Photo 3 (optional)", type: "image" },
-      { name: "video", label: "Video (optional)", type: "video" },
+      { name: "photos", label: "Photos", type: "gallery", hint: "Add as many photos as you like; the first one is the cover." },
+      { name: "videos", label: "Videos (up to 10)", type: "videos" },
       ORDER,
       STATUS,
     ],
@@ -722,10 +729,8 @@ const DEFS = {
           { value: "air", label: "Air" },
         ],
       },
-      { name: "image", label: "Main photo", type: "image" },
-      { name: "image2", label: "Photo 2 (optional)", type: "image" },
-      { name: "image3", label: "Photo 3 (optional)", type: "image" },
-      { name: "video", label: "Video (optional)", type: "video" },
+      { name: "photos", label: "Photos", type: "gallery", hint: "Add as many photos as you like; the first one is the cover." },
+      { name: "videos", label: "Videos (up to 10)", type: "videos" },
       ORDER,
       STATUS,
     ],
@@ -801,6 +806,15 @@ export async function saveCollectionItem(actor: StaffActor, name: string, id: st
       throw new EditError(`Choose ${f.label.toLowerCase()}.`);
     if ((f.type === "image" || f.type === "video") && v && !(await exists(f.type, v)))
       throw new EditError(`${f.label}: this file no longer exists.`);
+    if (f.type === "gallery" || f.type === "videos") {
+      const ids = [...new Set(v.split(",").map((x) => x.trim()).filter(Boolean))];
+      const limit = f.type === "videos" ? 10 : 200;
+      if (ids.length > limit) throw new EditError(`${f.label}: at most ${limit} files.`);
+      for (const x of ids)
+        if (!(await exists(f.type === "gallery" ? "image" : "video", x)))
+          throw new EditError(`${f.label}: a file no longer exists.`);
+      v = ids.join(",");
+    }
     values[f.name] = f.type === "checkbox" ? String(v === "true") : v;
   }
   const text: Texts = {};
@@ -818,13 +832,18 @@ export async function saveCollectionItem(actor: StaffActor, name: string, id: st
   if (values.status === "PUBLISHED" || (id && (await d.isPublished(id))))
     authorize(actor, perm(d, "publish"));
   const media = Object.fromEntries(
-    fields
-      .filter((f) => f.type === "image" || f.type === "video")
-      .map((f) => [f.name, values[f.name] || null]),
+    fields.flatMap((f): [string, string | null][] => {
+      if (f.type === "image" || f.type === "video") return [[f.name, values[f.name] || null]];
+      if (f.type !== "gallery" && f.type !== "videos") return [];
+      // One usage row per file, so files in use cannot be trashed (old rows are cleared below).
+      return (values[f.name] ?? "").split(",").filter(Boolean).map((x, i): [string, string] => [`${f.name}_${i}`, x]);
+    }),
   );
   return db
     .$transaction(async (tx) => {
       const savedId = await d.save(tx, id, values, text);
+      for (const f of fields.filter((x) => x.type === "gallery" || x.type === "videos"))
+        await tx.mediaUsage.deleteMany({ where: { entityType: d.entity, entityId: savedId, field: { startsWith: `${f.name}_` } } });
       if (Object.keys(media).length) await setMediaUsage(tx, d.entity, savedId, media);
       await audit(
         {

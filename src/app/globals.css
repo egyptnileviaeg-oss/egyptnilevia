@@ -57,7 +57,7 @@
   --color-danger-600: #b3261e;
   --color-danger-50: #fbeaea;
 
-  --font-display: var(--font-noto-serif), "Noto Serif", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-oswald), "Oswald", "Arial Narrow", sans-serif;
   --font-caps: var(--font-display);
   --font-sans: var(--font-noto-sans), "Noto Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-arabic: var(--font-noto-sans-arabic), "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
@@ -85,12 +85,12 @@
 
 /* Arabic: Noto Naskh Arabic for headings, Noto Sans Arabic for text. Chinese: Noto Serif SC / Noto Sans SC. */
 html:lang(ar) {
-  --font-display: var(--font-noto-naskh-arabic), var(--font-noto-serif), serif;
+  --font-display: var(--font-noto-naskh-arabic), var(--font-oswald), serif;
   --font-caps: var(--font-display);
   --font-sans: var(--font-arabic), var(--font-noto-sans), sans-serif;
 }
 html:lang(zh) {
-  --font-display: var(--font-noto-serif), var(--font-noto-serif-sc), "Noto Serif SC", serif;
+  --font-display: var(--font-oswald), var(--font-noto-sans-sc), "Noto Sans SC", "Noto Sans TC", sans-serif;
   --font-caps: var(--font-display);
   --font-sans: var(--font-noto-sans), var(--font-noto-sans-sc), "Noto Sans SC", system-ui, sans-serif;
 }
@@ -113,6 +113,7 @@ html:lang(zh) {
   /* Headings use the serif on the website; the staff dashboard keeps its sans headings. */
   :where(h1, h2, h3, h4, h5, h6) {
     font-family: var(--font-display);
+    letter-spacing: -0.005em;
   }
   :where(.admin-ui) :where(h1, h2, h3, h4, h5, h6) {
     font-family: var(--font-sans);
@@ -379,4 +380,13 @@ html:lang(zh) {
 /* Sign-in page: only the copyright bar of the footer (owner request). */
 body:has([data-compact-footer]) .footer-main {
   display: none;
+}
+
+/* Heading weights (Oswald): unlayered so they apply site-wide over per-component weight utilities.
+   The dashboard keeps its own headings. */
+:is(h1, h2):not(.admin-ui *) {
+  font-weight: 700;
+}
+:is(h3, h4):not(.admin-ui *) {
+  font-weight: 600;
 }

@@ -724,11 +724,12 @@ export type TransferVehicle = TransferCategory & {
   category: string;
   photos: PublicImage[];
   video: string | null;
+  videos: string[];
   passengers: number | null;
   luggage: number | null;
   features: string[];
 };
-export type TransferType = TransferCategory & { photos: PublicImage[]; video: string | null };
+export type TransferType = TransferCategory & { photos: PublicImage[]; videos: string[] };
 export type TransferService = TransferType & { type: string | null; mode: "car" | "bus" | "air" | null };
 export type TransfersView = { categories: TransferCategory[]; vehicles: TransferVehicle[]; services: TransferService[]; types: TransferType[] };
 
@@ -743,16 +744,19 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
       .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
   };
   const [cats, vehicles, services, types] = keys.map(rowsOf) as [TransferRow[], TransferRow[], TransferRow[], TransferRow[]];
-  const ids = [...cats, ...vehicles, ...services, ...types].flatMap((r) =>
-    ["image", "image2", "image3", "video"].map((f) => r.values?.[f]).filter((x): x is string => !!x),
-  );
+  const list = (r: TransferRow, f: "photos" | "videos") => {
+    const v = r.values ?? {};
+    const own = v[f] ?? (f === "photos" ? [v.image, v.image2, v.image3].filter(Boolean).join(",") : (v.video ?? ""));
+    return own.split(",").filter(Boolean);
+  };
+  const ids = [...cats, ...vehicles, ...services, ...types].flatMap((r) => [...list(r, "photos"), ...list(r, "videos")]);
   const found = ids.length ? await db.mediaAsset.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, ...asset.select } }) : [];
   const map = new Map(found.map((a) => [a.id, a]));
   const pic = (id?: string) => (id ? image(map.get(id), locale) : null);
   const base = (r: TransferRow) => {
     const t = pickTranslation<{ name?: string; description?: string; features?: string }>(r.text, locale);
     if (!t?.name) return null;
-    return { id: r.id, name: t.name, description: t.description ?? "", features: t.features ?? "", image: pic(r.values?.image) };
+    return { id: r.id, name: t.name, description: t.description ?? "", features: t.features ?? "", image: pic(list(r, "photos")[0]) };
   };
   const simple = (rows: TransferRow[]) =>
     rows.flatMap((r) => {
@@ -760,8 +764,8 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
       return b ? [{ id: b.id, name: b.name, description: b.description, image: b.image }] : [];
     });
   const media = (r: TransferRow) => ({
-    photos: [r.values?.image, r.values?.image2, r.values?.image3].map(pic).filter((x): x is PublicImage => !!x),
-    video: r.values?.video ? mediaUrl(map.get(r.values.video)) : null,
+    photos: list(r, "photos").map(pic).filter((x): x is PublicImage => !!x),
+    videos: list(r, "videos").map((x) => mediaUrl(map.get(x))).filter((x): x is string => !!x),
   });
   const categories = simple(cats);
   const typeList = simple(types).map((b) => ({ ...b, ...media(types.find((r) => r.id === b.id)!) }));
@@ -781,7 +785,7 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
       const b = base(r);
       const v = r.values ?? {};
       if (!b || !live.has(v.category ?? "")) return [];
-      const videoUrl = v.video ? mediaUrl(map.get(v.video)) : null;
+      const m = media(r);
       return [
         {
           id: b.id,
@@ -789,8 +793,9 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
           description: b.description,
           image: b.image,
           category: v.category!,
-          photos: [v.image, v.image2, v.image3].map(pic).filter((x): x is PublicImage => !!x),
-          video: videoUrl,
+          photos: m.photos,
+          video: m.videos[0] ?? null,
+          videos: m.videos,
           passengers: num(v.passengers),
           luggage: num(v.luggage),
           features: b.features.split("\n").map((s) => s.trim()).filter(Boolean),

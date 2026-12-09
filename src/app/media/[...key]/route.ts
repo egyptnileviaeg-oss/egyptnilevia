@@ -38,11 +38,23 @@ export async function GET(request: Request, { params }: RouteContext<"/media/[..
   return new Response(stream, {
     status: range ? 206 : 200,
     headers: {
-      ...HEADERS,
+      // iPhones fetch videos in byte ranges and refuse a reply that a proxy or CDN re-compressed or
+      // answered from a cached whole-file copy: keep video caching in the browser and forbid transforms.
+      "Cache-Control": "private, max-age=604800, no-transform",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Encoding": "identity",
+      Vary: "Range",
       "Content-Type": type,
       "Accept-Ranges": "bytes",
       "Content-Length": String(end - start + 1),
       ...(range ? { "Content-Range": `bytes ${start}-${end}/${file.size}` } : {}),
     },
   });
+}
+
+/** Some phone players ask for the size first. */
+export async function HEAD(request: Request, ctx: RouteContext<"/media/[...key]">) {
+  const res = await GET(request, ctx);
+  await res.body?.cancel();
+  return new Response(null, { status: res.status, headers: res.headers });
 }
