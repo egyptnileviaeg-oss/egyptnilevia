@@ -13,8 +13,8 @@ export async function CollectionPage({ name, path }: { name: CollectionName; pat
   const view = await getCollection(actor, name);
   const needs = new Set([...view.fields, ...view.localized].map((f) => f.type));
   const [images, videos] = await Promise.all([
-    needs.has("image") ? listPickerMedia(actor, "IMAGE") : [],
-    needs.has("video") ? listPickerMedia(actor, "VIDEO") : [],
+    needs.has("image") || needs.has("gallery") ? listPickerMedia(actor, "IMAGE") : [],
+    needs.has("video") || needs.has("videos") ? listPickerMedia(actor, "VIDEO") : [],
   ]);
   return (
     <div className="flex flex-col gap-6">

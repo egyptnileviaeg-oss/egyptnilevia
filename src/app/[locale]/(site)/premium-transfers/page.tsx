@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowRight, Briefcase, Check, PlayCircle, Users } from "lucide-react";
+import { ArrowRight, Briefcase, Check, Users } from "lucide-react";
 import Link from "next/link";
 import { MediaFrame } from "@/components/public/Media";
 import { PageHeader } from "@/components/public/PageHeader";
-import { TransferCard, TransferRequest } from "@/components/public/TransferBlocks";
+import { ReelCarousel } from "@/components/public/ReelCarousel";
+import { reelLabels } from "@/components/public/reel-labels";
+import { TransferCard, TransferRequest, videoReels } from "@/components/public/TransferBlocks";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import { sameInAll } from "@/lib/seo";
@@ -27,6 +29,7 @@ export default async function PremiumTransfersPage() {
   const [hero, data, destinations] = await Promise.all([getPageHero("premiumTransfers"), getTransfers(locale), getDestinations(locale)]);
   const { categories, vehicles, services, types } = data;
   const loose = services.filter((x) => !x.type);
+  const fleetVideos = [...vehicles.flatMap((v) => videoReels(v.videos, v.id)), ...loose.flatMap((x) => videoReels(x.videos, x.id))];
   const groups = categories.map((c) => ({ ...c, items: vehicles.filter((v) => v.category === c.id) })).filter((c) => c.items.length);
   const h2 = "font-display text-[clamp(2rem,3.4vw,2.9rem)] leading-tight text-navy-900";
   return (
@@ -113,15 +116,6 @@ export default async function PremiumTransfersPage() {
                         ))}
                       </ul>
                     )}
-                    {v.video && (
-                      <details className="mt-5">
-                        <summary className="inline-flex cursor-pointer items-center gap-2 font-medium text-navy-900">
-                          <PlayCircle aria-hidden className="size-5" />
-                          {p.video}
-                        </summary>
-                        <video src={v.video} controls preload="none" className="mt-3 w-full rounded-lg" />
-                      </details>
-                    )}
                   </div>
                 </li>
               ))}
@@ -129,6 +123,12 @@ export default async function PremiumTransfersPage() {
           </div>
         ))}
       </section>
+      {fleetVideos.length > 0 && (
+        <section aria-labelledby="fleet-videos" className="container-page pb-14 lg:pb-20">
+          <h2 id="fleet-videos" className={h2}>{p.watch}</h2>
+          <ReelCarousel reels={fleetVideos} labels={reelLabels(t)} />
+        </section>
+      )}
       {loose.length > 0 && (
         <section aria-labelledby="services" className="bg-grey-50 py-14 lg:py-20">
           <div className="container-page">

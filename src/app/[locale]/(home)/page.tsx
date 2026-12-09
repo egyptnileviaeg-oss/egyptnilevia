@@ -651,7 +651,7 @@ function HeroFrame({
         style={{ opacity: Math.min(1, overlay * 1.6) }}
       />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-navy-950/60 to-transparent" />
-      <div className="container-page pt-28 pb-24 sm:pb-28 lg:pb-36">
+      <div className="container-page pt-28 pb-12 sm:pb-16 lg:pb-28">
         <div className="max-w-xl lg:max-w-2xl">
           <h1 data-hero-item className="font-display text-[clamp(2rem,4.4vw,3.9rem)] leading-[1.05] font-normal text-balance">
             {title}

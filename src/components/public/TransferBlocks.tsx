@@ -4,6 +4,7 @@ import type { Messages } from "@/i18n/messages/en";
 import type { TransferService, TransfersView } from "@/server/modules/public/queries";
 import { TransferRequestForm } from "./forms/TransferRequestForm";
 import { MediaFrame } from "./Media";
+import type { ReelItem } from "./ReelCarousel";
 
 const MODE_ICON = { car: CarFront, bus: Bus, air: Plane } as const;
 
@@ -19,9 +20,9 @@ export function TransferCard({ s, t }: { s: TransferService; t: Messages }) {
     <li className="flex flex-col overflow-hidden rounded-[22px] border border-grey-200 bg-white shadow-[0_18px_40px_-34px_rgba(7,28,46,0.6)]">
       {s.photos[0] && <MediaFrame image={s.photos[0]} sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="aspect-[16/10]" />}
       {s.photos.length > 1 && (
-        <div className="grid grid-cols-2 gap-1 pt-1">
-          {s.photos.slice(1).map((ph, i) => (
-            <MediaFrame key={i} image={ph} sizes="25vw" className="aspect-[4/3]" />
+        <div className="grid grid-cols-3 gap-1 pt-1">
+          {s.photos.slice(1, 4).map((ph, i) => (
+            <MediaFrame key={i} image={ph} sizes="20vw" className="aspect-[4/3]" />
           ))}
         </div>
       )}
@@ -34,7 +35,6 @@ export function TransferCard({ s, t }: { s: TransferService; t: Messages }) {
         )}
         <h3 className="mt-3 font-display text-2xl text-navy-900">{s.name}</h3>
         {s.description && <p className="mt-2 leading-relaxed text-grey-700">{s.description}</p>}
-        {s.video && <video src={s.video} controls playsInline preload="metadata" className="mt-4 w-full rounded-xl bg-black" />}
       </div>
     </li>
   );
@@ -65,7 +65,7 @@ export function TransferRequest({
           <h2 id="request-title" className="mt-5 font-display text-[clamp(1.9rem,3.2vw,2.7rem)] leading-tight">{p.reqTitle}</h2>
           <p className="mt-3 leading-relaxed text-white/75">{p.reqIntro}</p>
         </div>
-        <div className="rounded-[24px] border border-gold-500/50 bg-[#FFFDF8] p-5 shadow-2xl sm:p-8">
+        <div className="rounded-[24px] border border-gold-500/50 bg-white p-5 shadow-2xl sm:p-8">
           <TransferRequestForm
             locale={locale}
             sourcePage={sourcePage}
@@ -114,4 +114,9 @@ export function TransferRequest({
       </div>
     </section>
   );
+}
+
+/** Video URLs as carousel items (vertical cards that open in a sound-on popup). */
+export function videoReels(urls: string[], prefix: string): ReelItem[] {
+  return urls.map((video, i) => ({ id: `${prefix}-${i}`, title: "", poster: null, video, embed: null, socialUrl: null }));
 }

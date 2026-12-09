@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { ProductGallery } from "@/components/public/Gallery";
 import { galleryLabels } from "@/components/public/gallery-labels";
 import { PageHeader } from "@/components/public/PageHeader";
-import { TransferCard, TransferRequest } from "@/components/public/TransferBlocks";
+import { ReelCarousel } from "@/components/public/ReelCarousel";
+import { reelLabels } from "@/components/public/reel-labels";
+import { TransferCard, TransferRequest, videoReels } from "@/components/public/TransferBlocks";
 import { getMessages } from "@/i18n/dictionary";
 import { sameInAll } from "@/lib/seo";
 import { getDestinations, getTransfers } from "@/server/modules/public";
@@ -34,6 +36,7 @@ export default async function TransferTypePage({ params }: Props) {
   const type = data.types.find((x) => x.id === id);
   if (!type) notFound();
   const items = data.services.filter((x) => x.type === id);
+  const videos = [...videoReels(type.videos, type.id), ...items.flatMap((x) => videoReels(x.videos, x.id))];
   const h2 = "font-display text-[clamp(1.8rem,3vw,2.5rem)] leading-tight text-navy-900";
   return (
     <>
@@ -44,22 +47,18 @@ export default async function TransferTypePage({ params }: Props) {
         title={type.name}
         intro={type.description}
       />
-      {(type.photos.length > 1 || type.video) && (
-        <section className="container-page grid gap-8 pt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:pt-16">
-          {type.photos.length > 0 && (
-            <div>
-              <h2 className={h2}>{p.photos}</h2>
-              <div className="mt-6">
-                <ProductGallery images={type.photos} labels={galleryLabels(t)} />
-              </div>
-            </div>
-          )}
-          {type.video && (
-            <div>
-              <h2 className={h2}>{p.watch}</h2>
-              <video src={type.video} controls playsInline preload="metadata" className="mt-6 aspect-[9/14] w-full rounded-[22px] bg-black object-cover" />
-            </div>
-          )}
+      {type.photos.length > 1 && (
+        <section aria-labelledby="photos" className="container-page pt-12 lg:pt-16">
+          <h2 id="photos" className={h2}>{p.photos}</h2>
+          <div className="mt-6">
+            <ProductGallery images={type.photos} labels={galleryLabels(t)} />
+          </div>
+        </section>
+      )}
+      {videos.length > 0 && (
+        <section aria-labelledby="videos" className="container-page pt-12 lg:pt-16">
+          <h2 id="videos" className={h2}>{p.watch}</h2>
+          <ReelCarousel reels={videos} labels={reelLabels(t)} />
         </section>
       )}
       <section aria-labelledby="list" className="container-page py-12 lg:py-16">

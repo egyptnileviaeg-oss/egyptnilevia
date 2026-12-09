@@ -15,7 +15,7 @@ export type TransferFormLabels = Record<
 >;
 
 const input =
-  "block w-full rounded-xl border border-grey-300 bg-white px-3.5 py-2.5 text-charcoal-900 outline-none transition-colors focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/25 aria-[invalid=true]:border-danger-600";
+  "block h-12 w-full min-w-0 max-w-full appearance-none rounded-xl border border-grey-300 bg-white px-3.5 py-2.5 text-charcoal-900 outline-none transition-colors focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/25 aria-[invalid=true]:border-danger-600";
 
 /** Premium Transfers request: route, dates, group and vehicle; sent to the team as an enquiry. */
 export function TransferRequestForm({
@@ -66,7 +66,7 @@ export function TransferRequestForm({
     </Field>
   );
   return (
-    <form action={action} className="relative space-y-5" noValidate>
+    <form action={action} className="relative space-y-5 [&_input[type=date]]:text-start [&_input[type=time]]:text-start" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="sourcePage" value={sourcePage} />
       <Honeypot label={l.honeypot} />
@@ -106,13 +106,13 @@ export function TransferRequestForm({
         {text("t-pickup", "pickup", l.pickup, { required: true, list: "t-places", hint: l.pickupHint })}
         {text("t-dropoff", "dropoff", l.dropoff, { required: true, list: "t-places" })}
       </div>
-      <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {text("t-arrival", "arrivalDate", l.arrivalDate, { type: "date", required: true, min: today })}
         {text("t-time", "arrivalTime", l.arrivalTime, { type: "time", optional: true })}
         {text("t-departure", "departureDate", l.departureDate, { type: "date", optional: true, min: today })}
         {text("t-flight", "flight", l.flight, { optional: true, max: 40, dir: "ltr" })}
       </div>
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid grid-cols-3 gap-3 sm:gap-5">
         {text("t-adults", "adults", l.adults, { type: "number", required: true, min: "1", defaultValue: "2" })}
         {text("t-children", "children", l.children, { type: "number", min: "0", defaultValue: "0" })}
         {text("t-bags", "luggage", l.suitcases, { type: "number", min: "0", defaultValue: "2" })}
@@ -130,7 +130,7 @@ export function TransferRequestForm({
         </select>
       </Field>
       <Field id="t-notes" label={l.notes} optional={l.optional}>
-        <textarea id="t-notes" name="notes" rows={4} maxLength={3000} className={input} />
+        <textarea id="t-notes" name="notes" rows={4} maxLength={3000} className={`${input} h-auto py-3`} />
       </Field>
       <ConsentBox id="t-consent" label={l.consent} error={f?.consent} />
       <SubmitButton pending={pending} label={l.send} pendingLabel={l.sending} />

@@ -18,6 +18,7 @@ import {
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useToast } from "@/components/ui/Feedback";
 import { deleteItemAction, moveItemAction, saveItemAction } from "./actions";
+import { GalleryUploader } from "./GalleryUploader";
 import { MediaPicker } from "./MediaPicker";
 
 type Media = { images: PickerMedia[]; videos: PickerMedia[] };
@@ -111,7 +112,11 @@ function ItemForm({
         const values: Record<string, string> = {};
         for (const f of view.fields)
           values[f.name] =
-            f.type === "checkbox" ? String(data.get(f.name) === "true") : String(data.get(f.name) ?? "");
+            f.type === "checkbox"
+              ? String(data.get(f.name) === "true")
+              : f.type === "gallery" || f.type === "videos"
+                ? data.getAll(f.name).map(String).join(",")
+                : String(data.get(f.name) ?? "");
         const allText = remember(form);
         setText(allText);
         start(async () => {
@@ -123,7 +128,25 @@ function ItemForm({
     >
       <fieldset disabled={disabled} className="grid gap-4 md:grid-cols-2">
         {fields.map((f) =>
-          f.type === "image" || f.type === "video" ? (
+          f.type === "gallery" || f.type === "videos" ? (
+            <div key={f.name} className="md:col-span-2">
+              <GalleryUploader
+                name={f.name}
+                label={f.label}
+                hint={f.hint}
+                kind={f.type === "videos" ? "video" : "image"}
+                max={f.type === "videos" ? 10 : 200}
+                disabled={disabled}
+                value={(item?.values[f.name] ?? "")
+                  .split(",")
+                  .filter(Boolean)
+                  .map((id) => {
+                    const m = (f.type === "videos" ? media.videos : media.images).find((x) => x.id === id);
+                    return { id, url: m?.thumbUrl ?? "", name: m?.filename };
+                  })}
+              />
+            </div>
+          ) : f.type === "image" || f.type === "video" ? (
             <div key={f.name} className="md:col-span-2">
               <MediaPicker
                 name={f.name}
