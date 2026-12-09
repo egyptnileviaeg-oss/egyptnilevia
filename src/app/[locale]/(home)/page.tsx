@@ -190,7 +190,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
           <div className="container-page">
             <SectionHeading title={c.title} intro={c.intro} link={c.linkLabel ? { href, label: c.linkLabel } : undefined} />
             <ul
-              className={`mt-10 grid gap-6 sm:grid-cols-2 ${cards.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+              className={`m-carousel mt-10 grid gap-6 sm:grid-cols-2 ${cards.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
             >
               {cards.map((p) => (
                 <li key={p.id} data-reveal>
@@ -221,7 +221,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
               link={{ href: `${base}/destinations`, label: c.linkLabel || t.lux.home.viewDestinations }}
             />
             <ul
-              className={`mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${feature ? "lg:auto-rows-[15rem]" : "lg:auto-rows-[20rem]"} auto-rows-[16rem]`}
+              className={`m-carousel m-carousel-tall mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${feature ? "lg:auto-rows-[15rem]" : "lg:auto-rows-[20rem]"} auto-rows-[16rem]`}
             >
               {list.map((d, i) => (
                 <li key={d.id} data-reveal className={feature && i === 0 ? "sm:col-span-2 lg:row-span-2" : ""}>
@@ -297,7 +297,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
         <section className="bg-white py-16 lg:py-20">
           <div className="container-page">
             <SectionHeading title={c.title || t.lux.home.categoriesTitle} intro={c.intro} />
-            <ul className="mt-10 grid auto-rows-[14rem] gap-5 sm:grid-cols-2 lg:auto-rows-[15rem] lg:grid-cols-4">
+            <ul className="m-carousel m-carousel-tall mt-10 grid auto-rows-[14rem] gap-5 sm:grid-cols-2 lg:auto-rows-[15rem] lg:grid-cols-4">
               {tiles.map((cat, i) => (
                 <li
                   key={cat.key}
@@ -374,7 +374,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
         <section className="bg-white py-16 lg:py-24">
           <div className="container-page">
             <SectionHeading title={c.title} intro={c.intro} />
-            <ul className="mt-10 grid gap-6 md:grid-cols-3">
+            <ul className="m-carousel mt-10 grid gap-6 md:grid-cols-3">
               {reviews.slice(0, 3).map((r) => (
                 <li key={r.id} data-reveal className="flex flex-col rounded-2xl border border-grey-200 bg-white p-8">
                   <p className="flex gap-1" aria-label={interpolate(t.home.ratingOutOf, { rating: r.rating })}>
@@ -405,7 +405,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
         <section className="bg-grey-50 py-16 lg:py-24">
           <div className="container-page">
             <SectionHeading title={c.title} intro={c.intro} />
-            <ul className="mt-10 grid gap-6 md:grid-cols-3">
+            <ul className="m-carousel mt-10 grid gap-6 md:grid-cols-3">
               {items.map((it) => (
                 <li key={it.id} data-reveal className="flex flex-col gap-6 rounded-2xl bg-white p-8 shadow-[0_1px_2px_rgba(7,27,48,0.05)]">
                   <blockquote className="font-display text-2xl leading-snug text-navy-900">“{it.quote}”</blockquote>
@@ -589,7 +589,7 @@ function SectionHeading({ title, intro, link }: { title?: string; intro?: string
       {link && (
         <Link
           href={link.href}
-          className="group inline-flex shrink-0 items-center gap-2 text-sm font-medium text-navy-900 outline-none hover:text-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600"
+          className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-navy-900 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none transition-colors hover:bg-navy-900 hover:text-white focus-visible:ring-2 focus-visible:ring-teal-600 sm:self-auto"
         >
           {link.label}
           <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100" />

@@ -29,9 +29,9 @@ export type PayPalConfig = {
  * are used (D-062).
  */
 export async function paypalConfig(): Promise<PayPalConfig | null> {
-  if (await integrationSaved("paypal")) {
-    const c = await integrationConfig("paypal");
-    if (!c?.clientId || !c.clientSecret) return null;
+  // A saved Integrations row wins only when it holds keys; an empty row falls back to the env variables.
+  const c = (await integrationSaved("paypal")) ? await integrationConfig("paypal") : null;
+  if (c?.clientId && c.clientSecret) {
     return {
       clientId: c.clientId,
       clientSecret: c.clientSecret,

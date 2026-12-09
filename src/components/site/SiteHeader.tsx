@@ -207,7 +207,7 @@ export function SiteHeader({
           aria-label={`Egypt Nilevia — ${labels.home}`}
         >
           <CustomLogo logo={logo} priority>
-            <Logo variant={onDark ? "wordmark-reversed" : "wordmark-color"} height={34} alt="" priority className="lg:!h-9" />
+            <Logo variant={onDark ? "wordmark-reversed" : "wordmark-dark"} height={34} alt="" priority className="lg:!h-9" />
           </CustomLogo>
         </Link>
 

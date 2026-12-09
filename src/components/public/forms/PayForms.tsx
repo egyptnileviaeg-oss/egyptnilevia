@@ -9,7 +9,7 @@ import { Field, FormAlert, inputClass, SubmitButton } from "./shared";
 
 type Method = { code: string; label: string; instructions: string; allowsDeposit: boolean };
 export type BankAccountView = { bankName: string; holder: string; accountNumber: string; iban: string; swift: string; currency: string };
-const LOGO: Record<string, string> = { BANK_TRANSFER: "Bank transfer", INSTAPAY: "InstaPay", VODAFONE_CASH: "Vodafone Cash" };
+const LOGO: Record<string, string> = { PAYPAL: "PayPal", BANK_TRANSFER: "Bank transfer", INSTAPAY: "InstaPay", VODAFONE_CASH: "Vodafone Cash" };
 type Props = {
   locale: Locale;
   reference: string;

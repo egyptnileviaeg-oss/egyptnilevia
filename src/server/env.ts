@@ -19,6 +19,7 @@ const schema = z.object({
   SMTP_PASSWORD: z.string().optional(),
   SMTP_SECURE: z.stringbool().default(false),
   EMAIL_FROM: z.string().default("Egypt Nilevia <no-reply@egyptnilevia.com>"),
+  NEWSLETTER_REPLY_TO: z.string().optional(),
   /** "smtp" sends real mail; "memory" keeps messages in-process (integration tests). */
   EMAIL_TRANSPORT: z.enum(["smtp", "memory"]).default("smtp"),
   /** Secret for cron endpoints (Hostinger cron calls them with `Authorization: Bearer <secret>`). */
