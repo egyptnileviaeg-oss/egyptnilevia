@@ -804,3 +804,43 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
     }),
   };
 }
+
+export type CruiseCategory = "standard" | "deluxe" | "ultraDeluxe" | "luxury";
+export type CruiseDetails = {
+  tourType: "private" | "smallGroup" | null;
+  /** Per person in USD, for the whole package: [triple, double, single] by season. */
+  prices: Partial<Record<CruiseCategory, { summer: number[]; winter: number[] }>>;
+  ships: string[];
+  schedule: string;
+  route: string;
+  pickup: string;
+  hotel: string;
+  fromPrice: number | null;
+};
+type CruiseRow = {
+  tourType?: "private" | "smallGroup";
+  prices?: CruiseDetails["prices"];
+  ships?: string[];
+  text?: Record<string, { schedule?: string; route?: string; pickup?: string; hotel?: string }>;
+};
+
+/** Nile cruise extras (prices by cabin and season, ships, schedule), kept in the setting `cruises.details` by product code. */
+export async function readCruiseDetails(locale: Locale, code: string): Promise<CruiseDetails | null> {
+  const row = await db.companySetting.findUnique({ where: { key: "cruises.details" } });
+  const all = (row?.value ?? {}) as Record<string, CruiseRow>;
+  const c = all[code];
+  if (!c) return null;
+  const tx = c.text?.[locale] ?? c.text?.en ?? {};
+  const prices = c.prices ?? {};
+  const nums = Object.values(prices).flatMap((p) => [...(p?.summer ?? []), ...(p?.winter ?? [])]).filter((n) => n > 0);
+  return {
+    tourType: c.tourType ?? null,
+    prices,
+    ships: c.ships ?? [],
+    schedule: tx.schedule ?? "",
+    route: tx.route ?? "",
+    pickup: tx.pickup ?? "",
+    hotel: tx.hotel ?? "",
+    fromPrice: nums.length ? Math.min(...nums) : null,
+  };
+}
