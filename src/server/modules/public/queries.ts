@@ -805,6 +805,34 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
   };
 }
 
+export type TransferRoute = { to: string; km: number; minutes: number; prices: (number | null)[] };
+export type TransferDetails = { lead: string; routes: TransferRoute[]; fromPrice: number | null; minutes: number | null };
+type TransferDetailRow = {
+  rows?: { to?: Record<string, string>; km?: number; min?: number; p?: (number | null)[] }[];
+  text?: Record<string, { lead?: string }>;
+};
+
+/** Premium transfer type extras (route prices per vehicle class, lead text), kept in the setting `transfers.details` by type id. */
+export async function readTransferDetails(locale: Locale, id: string): Promise<TransferDetails | null> {
+  const row = await db.companySetting.findUnique({ where: { key: "transfers.details" } });
+  const d = ((row?.value ?? {}) as Record<string, TransferDetailRow>)[id];
+  if (!d) return null;
+  const routes = (d.rows ?? []).map((r) => ({
+    to: r.to?.[locale] ?? r.to?.en ?? "",
+    km: Number(r.km) || 0,
+    minutes: Number(r.min) || 0,
+    prices: (r.p ?? []).map((n) => (typeof n === "number" && n > 0 ? n : null)),
+  }));
+  const nums = routes.flatMap((r) => r.prices).filter((n): n is number => n !== null);
+  const mins = routes.map((r) => r.minutes).filter((n) => n > 0);
+  return {
+    lead: d.text?.[locale]?.lead ?? d.text?.en?.lead ?? "",
+    routes,
+    fromPrice: nums.length ? Math.min(...nums) : null,
+    minutes: mins.length ? Math.min(...mins) : null,
+  };
+}
+
 export type CruiseCategory = "standard" | "deluxe" | "ultraDeluxe" | "luxury";
 export type CruiseDetails = {
   tourType: "private" | "smallGroup" | null;

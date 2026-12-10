@@ -218,7 +218,15 @@ async function cruiseDetails(locale: Locale, code: string) {
   return q.readCruiseDetails(locale, code);
 }
 
+async function transferDetails(locale: Locale, id: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readTransferDetails(locale, id);
+}
+
 export const getLogos = live(logos);
+export const getTransferDetails = live(transferDetails);
 export const getCruiseDetails = live(cruiseDetails);
 export const getTransfers = live(transfers);
 /** Banner photo of a landing page chosen in the Homepage Builder (null = page default). */

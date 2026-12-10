@@ -6,9 +6,10 @@ import { PageHeader } from "@/components/public/PageHeader";
 import { ReelCarousel } from "@/components/public/ReelCarousel";
 import { reelLabels } from "@/components/public/reel-labels";
 import { TransferCard, TransferRequest, videoReels } from "@/components/public/TransferBlocks";
+import { TransferInfo } from "@/components/public/TransferInfo";
 import { getMessages } from "@/i18n/dictionary";
 import { sameInAll } from "@/lib/seo";
-import { getDestinations, getTransfers } from "@/server/modules/public";
+import { getDestinations, getTransferDetails, getTransfers } from "@/server/modules/public";
 
 /** Reads the transfer type and its transfers before rendering. */
 export const instant = false;
@@ -32,7 +33,11 @@ export default async function TransferTypePage({ params }: Props) {
   const { id } = await params;
   const { locale, t } = await getMessages();
   const p = t.lux.transfers;
-  const [data, destinations] = await Promise.all([getTransfers(locale), getDestinations(locale)]);
+  const [data, destinations, details] = await Promise.all([
+    getTransfers(locale),
+    getDestinations(locale),
+    getTransferDetails(locale, id),
+  ]);
   const type = data.types.find((x) => x.id === id);
   if (!type) notFound();
   const items = data.services.filter((x) => x.type === id);
@@ -43,13 +48,20 @@ export default async function TransferTypePage({ params }: Props) {
       <PageHeader
         hero
         image={type.photos[0] ?? null}
-        crumbs={[{ href: `/${locale}`, label: t.nav.home }, { href: `/${locale}/premium-transfers`, label: p.title }, { label: type.name }]}
+        crumbs={[
+          { href: `/${locale}`, label: t.nav.home },
+          { href: `/${locale}/premium-transfers`, label: p.title },
+          { label: type.name },
+        ]}
         title={type.name}
         intro={type.description}
       />
+      {details && <TransferInfo d={details} t={t} locale={locale} />}
       {type.photos.length > 1 && (
         <section aria-labelledby="photos" className="container-page pt-12 lg:pt-16">
-          <h2 id="photos" className={h2}>{p.photos}</h2>
+          <h2 id="photos" className={h2}>
+            {p.photos}
+          </h2>
           <div className="mt-6">
             <ProductGallery images={type.photos} labels={galleryLabels(t)} />
           </div>
@@ -57,12 +69,16 @@ export default async function TransferTypePage({ params }: Props) {
       )}
       {videos.length > 0 && (
         <section aria-labelledby="videos" className="container-page pt-12 lg:pt-16">
-          <h2 id="videos" className={h2}>{p.watch}</h2>
+          <h2 id="videos" className={h2}>
+            {p.watch}
+          </h2>
           <ReelCarousel reels={videos} labels={reelLabels(t)} />
         </section>
       )}
       <section aria-labelledby="list" className="container-page py-12 lg:py-16">
-        <h2 id="list" className={h2}>{p.transfersIn}</h2>
+        <h2 id="list" className={h2}>
+          {p.transfersIn}
+        </h2>
         {items.length === 0 ? (
           <p className="mt-4 max-w-2xl text-grey-700">{p.empty}</p>
         ) : (
