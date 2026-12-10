@@ -1155,6 +1155,9 @@ const en = {
       tourCalendarHint: "Upcoming departures, month by month",
       premiumTransfers: "Premium Transfers",
       premiumTransfersHint: "Private cars, vans and drivers across Egypt",
+      cruises: "Nile Cruises",
+      cruisesHint: "Cruise ships and dahabiyas between Luxor and Aswan",
+      cruisesIntro: "Sail the Nile between Luxor, Aswan and Cairo on a cruise ship or a traditional dahabiya, with guided visits to the great temples along the way.",
       from: "From {price}",
     },
     home: {

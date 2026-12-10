@@ -83,7 +83,7 @@ export default async function GuidesPage({ searchParams }: PageProps<"/dashboard
           param="lang"
           current={str(sp.lang)}
           keep={{ q, status: filter }}
-          options={[{ value: undefined, label: "Any language" }, ...["en", "ar", "de", "es", "it", "ru", "zh"].map((l) => ({ value: l, label: l.toUpperCase() }))]}
+          options={[{ value: undefined, label: "Any language" }, ...["en", "ar", "de", "es", "fr", "it", "pt", "ru", "tr", "zh"].map((l) => ({ value: l, label: l.toUpperCase() }))]}
         />
         <SearchForm action="/dashboard/content/guides" value={q} label="Search by city" hidden={{ status: filter, lang: str(sp.lang) }} />
       </div>

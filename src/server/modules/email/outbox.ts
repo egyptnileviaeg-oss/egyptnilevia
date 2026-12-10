@@ -1,14 +1,30 @@
 import "server-only";
 import { db } from "@/server/db";
+import { env } from "@/server/env";
 import { deliver } from "./mailer";
 
 const MAX_ATTEMPTS = 5;
+
+/**
+ * Replies go to the right team inbox: booking and payment emails to the booking address, enquiry emails
+ * to the enquiry address (Dashboard → Settings → Notifications), newsletter emails to NEWSLETTER_REPLY_TO.
+ */
+async function replyAddress(templateKey: string): Promise<string | null> {
+  const group = templateKey.split(".")[0];
+  if (group === "newsletter") return env().NEWSLETTER_REPLY_TO?.includes("@") ? env().NEWSLETTER_REPLY_TO! : null;
+  const key =
+    group === "booking" || group === "payment" ? "notifications.bookingEmail" : group === "enquiry" ? "notifications.enquiryEmail" : null;
+  if (!key) return null;
+  const row = await db.companySetting.findUnique({ where: { key } });
+  return typeof row?.value === "string" && row.value.includes("@") ? row.value : null;
+}
 
 async function attempt(id: string): Promise<boolean> {
   const row = await db.emailLog.findUnique({ where: { id } });
   if (!row || row.status === "SENT") return true;
   try {
-    const messageId = await deliver({ to: row.to, subject: row.subject, html: row.html, text: row.text });
+    const replyTo = await replyAddress(row.templateKey);
+    const messageId = await deliver({ to: row.to, subject: row.subject, html: row.html, text: row.text, ...(replyTo ? { replyTo } : {}) });
     await db.emailLog.update({
       where: { id },
       data: {

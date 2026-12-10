@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { GroupBands } from "./booking/GroupBands";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ChevronRight, Clock, Headset, MapPin, MessageCircle, ShieldCheck, Star, Users, X } from "lucide-react";
+import { CalendarCheck, Check, ChevronRight, Clock, Headset, MapPin, MessageCircle, ShieldCheck, Star, Users, X } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { RichText } from "@/components/content/RichText";
@@ -262,7 +262,7 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-36 lg:self-start">
+        <aside id="book" className="scroll-mt-24 lg:sticky lg:top-36 lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-grey-200 bg-white shadow-[0_24px_60px_-36px_rgba(7,28,46,0.55)]">
             <div className="bg-navy-950 px-6 py-5 text-white">
               {p.fromPrice ? (
@@ -300,6 +300,14 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
             </div>
           </div>
         </aside>
+        {/* Phones: the booking box sits below long content, so a floating button jumps to it. */}
+        <a
+          href="#book"
+          className="fixed end-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-gold-500 px-5 py-3 text-sm font-semibold text-navy-950 shadow-[0_12px_30px_-10px_rgba(7,27,48,0.6)] outline-none focus-visible:ring-2 focus-visible:ring-navy-900 lg:hidden"
+        >
+          <CalendarCheck aria-hidden className="size-4" />
+          {t.booking.bookNow}
+        </a>
       </div>
 
       {p.related.length > 0 && (

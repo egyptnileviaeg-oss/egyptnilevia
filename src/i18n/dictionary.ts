@@ -11,6 +11,9 @@ const loaders: Record<Locale, () => Promise<{ default: Messages }>> = {
   de: () => import("./messages/de"),
   zh: () => import("./messages/zh"),
   es: () => import("./messages/es"),
+  fr: () => import("./messages/fr"),
+  pt: () => import("./messages/pt"),
+  tr: () => import("./messages/tr"),
 };
 
 export async function loadMessages(locale: Locale): Promise<Messages> {

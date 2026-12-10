@@ -99,6 +99,7 @@ function headerLabels(t: Messages): HeaderLabels {
     travelGuide: t.lux.nav.travelGuide,
     tourCalendar: t.lux.nav.tourCalendar,
     premiumTransfers: t.lux.nav.premiumTransfers,
+    cruises: t.lux.nav.cruises,
     exploreTours: t.lux.nav.exploreTours,
     discoverEgypt: t.lux.nav.discoverEgypt,
     featured: t.lux.nav.featured,
@@ -112,6 +113,7 @@ function headerLabels(t: Messages): HeaderLabels {
       travelGuide: t.lux.nav.travelGuideHint,
       tourCalendar: t.lux.nav.tourCalendarHint,
       premiumTransfers: t.lux.nav.premiumTransfersHint,
+      cruises: t.lux.nav.cruisesHint,
     },
     themes: {
       redSea: { label: t.footer.redSea, hint: t.footer.redSeaHint },

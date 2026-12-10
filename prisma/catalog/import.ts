@@ -1,5 +1,5 @@
 import type { PrismaClient } from "../../src/generated/prisma/client";
-import { locales } from "../../src/i18n/config";
+import { locales } from "../seed-locales";
 import { richTextFromText } from "../../src/lib/content/rich-text";
 import { ITEMS, PLACES } from "./phrases";
 import type { CatalogEntry } from "./types";

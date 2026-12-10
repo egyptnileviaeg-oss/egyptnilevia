@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed = [
     "",
     "/tours",
+    "/nile-cruises",
     "/excursions",
     "/destinations",
     "/tailor-made-tours",

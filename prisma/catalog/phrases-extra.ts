@@ -1,4 +1,4 @@
-import type { Locale } from "../../src/i18n/config";
+import type { Locale } from "../seed-locales";
 
 type L = Record<Locale, string>;
 const l = (en: string, ar: string, ru: string, it: string, de: string, zh: string, es: string): L => ({

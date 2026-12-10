@@ -15,6 +15,7 @@ export const PAGE_HEROES_KEY = "brand.pageHeroes";
 export const PAGE_HERO_SLOTS = [
   { key: "tours", label: "All Tours", path: "/tours" },
   { key: "excursions", label: "All Excursions", path: "/excursions" },
+  { key: "cruises", label: "Nile Cruises", path: "/nile-cruises" },
   { key: "tailorMade", label: "Tailor Made", path: "/tailor-made-tours" },
   { key: "redSea", label: "Red Sea (theme)", path: "/red-sea" },
   { key: "deserts", label: "Deserts (theme)", path: "/deserts" },

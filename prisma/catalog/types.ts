@@ -1,4 +1,4 @@
-import type { Locale } from "../../src/i18n/config";
+import type { Locale } from "../seed-locales";
 
 /** Text of one product in one language. Descriptions are original Egypt Nilevia wording. */
 export type ProductText = { title: string; summary: string; description: string };

@@ -106,9 +106,9 @@ export async function getPayView(reference: string, token: unknown, locale: Loca
     localizedField(methods.find((m) => m.code === code)?.translations, locale, "label") ?? null;
   const paypalOn = await paypalConfigured();
   const usable = methods.flatMap((m) => {
-    const name = localizedField(m.translations, locale, "label");
-    if (!name) return [];
     if (m.code === "PAYPAL" && !paypalOn) return [];
+    const name = localizedField(m.translations, locale, "label") ?? (m.code === "PAYPAL" ? "PayPal" : null);
+    if (!name) return [];
     return [
       {
         code: m.code,

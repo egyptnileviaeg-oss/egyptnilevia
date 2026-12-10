@@ -288,6 +288,20 @@ const VIDEO_TYPES: { ext: "mp4" | "webm"; mime: string; test: (b: Buffer) => boo
   },
 ];
 
+/**
+ * Codecs that desktop browsers play but iPhone Safari does not (it shows a crossed-out play icon):
+ * WebM, AV1, VP9 and HEVC tagged "hev1" (Safari needs "hvc1"). Read from the MP4 sample descriptions.
+ */
+function phoneUnplayable(b: Buffer, ext: "mp4" | "webm"): string | null {
+  if (ext === "webm") return "WebM";
+  const bad: Record<string, string> = { av01: "AV1", vp09: "VP9", vp08: "VP8", hev1: "HEVC (hev1)" };
+  for (let i = b.indexOf("stsd", 0, "latin1"); i !== -1; i = b.indexOf("stsd", i + 4, "latin1")) {
+    const codec = b.subarray(i + 16, i + 20).toString("latin1");
+    if (bad[codec]) return bad[codec];
+  }
+  return null;
+}
+
 export function videoMaxBytes() {
   return env().MEDIA_MAX_VIDEO_MB * 1024 * 1024;
 }
@@ -298,6 +312,11 @@ export async function uploadVideo(actor: StaffActor, file: { name: string; bytes
   if (file.bytes.length > videoMaxBytes()) throw new MediaError("tooLarge");
   const type = VIDEO_TYPES.find((t) => t.test(file.bytes));
   if (!type) throw new EditError("This file is not an MP4 or WebM video.");
+  const blocked = phoneUnplayable(file.bytes, type.ext);
+  if (blocked)
+    throw new EditError(
+      `This video is encoded as ${blocked}, which iPhones cannot play. Export it as MP4 with H.264 (for example with HandBrake or CapCut, "H.264" / "Most compatible") and upload it again.`,
+    );
   const checksum = createHash("sha256").update(file.bytes).digest("hex");
   const existing = await db.mediaAsset.findFirst({ where: { checksum, deletedAt: null } });
   if (existing) return { id: existing.id, url: mediaUrl(existing)!, duplicate: true };

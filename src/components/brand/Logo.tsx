@@ -13,6 +13,7 @@ const variants = {
   "mark-color": { src: "/brand/v2/mark-color.png", width: 677, height: 493 },
   "mark-reversed": { src: "/brand/v2/mark-reversed.png", width: 677, height: 479 },
   "wordmark-color": { src: "/brand/v2/wordmark-color.png", width: 1140, height: 301 },
+  "wordmark-dark": { src: "/brand/v2/wordmark-dark.png", width: 1140, height: 301 },
   "wordmark-reversed": { src: "/brand/v2/wordmark-reversed.png", width: 1140, height: 296 },
 } as const;
 

@@ -1,4 +1,4 @@
-import type { Locale } from "../../../src/i18n/config";
+import type { Locale } from "../../seed-locales";
 import type { ExtraPages } from "../types";
 import { ar } from "./ar";
 import { de } from "./de";

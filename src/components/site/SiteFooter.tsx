@@ -146,31 +146,8 @@ export function SiteFooter({
 }
 
 function FooterContact({ company, t }: { company: CompanyInfo; t: Messages }) {
+  // Contact details live on the Contact page; the footer shows only the licence and social links.
   const lines = [
-    company.address && {
-      key: "address",
-      node: <span className="whitespace-pre-line">{company.address}</span>,
-    },
-    company.phone && {
-      key: "phone",
-      node: (
-        <a
-          href={`tel:${company.phone.replace(/[^+\d]/g, "")}`}
-          className="hover:text-white hover:underline"
-          dir="ltr"
-        >
-          {company.phone}
-        </a>
-      ),
-    },
-    company.email && {
-      key: "email",
-      node: (
-        <a href={`mailto:${company.email}`} className="hover:text-white hover:underline">
-          {company.email}
-        </a>
-      ),
-    },
     company.licence && { key: "licence", node: <span>{company.licence}</span> },
   ].filter((x): x is { key: string; node: ReactElement } => typeof x === "object" && x !== null);
   if (lines.length === 0 && company.social.length === 0) return null;

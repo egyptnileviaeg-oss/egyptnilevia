@@ -2,7 +2,7 @@ import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
 import { env } from "@/server/env";
 
-export type OutgoingEmail = { to: string; subject: string; html: string; text: string };
+export type OutgoingEmail = { to: string; subject: string; html: string; text: string; replyTo?: string };
 
 /** Messages captured when EMAIL_TRANSPORT=memory (integration tests). */
 export const memoryOutbox: OutgoingEmail[] = [];
