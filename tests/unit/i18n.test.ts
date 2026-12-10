@@ -9,8 +9,11 @@ import it_ from "@/i18n/messages/it";
 import de from "@/i18n/messages/de";
 import zh from "@/i18n/messages/zh";
 import es from "@/i18n/messages/es";
+import fr from "@/i18n/messages/fr";
+import pt from "@/i18n/messages/pt";
+import tr from "@/i18n/messages/tr";
 
-const catalogs = { en, ar, ru, it: it_, de, zh, es } as const;
+const catalogs = { en, ar, ru, it: it_, de, zh, es, fr, pt, tr } as const;
 
 function flatten(obj: object, prefix = ""): Record<string, string> {
   return Object.entries(obj).reduce<Record<string, string>>((acc, [k, v]) => {
@@ -47,13 +50,13 @@ describe("locale negotiation", () => {
     expect(negotiateLocale("de-DE,de;q=0.9", "xx")).toBe("de");
   });
   it("honours q-values and primary subtags", () => {
-    expect(negotiateLocale("fr-FR;q=1, it-IT;q=0.8, en;q=0.5")).toBe("it");
+    expect(negotiateLocale("nl-NL;q=1, it-IT;q=0.8, en;q=0.5")).toBe("it");
     expect(negotiateLocale("zh-CN,zh;q=0.9")).toBe("zh");
     expect(negotiateLocale("ru;q=0.2, es;q=0.7")).toBe("es");
   });
   it("falls back to English", () => {
     expect(negotiateLocale(null)).toBe("en");
-    expect(negotiateLocale("fr-FR, nl")).toBe("en");
+    expect(negotiateLocale("nl-NL, sv")).toBe("en");
     expect(negotiateLocale("*")).toBe("en");
   });
   it("reads and switches locale prefixes", () => {
