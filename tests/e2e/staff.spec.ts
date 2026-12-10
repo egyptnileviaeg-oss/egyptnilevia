@@ -39,7 +39,15 @@ async function expectNoAxeViolations(page: Page) {
     .analyze();
   expect(
     results.violations.map(
-      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")} × ${v.help}`,
+      (v) =>
+        `${page.url()} ${v.id}: ${v.nodes
+          .map((n) => {
+            const related = [...n.any, ...n.all, ...n.none]
+              .flatMap((c) => c.relatedNodes ?? [])
+              .map((r) => r.target.join(" "));
+            return related.length ? `${n.target.join(" ")} (near ${related.join(", ")})` : n.target.join(" ");
+          })
+          .join(", ")} × ${v.help}`,
     ),
   ).toEqual([]);
 }
@@ -266,7 +274,11 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await expect(page.getByText("Photos saved.")).toBeVisible();
   // The saved-notices float over the page corner (and the buttons under it) until they are dismissed.
   const dismiss = page.getByRole("button", { name: "Dismiss" });
-  while ((await dismiss.count()) > 0) await dismiss.first().click({ timeout: 2000 }).catch(() => {});
+  while ((await dismiss.count()) > 0)
+    await dismiss
+      .first()
+      .click({ timeout: 2000 })
+      .catch(() => {});
   await expect(page.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
   // Back to the top, so the sticky dashboard header does not sit over the cover photo buttons.
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -278,7 +290,11 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Prices saved.")).toBeVisible();
   // The saved-notice floats over the group band buttons below the prices until it is dismissed.
-  while ((await dismiss.count()) > 0) await dismiss.first().click({ timeout: 2000 }).catch(() => {});
+  while ((await dismiss.count()) > 0)
+    await dismiss
+      .first()
+      .click({ timeout: 2000 })
+      .catch(() => {});
   await expect(page.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
   await expectNoAxeViolations(page);
 

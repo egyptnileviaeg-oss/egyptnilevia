@@ -255,7 +255,7 @@ export function DashboardShell({
               </ol>
             </nav>
           )}
-          {search && <div className="hidden min-w-0 flex-1 md:flex">{search}</div>}
+          {search && <div className="hidden min-w-36 flex-1 md:flex">{search}</div>}
           <div className="ms-auto flex items-center gap-2">
             <DashboardLanguageToggle />
             {websiteHref && (

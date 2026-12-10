@@ -25,7 +25,8 @@ function makeTranslator(dict: Record<string, string>, patterns: [RegExp, string]
     if (!/[A-Za-z]/.test(key)) return undefined;
     for (const [re, out] of patterns) {
       const m = re.exec(key);
-      if (m) return out.replace(/\$(\d)/g, (_, i: string) => (Object.hasOwn(dict, m[+i]) ? dict[m[+i]] : m[+i]));
+      if (m)
+        return out.replace(/\$(\d)/g, (_, i: string) => (Object.hasOwn(dict, m[+i]) ? dict[m[+i]] : m[+i]));
     }
     return undefined;
   };
@@ -113,7 +114,7 @@ export function DashboardLanguageToggle() {
       type="button"
       data-no-translate
       onClick={() => switchTo(document.documentElement.lang === "ar" ? "en" : "ar")}
-      className="flex h-10 items-center gap-2 rounded-xl border border-admin-line bg-white px-3 text-[0.84rem] font-medium text-admin-900 hover:border-admin-teal hover:text-admin-teal"
+      className="flex h-10 min-w-10 shrink-0 items-center gap-2 rounded-xl border border-admin-line bg-white px-3 text-[0.84rem] font-medium text-admin-900 hover:border-admin-teal hover:text-admin-teal"
     >
       <Languages aria-hidden className="size-4" />
       <span lang="ar" className="[html[lang=ar]_&]:hidden">

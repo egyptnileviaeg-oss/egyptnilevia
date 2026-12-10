@@ -23,7 +23,7 @@ test("a guest books an instantly confirmed excursion and finds it with Track Boo
 
   await page.goto("/en/excursions/e2e-instant-boat-trip-en");
   await expect(page.getByText("Your booking is confirmed straight away.")).toBeVisible();
-  await page.getByRole("link", { name: "Book now" }).click();
+  await page.locator("a[href*='/book/']").filter({ hasText: "Book now" }).click();
   await expect(page).toHaveURL(/\/en\/book\/e2e-instant-boat-trip-en$/);
   await expect(page.getByRole("heading", { level: 1, name: /Book: E2E boat trip/ })).toBeVisible();
 

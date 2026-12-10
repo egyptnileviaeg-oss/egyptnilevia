@@ -53,7 +53,9 @@ test.describe("locale routing", () => {
     const hreflangs = await page
       .locator('link[rel="alternate"][hreflang]')
       .evaluateAll((els) => els.map((e) => e.getAttribute("hreflang")));
-    expect(hreflangs.sort()).toEqual(["ar", "de", "en", "es", "it", "ru", "x-default", "zh-Hans"].sort());
+    expect(hreflangs.sort()).toEqual(
+      ["ar", "de", "en", "es", "fr", "it", "pt", "ru", "tr", "x-default", "zh-Hans"].sort(),
+    );
   });
 });
 
@@ -64,7 +66,10 @@ test.describe("header", () => {
   }) => {
     test.skip(isMobile, "desktop control; mobile uses the drawer");
     await page.goto("/en/missing-page");
-    await page.getByRole("banner").getByRole("button", { name: /^Language:/ }).click();
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: /^Language:/ })
+      .click();
     await page.getByRole("menuitemradio", { name: "Deutsch" }).click();
     await expect(page).toHaveURL(/\/de\/missing-page$/);
     const cookies = await page.context().cookies();
@@ -108,7 +113,10 @@ test.describe("header", () => {
     await expect(nav.getByRole("link", { name: "Destinazioni" })).toHaveAttribute("href", "/it/destinations");
     // Tours and excursions sit in the Tours mega menu.
     await nav.getByRole("button", { name: "Tour", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Tutte le escursioni" }).first()).toHaveAttribute("href", "/it/excursions");
+    await expect(page.getByRole("link", { name: "Tutte le escursioni" }).first()).toHaveAttribute(
+      "href",
+      "/it/excursions",
+    );
   });
 });
 
