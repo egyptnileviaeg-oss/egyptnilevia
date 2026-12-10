@@ -411,3 +411,8 @@ body:has([data-compact-footer]) .footer-main {
   }
   .m-carousel-tall > * { height: 18rem; }
 }
+
+/* Dashboard in Arabic (D-069): hide the page until the first translation pass (max 1.5 s). */
+html.nv-tr body {
+  visibility: hidden;
+}

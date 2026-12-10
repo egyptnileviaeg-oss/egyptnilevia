@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
 import { beforeEach, describe, expect, it } from "vitest";
-import { locales } from "@/i18n/config";
+// The demo seed is written in the first seven languages; fr, pt and tr content comes from SQL imports.
+import { locales } from "../../prisma/seed-locales";
 import { db } from "@/server/db";
 import { addEnquiryNote, getEnquiry, listEnquiries, setEnquiryStatus } from "@/server/modules/enquiries";
 import {
