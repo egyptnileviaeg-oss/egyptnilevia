@@ -39,7 +39,13 @@ async function expectNoAxeViolations(page: Page) {
     .analyze();
   expect(
     results.violations.map(
-      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")} × ${v.help}`,
+      (v) =>
+        `${page.url()} ${v.id}: ${v.nodes
+          .map((n) => {
+            const related = [...n.any, ...n.all, ...n.none].flatMap((c) => c.relatedNodes ?? []).map((r) => r.target.join(" "));
+            return related.length ? `${n.target.join(" ")} (near ${related.join(", ")})` : n.target.join(" ");
+          })
+          .join(", ")} × ${v.help}`,
     ),
   ).toEqual([]);
 }
