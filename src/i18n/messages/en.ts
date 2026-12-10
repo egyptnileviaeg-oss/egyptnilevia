@@ -230,7 +230,8 @@ const en = {
   },
   pages: {
     aboutVideosTitle: "See Egypt with us",
-    legalUnreviewed: "This text is awaiting review by a legal professional and may change before it is final.",
+    legalUnreviewed:
+      "This text is awaiting review by a legal professional and may change before it is final.",
     aboutEyebrow: "Our story",
     aboutStatDestinations: "Destinations",
     aboutStatTours: "Tours",
@@ -240,11 +241,14 @@ const en = {
     aboutPillar1Title: "Planned in Egypt",
     aboutPillar1Body: "Our team works on the ground, with guides, drivers and hotels we know personally.",
     aboutPillar2Title: "Shaped around you",
-    aboutPillar2Body: "Private journeys at your pace: we change the route, the hotels and the rhythm until the plan feels right.",
+    aboutPillar2Body:
+      "Private journeys at your pace: we change the route, the hotels and the rhythm until the plan feels right.",
     aboutPillar3Title: "Clear from the start",
-    aboutPillar3Body: "Prices per person in US dollars, with what is included stated plainly and nothing charged before you agree.",
+    aboutPillar3Body:
+      "Prices per person in US dollars, with what is included stated plainly and nothing charged before you agree.",
     aboutCtaTitle: "Let's plan your Egypt",
-    aboutCtaBody: "Tell us your dates and what you would love to see. A member of our team will reply personally.",
+    aboutCtaBody:
+      "Tell us your dates and what you would love to see. A member of our team will reply personally.",
     faqTitle: "Frequently asked questions",
     faqIntro: "Answers to the questions travellers ask us most often.",
     faqEmptyTitle: "Questions and answers are being prepared",
@@ -681,7 +685,8 @@ const en = {
   },
   consent: {
     title: "Your cookie choices",
-    intro: "We use necessary cookies to run the site. With your permission we also use statistics cookies (Google Analytics) to see how the site is used. Nothing optional loads until you choose.",
+    intro:
+      "We use necessary cookies to run the site. With your permission we also use statistics cookies (Google Analytics) to see how the site is used. Nothing optional loads until you choose.",
     acceptAll: "Accept all",
     rejectAll: "Reject non-essential",
     customise: "Customise",
@@ -1089,9 +1094,61 @@ const en = {
     },
   },
   lux: {
+    cruise: {
+      title: "Cruise at a glance",
+      schedule: "Departures",
+      route: "Route",
+      pickup: "Pick-up",
+      tourType: "Tour type",
+      private: "Private tour",
+      smallGroup: "Small group",
+      pricesTitle: "Prices and cabins",
+      pricesIntro:
+        "Per person in US dollars for the whole package. Christmas, New Year and Easter dates are quoted on request.",
+      cabin: "Cabin",
+      summer: "Summer (May–Aug)",
+      winter: "Winter (Sep–Apr)",
+      triple: "Triple cabin",
+      double: "Double cabin",
+      single: "Single cabin",
+      standard: "Standard",
+      deluxe: "Deluxe",
+      ultraDeluxe: "Ultra Deluxe",
+      luxury: "Luxury",
+      childrenTitle: "Children's prices",
+      child0: "Under 2 years: free",
+      child2: "2 to 5 years: 25% of the adult price",
+      child6: "6 to 11 years: 50% of the adult price",
+      child12: "12 years and over: adult price",
+      childNote: "For children sharing their parents' cabin, up to 2 children per cabin.",
+      stayTitle: "Where you stay",
+      shipsIntro: "You sail on one of these five-star ships, or a similar one, depending on your date.",
+      shipFeatures: "5-star · sun deck · restaurant · minibar",
+      hotel: "Your hotel in Cairo",
+      boxIntro:
+        "Tell us your dates and cabin. We confirm availability and the final price, with nothing to pay now.",
+      reqButton: "Request this cruise",
+      seePrices: "See prices by cabin and season",
+      reqTitle: "Request your Nile cruise",
+      reqIntro:
+        "Choose your date, cruise category and cabin. Our team checks the ships sailing that week and replies with availability and a full quote.",
+      promise1: "Reply within 24 hours, by email or WhatsApp",
+      promise2: "No payment to send a request",
+      promise3: "Free advice on ships, cabins and dates",
+      category: "Cruise category",
+      anyCategory: "Recommend one for me",
+      anyCabin: "Not sure yet",
+      startDate: "Preferred start date",
+      flexible: "My dates are flexible",
+      childAges: "Children's ages",
+      childAgesHint: "For example 4, 9",
+      nationality: "Nationality",
+      sentBody: "Thank you. Our cruise team will reply with availability and a full quote shortly.",
+    },
     transfers: {
       title: "Premium Transfers",
-      intro: "Private, comfortable transport with professional drivers: airport pick-ups, city transfers and journeys between Egypt's cities, arranged around your plans.",
+      intro:
+        "Private, comfortable transport with professional drivers: airport pick-ups, city transfers and journeys between Egypt's cities, arranged around your plans.",
       fleet: "Our fleet",
       vehicles: "Vehicles",
       services: "Our transfer services",
@@ -1104,7 +1161,8 @@ const en = {
       ctaButton: "Request a transfer",
       empty: "Our vehicle list is being prepared. Contact us and we will arrange your transfer.",
       typesTitle: "Choose your transfer",
-      typesIntro: "Airport pick-ups, sightseeing drives and journeys between cities, by premium car, bus or air.",
+      typesIntro:
+        "Airport pick-ups, sightseeing drives and journeys between cities, by premium car, bus or air.",
       view: "View transfers",
       transfersIn: "Available transfers",
       photos: "Photos",
@@ -1113,7 +1171,8 @@ const en = {
       modeBus: "Bus",
       modeAir: "By air",
       reqTitle: "Request your transfer",
-      reqIntro: "Send us your route, dates and group size. We confirm availability and price by email or WhatsApp.",
+      reqIntro:
+        "Send us your route, dates and group size. We confirm availability and price by email or WhatsApp.",
       reqType: "Transfer type",
       anyType: "Not sure yet",
       reqMode: "Travel by",
@@ -1157,16 +1216,19 @@ const en = {
       premiumTransfersHint: "Private cars, vans and drivers across Egypt",
       cruises: "Nile Cruises",
       cruisesHint: "Cruise ships and dahabiyas between Luxor and Aswan",
-      cruisesIntro: "Sail the Nile between Luxor, Aswan and Cairo on a cruise ship or a traditional dahabiya, with guided visits to the great temples along the way.",
+      cruisesIntro:
+        "Sail the Nile between Luxor, Aswan and Cairo on a cruise ship or a traditional dahabiya, with guided visits to the great temples along the way.",
       from: "From {price}",
     },
     home: {
       guideEyebrow: "Travel Guide",
       guideTitle: "Explore Egypt — Your Complete Travel Guide",
-      guideBody: "Discover the best places, learn local tips and plan your perfect trip with our city-by-city guide to Egypt.",
+      guideBody:
+        "Discover the best places, learn local tips and plan your perfect trip with our city-by-city guide to Egypt.",
       guideLink: "Explore the Travel Guide",
       categoriesTitle: "Find your kind of trip",
-      categoriesIntro: "Sea and islands, desert adventures, temples and tombs, or simply slowing down: choose how you want to feel.",
+      categoriesIntro:
+        "Sea and islands, desert adventures, temples and tombs, or simply slowing down: choose how you want to feel.",
       viewDestinations: "View all destinations",
       excursionsTitle: "Day Excursions",
       excursionsIntro: "Short trips, big experiences.",
@@ -1174,7 +1236,8 @@ const en = {
     guide: {
       eyebrow: "Egypt Travel Guide",
       title: "Explore Egypt — Your Complete Travel Guide",
-      intro: "Every city in Egypt has its own rhythm. Our guides cover what to see, when to go, where to eat and how to get around, so you arrive knowing the place.",
+      intro:
+        "Every city in Egypt has its own rhythm. Our guides cover what to see, when to go, where to eat and how to get around, so you arrive knowing the place.",
       cityGuide: "{city} Travel Guide",
       readGuide: "Read the guide",
       featured: "Featured guide",
@@ -1221,7 +1284,8 @@ const en = {
     calendar: {
       title: "Tour Calendar",
       eyebrow: "Plan ahead",
-      intro: "Browse upcoming departures and pick the date that suits you. Every date shown is open for booking right now.",
+      intro:
+        "Browse upcoming departures and pick the date that suits you. Every date shown is open for booking right now.",
       prev: "Previous month",
       next: "Next month",
       departures: "{count} departures",

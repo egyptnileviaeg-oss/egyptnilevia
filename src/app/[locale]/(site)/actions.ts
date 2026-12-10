@@ -7,6 +7,7 @@ import type { Messages } from "@/i18n/messages/en";
 import {
   submitContact,
   submitTailorMade,
+  submitCruise,
   submitTransfer,
   confirmNewsletter,
   subscribeNewsletter,
@@ -39,7 +40,8 @@ function messagesFor(fields: FieldErrors | undefined, t: Messages): Record<strin
     Object.entries(fields).map(([field, code]) => {
       if (field === "consent") return [field, t.forms.consentRequired];
       if (field === "email") return [field, t.forms.invalidEmail];
-      if (field === "arrivalDate" || field === "departureDate") return [field, code === "custom" ? t.forms.pastDate : t.forms.required];
+      if (field === "arrivalDate" || field === "departureDate")
+        return [field, code === "custom" ? t.forms.pastDate : t.forms.required];
       if (code === "too_small" && field === "message") return [field, t.forms.tooShort];
       if (code === "too_small" || code === "invalid_type") return [field, t.forms.required];
       return [field, t.forms.invalidValue];
@@ -156,10 +158,59 @@ export async function newsletterTokenAction(
   return { status: ok ? "done" : "invalid" };
 }
 
+export async function cruiseAction(_: PublicFormState, form: FormData): Promise<PublicFormState> {
+  const locale = localeOf(form);
+  const t = await loadMessages(locale);
+  const keys = [
+    "name",
+    "email",
+    "phone",
+    "preferredContact",
+    "cruise",
+    "code",
+    "category",
+    "cabin",
+    "startDate",
+    "adults",
+    "children",
+    "childAges",
+    "nationality",
+    "notes",
+  ];
+  const raw: Record<string, unknown> = Object.fromEntries(keys.map((k) => [k, str(form, k) || undefined]));
+  raw.consent = form.get("consent") === "on";
+  raw.flexible = form.get("flexible") === "on";
+  const result = await submitCruise(raw, {
+    locale,
+    headers: await headers(),
+    sourcePage: str(form, "sourcePage"),
+    honeypot: str(form, "website"),
+  });
+  return toState(result, t);
+}
+
 export async function transferAction(_: PublicFormState, form: FormData): Promise<PublicFormState> {
   const locale = localeOf(form);
   const t = await loadMessages(locale);
-  const keys = ["name", "email", "phone", "preferredContact", "transferType", "mode", "vehicle", "pickup", "dropoff", "arrivalDate", "arrivalTime", "departureDate", "flight", "adults", "children", "luggage", "notes"];
+  const keys = [
+    "name",
+    "email",
+    "phone",
+    "preferredContact",
+    "transferType",
+    "mode",
+    "vehicle",
+    "pickup",
+    "dropoff",
+    "arrivalDate",
+    "arrivalTime",
+    "departureDate",
+    "flight",
+    "adults",
+    "children",
+    "luggage",
+    "notes",
+  ];
   const raw: Record<string, unknown> = Object.fromEntries(keys.map((k) => [k, str(form, k) || undefined]));
   raw.consent = form.get("consent") === "on";
   const result = await submitTransfer(raw, {

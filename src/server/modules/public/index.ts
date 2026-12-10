@@ -211,7 +211,15 @@ async function transfers(locale: Locale) {
   return q.readTransfers(locale);
 }
 
+async function cruiseDetails(locale: Locale, code: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readCruiseDetails(locale, code);
+}
+
 export const getLogos = live(logos);
+export const getCruiseDetails = live(cruiseDetails);
 export const getTransfers = live(transfers);
 /** Banner photo of a landing page chosen in the Homepage Builder (null = page default). */
 export const getPageHero = live(pageHero);

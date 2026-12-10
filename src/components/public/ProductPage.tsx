@@ -14,12 +14,13 @@ import type { Messages } from "@/i18n/messages/en";
 import { alternates, siteUrl } from "@/lib/seo";
 import { getSession } from "@/server/modules/auth/session";
 import { readBookingProduct } from "@/server/modules/booking";
-import { getProduct, type ProductDetail } from "@/server/modules/public";
+import { getProduct, getCruiseDetails, type ProductDetail } from "@/server/modules/public";
 import { listFavoriteIds } from "@/server/modules/public/forms";
 import { FaqList, ProductGrid, productHref } from "./Cards";
 import { ProductGallery } from "./Gallery";
 import { galleryLabels } from "./gallery-labels";
 import { durationLabel, money } from "./format";
+import { CruiseDetailsBlock, CruisePriceBox, CruiseRequest } from "./CruiseBlocks";
 import { JsonLd } from "./JsonLd";
 import { ReelCarousel } from "./ReelCarousel";
 import { reelLabels } from "./reel-labels";
@@ -43,6 +44,7 @@ export async function productMetadata(type: Type, slug: string): Promise<Metadat
 export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t: Messages; type: Type; slug: string }) {
   const p = await getProduct(locale, type, slug);
   if (!p) notFound();
+  const cruise = await getCruiseDetails(locale, p.code);
   const base = `/${locale}`;
   const listLabel = type === "TOUR" ? t.catalog.toursTitle : t.catalog.excursionsTitle;
   const duration = durationLabel(t, p);
@@ -60,6 +62,7 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
     p.itinerary.length > 0 && { id: "itinerary", label: t.product.itinerary },
     p.included.length > 0 && { id: "included", label: t.product.included },
     p.excluded.length > 0 && { id: "excluded", label: t.product.excluded },
+    cruise && Object.keys(cruise.prices).length > 0 && { id: "prices", label: t.lux.cruise.pricesTitle },
     p.faqs.length > 0 && { id: "faq", label: t.product.faq },
     p.reviews.length > 0 && { id: "reviews", label: t.product.reviews },
   ].filter((x): x is { id: string; label: string } => !!x);
@@ -146,6 +149,7 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
 
       <div className="container-page grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12 lg:py-14">
         <div className="space-y-6">
+          {cruise && <CruiseDetailsBlock d={cruise} t={t} locale={locale} part="facts" />}
           {hasDoc(p.description) && (
             <section id="overview" aria-labelledby="overview-h" className={card}>
               <h2 id="overview-h" className={h2}>{t.product.overview}</h2>
@@ -202,6 +206,7 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
               )}
             </div>
           )}
+          {cruise && <CruiseDetailsBlock d={cruise} t={t} locale={locale} part="prices" />}
           {[
             { id: "info", title: t.product.importantInfo, doc: p.importantInfo },
             { id: "requirements", title: t.product.requirements, doc: p.requirements },
@@ -265,7 +270,13 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
         <aside id="book" className="scroll-mt-24 lg:sticky lg:top-36 lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-grey-200 bg-white shadow-[0_24px_60px_-36px_rgba(7,28,46,0.55)]">
             <div className="bg-navy-950 px-6 py-5 text-white">
-              {p.fromPrice ? (
+              {cruise?.fromPrice != null ? (
+                <p className="text-sm text-white/75">
+                  {t.site.from}{" "}
+                  <bdi className="block font-display text-[2.6rem] leading-none text-white tabular-nums">{money(String(cruise.fromPrice), "USD", locale)}</bdi>
+                  <span className="mt-1 block">{t.site.perPerson}</span>
+                </p>
+              ) : p.fromPrice ? (
                 <p className="text-sm text-white/75">
                   {t.site.from}{" "}
                   <bdi className="block font-display text-[2.6rem] leading-none text-white tabular-nums">{money(p.fromPrice, p.currency, locale)}</bdi>
@@ -276,9 +287,13 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
               )}
             </div>
             <div className="p-6">
-              <Suspense fallback={<EnquireBlock t={t} href={`${base}/contact?product=${encodeURIComponent(p.code)}`} />}>
-                <BookingCta locale={locale} t={t} slug={p.slug} code={p.code} />
-              </Suspense>
+              {cruise ? (
+                <CruisePriceBox d={cruise} t={t} />
+              ) : (
+                <Suspense fallback={<EnquireBlock t={t} href={`${base}/contact?product=${encodeURIComponent(p.code)}`} />}>
+                  <BookingCta locale={locale} t={t} slug={p.slug} code={p.code} />
+                </Suspense>
+              )}
               <Suspense fallback={null}>
                 <SaveState locale={locale} t={t} productId={p.id} returnTo={`${base}/${section(type)}/${p.slug}`} />
               </Suspense>
@@ -302,13 +317,14 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
         </aside>
         {/* Phones: the booking box sits below long content, so a floating button jumps to it. */}
         <a
-          href="#book"
+          href={cruise ? "#cruise-request" : "#book"}
           className="fixed end-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-gold-500 px-5 py-3 text-sm font-semibold text-navy-950 shadow-[0_12px_30px_-10px_rgba(7,27,48,0.6)] outline-none focus-visible:ring-2 focus-visible:ring-navy-900 lg:hidden"
         >
           <CalendarCheck aria-hidden className="size-4" />
-          {t.booking.bookNow}
+          {cruise ? t.lux.cruise.reqButton : t.booking.bookNow}
         </a>
       </div>
+      {cruise && <CruiseRequest t={t} locale={locale} d={cruise} cruise={p.title} code={p.code} sourcePage={url} />}
 
       {p.related.length > 0 && (
         <section className="border-t border-grey-200 bg-white py-16 lg:py-20">

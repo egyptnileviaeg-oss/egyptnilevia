@@ -240,6 +240,65 @@ export async function submitTransfer(raw: unknown, ctx: EnquiryContext): Promise
   return { ok: true };
 }
 
+export const cruiseSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    email,
+    phone: z.string().trim().min(5).max(40),
+    preferredContact: preferredContact.default("whatsapp"),
+    cruise: z.string().trim().min(2).max(200),
+    code: optionalText(40),
+    category: optionalText(40),
+    cabin: optionalText(40),
+    startDate: z.iso.date(),
+    flexible: z.boolean().default(false),
+    adults: z.coerce.number().int().min(1).max(60),
+    children: z.coerce.number().int().min(0).max(20).default(0),
+    childAges: optionalText(80),
+    nationality: optionalText(80),
+    notes: optionalText(3000),
+    consent: z.literal(true),
+  })
+  .refine((v) => v.startDate >= new Date().toISOString().slice(0, 10), { path: ["startDate"], message: "past" });
+
+/** A Nile cruise request (cruises have no checkout): stored as an enquiry for the team to quote. */
+export async function submitCruise(raw: unknown, ctx: EnquiryContext): Promise<FormResult> {
+  if (ctx.honeypot) return { ok: true };
+  const parsed = cruiseSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  if (await limited(ctx.headers, "enquiry", v.email)) return { ok: false, error: "tooManyRequests" };
+  const data = {
+    Cruise: v.cruise,
+    Code: v.code,
+    Category: v.category,
+    Cabin: v.cabin,
+    "Start date": v.startDate,
+    "Flexible dates": v.flexible ? "Yes" : "No",
+    Adults: v.adults,
+    Children: v.children,
+    "Children's ages": v.childAges,
+    Nationality: v.nationality,
+  };
+  const enquiry = await db.enquiry.create({
+    data: {
+      type: "GENERAL",
+      name: v.name,
+      email: v.email,
+      phone: v.phone,
+      preferredContact: v.preferredContact,
+      subject: `Nile cruise: ${v.cruise}`.slice(0, 200),
+      message: v.notes,
+      sourcePage: ctx.sourcePage?.slice(0, 500),
+      locale: ctx.locale,
+      consentAt: new Date(),
+      data: Object.fromEntries(Object.entries(data).filter(([, x]) => x !== undefined && x !== "")),
+    },
+  });
+  await notify(enquiry);
+  return { ok: true };
+}
+
 // ───────────── Newsletter (double opt-in) ─────────────
 
 const NEWSLETTER_CONSENT =
