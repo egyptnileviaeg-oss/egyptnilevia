@@ -18,6 +18,7 @@ import { ToastProvider } from "@/components/ui/Feedback";
 import { cn } from "@/lib/cn";
 import type { DashboardNavGroup } from "@/lib/dashboard/navigation";
 import { activeItem, DashboardNavList } from "./DashboardNavList";
+import { DashboardLanguageToggle } from "@/components/dashboard/DashboardLanguage";
 
 const STORE_KEY = "nilevia.dashboard.sidebar";
 const STORE_EVENT = "nilevia:sidebar";
@@ -256,6 +257,7 @@ export function DashboardShell({
           )}
           {search && <div className="hidden min-w-0 flex-1 md:flex">{search}</div>}
           <div className="ms-auto flex items-center gap-2">
+            <DashboardLanguageToggle />
             {websiteHref && (
               <a
                 href={websiteHref}

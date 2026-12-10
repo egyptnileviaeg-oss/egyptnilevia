@@ -318,3 +318,11 @@ Settings → General stores company name, email, phone, WhatsApp, address and li
 - **Online booking**: every priced product books online; without scheduled departures the traveller picks a date. Unpriced products keep the enquiry. A booking with an amount due goes straight to the checkout (pay) page.
 - **Checkout**: PayPal offers two options, PayPal account (`landing_page: LOGIN`) and debit/credit card without an account (`landing_page: GUEST_CHECKOUT`, needs "PayPal account optional" on in the PayPal business account). Manual methods show as cards with marks.
 - **Bank accounts**: several accounts (bank, holder, number, IBAN, SWIFT, USD/EGP/EUR) in Settings → Payment configuration (`payments.bankAccounts`), all shown at checkout for bank transfer.
+
+## D-069 Dashboard in English or Arabic — Accepted (2026-12-10)
+
+Owner asked for a language button in the dashboard with two languages only: English and Arabic. Supersedes the English-only dashboard of D-033.
+
+- A header button switches the language; the choice is kept in the `dash_lang` cookie for a year.
+- Arabic turns the dashboard right-to-left before paint (inline script in the dashboard root layout), then `DashboardTranslator` swaps the English interface texts for Arabic in the browser, including text React renders later (MutationObserver). Texts staff type (tour names, notes, website content) are never translated.
+- The dictionary is `src/components/dashboard/i18n/ar.ts` (exact texts plus a few patterns for texts built from parts). It loads only when Arabic is on. A new English interface text shows in English until it is added there.
