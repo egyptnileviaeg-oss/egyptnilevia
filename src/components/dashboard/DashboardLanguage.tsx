@@ -25,7 +25,8 @@ function makeTranslator(dict: Record<string, string>, patterns: [RegExp, string]
     if (!/[A-Za-z]/.test(key)) return undefined;
     for (const [re, out] of patterns) {
       const m = re.exec(key);
-      if (m) return out.replace(/\$(\d)/g, (_, i: string) => (Object.hasOwn(dict, m[+i]) ? dict[m[+i]] : m[+i]));
+      if (m)
+        return out.replace(/\$(\d)/g, (_, i: string) => (Object.hasOwn(dict, m[+i]) ? dict[m[+i]] : m[+i]));
     }
     return undefined;
   };
