@@ -50,6 +50,7 @@ describe("live dashboard navigation", () => {
       "/dashboard/products/new",
       "/dashboard/categories",
       "/dashboard/products?type=excursion",
+      "/dashboard/cruises",
       "/dashboard/destinations",
       "/dashboard/availability",
       "/dashboard/reviews",
