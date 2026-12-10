@@ -53,7 +53,7 @@ test.describe("locale routing", () => {
     const hreflangs = await page
       .locator('link[rel="alternate"][hreflang]')
       .evaluateAll((els) => els.map((e) => e.getAttribute("hreflang")));
-    expect(hreflangs.sort()).toEqual(["ar", "de", "en", "es", "it", "ru", "x-default", "zh-Hans"].sort());
+    expect(hreflangs.sort()).toEqual(["ar", "de", "en", "es", "fr", "it", "pt", "ru", "tr", "x-default", "zh-Hans"].sort());
   });
 });
 
