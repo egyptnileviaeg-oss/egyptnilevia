@@ -25,11 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Analytics() {
-  const [{ gaId }, { t }] = await Promise.all([
-    getSiteIntegrations().catch(() => ({ gaId: null })),
+  const [{ gaId, gtmId }, { t }] = await Promise.all([
+    getSiteIntegrations().catch(() => ({ gaId: null, gtmId: null })),
     getMessages(),
   ]);
-  return gaId ? <SiteAnalytics id={gaId} labels={t.consent} /> : null;
+  return gaId || gtmId ? <SiteAnalytics id={gaId} gtmId={gtmId} labels={t.consent} /> : null;
 }
 
 export const viewport: Viewport = {
