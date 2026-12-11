@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { loadStaffActor, type StaffActor } from "@/server/modules/rbac/authorize";
 import { clientIp } from "@/server/modules/security/request";
 import { getAuth, STAFF_SESSION_SECONDS } from "./auth";
+import { twoFactorOptedOut } from "./staff-auth";
 
 export type SessionUser = {
   id: string;
@@ -58,7 +59,7 @@ export async function currentStaffActor(): Promise<StaffActor | null> {
   if (!s || s.user.kind !== "STAFF") return null;
   if (Date.now() - new Date(s.session.createdAt).getTime() > STAFF_SESSION_SECONDS * 1000) return null;
   const actor = await loadStaffActor(s.user.id);
-  if (!actor || !actor.twoFactorEnabled) return null;
+  if (!actor || (!actor.twoFactorEnabled && !(await twoFactorOptedOut(actor.userId)))) return null;
   return { ...actor, ipAddress: clientIp(await headers()) };
 }
 
@@ -75,6 +76,7 @@ export async function requireStaff(options: { allowWithoutTwoFactor?: boolean } 
   }
   const actor = await loadStaffActor(s.user.id);
   if (!actor) redirect("/dashboard/sign-in");
-  if (!actor.twoFactorEnabled && !options.allowWithoutTwoFactor) redirect("/dashboard/setup-2fa");
+  if (!actor.twoFactorEnabled && !options.allowWithoutTwoFactor && !(await twoFactorOptedOut(actor.userId)))
+    redirect("/dashboard/setup-2fa");
   return { actor: { ...actor, ipAddress: clientIp(await headers()) }, sessionToken: s.session.token };
 }

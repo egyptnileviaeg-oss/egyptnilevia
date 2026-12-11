@@ -128,3 +128,48 @@ export async function recentSignIns(userId: string, take = 10) {
     select: { id: true, at: true, success: true, reason: true, ipAddress: true, userAgent: true },
   });
 }
+
+/** Staff who turned two-step sign-in off on My account; the dashboard then stops asking them to set it up. */
+const TWO_FACTOR_OFF_KEY = "security.twoFactorOff";
+
+export async function twoFactorOptedOut(userId: string): Promise<boolean> {
+  const row = await db.companySetting.findUnique({ where: { key: TWO_FACTOR_OFF_KEY } });
+  return Array.isArray(row?.value) && (row.value as unknown[]).includes(userId);
+}
+
+async function setOptOut(userId: string, off: boolean) {
+  const row = await db.companySetting.findUnique({ where: { key: TWO_FACTOR_OFF_KEY } });
+  const ids = new Set(Array.isArray(row?.value) ? (row.value as string[]) : []);
+  if (off) ids.add(userId);
+  else ids.delete(userId);
+  const value = [...ids];
+  await db.companySetting.upsert({
+    where: { key: TWO_FACTOR_OFF_KEY },
+    create: { key: TWO_FACTOR_OFF_KEY, value },
+    update: { value },
+  });
+}
+
+/** Turns two-step sign-in off for the signed-in staff member after checking their password. */
+export async function disableStaffTwoFactor(
+  userId: string,
+  raw: { password: unknown },
+  headers: Headers,
+): Promise<StaffAuthResult> {
+  const parsed = z.string().min(1).max(128).safeParse(raw.password);
+  if (!parsed.success) return { ok: false, message: MESSAGES.passwordRequired };
+  if (!(await consumeAll([`staff-2fa:ip:${clientIp(headers)}`], RATE_LIMITS.twoFactor)))
+    return { ok: false, message: MESSAGES.tooManyAttempts };
+  try {
+    await getAuth().api.disableTwoFactor({ body: { password: parsed.data }, headers });
+  } catch {
+    return { ok: false, message: "Your password is not correct." };
+  }
+  await setOptOut(userId, true);
+  return { ok: true };
+}
+
+/** Called after 2FA is set up again, so the dashboard keeps asking for it. */
+export async function clearTwoFactorOptOut(userId: string) {
+  await setOptOut(userId, false);
+}
