@@ -415,12 +415,15 @@ export async function createBooking(
 
   const settings = await getBookingSettings();
   const seats = r.quote.travellers;
-  const payNow = settings.requirePrepayment && Number(r.quote.total) > 0;
+  // Choosing PayPal (account or card) means paying now: the booking waits for the payment and is
+  // confirmed only once PayPal reports it captured, whatever the booking mode.
+  const payOnline = input.paymentMethod === "PAYPAL";
+  const payNow = (settings.requirePrepayment || payOnline) && Number(r.quote.total) > 0;
   let status: BookingStatus;
   let seatState: SeatState;
   let holdUntil: Date | null = null;
   let paymentDueAt: Date | null = null;
-  if (r.product.bookingMode === "INSTANT") {
+  if (r.product.bookingMode === "INSTANT" || (payOnline && payNow)) {
     status = payNow ? "AWAITING_PAYMENT" : "CONFIRMED";
     seatState = !r.departure ? "NONE" : payNow ? "HELD" : "RESERVED";
     if (payNow) holdUntil = paymentDueAt = new Date(now.getTime() + settings.paymentHoldHours * 3600_000);
