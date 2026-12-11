@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { requestPasswordReset, resetPassword } from "@/server/modules/auth/customer-auth";
 import {
   beginTwoFactorSetup,
+  clearTwoFactorOptOut,
   confirmTwoFactorSetup,
   staffSignIn,
   staffVerifySecondFactor,
@@ -110,8 +111,9 @@ export async function beginTwoFactorAction(_: StaffFormState, form: FormData): P
 }
 
 export async function confirmTwoFactorAction(_: StaffFormState, form: FormData): Promise<StaffFormState> {
-  await requireStaff({ allowWithoutTwoFactor: true });
+  const { actor } = await requireStaff({ allowWithoutTwoFactor: true });
   const result = await confirmTwoFactorSetup({ code: form.get("code") }, await headers());
   if (!result.ok) return { status: "error", message: result.message };
+  await clearTwoFactorOptOut(actor.userId);
   redirect("/dashboard?twoFactor=enabled");
 }

@@ -1,5 +1,13 @@
 /* Arabic texts for the staff dashboard (English → Arabic), applied in the browser by DashboardLanguage. */
 const ar: Record<string, string> = {
+  "Password, to turn two-step sign-in off": "كلمة المرور لإيقاف التحقق بخطوتين",
+  "Turn off two-step sign-in": "إيقاف التحقق بخطوتين",
+  "Turning off…": "جارٍ الإيقاف…",
+  "Turn on two-step sign-in": "تشغيل التحقق بخطوتين",
+  "Off. Sign-in asks only for your password.": "متوقف. تسجيل الدخول يطلب كلمة المرور فقط.",
+  "Two-step sign-in is off. You can turn it on again here at any time.":
+    "التحقق بخطوتين متوقف. يمكنك تشغيله من هنا في أي وقت.",
+  "Your password is not correct.": "كلمة المرور غير صحيحة.",
   "Nile Cruises": "رحلات النيل النهرية",
   "Nile cruises": "رحلات النيل النهرية",
   Cruise: "الرحلة النهرية",

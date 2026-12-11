@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { failure, type ActionState } from "./action-state";
-import { staffSignOut } from "@/server/modules/auth/staff-auth";
+import { disableStaffTwoFactor, staffSignOut } from "@/server/modules/auth/staff-auth";
 import { requireStaff } from "@/server/modules/auth/session";
 import { addBookingNote, cancelBooking, confirmBooking } from "@/server/modules/booking";
 import { setTicketStatus, staffReply } from "@/server/modules/customer";
@@ -54,7 +54,9 @@ export async function addStaffAction(_: AddStaffState, form: FormData): Promise<
   if (!(await consumeAll([`staff-invite:${actor.userId}`], RATE_LIMITS.staffInvite))) {
     return { status: "error", message: "Too many new staff in the last hour. Try again later." };
   }
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const email = String(form.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   try {
     const { url } = await addStaffMember(actor, {
       email,
@@ -266,10 +268,30 @@ const PASSWORD_ERRORS: Record<string, string> = {
 /** My account: change the signed-in staff member's password (other devices are signed out). */
 export async function changeStaffPasswordAction(_: ActionState, form: FormData): Promise<ActionState> {
   const { actor } = await requireStaff();
-  if (form.get("next") !== form.get("confirm")) return { status: "error", message: "The new passwords do not match." };
-  const r = await changeMyPassword(await headers(), actor.userId, { current: form.get("current"), next: form.get("next") });
-  if (!r.ok) return { status: "error", message: PASSWORD_ERRORS[r.error] ?? "The password could not be changed. Try again." };
+  if (form.get("next") !== form.get("confirm"))
+    return { status: "error", message: "The new passwords do not match." };
+  const r = await changeMyPassword(await headers(), actor.userId, {
+    current: form.get("current"),
+    next: form.get("next"),
+  });
+  if (!r.ok)
+    return {
+      status: "error",
+      message: PASSWORD_ERRORS[r.error] ?? "The password could not be changed. Try again.",
+    };
   return { status: "success", message: "Password changed. Other devices have been signed out." };
+}
+
+/** My account: turn two-step sign-in off (password required). */
+export async function disableTwoFactorAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireStaff();
+  const r = await disableStaffTwoFactor(actor.userId, { password: form.get("password") }, await headers());
+  if (!r.ok) return { status: "error", message: r.message };
+  revalidatePath("/dashboard/account");
+  return {
+    status: "success",
+    message: "Two-step sign-in is off. You can turn it on again here at any time.",
+  };
 }
 
 export async function dashboardSearchAction(q: string) {
