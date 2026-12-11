@@ -75,6 +75,8 @@ export async function listProductsForStaff(
       : {}),
     ...(filter.featured ? { isFeatured: true } : {}),
     ...(type ? { type } : {}),
+    // Nile cruises are listed on their own dashboard page, not under Tours.
+    ...(type === "TOUR" ? { categories: { none: { category: { key: "nile-cruises" } } } } : {}),
     ...(status ? { status } : {}),
     ...(q
       ? {
@@ -154,7 +156,10 @@ export async function productFormOptions() {
   ]);
   return {
     destinations: destinations.map((d) => ({ id: d.id, name: d.translations[0]?.name ?? d.key })),
-    categories: categories.map((c) => ({ id: c.id, name: c.translations[0]?.name ?? c.key })),
+    // Nile cruises is chosen with the Type field ("Nile cruise"), not as a category box.
+    categories: categories
+      .filter((c) => c.key !== "nile-cruises")
+      .map((c) => ({ id: c.id, name: c.translations[0]?.name ?? c.key })),
   };
 }
 
@@ -242,14 +247,16 @@ export async function getProductForEdit(actor: StaffActor, id: string) {
     include: {
       translations: true,
       destinations: { select: { destinationId: true } },
-      categories: { select: { categoryId: true } },
+      categories: { select: { categoryId: true, category: { select: { key: true } } } },
       itinerary: { orderBy: [{ dayNumber: "asc" }, { sortOrder: "asc" }] },
       priceTiers: { orderBy: [{ priority: "desc" }, { paxType: "asc" }] },
       options: { orderBy: { sortOrder: "asc" } },
       pickupPoints: { orderBy: { name: "asc" }, include: { _count: { select: { bookings: true } } } },
       gallery: {
         orderBy: { sortOrder: "asc" },
-        include: { asset: { select: { id: true, storageKey: true, bucket: true, originalFilename: true, kind: true } } },
+        include: {
+          asset: { select: { id: true, storageKey: true, bucket: true, originalFilename: true, kind: true } },
+        },
       },
       coverAsset: { select: { id: true, storageKey: true, bucket: true, originalFilename: true } },
       availabilityRules: { orderBy: { id: "asc" } },
@@ -265,7 +272,7 @@ export async function getProductForEdit(actor: StaffActor, id: string) {
   return {
     id: p.id,
     code: p.code,
-    type: p.type,
+    type: p.categories.some((x) => x.category.key === CRUISE_CATEGORY) ? ("CRUISE" as const) : p.type,
     status: p.status,
     bookingMode: p.bookingMode,
     primaryDestinationId: p.primaryDestinationId,
@@ -367,9 +374,12 @@ export type ProductForEdit = NonNullable<Awaited<ReturnType<typeof getProductFor
 
 // ───────────── Settings ─────────────
 
+const CRUISE_CATEGORY = "nile-cruises";
+
 const settingsSchema = z
   .object({
-    type: z.enum(["TOUR", "EXCURSION"]),
+    /** CRUISE is stored as a TOUR in the Nile cruises category: it then shows only on the Nile Cruises page. */
+    type: z.enum(["TOUR", "EXCURSION", "CRUISE"]),
     bookingMode: z.enum(["INSTANT", "ON_REQUEST"]),
     primaryDestinationId: id32,
     destinationIds: z.array(id32).max(20).default([]),
@@ -419,14 +429,21 @@ export async function updateProductSettings(actor: StaffActor, id: string, raw: 
   const destinations = [...new Set([input.primaryDestinationId, ...input.destinationIds])];
   const found = await db.destination.count({ where: { id: { in: destinations }, deletedAt: null } });
   if (found !== destinations.length) throw new EditError("Choose destinations from the list.");
-  const categories = [...new Set(input.categoryIds)];
+  const cruiseId = (await db.category.findUnique({ where: { key: CRUISE_CATEGORY }, select: { id: true } }))
+    ?.id;
+  const categories = [...new Set(input.categoryIds)].filter((c) => c !== cruiseId);
+  if (input.type === "CRUISE") {
+    if (!cruiseId) throw new EditError("Create the Nile cruises category first (key nile-cruises).");
+    categories.push(cruiseId);
+  }
   if ((await db.category.count({ where: { id: { in: categories } } })) !== categories.length)
     throw new EditError("Choose categories from the list.");
+  const type = input.type === "CRUISE" ? "TOUR" : input.type;
   await db.$transaction(async (tx) => {
     await tx.product.update({
       where: { id },
       data: {
-        type: input.type,
+        type,
         bookingMode: input.bookingMode,
         primaryDestinationId: input.primaryDestinationId,
         durationMinutes: input.durationMinutes,
@@ -669,9 +686,14 @@ export async function savePrices(actor: StaffActor, id: string, raw: unknown) {
   const dates = (t: (typeof tiers)[number]) => [t.validFrom ?? "0000", t.validTo ?? "9999"] as const;
   for (const [i, a] of bands.entries())
     for (const b of bands.slice(i + 1)) {
-      const [a1, a2] = span(a), [b1, b2] = span(b), [ad1, ad2] = dates(a), [bd1, bd2] = dates(b);
+      const [a1, a2] = span(a),
+        [b1, b2] = span(b),
+        [ad1, ad2] = dates(a),
+        [bd1, bd2] = dates(b);
       if ((a.paxType ?? "") === (b.paxType ?? "") && a1 <= b2 && b1 <= a2 && ad1 <= bd2 && bd1 <= ad2)
-        throw new EditError(`Group price bands ${a1}–${a2} and ${b1}–${b2} overlap. Each group size needs one price.`);
+        throw new EditError(
+          `Group price bands ${a1}–${a2} and ${b1}–${b2} overlap. Each group size needs one price.`,
+        );
     }
   if (p.pricingModel !== "PER_PERSON" && tiers.some((t) => t.paxType))
     throw new EditError("Group and private prices are for the whole group: leave the traveller type empty.");
@@ -847,7 +869,11 @@ export async function savePhotos(actor: StaffActor, id: string, raw: unknown) {
   )
     throw new EditError("One of the photos no longer exists.");
   const videos = [...new Set(input.videoIds ?? [])];
-  if (videos.length && (await db.mediaAsset.count({ where: { id: { in: videos }, deletedAt: null, kind: "VIDEO" } })) !== videos.length)
+  if (
+    videos.length &&
+    (await db.mediaAsset.count({ where: { id: { in: videos }, deletedAt: null, kind: "VIDEO" } })) !==
+      videos.length
+  )
     throw new EditError("One of the videos no longer exists.");
   if (!(await db.product.count({ where: { id, deletedAt: null } })))
     throw new EditError("This product no longer exists.");

@@ -199,18 +199,22 @@ const copy: Record<Locale, BookingCopy> = {
     subjectAwaiting: "Réservation {ref} : paiement attendu pour la confirmer",
     subjectCancelled: "La réservation {ref} a été annulée",
     introConfirmed: "Merci d'avoir réservé avec Egypt Nilevia. Votre réservation est confirmée.",
-    introRequest: "Merci pour votre demande de réservation. Notre équipe vérifie la disponibilité et vous confirmera par e-mail, généralement sous un jour ouvré.",
-    introAwaiting: "Vos places sont bloquées. La réservation est confirmée dès réception du paiement. Utilisez le bouton ci-dessous pour payer en ligne ou voir les autres moyens de paiement.",
+    introRequest:
+      "Merci pour votre demande de réservation. Notre équipe vérifie la disponibilité et vous confirmera par e-mail, généralement sous un jour ouvré.",
+    introAwaiting:
+      "Vos places sont bloquées. La réservation est confirmée dès réception du paiement. Utilisez le bouton ci-dessous pour payer en ligne ou voir les autres moyens de paiement.",
     payNow: "Payer la réservation",
     dueNote: "Les places non payées sont libérées le {due} (heure du Caire).",
     payHeading: "Comment payer",
-    introCancelled: "Votre réservation a été annulée. Si vous ne vous y attendiez pas, contactez-nous en indiquant votre référence.",
+    introCancelled:
+      "Votre réservation a été annulée. Si vous ne vous y attendiez pas, contactez-nous en indiquant votre référence.",
     reference: "Référence",
     experience: "Expérience",
     date: "Date",
     travellers: "Voyageurs",
     total: "Total",
-    keepReference: "Avec votre référence et votre adresse e-mail, vous pouvez consulter votre réservation à tout moment.",
+    keepReference:
+      "Avec votre référence et votre adresse e-mail, vous pouvez consulter votre réservation à tout moment.",
     action: "Consulter la réservation",
     signoff: "L'équipe Egypt Nilevia",
   },
@@ -220,12 +224,15 @@ const copy: Record<Locale, BookingCopy> = {
     subjectAwaiting: "Reserva {ref}: falta o pagamento para a confirmar",
     subjectCancelled: "A reserva {ref} foi cancelada",
     introConfirmed: "Obrigado por reservar com a Egypt Nilevia. A sua reserva está confirmada.",
-    introRequest: "Obrigado pelo seu pedido de reserva. A nossa equipa está a verificar a disponibilidade e confirmará por e-mail, normalmente num dia útil.",
-    introAwaiting: "Os seus lugares estão guardados. A reserva fica confirmada quando recebermos o pagamento. Use o botão abaixo para pagar online ou ver as outras formas de pagamento.",
+    introRequest:
+      "Obrigado pelo seu pedido de reserva. A nossa equipa está a verificar a disponibilidade e confirmará por e-mail, normalmente num dia útil.",
+    introAwaiting:
+      "Os seus lugares estão guardados. A reserva fica confirmada quando recebermos o pagamento. Use o botão abaixo para pagar online ou ver as outras formas de pagamento.",
     payNow: "Pagar a reserva",
     dueNote: "Os lugares não pagos são libertados a {due} (hora do Cairo).",
     payHeading: "Como pagar",
-    introCancelled: "A sua reserva foi cancelada. Se não esperava isto, contacte-nos indicando o código da reserva.",
+    introCancelled:
+      "A sua reserva foi cancelada. Se não esperava isto, contacte-nos indicando o código da reserva.",
     reference: "Código da reserva",
     experience: "Experiência",
     date: "Data",
@@ -240,9 +247,12 @@ const copy: Record<Locale, BookingCopy> = {
     subjectRequest: "{ref} numaralı rezervasyon talebinizi aldık",
     subjectAwaiting: "{ref} numaralı rezervasyon: onay için ödeme bekleniyor",
     subjectCancelled: "{ref} numaralı rezervasyon iptal edildi",
-    introConfirmed: "Egypt Nilevia ile rezervasyon yaptığınız için teşekkür ederiz. Rezervasyonunuz onaylandı.",
-    introRequest: "Rezervasyon talebiniz için teşekkürler. Ekibimiz müsaitliği kontrol ediyor ve genellikle bir iş günü içinde e-postayla onaylayacak.",
-    introAwaiting: "Yerleriniz ayrıldı. Rezervasyon, ödeme alındığında onaylanır. Çevrimiçi ödemek veya diğer ödeme yollarını görmek için aşağıdaki düğmeyi kullanın.",
+    introConfirmed:
+      "Egypt Nilevia ile rezervasyon yaptığınız için teşekkür ederiz. Rezervasyonunuz onaylandı.",
+    introRequest:
+      "Rezervasyon talebiniz için teşekkürler. Ekibimiz müsaitliği kontrol ediyor ve genellikle bir iş günü içinde e-postayla onaylayacak.",
+    introAwaiting:
+      "Yerleriniz ayrıldı. Rezervasyon, ödeme alındığında onaylanır. Çevrimiçi ödemek veya diğer ödeme yollarını görmek için aşağıdaki düğmeyi kullanın.",
     payNow: "Rezervasyonu öde",
     dueNote: "Ödenmeyen yerler {due} tarihinde (Kahire saati) serbest bırakılır.",
     payHeading: "Nasıl ödenir",
@@ -252,7 +262,8 @@ const copy: Record<Locale, BookingCopy> = {
     date: "Tarih",
     travellers: "Yolcular",
     total: "Toplam",
-    keepReference: "Rezervasyon kodunuz ve e-posta adresinizle rezervasyonunuzu istediğiniz zaman görüntüleyebilirsiniz.",
+    keepReference:
+      "Rezervasyon kodunuz ve e-posta adresinizle rezervasyonunuzu istediğiniz zaman görüntüleyebilirsiniz.",
     action: "Rezervasyonu görüntüle",
     signoff: "Egypt Nilevia ekibi",
   },
@@ -320,7 +331,8 @@ export function renderBookingEmail(input: BookingEmailInput): RenderedEmail {
     }).format(input.paymentDueAt);
     body.push(fill(c.dueNote, { due }));
   }
-  if (input.kind === "awaiting" && input.paymentDetails?.length) body.push(`${c.payHeading}:`, ...input.paymentDetails);
+  if (input.kind !== "cancelled" && input.paymentDetails?.length)
+    body.push(`${c.payHeading}:`, ...input.paymentDetails);
   const footer = input.kind === "cancelled" ? [c.signoff] : [c.keepReference, c.signoff];
   const action =
     input.kind === "awaiting" && input.payUrl

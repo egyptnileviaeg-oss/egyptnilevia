@@ -61,6 +61,7 @@ export function SettingsSection({
           <select name="type" defaultValue={p.type} className={inputClass}>
             <option value="EXCURSION">Excursion</option>
             <option value="TOUR">Tour</option>
+            <option value="CRUISE">Nile cruise</option>
           </select>
         </label>
         <label className="flex flex-col gap-1">

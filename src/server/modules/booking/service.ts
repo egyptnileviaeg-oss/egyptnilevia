@@ -1,5 +1,6 @@
 import "server-only";
 import { readBankAccounts } from "@/server/modules/payments/bank-accounts";
+import { travellerPaymentMethods } from "@/server/modules/payments/public-methods";
 import { payPath, payUrl } from "@/server/modules/payments/token";
 import { notify } from "@/server/modules/customer/notifications";
 import { z } from "zod";
@@ -408,8 +409,8 @@ export async function createBooking(
   if (input.couponCode && r.quote.couponProblem)
     return { ok: false, error: "coupon", couponProblem: r.quote.couponProblem };
   if (input.paymentMethod) {
-    const m = await db.paymentMethod.findFirst({ where: { code: input.paymentMethod, enabled: true } });
-    if (!m) return { ok: false, error: "invalid" };
+    if (!(await travellerPaymentMethods()).some((m) => m.code === input.paymentMethod))
+      return { ok: false, error: "invalid" };
   }
 
   const settings = await getBookingSettings();
@@ -558,7 +559,8 @@ function trackUrl(locale: string) {
 
 /** The chosen way to pay, with its account or phone numbers: shown in the email, not on the website. */
 async function paymentDetails(code: string | null, locale: string, tx: Tx): Promise<string[]> {
-  if (!code) return [];
+  // PayPal and cash have no account details to send.
+  if (!code || code === "PAYPAL" || code === "CASH_ON_SITE") return [];
   const m = await tx.paymentMethod.findFirst({ where: { code: code as never, enabled: true } });
   if (!m) return [];
   const all = (m.translations ?? {}) as Record<string, { label?: string; instructions?: string } | undefined>;
@@ -567,7 +569,14 @@ async function paymentDetails(code: string | null, locale: string, tx: Tx): Prom
   if (code === "BANK_TRANSFER")
     for (const a of await readBankAccounts())
       lines.push(
-        [a.bankName, a.holder, a.accountNumber && `No. ${a.accountNumber}`, a.iban && `IBAN ${a.iban}`, a.swift && `SWIFT ${a.swift}`, a.currency]
+        [
+          a.bankName,
+          a.holder,
+          a.accountNumber && `No. ${a.accountNumber}`,
+          a.iban && `IBAN ${a.iban}`,
+          a.swift && `SWIFT ${a.swift}`,
+          a.currency,
+        ]
           .filter(Boolean)
           .join(" · "),
       );
@@ -596,7 +605,10 @@ export async function sendBookingEmail(bookingId: string, kind: BookingEmailKind
       paymentDueAt: b.paymentDueAt,
       trackUrl: trackUrl(b.locale),
       payUrl: payUrl(b.locale, b.reference),
-      paymentDetails: kind === "awaiting" ? await paymentDetails(b.preferredPaymentMethod, b.locale, tx) : undefined,
+      paymentDetails:
+        kind !== "cancelled" && b.paymentStatus !== "FULLY_PAID"
+          ? await paymentDetails(b.preferredPaymentMethod, b.locale, tx)
+          : undefined,
     }),
   });
   // Customers with an account also see it in their account (links are stored without the language prefix).
