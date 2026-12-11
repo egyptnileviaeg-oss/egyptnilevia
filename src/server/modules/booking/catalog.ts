@@ -1,6 +1,7 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
 import { db } from "@/server/db";
+import { travellerPaymentMethods } from "@/server/modules/payments/public-methods";
 import { earliestRequestDate } from "./availability";
 import { usesDepartures } from "./departures";
 import type { PricingModel } from "./pricing";
@@ -32,7 +33,17 @@ export async function readBookingProduct(locale: Locale, slug: string, now = new
       product: {
         include: {
           translations: { where: { status: "PUBLISHED" }, select: { locale: true, slug: true } },
-          priceTiers: { select: { id: true, paxType: true, minGroupSize: true, maxGroupSize: true, amount: true, validFrom: true, validTo: true } },
+          priceTiers: {
+            select: {
+              id: true,
+              paxType: true,
+              minGroupSize: true,
+              maxGroupSize: true,
+              amount: true,
+              validFrom: true,
+              validTo: true,
+            },
+          },
           options: { where: { active: true }, orderBy: { sortOrder: "asc" } },
         },
       },
@@ -47,7 +58,7 @@ export async function readBookingProduct(locale: Locale, slug: string, now = new
       where: { OR: [{ productId: p.id }, { productId: null, destinationId: p.primaryDestinationId }] },
       orderBy: { name: "asc" },
     }),
-    db.paymentMethod.findMany({ where: { enabled: true }, orderBy: { sortOrder: "asc" } }),
+    travellerPaymentMethods(),
   ]);
   const hasPrice = p.priceTiers.length > 0;
   return {
@@ -76,7 +87,14 @@ export async function readBookingProduct(locale: Locale, slug: string, now = new
     bookable: hasPrice,
     /** All-year group price bands per person (D-068), smallest group first. */
     groupBands: p.priceTiers
-      .filter((x) => (x.minGroupSize != null || x.maxGroupSize != null) && !x.validFrom && !x.validTo && x.paxType !== "CHILD" && x.paxType !== "INFANT")
+      .filter(
+        (x) =>
+          (x.minGroupSize != null || x.maxGroupSize != null) &&
+          !x.validFrom &&
+          !x.validTo &&
+          x.paxType !== "CHILD" &&
+          x.paxType !== "INFANT",
+      )
       .sort((a, b) => (a.minGroupSize ?? 1) - (b.minGroupSize ?? 1))
       .map((x) => ({ min: x.minGroupSize ?? 1, max: x.maxGroupSize, amount: x.amount.toString() })),
     options: p.options.flatMap((o) => {
@@ -102,7 +120,8 @@ export async function readBookingProduct(locale: Locale, slug: string, now = new
       fee: pp.extraFee && Number(pp.extraFee) > 0 ? pp.extraFee.toString() : null,
     })),
     paymentMethods: methods.flatMap((m) => {
-      const label = localizedField(m.translations, locale, "label");
+      const label =
+        localizedField(m.translations, locale, "label") ?? (m.code === "PAYPAL" ? "PayPal" : null);
       return label
         ? [{ code: m.code, label, instructions: localizedField(m.translations, locale, "instructions") }]
         : [];

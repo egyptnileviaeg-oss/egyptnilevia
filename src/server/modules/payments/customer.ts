@@ -1,4 +1,5 @@
 import "server-only";
+import { travellerPaymentMethods } from "./public-methods";
 import { Decimal } from "@prisma/client/runtime/index-browser";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
@@ -98,10 +99,7 @@ export async function getPayView(reference: string, token: unknown, locale: Loca
   const b = await loadBooking(ref);
   if (!b) return null;
   const a = amounts(b);
-  const methods = await db.paymentMethod.findMany({
-    where: { enabled: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  const methods = await travellerPaymentMethods();
   const label = (code: string) =>
     localizedField(methods.find((m) => m.code === code)?.translations, locale, "label") ?? null;
   const paypalOn = await paypalConfigured();
@@ -175,8 +173,8 @@ export async function startPayPal(
     return { ok: false, error: "tooManyRequests" };
   const b = await loadBooking(ref);
   if (!b) return { ok: false, error: "notFound" };
-  const method = await db.paymentMethod.findFirst({ where: { code: "PAYPAL", enabled: true } });
-  if (!method || !(await paypalConfigured())) return { ok: false, error: "unavailable" };
+  const method = (await travellerPaymentMethods()).find((m) => m.code === "PAYPAL");
+  if (!method) return { ok: false, error: "unavailable" };
   const amount = amountFor(amounts(b), choice, method.allowsDeposit);
   if (!amount) return { ok: false, error: "notPayable" };
   const payment = await db.payment.create({

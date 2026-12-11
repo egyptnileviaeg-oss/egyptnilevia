@@ -44,6 +44,8 @@ export function applyCatalogueFilters(cards: ProductCard[], f: CatalogueFilters)
   let list = cards.filter(
     (p) =>
       p.type === f.type &&
+      // Nile cruises have their own page; they leave the Tours list unless that category is asked for.
+      (f.category === "nile-cruises" || !p.categoryKeys.includes("nile-cruises")) &&
       (!f.destination || p.destinationKeys.includes(f.destination)) &&
       (!f.category || p.categoryKeys.includes(f.category)) &&
       (!f.duration || durationBucket(p) === f.duration) &&
