@@ -1821,6 +1821,11 @@ const ar: Record<string, string> = {
   "Visitor statistics for the website. Loaded only after a visitor accepts statistics cookies.":
     "إحصاءات زوار الموقع. تُحمّل فقط بعد قبول الزائر لملفات تعريف الارتباط الإحصائية.",
   "Measurement ID": "معرّف القياس",
+  "Container ID": "معرّف الحاوية",
+  "Loads your Tag Manager container on every website page, only after a visitor accepts statistics cookies.":
+    "يحمّل حاوية Tag Manager في كل صفحات الموقع، فقط بعد قبول الزائر لملفات تعريف الارتباط الإحصائية.",
+  "Tag Manager → your container → the ID at the top (starts with GTM-).":
+    "Tag Manager ← الحاوية الخاصة بك ← المعرّف في الأعلى (يبدأ بـ GTM-).",
   "Proves to Google that you own the website, so you can see search performance and submit the sitemap.":
     "يثبت لـ Google أنك تملك الموقع، لترى أداء البحث وترسل خريطة الموقع.",
   "HTML file name": "اسم ملف HTML",

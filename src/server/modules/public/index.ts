@@ -147,11 +147,12 @@ async function siteIntegrations() {
   "use cache";
   cacheLife("minutes");
   cacheTag(CONTENT_TAG);
-  const [ga, gsc] = await Promise.all([
+  const [ga, gtm, gsc] = await Promise.all([
     integrationConfig("google-analytics"),
+    integrationConfig("google-tag-manager"),
     integrationConfig("search-console"),
   ]);
-  return { gaId: ga?.measurementId ?? null, gscFile: gsc?.verificationFile ?? null };
+  return { gaId: ga?.measurementId ?? null, gtmId: gtm?.containerId ?? null, gscFile: gsc?.verificationFile ?? null };
 }
 /** Public, non-secret integration values: the GA measurement ID and the Search Console file name (D-062). */
 export async function getSiteIntegrations() {

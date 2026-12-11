@@ -36,6 +36,21 @@ export const INTEGRATIONS = {
       },
     ],
   },
+  "google-tag-manager": {
+    name: "Google Tag Manager",
+    about:
+      "Loads your Tag Manager container on every website page, only after a visitor accepts statistics cookies.",
+    fields: [
+      {
+        name: "containerId",
+        label: "Container ID",
+        pattern: /^GTM-[A-Z0-9]{4,20}$/,
+        placeholder: "GTM-XXXXXXX",
+        hint: "Tag Manager → your container → the ID at the top (starts with GTM-).",
+        required: true,
+      },
+    ],
+  },
   "search-console": {
     name: "Google Search Console",
     about:

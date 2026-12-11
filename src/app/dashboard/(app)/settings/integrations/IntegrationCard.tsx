@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, CheckCircle2, CreditCard, KeyRound, type LucideIcon, Search } from "lucide-react";
+import { BarChart3, CheckCircle2, Tags, CreditCard, KeyRound, type LucideIcon, Search } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import type { ActionState } from "../../action-state";
 import { hintText, inputClass, labelText, Message, primaryButton, secondaryButton } from "../../form-bits";
@@ -8,6 +8,7 @@ import { saveIntegrationAction, testPayPalAction } from "./actions";
 
 const ICON: Record<string, { icon: LucideIcon; tint: string }> = {
   "google-analytics": { icon: BarChart3, tint: "from-[#fff1e0] to-[#ffe2bf] text-[#b45309]" },
+  "google-tag-manager": { icon: Tags, tint: "from-[#e0f2fe] to-[#bae6fd] text-[#0369a1]" },
   "search-console": { icon: Search, tint: "from-admin-soft to-admin-sky text-admin-royal" },
   paypal: { icon: CreditCard, tint: "from-admin-lavender to-[#e2dbff] text-admin-violet" },
 };

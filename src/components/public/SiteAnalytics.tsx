@@ -77,16 +77,25 @@ export function useConsent(): ConsentChoice | null | undefined {
 
 const btn = "rounded-md px-3 py-2 text-sm font-medium";
 
-export function SiteAnalytics({ id, labels }: { id: string; labels: ConsentLabels }) {
+export function SiteAnalytics({ id, gtmId, labels }: { id: string | null; gtmId?: string | null; labels: ConsentLabels }) {
   const choice = useConsent();
   const [custom, setCustom] = useState(false);
   if (choice?.statistics)
     return (
       <>
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`} strategy="afterInteractive" />
-        <Script id="ga-init" strategy="afterInteractive">
-          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config",${JSON.stringify(id)},{anonymize_ip:true});`}
-        </Script>
+        {gtmId && (
+          <Script id="gtm-init" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtm.js?id="+encodeURIComponent(${JSON.stringify(gtmId)});document.head.appendChild(s);`}
+          </Script>
+        )}
+        {id && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`} strategy="afterInteractive" />
+            <Script id="ga-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config",${JSON.stringify(id)},{anonymize_ip:true});`}
+            </Script>
+          </>
+        )}
       </>
     );
   if (choice !== null) return null;
