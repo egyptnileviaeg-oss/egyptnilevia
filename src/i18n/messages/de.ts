@@ -241,6 +241,10 @@ const de: Messages = {
     aboutStatTours: "Rundreisen",
     aboutStatExcursions: "Ausflüge",
     aboutStatLanguages: "Sprachen auf dieser Website",
+    aboutGuidesTitle: "Unsere Guides",
+    aboutGuidesIntro: "Die lizenzierten Guides, die Ägyptens Geschichte auf unseren Touren lebendig machen.",
+    guideLanguages: "Sprachen",
+    guideYears: "Jahre Erfahrung",
     aboutPillarsTitle: "Was jede Reise leitet",
     aboutPillar1Title: "In Ägypten geplant",
     aboutPillar1Body:

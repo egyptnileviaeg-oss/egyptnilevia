@@ -238,6 +238,10 @@ const ru: Messages = {
     aboutStatTours: "Туры",
     aboutStatExcursions: "Экскурсии",
     aboutStatLanguages: "Языков на сайте",
+    aboutGuidesTitle: "Наши гиды",
+    aboutGuidesIntro: "Лицензированные гиды, которые оживляют историю Египта на наших турах.",
+    guideLanguages: "Языки",
+    guideYears: "лет опыта",
     aboutPillarsTitle: "Что лежит в основе каждой поездки",
     aboutPillar1Title: "Спланировано в Египте",
     aboutPillar1Body:

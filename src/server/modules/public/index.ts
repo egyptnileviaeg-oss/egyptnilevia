@@ -226,6 +226,14 @@ async function transferDetails(locale: Locale, id: string) {
   return q.readTransferDetails(locale, id);
 }
 
+async function tourGuides(locale: Locale) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CONTENT_TAG);
+  return q.readTourGuides(locale);
+}
+
+export const getTourGuides = live(tourGuides);
 export const getLogos = live(logos);
 export const getTransferDetails = live(transferDetails);
 export const getCruiseDetails = live(cruiseDetails);

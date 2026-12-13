@@ -805,6 +805,34 @@ export async function readTransfers(locale: Locale): Promise<TransfersView> {
   };
 }
 
+export type TourGuide = { id: string; name: string; role: string; bio: string; languages: string; years: number | null; photo: PublicImage | null };
+/** Guide profiles for the About Us page (setting `about.guides`, edited under Content → Tour guides). */
+export async function readTourGuides(locale: Locale): Promise<TourGuide[]> {
+  const row = await db.companySetting.findUnique({ where: { key: "about.guides" } });
+  const rows = (Array.isArray(row?.value) ? (row.value as unknown as TransferRow[]) : [])
+    .filter((r) => r?.values?.status === "PUBLISHED")
+    .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+  const ids = rows.map((r) => r.values?.photo).filter((x): x is string => !!x);
+  const found = ids.length ? await db.mediaAsset.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, ...asset.select } }) : [];
+  const map = new Map(found.map((a) => [a.id, a]));
+  return rows.flatMap((r) => {
+    const t = pickTranslation<{ name?: string; role?: string; description?: string }>(r.text, locale);
+    if (!t?.name) return [];
+    const v = r.values ?? {};
+    return [
+      {
+        id: r.id,
+        name: t.name,
+        role: t.role ?? "",
+        bio: t.description ?? "",
+        languages: v.languages ?? "",
+        years: v.years && /^\d+$/.test(v.years) ? Number(v.years) : null,
+        photo: v.photo ? image(map.get(v.photo), locale) : null,
+      },
+    ];
+  });
+}
+
 export type TransferRoute = { to: string; km: number; minutes: number; prices: (number | null)[] };
 export type TransferDetails = { lead: string; routes: TransferRoute[]; fromPrice: number | null; minutes: number | null };
 type TransferDetailRow = {
