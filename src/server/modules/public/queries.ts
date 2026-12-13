@@ -900,3 +900,25 @@ export async function readCruiseDetails(locale: Locale, code: string): Promise<C
     fromPrice: nums.length ? Math.min(...nums) : null,
   };
 }
+
+/** English titles and addresses of published products and destinations, for /llms.txt. */
+export async function readLlmsIndex() {
+  const [products, destinations] = await Promise.all([
+    db.productTranslation
+      .findMany({
+        where: { locale: "en", status: "PUBLISHED", product: { status: "PUBLISHED" } },
+        select: { title: true, slug: true, summary: true, product: { select: { type: true } } },
+        orderBy: { title: "asc" },
+        take: 300,
+      })
+      .catch(() => []),
+    db.destinationTranslation
+      .findMany({
+        where: { locale: "en", destination: { status: "PUBLISHED" } },
+        select: { name: true, slug: true },
+        orderBy: { name: "asc" },
+      })
+      .catch(() => []),
+  ]);
+  return { products, destinations };
+}
