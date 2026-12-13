@@ -45,6 +45,8 @@ export function HomeSearch({
     <form
       role="search"
       aria-label={labels.form}
+      // WebMCP declarative tool: lets in-browser agents use this form.
+      {...{ toolname: "find_trips", tooldescription: "Find Egypt Nilevia tours or excursions by destination and theme." }}
       action={`/${locale}/${type}`}
       method="get"
       className="flex flex-col divide-y divide-grey-200 overflow-hidden rounded-2xl border border-grey-200 bg-white p-2 shadow-[0_24px_60px_-28px_rgba(7,27,48,0.45)] lg:flex-row lg:items-center lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse"
