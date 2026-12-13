@@ -124,6 +124,7 @@ export const dashboardNav: DashboardNavGroup[] = [
         ready: true,
       },
       { label: "Transfers", href: d("/content/transfer-services"), permission: "content:view", ready: true },
+      { label: "Tour guides", href: d("/content/tour-guides"), permission: "content:view", ready: true },
     ],
   },
   {

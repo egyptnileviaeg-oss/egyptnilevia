@@ -16,6 +16,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
   const locale = localeFromPathname(pathname);
+  // Agents asking for Markdown get the llms.txt summary instead of the homepage HTML.
+  if (
+    (pathname === "/" || pathname === `/${locale}`) &&
+    (request.headers.get("accept") ?? "").includes("text/markdown")
+  )
+    return NextResponse.rewrite(new URL("/llms.txt", request.url));
   // Journal theme filters moved with the articles from /travel-guide to /blog (D-064).
   if (locale && pathname === `/${locale}/travel-guide` && request.nextUrl.searchParams.has("category")) {
     const url = request.nextUrl.clone();

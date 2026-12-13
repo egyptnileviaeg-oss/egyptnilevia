@@ -15,7 +15,8 @@ import { hasPermission, type Permission } from "@/server/modules/rbac/permission
  * one service validates, saves, records media usage and writes the audit log for all of them.
  */
 
-export type FieldType = "text" | "textarea" | "number" | "select" | "date" | "checkbox" | "image" | "video" | "gallery" | "videos";
+export type FieldType =
+  "text" | "textarea" | "number" | "select" | "date" | "checkbox" | "image" | "video" | "gallery" | "videos";
 export type Option = { value: string; label: string };
 export type Field = {
   name: string;
@@ -175,6 +176,7 @@ export const TRANSFER_KEYS = {
   transferVehicles: "transfers.vehicles",
   transferServices: "transfers.services",
   transferTypes: "transfers.types",
+  tourGuides: "about.guides",
 } as const;
 /** How a transfer travels; fixed list, translated on the website. */
 export const TRANSFER_MODES = ["car", "bus", "air"] as const;
@@ -183,7 +185,12 @@ async function readRows(key: string, client: Prisma.TransactionClient = db): Pro
   const arr = Array.isArray(row?.value) ? (row.value as unknown as JsonRow[]) : [];
   return arr
     .filter((r) => r && typeof r.id === "string")
-    .map((r) => ({ id: r.id, values: r.values ?? {}, text: jsonTexts(r.text), sortOrder: Number(r.sortOrder) || 0 }))
+    .map((r) => ({
+      id: r.id,
+      values: r.values ?? {},
+      text: jsonTexts(r.text),
+      sortOrder: Number(r.sortOrder) || 0,
+    }))
     .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 async function writeRows(tx: Prisma.TransactionClient, key: string, rows: JsonRow[]) {
@@ -210,13 +217,15 @@ function jsonCollection(
         values: {
           ...r.values,
           // Older items kept up to three single photos and one video.
-          photos: r.values.photos ?? [r.values.image, r.values.image2, r.values.image3].filter(Boolean).join(","),
+          photos:
+            r.values.photos ?? [r.values.image, r.values.image2, r.values.image3].filter(Boolean).join(","),
           videos: r.values.videos ?? (r.values.video || ""),
           sortOrder: String(r.sortOrder),
         },
         text: r.text,
       })),
-    isPublished: async (id) => (await readRows(key)).some((r) => r.id === id && r.values.status === "PUBLISHED"),
+    isPublished: async (id) =>
+      (await readRows(key)).some((r) => r.id === id && r.values.status === "PUBLISHED"),
     save: async (tx, id, v, t) => {
       const rows = await readRows(key, tx);
       const { sortOrder, ...values } = v;
@@ -236,7 +245,11 @@ function jsonCollection(
     remove: async (tx, id) => {
       const rows = await readRows(key, tx);
       if (!rows.some((r) => r.id === id)) throw new EditError("This item no longer exists.");
-      await writeRows(tx, key, rows.filter((r) => r.id !== id));
+      await writeRows(
+        tx,
+        key,
+        rows.filter((r) => r.id !== id),
+      );
     },
     reorder: async (tx, ids) => {
       const rows = await readRows(key, tx);
@@ -422,7 +435,11 @@ const DEFS = {
     isPublished: async (id) => (await db.reel.count({ where: { id, status: "PUBLISHED" } })) > 0,
     save: async (tx, id, v) => {
       if (!v.videoAssetId) throw new EditError("Choose a video.");
-      const data = { videoAssetId: v.videoAssetId, sortOrder: int(v.sortOrder), status: "PUBLISHED" as const };
+      const data = {
+        videoAssetId: v.videoAssetId,
+        sortOrder: int(v.sortOrder),
+        status: "PUBLISHED" as const,
+      };
       const row = id
         ? await tx.reel.update({ where: { id }, data })
         : await tx.reel.create({ data: { ...data, featureOn: "home", translations: {} } });
@@ -662,7 +679,12 @@ const DEFS = {
       summary: "name",
     },
     () => [
-      { name: "photos", label: "Photos", type: "gallery", hint: "Add as many photos as you like; the first one is the cover." },
+      {
+        name: "photos",
+        label: "Photos",
+        type: "gallery",
+        hint: "Add as many photos as you like; the first one is the cover.",
+      },
       { name: "videos", label: "Videos (up to 10)", type: "videos" },
       ORDER,
       STATUS,
@@ -673,13 +695,19 @@ const DEFS = {
     TRANSFER_KEYS.transferVehicles,
     {
       title: "Transfer vehicles",
-      description: "The vehicles shown on the Premium Transfers page, with photos, a video and their specifications.",
+      description:
+        "The vehicles shown on the Premium Transfers page, with photos, a video and their specifications.",
       entity: "TransferVehicle",
       summary: "name",
     },
     (o) => [
       { name: "category", label: "Category", type: "select", required: true, options: o.category ?? [] },
-      { name: "photos", label: "Photos", type: "gallery", hint: "Add as many photos as you like; the first one is the cover." },
+      {
+        name: "photos",
+        label: "Photos",
+        type: "gallery",
+        hint: "Add as many photos as you like; the first one is the cover.",
+      },
       { name: "videos", label: "Videos (up to 10)", type: "videos" },
       { name: "passengers", label: "Passengers", type: "number" },
       { name: "luggage", label: "Suitcases", type: "number" },
@@ -694,6 +722,34 @@ const DEFS = {
       })),
     }),
   ),
+  tourGuides: jsonCollection(
+    TRANSFER_KEYS.tourGuides,
+    {
+      title: "Tour guides",
+      description:
+        "Guide profiles shown on the About Us page: photo, languages, years of experience and a short biography.",
+      entity: "TourGuide",
+      summary: "name",
+    },
+    () => [
+      { name: "photo", label: "Photo", type: "image", hint: "A clear portrait, ideally square." },
+      {
+        name: "languages",
+        label: "Languages spoken",
+        type: "text",
+        max: 200,
+        hint: "For example: English, Arabic, German",
+      },
+      { name: "years", label: "Years of experience", type: "number" },
+      ORDER,
+      STATUS,
+    ],
+    [
+      { name: "name", label: "Name", type: "text", max: 120, required: true },
+      { name: "role", label: "Title", type: "text", max: 120, hint: "For example: Licensed Egyptologist" },
+      { name: "description", label: "Biography", type: "textarea", max: 1500 },
+    ],
+  ),
   transferTypes: jsonCollection(
     TRANSFER_KEYS.transferTypes,
     {
@@ -704,7 +760,12 @@ const DEFS = {
       summary: "name",
     },
     () => [
-      { name: "photos", label: "Photos", type: "gallery", hint: "Add as many photos as you like; the first one is the cover." },
+      {
+        name: "photos",
+        label: "Photos",
+        type: "gallery",
+        hint: "Add as many photos as you like; the first one is the cover.",
+      },
       { name: "videos", label: "Videos (up to 10)", type: "videos" },
       ORDER,
       STATUS,
@@ -732,14 +793,22 @@ const DEFS = {
           { value: "air", label: "Air" },
         ],
       },
-      { name: "photos", label: "Photos", type: "gallery", hint: "Add as many photos as you like; the first one is the cover." },
+      {
+        name: "photos",
+        label: "Photos",
+        type: "gallery",
+        hint: "Add as many photos as you like; the first one is the cover.",
+      },
       { name: "videos", label: "Videos (up to 10)", type: "videos" },
       ORDER,
       STATUS,
     ],
     L_NAME_DESC,
     async () => ({
-      type: (await readRows(TRANSFER_KEYS.transferTypes)).map((r) => ({ value: r.id, label: r.text.en?.name || r.id })),
+      type: (await readRows(TRANSFER_KEYS.transferTypes)).map((r) => ({
+        value: r.id,
+        label: r.text.en?.name || r.id,
+      })),
     }),
   ),
 } satisfies Record<string, Def>;
@@ -810,7 +879,14 @@ export async function saveCollectionItem(actor: StaffActor, name: string, id: st
     if ((f.type === "image" || f.type === "video") && v && !(await exists(f.type, v)))
       throw new EditError(`${f.label}: this file no longer exists.`);
     if (f.type === "gallery" || f.type === "videos") {
-      const ids = [...new Set(v.split(",").map((x) => x.trim()).filter(Boolean))];
+      const ids = [
+        ...new Set(
+          v
+            .split(",")
+            .map((x) => x.trim())
+            .filter(Boolean),
+        ),
+      ];
       const limit = f.type === "videos" ? 10 : 200;
       if (ids.length > limit) throw new EditError(`${f.label}: at most ${limit} files.`);
       for (const x of ids)
@@ -839,14 +915,19 @@ export async function saveCollectionItem(actor: StaffActor, name: string, id: st
       if (f.type === "image" || f.type === "video") return [[f.name, values[f.name] || null]];
       if (f.type !== "gallery" && f.type !== "videos") return [];
       // One usage row per file, so files in use cannot be trashed (old rows are cleared below).
-      return (values[f.name] ?? "").split(",").filter(Boolean).map((x, i): [string, string] => [`${f.name}_${i}`, x]);
+      return (values[f.name] ?? "")
+        .split(",")
+        .filter(Boolean)
+        .map((x, i): [string, string] => [`${f.name}_${i}`, x]);
     }),
   );
   return db
     .$transaction(async (tx) => {
       const savedId = await d.save(tx, id, values, text);
       for (const f of fields.filter((x) => x.type === "gallery" || x.type === "videos"))
-        await tx.mediaUsage.deleteMany({ where: { entityType: d.entity, entityId: savedId, field: { startsWith: `${f.name}_` } } });
+        await tx.mediaUsage.deleteMany({
+          where: { entityType: d.entity, entityId: savedId, field: { startsWith: `${f.name}_` } },
+        });
       if (Object.keys(media).length) await setMediaUsage(tx, d.entity, savedId, media);
       await audit(
         {
@@ -919,7 +1000,11 @@ export async function moveCollectionItem(
   [group[at], group[to]] = [group[to]!, group[at]!];
   const model = d.entity.charAt(0).toLowerCase() + d.entity.slice(1);
   await db.$transaction(async (tx) => {
-    if (d.reorder) await d.reorder(tx, group.map((i) => i.id));
+    if (d.reorder)
+      await d.reorder(
+        tx,
+        group.map((i) => i.id),
+      );
     else {
       const delegate = (tx as unknown as Record<string, { update: (a: object) => Promise<unknown> }>)[model]!;
       for (const [n, it] of group.entries())

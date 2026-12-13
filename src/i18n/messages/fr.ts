@@ -240,6 +240,10 @@ const fr: Messages = {
     aboutStatTours: "Circuits",
     aboutStatExcursions: "Excursions",
     aboutStatLanguages: "Langues de ce site",
+    aboutGuidesTitle: "Nos guides",
+    aboutGuidesIntro: "Les guides agréés qui font revivre l'histoire de l'Égypte lors de nos circuits.",
+    guideLanguages: "Langues",
+    guideYears: "ans d'expérience",
     aboutPillarsTitle: "Ce qui guide chaque voyage",
     aboutPillar1Title: "Organisé en Égypte",
     aboutPillar1Body:

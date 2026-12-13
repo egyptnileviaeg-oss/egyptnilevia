@@ -239,6 +239,10 @@ const es: Messages = {
     aboutStatTours: "Circuitos",
     aboutStatExcursions: "Excursiones",
     aboutStatLanguages: "Idiomas en este sitio",
+    aboutGuidesTitle: "Conoce a nuestros guías",
+    aboutGuidesIntro: "Los guías con licencia que dan vida a la historia de Egipto en nuestros viajes.",
+    guideLanguages: "Idiomas",
+    guideYears: "años de experiencia",
     aboutPillarsTitle: "Lo que guía cada viaje",
     aboutPillar1Title: "Planificado en Egipto",
     aboutPillar1Body:
