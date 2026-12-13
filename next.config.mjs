@@ -14,13 +14,20 @@ const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
   // Security headers on every response (D-066, SECURITY.md). Staging sites also set SITE_NOINDEX=true
   // so search engines never index them (DEPLOYMENT.md).
+  // MCP Server Card (SEP-1649) for AI agents; the endpoint itself is /api/mcp.
+  async rewrites() {
+    return [{ source: "/.well-known/mcp/server-card.json", destination: "/api/mcp-card" }];
+  },
   async headers() {
     const https = (process.env.APP_URL ?? "").startsWith("https://");
     const security = [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
-      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://www.paypal.com\")" },
+      {
+        key: "Permissions-Policy",
+        value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://www.paypal.com")',
+      },
       {
         key: "Content-Security-Policy",
         value: `frame-ancestors 'self'; base-uri 'self'; object-src 'none'${https ? "; upgrade-insecure-requests" : ""}`,
@@ -31,8 +38,14 @@ const nextConfig = {
     return [
       { source: "/:path*", headers: security },
       // The dashboard service worker must always be fetched fresh so updates reach staff quickly.
-      { source: "/brand/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
-      { source: "/icons/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
+      {
+        source: "/brand/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      },
+      {
+        source: "/icons/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      },
       { source: "/dashboard-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },
