@@ -1,5 +1,6 @@
 -- Automatic translation bookkeeping (D-071).
-CREATE TABLE `translation_sync` (
+-- IF NOT EXISTS: an earlier preview build created this table under the old name 20261214120000_translation_sync.
+CREATE TABLE IF NOT EXISTS `translation_sync` (
     `id` VARCHAR(32) NOT NULL,
     `entityType` VARCHAR(20) NOT NULL,
     `entityId` VARCHAR(32) NOT NULL,
