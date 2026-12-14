@@ -326,3 +326,11 @@ Owner asked for a language button in the dashboard with two languages only: Engl
 - A header button switches the language; the choice is kept in the `dash_lang` cookie for a year.
 - Arabic turns the dashboard right-to-left before paint (inline script in the dashboard root layout), then `DashboardTranslator` swaps the English interface texts for Arabic in the browser, including text React renders later (MutationObserver). Texts staff type (tour names, notes, website content) are never translated.
 - The dictionary is `src/components/dashboard/i18n/ar.ts` (exact texts plus a few patterns for texts built from parts). It loads only when Arabic is on. A new English interface text shows in English until it is added there.
+
+## D-070 — SEO settings and structured data (2026-12-14)
+- Per-page search settings live in the existing `seo_override` table (plus focusKeyword, secondaryKeywords, ogTitle, ogDescription), edited on a separate SEO page so the content editors stay unchanged. Overrides win; empty fields fall back.
+- Keyword fields are guidance for writers only; no `meta keywords` tag is output (Google ignores it).
+- Product markup only when the page shows a price; AggregateRating only from published reviews. No FAQPage markup added to product pages (the /faq page keeps its own; Google limits FAQ rich results).
+- Google "Preferred sources" is now "Favorites" (developers.google.com/search/docs/appearance/favorites): it applies to Top Stories and AI features. We add only the documented deeplink, no badge or claim of ranking benefit.
+- Not done in code: page-by-page rewriting of content (first 400 characters, primary/secondary context). That is database content and needs a separate content pass.
+

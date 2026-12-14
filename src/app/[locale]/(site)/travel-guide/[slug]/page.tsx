@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/public/JsonLd";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import { alternates, siteUrl } from "@/lib/seo";
+import { withSeoOverride } from "@/server/modules/seo/settings";
 import { getGuide } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/travel-guide/[slug]">;
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = g.seoTitle ?? interpolate(t.lux.guide.cityGuide, { city: g.city });
   const description = g.seoDescription ?? g.excerpt ?? g.intro?.slice(0, 160) ?? undefined;
   const alt = alternates(locale, (l) => (g.slugs[l] ? `/${l}/travel-guide/${g.slugs[l]}` : null));
-  return {
+  return withSeoOverride({
     title,
     description,
     alternates: g.canonicalUrl ? { ...alt, canonical: g.canonicalUrl } : alt,
@@ -33,8 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: g.ogImage ? [{ url: siteUrl(g.ogImage.url), alt: g.ogImage.alt }] : undefined,
       publishedTime: g.publishedAt ?? undefined,
       modifiedTime: g.updatedAt,
+      url: siteUrl(`/${locale}/travel-guide/${g.slug}`),
     },
-  };
+    twitter: { card: g.ogImage ? "summary_large_image" : "summary", title, description },
+  }, "guide", g.id, locale);
 }
 
 export default async function CityGuidePage({ params }: Props) {

@@ -27,8 +27,8 @@ export default async function SeoPage() {
         title="SEO overview"
         description={
           <>
-            What search engines see: missing descriptions, titles that are too long and photos without alternative
-            text. The website publishes its{" "}
+            What search engines see: missing, duplicate or too long titles and descriptions, target phrases missing from
+            titles and photos without alternative text. The website publishes its{" "}
             <a href="/sitemap.xml" target="_blank" className={inlineLink}>
               sitemap
             </a>{" "}
@@ -52,6 +52,26 @@ export default async function SeoPage() {
           </div>
         ))}
       </dl>
+      <details className={card}>
+        <summary className="cursor-pointer text-lg font-semibold text-admin-900">
+          Search settings per page ({o.items.length})
+        </summary>
+        <p className="mt-1 text-sm text-admin-muted">
+          Target phrase, search title and description, social share texts, canonical address and noindex for each language.
+        </p>
+        <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          {o.items.map((i) => (
+            <li key={`${i.entityType}:${i.id}`}>
+              <Link href={`/dashboard/seo/settings/${i.entityType}/${i.id}`} className={inlineLink}>
+                {i.name}
+              </Link>{" "}
+              <span className="text-admin-muted">
+                · {i.kind} · {i.languages} lang.
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
       <section aria-labelledby="seo-issues" className="flex flex-col gap-3">
         <h2 id="seo-issues" className="text-lg font-semibold text-admin-900">
           Texts to improve

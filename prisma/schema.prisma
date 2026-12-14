@@ -1519,6 +1519,12 @@ model SeoOverride {
   canonicalUrl   String? @db.VarChar(500)
   noindex        Boolean @default(false)
   structuredData Json?
+  /// Editor guidance only: the search phrase the page targets, and related phrases (comma separated).
+  focusKeyword      String?  @db.VarChar(120)
+  secondaryKeywords String?  @db.VarChar(500)
+  ogTitle           String?  @db.VarChar(160)
+  ogDescription     String?  @db.VarChar(320)
+  updatedAt         DateTime @default(now()) @updatedAt
 
   @@unique([entityType, entityId, locale])
   @@map("seo_override")

@@ -48,6 +48,7 @@ const pt: Messages = {
     heritageHint: "Pirâmides, túmulos e cinco mil anos de história",
     rightsLine: "© Egypt Nilevia. Todos os direitos reservados.",
     developedBy: "Desenvolvido e mantido por",
+    googleFavorites: "Adicione a Egypt Nilevia aos seus favoritos do Google",
     newTab: "abre num novo separador",
     acceptedPayments: "Formas de pagamento aceites",
     facts: "Factos sobre o Egito",

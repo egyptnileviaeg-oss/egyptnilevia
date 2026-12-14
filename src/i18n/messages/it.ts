@@ -48,6 +48,7 @@ const it: Messages = {
     heritageHint: "Piramidi, tombe e cinquemila anni",
     rightsLine: "© Egypt Nilevia. Tutti i diritti riservati.",
     developedBy: "Sviluppato e gestito da",
+    googleFavorites: "Aggiungi Egypt Nilevia ai preferiti di Google",
     newTab: "si apre in una nuova scheda",
     acceptedPayments: "Metodi di pagamento accettati",
     facts: "Curiosità sull'Egitto",

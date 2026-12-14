@@ -49,6 +49,7 @@ const de: Messages = {
     heritageHint: "Pyramiden, Gräber und fünf Jahrtausende",
     rightsLine: "© Egypt Nilevia. Alle Rechte vorbehalten.",
     developedBy: "Entwickelt und betreut von",
+    googleFavorites: "Egypt Nilevia zu Ihren Google-Favoriten hinzufügen",
     newTab: "öffnet in neuem Tab",
     acceptedPayments: "Akzeptierte Zahlungsarten",
     facts: "Fakten über Ägypten",

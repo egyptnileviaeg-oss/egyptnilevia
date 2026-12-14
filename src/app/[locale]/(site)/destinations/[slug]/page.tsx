@@ -11,7 +11,9 @@ import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
-import { alternates, siteUrl } from "@/lib/seo";
+import { alternates, siteUrl, socialMeta } from "@/lib/seo";
+import { localeInfo } from "@/i18n/config";
+import { withSeoOverride } from "@/server/modules/seo/settings";
 import { getDestination, getDestinations } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/destinations/[slug]">;
@@ -20,16 +22,19 @@ type Props = PageProps<"/[locale]/destinations/[slug]">;
 export const instant = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await getMessages();
+  const { locale, t } = await getMessages();
   const { slug } = await params;
   const d = await getDestination(locale, decodeURIComponent(slug));
   if (!d) notFound();
-  return {
-    title: d.seoTitle ?? d.name,
-    description: d.seoDescription ?? d.intro ?? undefined,
+  const title = d.seoTitle ?? d.name;
+  const description = d.seoDescription ?? d.intro?.slice(0, 160) ?? undefined;
+  const meta: Metadata = {
+    title,
+    description,
     alternates: alternates(locale, (l) => (d.slugs[l] ? `/${l}/destinations/${d.slugs[l]}` : null)),
-    openGraph: d.image ? { images: [{ url: d.image.url, alt: d.image.alt }] } : undefined,
+    ...socialMeta({ title, description, url: `/${locale}/destinations/${d.slug}`, image: d.image, siteName: t.meta.siteName, locale: localeInfo[locale].hreflang }),
   };
+  return withSeoOverride(meta, "destination", d.id, locale);
 }
 
 export default async function DestinationPage({ params }: Props) {

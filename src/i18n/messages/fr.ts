@@ -48,6 +48,7 @@ const fr: Messages = {
     heritageHint: "Pyramides, tombeaux et cinq mille ans d'histoire",
     rightsLine: "© Egypt Nilevia. Tous droits réservés.",
     developedBy: "Développé et maintenu par",
+    googleFavorites: "Ajoutez Egypt Nilevia à vos favoris Google",
     newTab: "s'ouvre dans un nouvel onglet",
     acceptedPayments: "Moyens de paiement acceptés",
     facts: "L'Égypte en bref",
