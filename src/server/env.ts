@@ -46,7 +46,7 @@ const schema = z.object({
   /** Key for integration secrets saved in the dashboard (D-062). Falls back to BETTER_AUTH_SECRET. */
   INTEGRATIONS_SECRET: z.string().min(32).optional(),
   /** DeepL key for "Translate into All Languages" in the dashboard; off while missing. Free keys end in ":fx". */
-  DEEPL_API_KEY: z.string().min(20).optional(),
+  DEEPL_API_KEY: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().min(20).optional()),
   /** Largest payment proof (photo or PDF of a transfer receipt), in megabytes. */
   PAYMENT_PROOF_MAX_MB: z.coerce.number().int().min(1).max(9).default(8),
 });
