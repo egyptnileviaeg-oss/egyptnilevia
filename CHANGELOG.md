@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — SEO and structured data (2026-12-14, D-070)
+- Search settings per page and language (Dashboard → SEO → Search settings per page): target phrase, related phrases, search title/description with a result preview, social share texts, canonical address, noindex. Stored in `seo_override`; empty fields keep the editor's texts.
+- Tours, excursions, cruises and destinations now send full Open Graph and X card tags (title, description, URL, own photo, locale).
+- Priced products are marked up as Product + TouristTrip with an Offer (price, USD, availability, SKU, brand); the rating only from published reviews.
+- SEO overview also flags duplicate titles and descriptions per language, descriptions over 160 characters and target phrases missing from the title.
+- robots.txt also blocks customer, book and pay pages.
+- Footer link "Add Egypt Nilevia to your Google favorites" using Google's documented favorites deeplink.
+
 ### Added — Group prices and online checkout (2026-12-07, D-068)
 - Optional group price bands per tour and excursion, shown on the tour page with a live total while choosing travellers.
 - Priced tours and excursions book online and go to a checkout page; unpriced ones keep the enquiry.

@@ -48,6 +48,7 @@ const ar: Messages = {
     heritageHint: "أهرامات ومقابر وخمسة آلاف عام",
     rightsLine: "© Egypt Nilevia. جميع الحقوق محفوظة.",
     developedBy: "تطوير وصيانة",
+    googleFavorites: "أضف Egypt Nilevia إلى مفضلاتك في Google",
     newTab: "يفتح في علامة تبويب جديدة",
     acceptedPayments: "طرق الدفع المقبولة",
     facts: "حقائق عن مصر",

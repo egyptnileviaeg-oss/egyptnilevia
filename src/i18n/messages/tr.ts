@@ -48,6 +48,7 @@ const tr: Messages = {
     heritageHint: "Piramitler, mezarlar ve beş bin yıllık tarih",
     rightsLine: "© Egypt Nilevia. Tüm hakları saklıdır.",
     developedBy: "Geliştiren ve yöneten",
+    googleFavorites: "Egypt Nilevia'yı Google favorilerinize ekleyin",
     newTab: "yeni sekmede açılır",
     acceptedPayments: "Kabul edilen ödeme yöntemleri",
     facts: "Mısır hakkında bilgiler",
