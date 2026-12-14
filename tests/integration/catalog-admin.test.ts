@@ -306,7 +306,7 @@ describe("product editor", () => {
     ).slug;
     await expect(
       saveProductTranslation(actor, p.id, "en", { ...TEXT, slug: taken, status: "DRAFT" }),
-    ).rejects.toThrow(/already uses this address/);
+    ).rejects.toThrow(/already used in this language\. A free one is "[^"]+-2"/);
     await expect(saveProductTranslation(actor, p.id, "xx", { ...TEXT, status: "DRAFT" })).rejects.toThrow(
       /Unknown language/,
     );
