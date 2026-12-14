@@ -14,8 +14,8 @@ const ar: Record<string, string> = {
   "Built from the title automatically. Leave empty to build it when saving.":
     "يُنشأ تلقائيًا من العنوان. اتركه فارغًا لإنشائه عند الحفظ.",
   "Save the English text first: translations are made from it.": "احفظ النص الإنجليزي أولًا: الترجمات تُصنع منه.",
-  "Automatic translation is off: add ANTHROPIC_API_KEY to the server settings.":
-    "الترجمة التلقائية متوقفة: أضف ANTHROPIC_API_KEY إلى إعدادات الخادم.",
+  "Automatic translation is off: add DEEPL_API_KEY to the server settings.":
+    "الترجمة التلقائية متوقفة: أضف DEEPL_API_KEY إلى إعدادات الخادم.",
   "Translations saved as drafts. Review each language, then publish it.":
     "حُفظت الترجمات كمسودات. راجع كل لغة ثم انشرها.",
   "Done. Review each language, then press Save.": "تم. راجع كل لغة ثم اضغط حفظ.",

@@ -89,7 +89,7 @@ export function TranslatePanel({ kind, id, canEdit }: { kind: "product" | "artic
           </h2>
           <p className={hintText}>
             {!data.enabled
-              ? "Automatic translation is off: add ANTHROPIC_API_KEY to the server settings."
+              ? "Automatic translation is off: add DEEPL_API_KEY to the server settings."
               : !data.hasEnglish
                 ? "Save the English text first: translations are made from it."
                 : "Made from the saved English text, including the itinerary and extras. Prices, dates and codes stay the same. Results are saved as drafts to review in each language."}

@@ -1,19 +1,19 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { localeInfo, type Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 import { env } from "@/server/env";
 import { EditError } from "@/server/modules/catalog-admin/errors";
 
 /**
- * AI translation of dashboard texts (D-070). Fields go to the model together, so each one is translated in
- * the context of the whole product or article. The key stays on the server (ANTHROPIC_API_KEY).
- * Formatting marks (##, -, **, [text](url)), numbers, prices, times and URLs must come back unchanged;
- * a field whose numbers or links changed is reported so the editor can check it.
+ * Machine translation of dashboard texts with DeepL (D-070). The key stays on the server (DEEPL_API_KEY;
+ * free keys end in ":fx" and use the free endpoint). Each field is sent as HTML built from the dashboard's
+ * text format, so headings, bullets, bold, italics and links come back unchanged; the product or article
+ * title goes along as context. Numbers or links that changed are reported so the editor can check them.
  */
 export type Fields = Record<string, string>;
 
 export function translationEnabled() {
-  return !!env().ANTHROPIC_API_KEY;
+  return !!env().DEEPL_API_KEY;
 }
 
 export function hashFields(f: Fields): string {
@@ -24,114 +24,74 @@ export function hashFields(f: Fields): string {
     .slice(0, 16);
 }
 
-const SPLIT_OVER = 5000; // long texts are sent in paragraph groups
-const BATCH_CHARS = 9000;
+/** DeepL target codes for the site languages; every site language is supported. */
+const TARGET: Record<Exclude<Locale, "en">, string> = {
+  ar: "AR", ru: "RU", it: "IT", de: "DE", zh: "ZH-HANS", es: "ES", fr: "FR", pt: "PT-PT", tr: "TR",
+};
 
-const SYSTEM = `You are the translator of Egypt Nilevia, a premium Egypt travel company (tours, excursions, Nile cruises, travel packages, travel guides).
-Translate every value of the JSON object from English into the target language and return the same keys.
-Rules:
-- Write natural, polished travel copy for travellers, not word-for-word. Keep the meaning and tone.
-- Use the established names of Egyptian places and monuments in the target language (Giza Pyramids, Valley of the Kings, Abu Simbel, Karnak, Hurghada, Sharm El Sheikh, Aswan, Luxor…).
-- Never change numbers, prices, currency codes (USD), percentages, dates, times, durations, codes, e-mail addresses, phone numbers or URLs.
-- Keep formatting exactly: line breaks, empty lines, lines starting with "## ", "### " or "- ", **bold**, *italic*, and links [text](url) where only the text is translated.
-- Keep brand names (Egypt Nilevia) and HTML tags unchanged.
-- An empty value stays empty.`;
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const unesc = (t: string) =>
+  t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 
-function splitLong(fields: Fields): { parts: Fields; join: Map<string, string[]> } {
-  const parts: Fields = {};
-  const join = new Map<string, string[]>();
-  for (const [k, v] of Object.entries(fields)) {
-    if (v.length <= SPLIT_OVER) {
-      parts[k] = v;
-      continue;
-    }
-    const keys: string[] = [];
-    let buf = "";
-    for (const para of v.split(/\n\n/)) {
-      if (buf && buf.length + para.length > SPLIT_OVER) {
-        keys.push(`${k}#${keys.length}`);
-        parts[keys.at(-1)!] = buf;
-        buf = "";
-      }
-      buf = buf ? `${buf}\n\n${para}` : para;
-    }
-    keys.push(`${k}#${keys.length}`);
-    parts[keys.at(-1)!] = buf;
-    join.set(k, keys);
-  }
-  return { parts, join };
+/** Dashboard text (## heading, - bullet, **bold**, *italic*, [text](url)) → HTML, one <p> per line. */
+export function toHtml(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      const m = /^(###\s|##\s|[-•*]\s)?(.*)$/.exec(line)!;
+      const cls = m[1]?.startsWith("###") ? "h3" : m[1]?.startsWith("##") ? "h2" : m[1] ? "li" : "p";
+      const body = esc(m[2])
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${u.replace(/"/g, "&quot;")}">${t}</a>`)
+        .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+        .replace(/\*([^*]+)\*/g, "<i>$1</i>");
+      return `<p class="${cls}">${body}</p>`;
+    })
+    .join("");
 }
 
-function batches(fields: Fields): Fields[] {
-  const out: Fields[] = [];
-  let cur: Fields = {};
-  let size = 0;
-  for (const [k, v] of Object.entries(fields)) {
-    if (size && size + v.length > BATCH_CHARS) {
-      out.push(cur);
-      cur = {};
-      size = 0;
-    }
-    cur[k] = v;
-    size += v.length;
-  }
-  if (Object.keys(cur).length) out.push(cur);
-  return out;
+export function fromHtml(html: string): string {
+  const lines = [...html.matchAll(/<p class="(\w+)">([\s\S]*?)<\/p>/g)].map(([, cls, body]) => {
+    const inner = unesc(
+      body
+        .replace(/<a href="([^"]*)">([\s\S]*?)<\/a>/g, (_, u, t) => `[${t}](${u.replace(/&quot;/g, '"')})`)
+        .replace(/<b>([\s\S]*?)<\/b>/g, "**$1**")
+        .replace(/<i>([\s\S]*?)<\/i>/g, "*$1*")
+        .replace(/<[^>]+>/g, ""),
+    ).trim();
+    return (cls === "h2" ? "## " : cls === "h3" ? "### " : cls === "li" ? "- " : "") + inner;
+  });
+  return lines.join("\n").trim();
 }
 
-async function callModel(batch: Fields, target: Locale, context: string): Promise<Fields> {
-  const e = env();
-  const keys = Object.keys(batch);
-  const language = target === "zh" ? "Simplified Chinese (zh-CN)" : localeInfo[target].englishName;
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+const MAX_BODY = 100_000; // DeepL accepts up to 128 KiB per request
+
+async function callDeepL(texts: string[], target: Locale, context: string): Promise<string[]> {
+  const key = env().DEEPL_API_KEY!;
+  const host = key.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com";
+  const res = await fetch(`${host}/v2/translate`, {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": e.ANTHROPIC_API_KEY!,
-      "anthropic-version": "2023-06-01",
-    },
+    headers: { "content-type": "application/json", authorization: `DeepL-Auth-Key ${key}` },
     body: JSON.stringify({
-      model: e.TRANSLATION_MODEL,
-      max_tokens: 16000,
-      system: SYSTEM,
-      tools: [
-        {
-          name: "save_translation",
-          description: `Saves the ${language} translation. Every key of the input must be present.`,
-          input_schema: {
-            type: "object",
-            properties: Object.fromEntries(keys.map((k) => [k, { type: "string" }])),
-            required: keys,
-          },
-        },
-      ],
-      tool_choice: { type: "tool", name: "save_translation" },
-      messages: [
-        {
-          role: "user",
-          content: `Target language: ${language}\nContent: ${context}\n\n${JSON.stringify(batch)}`,
-        },
-      ],
+      text: texts,
+      source_lang: "EN",
+      target_lang: TARGET[target as Exclude<Locale, "en">],
+      tag_handling: "html",
+      preserve_formatting: true,
+      context,
     }),
-    signal: AbortSignal.timeout(170_000),
+    signal: AbortSignal.timeout(120_000),
   }).catch(() => null);
   if (!res) throw new EditError("The translation service did not answer. Try again in a minute.");
   if (!res.ok) {
-    const status = res.status;
-    if (status === 401 || status === 403) throw new EditError("The translation key (ANTHROPIC_API_KEY) was refused.");
-    if (status === 429 || status === 529) throw new EditError("The translation service is busy. Try again in a minute.");
-    throw new EditError(`The translation service failed (${status}). Try again.`);
+    const s = res.status;
+    if (s === 403) throw new EditError("The DeepL key (DEEPL_API_KEY) was refused.");
+    if (s === 456) throw new EditError("The DeepL monthly character allowance is used up.");
+    if (s === 429 || s >= 500) throw new EditError("The translation service is busy. Try again in a minute.");
+    throw new EditError(`The translation service failed (${s}). Try again.`);
   }
-  const body = (await res.json()) as { content?: { type: string; input?: Record<string, unknown> }[] };
-  const input = body.content?.find((c) => c.type === "tool_use")?.input ?? {};
-  const out: Fields = {};
-  for (const k of keys) {
-    const v = input[k];
-    if (typeof v !== "string" || (batch[k].trim() && !v.trim()))
-      throw new EditError("The translation came back incomplete. Try again.");
-    out[k] = v;
-  }
-  return out;
+  const body = (await res.json()) as { translations?: { text: string }[] };
+  if (body.translations?.length !== texts.length) throw new EditError("The translation came back incomplete. Try again.");
+  return body.translations.map((t) => t.text);
 }
 
 const NUM = /\d+(?:[.,:]\d+)*/g;
@@ -145,17 +105,22 @@ export async function translateFields(
   context: string,
 ): Promise<{ texts: Fields; check: string[] }> {
   if (!translationEnabled())
-    throw new EditError("Automatic translation is off. Add ANTHROPIC_API_KEY to the server settings to turn it on.");
-  const todo = Object.fromEntries(Object.entries(fields).filter(([, v]) => v.trim()));
-  const { parts, join } = splitLong(todo);
-  const done: Fields = {};
-  for (const b of batches(parts)) Object.assign(done, await callModel(b, target, context));
-  const texts: Fields = {};
-  for (const k of Object.keys(fields)) {
-    texts[k] = join.has(k) ? join.get(k)!.map((p) => done[p]).join("\n\n") : (done[k] ?? "");
+    throw new EditError("Automatic translation is off. Add DEEPL_API_KEY to the server settings to turn it on.");
+  if (target === "en") throw new EditError("Unknown language.");
+  const keys = Object.keys(fields).filter((k) => fields[k].trim());
+  const html = keys.map((k) => toHtml(fields[k]));
+  const out: string[] = [];
+  for (let i = 0; i < html.length; ) {
+    let size = 0;
+    let j = i;
+    while (j < html.length && j - i < 50 && (j === i || size + html[j].length < MAX_BODY)) size += html[j++].length;
+    out.push(...(await callDeepL(html.slice(i, j), target, context)));
+    i = j;
   }
-  const check = Object.keys(todo).filter(
-    (k) => tokens(todo[k], NUM) !== tokens(texts[k], NUM) || tokens(todo[k], URL) !== tokens(texts[k], URL),
+  const texts: Fields = Object.fromEntries(Object.keys(fields).map((k) => [k, ""]));
+  keys.forEach((k, n) => (texts[k] = fromHtml(out[n])));
+  const check = keys.filter(
+    (k) => tokens(fields[k], NUM) !== tokens(texts[k], NUM) || tokens(fields[k], URL) !== tokens(texts[k], URL),
   );
   return { texts, check };
 }
