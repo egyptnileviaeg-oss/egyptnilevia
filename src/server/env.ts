@@ -45,6 +45,9 @@ const schema = z.object({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
   /** Key for integration secrets saved in the dashboard (D-062). Falls back to BETTER_AUTH_SECRET. */
   INTEGRATIONS_SECRET: z.string().min(32).optional(),
+  /** AI translation in the dashboard ("Translate into All Languages"); off while the key is missing. */
+  ANTHROPIC_API_KEY: z.string().min(20).optional(),
+  TRANSLATION_MODEL: z.string().min(3).default("claude-sonnet-5-5"),
   /** Largest payment proof (photo or PDF of a transfer receipt), in megabytes. */
   PAYMENT_PROOF_MAX_MB: z.coerce.number().int().min(1).max(9).default(8),
 });

@@ -10,6 +10,7 @@ import { NoAccess } from "../../../NoAccess";
 import { inlineLink, str } from "../../../ui";
 import { DocTextForm, PageSettingsForm } from "../../DocEditor";
 import { LanguageTabs } from "../../LanguageTabs";
+import { TranslatePanel } from "../../../TranslatePanel";
 
 export const metadata: Metadata = { title: "Edit page" };
 
@@ -53,6 +54,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/das
           canPublish={can("content:publish")}
         />
       </section>
+      <TranslatePanel kind="page" id={p.id} canEdit={can("content:edit")} />
       <LanguageTabs base={`/dashboard/content/pages/${p.id}`} current={lang} status={status} />
       <DocTextForm
         kind="page"

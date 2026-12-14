@@ -10,6 +10,7 @@ import { NoAccess } from "../../../NoAccess";
 import { inlineLink, str } from "../../../ui";
 import { ArticleSettingsForm, ArticleStatusPanel, DocTextForm } from "../../DocEditor";
 import { LanguageTabs } from "../../LanguageTabs";
+import { TranslatePanel } from "../../../TranslatePanel";
 
 export const metadata: Metadata = { title: "Edit article" };
 
@@ -50,6 +51,7 @@ export default async function EditArticle({
               </Link>
             )}
           </div>
+          <TranslatePanel kind="article" id={a.id} canEdit={can("content:edit")} />
           <LanguageTabs base={`/dashboard/content/articles/${a.id}`} current={lang} status={status} />
           <DocTextForm
             kind="article"

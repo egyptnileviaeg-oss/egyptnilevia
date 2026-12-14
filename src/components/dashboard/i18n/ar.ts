@@ -1,5 +1,28 @@
 /* Arabic texts for the staff dashboard (English → Arabic), applied in the browser by DashboardLanguage. */
 const ar: Record<string, string> = {
+  "Translate into All Languages": "الترجمة إلى كل اللغات",
+  Translations: "الترجمات",
+  Translate: "ترجمة",
+  "Translate again": "ترجمة مرة أخرى",
+  "Written by hand": "مكتوبة يدويًا",
+  Translated: "مترجمة",
+  Outdated: "قديمة",
+  "Edited after translation": "عُدّلت بعد الترجمة",
+  "Build from title": "إنشاء من العنوان",
+  "Already used in this language.": "مستخدم بالفعل في هذه اللغة.",
+  "Use letters, numbers and hyphens only.": "استخدم الحروف والأرقام والشرطات فقط.",
+  "Built from the title automatically. Leave empty to build it when saving.":
+    "يُنشأ تلقائيًا من العنوان. اتركه فارغًا لإنشائه عند الحفظ.",
+  "Save the English text first: translations are made from it.": "احفظ النص الإنجليزي أولًا: الترجمات تُصنع منه.",
+  "Automatic translation is off: add ANTHROPIC_API_KEY to the server settings.":
+    "الترجمة التلقائية متوقفة: أضف ANTHROPIC_API_KEY إلى إعدادات الخادم.",
+  "Translations saved as drafts. Review each language, then publish it.":
+    "حُفظت الترجمات كمسودات. راجع كل لغة ثم انشرها.",
+  "Done. Review each language, then press Save.": "تم. راجع كل لغة ثم اضغط حفظ.",
+  "Fills every language from the English text. Nothing is saved until you press Save.":
+    "يملأ كل اللغات من النص الإنجليزي. لا يُحفظ شيء حتى تضغط حفظ.",
+  "Made from the saved English text, including the itinerary and extras. Prices, dates and codes stay the same. Results are saved as drafts to review in each language.":
+    "تُصنع من النص الإنجليزي المحفوظ، بما في ذلك البرنامج والإضافات. الأسعار والتواريخ والرموز تبقى كما هي. تُحفظ النتائج كمسودات للمراجعة في كل لغة.",
   "Password, to turn two-step sign-in off": "كلمة المرور لإيقاف التحقق بخطوتين",
   "Turn off two-step sign-in": "إيقاف التحقق بخطوتين",
   "Turning off…": "جارٍ الإيقاف…",

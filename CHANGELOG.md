@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-14 (D-070)
+- Automatic slugs with availability check and 301s on change; "Translate into All Languages" (AI) for products, articles, pages and collections; migration `translation_sync`; 10 FAQs SQL.
+
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) once the application is released.
 
 ## [Unreleased]

@@ -3,7 +3,8 @@ import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { locales, type Locale } from "@/i18n/config";
 import { richTextFromText, richTextToLines } from "@/lib/content/rich-text";
-import { isSlug, slugify } from "@/lib/slug";
+import { slugify } from "@/lib/slug";
+import { publicPath, recordMove, resolveSlug } from "@/server/modules/content/slugs";
 import { db } from "@/server/db";
 import { audit } from "@/server/modules/audit/audit";
 import { generateDepartures } from "@/server/modules/booking/departures";
@@ -531,22 +532,24 @@ export async function saveProductTranslation(actor: StaffActor, id: string, loca
   const input = translationSchema.parse(raw);
   const current = await db.productTranslation.findUnique({
     where: { productId_locale: { productId: id, locale } },
-    select: { status: true },
+    select: { status: true, slug: true },
   });
   // Published texts are live, so changing them (or hiding them) needs the same right as publishing.
   if (input.status === "PUBLISHED" || current?.status === "PUBLISHED") authorize(actor, "product:publish");
-  const slug = input.slug ? input.slug.toLowerCase() : slugify(input.title);
-  if (!isSlug(slug)) throw new EditError("The address may use lower-case letters, numbers and hyphens only.");
+  // An existing address is kept when the field is emptied, so published links never change by accident.
+  const slug = await resolveSlug("product", locale, { slug: input.slug || current?.slug || "", title: input.title }, id);
   if (input.status === "PUBLISHED" && (!input.summary || !input.description))
     throw new EditError("Add a summary and a description before publishing this language.");
-  const product = await db.product.findFirst({ where: { id, deletedAt: null }, select: { id: true } });
+  const product = await db.product.findFirst({ where: { id, deletedAt: null }, select: { id: true, type: true } });
   if (!product) throw new EditError("This product no longer exists.");
   await db.$transaction(async (tx) => {
-    const clash = await tx.productTranslation.findFirst({
-      where: { locale, slug, productId: { not: id } },
-      select: { id: true },
-    });
-    if (clash) throw new EditError("Another product already uses this address in this language.");
+    // A published address that changes keeps working through a 301 (D-070).
+    if (current?.status === "PUBLISHED" && current.slug !== slug)
+      await recordMove(
+        tx,
+        publicPath("product", locale, current.slug, product),
+        publicPath("product", locale, slug, product),
+      );
     const data = {
       title: input.title,
       slug,

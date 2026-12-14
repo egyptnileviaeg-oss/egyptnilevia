@@ -19,6 +19,7 @@ import { BOOKING_MODE_LABEL, PRODUCT_STATUS_LABEL, PRODUCT_TYPE_LABEL } from "..
 import { AvailabilitySection } from "./AvailabilitySection";
 import { ExtrasSection, ItinerarySection, PickupsSection, PricesSection } from "./ListSections";
 import { PhotosSection } from "./PhotosSection";
+import { TranslatePanel } from "../../TranslatePanel";
 import { PublishPanel } from "./PublishPanel";
 import { SettingsSection } from "./SettingsSection";
 import { TextsSection } from "./TextsSection";
@@ -186,6 +187,7 @@ export default async function EditProductPage({
           </Link>
         ))}
       </nav>
+      {LANGUAGE_TABS.includes(tab) && <TranslatePanel kind="product" id={p.id} canEdit={canEdit} />}
       {LANGUAGE_TABS.includes(tab) && (
         <nav aria-label="Language" className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-grey-500">Language:</span>

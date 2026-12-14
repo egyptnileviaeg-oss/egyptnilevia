@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Plus, Star, Trash2, Upload } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { localeInfo, type Locale } from "@/i18n/config";
+import { slugify } from "@/lib/slug";
 import type { GuideForEdit, GuideSection, GuideSectionType, GuideText } from "@/server/modules/cms/guides";
 import type { PickerMedia } from "@/server/modules/media/library";
 import type { ActionState } from "../../../action-state";
@@ -84,10 +85,14 @@ export function GuideEditor(p: Props) {
             <Card title={`Basic content · ${localeInfo[p.lang].englishName}`}>
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Guide title">
-                  <input value={text.title} onChange={(e) => set("title", e.target.value)} maxLength={200} dir={dir} className={inputClass} />
+                  <input value={text.title} onChange={(e) => {
+                      const v = e.target.value;
+                      // The address follows the title until it is typed by hand; a live address never moves by itself (D-070).
+                      setText((t) => ({ ...t, title: v, slug: !live && (!t.slug || t.slug === slugify(t.title)) ? slugify(v) : t.slug }));
+                    }} maxLength={200} dir={dir} className={inputClass} />
                 </Field>
                 <Field label="URL slug" hint={`/${p.lang}/travel-guide/${text.slug || "…"} · empty = made from the title`}>
-                  <input value={text.slug} onChange={(e) => set("slug", e.target.value)} maxLength={200} className={inputClass} />
+                  <input value={text.slug} onChange={(e) => set("slug", e.target.value.toLowerCase().replace(/\s+/g, "-"))} onBlur={() => set("slug", slugify(text.slug))} maxLength={200} className={inputClass} />
                 </Field>
                 <Field label="Short introduction (cards and hero)" wide>
                   <textarea value={text.excerpt} onChange={(e) => set("excerpt", e.target.value)} rows={2} maxLength={600} dir={dir} className={areaClass} />

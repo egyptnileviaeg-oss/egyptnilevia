@@ -4,7 +4,8 @@ import { z } from "zod";
 import { Prisma, type PageTemplate } from "@/generated/prisma/client";
 import { locales, type Locale } from "@/i18n/config";
 import { richTextFromText, richTextToLines, richTextToPlain } from "@/lib/content/rich-text";
-import { isSlug, slugify } from "@/lib/slug";
+import { slugify } from "@/lib/slug";
+import { publicPath, recordMove, resolveSlug } from "@/server/modules/content/slugs";
 import { db } from "@/server/db";
 import { audit } from "@/server/modules/audit/audit";
 import { EditError } from "@/server/modules/catalog-admin/errors";
@@ -46,11 +47,6 @@ const textSchema = z.object({
   noindex: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()).default(false),
 });
 
-function slugFor(input: { slug: string; title: string }) {
-  const slug = input.slug ? input.slug.toLowerCase() : slugify(input.title);
-  if (!isSlug(slug)) throw new EditError("The address may use letters, numbers and hyphens only.");
-  return slug;
-}
 const docText = (t: {
   title: string;
   slug: string;
@@ -154,9 +150,7 @@ export async function savePageText(actor: StaffActor, id: string, locale: string
   const body = richTextFromText(input.body);
   if (input.status === "PUBLISHED" && !body)
     throw new EditError("Write the page text before publishing this language.");
-  const slug = slugFor(input);
-  if (await db.pageTranslation.findFirst({ where: { locale, slug, pageId: { not: id } } }))
-    throw new EditError("Another page already uses this address in this language.");
+  const slug = await resolveSlug("page", locale, { slug: input.slug || current?.slug || "", title: input.title }, id);
   // A legal review is recorded per language by someone who may publish (FEATURES.md §1).
   const legalReviewedAt =
     page.template === "LEGAL"
@@ -174,6 +168,8 @@ export async function savePageText(actor: StaffActor, id: string, locale: string
     legalReviewedAt,
   };
   await db.$transaction(async (tx) => {
+    if (current?.status === "PUBLISHED" && current.slug !== slug)
+      await recordMove(tx, publicPath("page", locale, current.slug, page), publicPath("page", locale, slug, page));
     await tx.pageTranslation.upsert({
       where: { pageId_locale: { pageId: id, locale } },
       create: { pageId: id, locale, ...data },
@@ -363,9 +359,7 @@ export async function saveArticleText(actor: StaffActor, id: string, locale: str
   const body = richTextFromText(input.body);
   if (input.status === "PUBLISHED" && (!body || !input.excerpt))
     throw new EditError("Write the summary and the article text before publishing this language.");
-  const slug = slugFor(input);
-  if (await db.articleTranslation.findFirst({ where: { locale, slug, articleId: { not: id } } }))
-    throw new EditError("Another article already uses this address in this language.");
+  const slug = await resolveSlug("article", locale, { slug: input.slug || current?.slug || "", title: input.title }, id);
   const data = {
     title: input.title,
     slug,
@@ -379,6 +373,8 @@ export async function saveArticleText(actor: StaffActor, id: string, locale: str
     status: input.status,
   };
   await db.$transaction(async (tx) => {
+    if (current?.status === "PUBLISHED" && current.slug !== slug)
+      await recordMove(tx, publicPath("article", locale, current.slug), publicPath("article", locale, slug));
     await tx.articleTranslation.upsert({
       where: { articleId_locale: { articleId: id, locale } },
       create: { articleId: id, locale, ...data },

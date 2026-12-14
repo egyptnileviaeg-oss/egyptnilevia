@@ -1667,3 +1667,18 @@ model TravelGuideMedia {
   @@index([guideId, sortOrder])
   @@map("travel_guide_media")
 }
+
+/// What an automatic translation was made from (D-070): the English text's hash and the translated text's
+/// hash, so the dashboard can show outdated translations and never overwrite a manual edit silently.
+model TranslationSync {
+  id         String   @id @default(cuid(2)) @db.VarChar(32)
+  entityType String   @db.VarChar(20)
+  entityId   String   @db.VarChar(32)
+  locale     String   @db.VarChar(8)
+  sourceHash String   @db.Char(16)
+  targetHash String   @db.Char(16)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([entityType, entityId, locale])
+  @@map("translation_sync")
+}

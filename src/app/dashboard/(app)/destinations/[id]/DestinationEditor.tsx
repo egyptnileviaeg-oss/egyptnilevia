@@ -4,6 +4,7 @@ import { MediaPicker } from "../../content/MediaPicker";
 import { useActionState, useState, useTransition } from "react";
 import type { DestinationForEdit } from "@/server/modules/catalog-admin/destinations";
 import type { ActionState } from "../../action-state";
+import { SlugField } from "../../SlugField";
 import {
   areaClass,
   dangerButton,
@@ -88,7 +89,7 @@ export function DestinationTexts({
       </p>
       <fieldset disabled={!editable} className="flex flex-col gap-4">
         {f("name", "Name", 160)}
-        {f("slug", "Web address", 160, undefined, "Leave empty to build it from the name.")}
+        <SlugField kind="destination" id={d.id} locale={locale} defaultValue={t?.slug ?? ""} title={t?.name} published={status === "PUBLISHED"} titleName="name" />
         {f("intro", "Introduction", 1000, 3)}
         {f(
           "body",

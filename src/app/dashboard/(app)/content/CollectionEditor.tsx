@@ -15,7 +15,8 @@ import {
   primaryButton,
   secondaryButton,
 } from "../form-bits";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Languages, LoaderCircle } from "lucide-react";
+import { translateFieldsAction } from "../translate-actions";
 import { useToast } from "@/components/ui/Feedback";
 import { deleteItemAction, moveItemAction, saveItemAction } from "./actions";
 import { GalleryUploader } from "./GalleryUploader";
@@ -89,6 +90,13 @@ function ItemForm({
   const [pending, start] = useTransition();
   const [lang, setLang] = useState<Locale>("en");
   const [text, setText] = useState(item?.text ?? {});
+  const [round, setRound] = useState(0);
+  const [tr, setTr] = useState<{ busy: boolean; done: number; total: number; errors: string[] }>({
+    busy: false,
+    done: 0,
+    total: 0,
+    errors: [],
+  });
   const disabled = !view.canEdit || (!view.canPublish && item?.values.status === "PUBLISHED");
   const statusField = view.fields.find((f) => f.name === "status");
   const fields =
@@ -190,7 +198,62 @@ function ItemForm({
               </button>
             ))}
           </div>
-          <fieldset key={lang} disabled={disabled} className="grid gap-4 md:grid-cols-2">
+          {!disabled && (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-admin-line bg-admin-bg/60 px-3 py-2">
+              <button
+                type="button"
+                disabled={tr.busy}
+                className={`${secondaryButton} inline-flex items-center gap-2`}
+                onClick={async (e) => {
+                  const all = remember(e.currentTarget.form!);
+                  setText(all);
+                  const en = all.en ?? {};
+                  if (!Object.values(en).some((v) => v.trim())) {
+                    setTr({ busy: false, done: 0, total: 0, errors: ["Fill in the English text first."] });
+                    return;
+                  }
+                  const filled = locales.filter((l) => l !== "en" && all[l] && Object.values(all[l]!).some((v) => v.trim()));
+                  const replace =
+                    filled.length === 0 ||
+                    confirm(
+                      `${filled.map((l) => localeInfo[l].englishName).join(", ")} already ${filled.length > 1 ? "have" : "has"} text. Replace it too?\n\nPress Cancel to fill only the empty languages.`,
+                    );
+                  const targets = locales.filter((l) => l !== "en" && (replace || !filled.includes(l)));
+                  setTr({ busy: true, done: 0, total: targets.length, errors: [] });
+                  const queue = [...targets];
+                  const worker = async () => {
+                    for (let l = queue.shift(); l; l = queue.shift()) {
+                      const target = l;
+                      const r = await translateFieldsAction(en, target, view.title).catch(() => null);
+                      if (r?.status === "done") setText((t) => ({ ...t, [target]: { ...r.texts } }));
+                      setTr((x) => ({
+                        ...x,
+                        done: x.done + 1,
+                        errors:
+                          r?.status === "done"
+                            ? x.errors
+                            : [...x.errors, `${localeInfo[target].englishName}: ${r?.message ?? "connection lost"}`],
+                      }));
+                    }
+                  };
+                  await Promise.all([worker(), worker(), worker()]);
+                  setTr((x) => ({ ...x, busy: false }));
+                  setRound((n) => n + 1);
+                }}
+              >
+                {tr.busy ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <Languages aria-hidden className="size-4" />}
+                {tr.busy ? `Translating… ${tr.done}/${tr.total}` : "Translate into All Languages"}
+              </button>
+              <span className={`${hintText} min-w-0 flex-1`} role="status">
+                {tr.errors.length
+                  ? tr.errors.join(" · ")
+                  : tr.total && !tr.busy
+                    ? "Done. Review each language, then press Save."
+                    : "Fills every language from the English text. Nothing is saved until you press Save."}
+              </span>
+            </div>
+          )}
+          <fieldset key={`${lang}-${round}`} disabled={disabled} className="grid gap-4 md:grid-cols-2">
             {view.localized.map((f) => (
               <div key={f.name} className={f.type === "textarea" ? "md:col-span-2" : undefined}>
                 <Input

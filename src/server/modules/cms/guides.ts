@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { locales, type Locale } from "@/i18n/config";
 import { isSlug, slugify } from "@/lib/slug";
+import { publicPath, recordMove, resolveSlug } from "@/server/modules/content/slugs";
 import { db } from "@/server/db";
 import { audit } from "@/server/modules/audit/audit";
 import { EditError } from "@/server/modules/catalog-admin/errors";
@@ -295,10 +296,7 @@ export async function saveGuideText(actor: StaffActor, id: string, locale: strin
   const g = await db.travelGuide.findUnique({ where: { id }, include: { translations: { where: { locale } } } });
   if (!g) throw new EditError("This guide no longer exists.");
   const before = g.translations[0];
-  const wanted = slugify(input.slug || input.title);
-  if (!isSlug(wanted)) throw new EditError("The address can use letters, numbers and dashes only.");
-  const clash = await db.travelGuideTranslation.findFirst({ where: { locale, slug: wanted, guideId: { not: id } }, select: { id: true } });
-  if (clash) throw new EditError("Another guide in this language already uses this address.");
+  const wanted = await resolveSlug("guide", locale, { slug: slugify(input.slug) || before?.slug || "", title: input.title }, id);
   const ids = new Set<string>();
   for (const s of input.sections) {
     if (ids.has(s.id)) throw new EditError("Two sections share the same id. Reload the page and try again.");
@@ -322,12 +320,7 @@ export async function saveGuideText(actor: StaffActor, id: string, locale: strin
       update: data,
     });
     if (before && before.slug !== wanted && before.status === "PUBLISHED") {
-      const fromPath = `/${locale}/travel-guide/${before.slug}`;
-      const toPath = `/${locale}/travel-guide/${wanted}`;
-      await tx.redirect.upsert({ where: { fromPath }, create: { fromPath, toPath, statusCode: 301 }, update: { toPath, active: true } });
-      // Older redirects to the previous address now point at the new one (no chains).
-      await tx.redirect.updateMany({ where: { toPath: fromPath }, data: { toPath } });
-      await tx.redirect.deleteMany({ where: { fromPath: toPath } });
+      await recordMove(tx, publicPath("guide", locale, before.slug), publicPath("guide", locale, wanted));
     }
     await tx.travelGuide.update({ where: { id }, data: { updatedById: actor.userId } });
     await audit({ actorId: actor.userId, action: "guide.text", entityType: "TravelGuide", entityId: id, after: { locale, slug: wanted }, ipAddress: actor.ipAddress }, tx);
