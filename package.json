@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "build:preview": "ENABLE_DESIGN_PREVIEW=true next build --webpack",
-    "build:hostinger": "prisma migrate deploy && tsx prisma/seed.ts && tsx --conditions=react-server scripts/bootstrap-super-admin.ts && next build --webpack",
+    "build:hostinger": "node scripts/clear-failed-migration.mjs && prisma migrate deploy && tsx prisma/seed.ts && tsx --conditions=react-server scripts/bootstrap-super-admin.ts && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
