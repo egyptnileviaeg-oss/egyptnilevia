@@ -10,6 +10,7 @@ import {
   primaryButton,
   secondaryButton,
 } from "../../form-bits";
+import { SlugField } from "../../SlugField";
 import { formObject, useSection } from "./use-section";
 
 const EMPTY: TranslationForm = {
@@ -98,10 +99,7 @@ export function TextsSection({
       <fieldset disabled={!editable} className="flex flex-col gap-4">
         <Part title="Basics" hint="The name, web address and the short line shown on cards.">
           {field("title", "Title", { max: 200, required: true })}
-          {field("slug", "Web address", {
-            max: 160,
-            hint: "Lower-case words joined by hyphens. Leave empty to build it from the title.",
-          })}
+          <SlugField kind="product" id={p.id} locale={locale} defaultValue={t.slug} title={t.title} published={status === "PUBLISHED"} />
           {field("summary", "Short summary (cards and search results)", { rows: 3, max: 600 })}
         </Part>
         <Part title="Description">

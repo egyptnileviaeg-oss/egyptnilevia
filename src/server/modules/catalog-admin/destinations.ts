@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { locales } from "@/i18n/config";
 import { richTextFromText, richTextToLines } from "@/lib/content/rich-text";
 import { isSlug, slugify } from "@/lib/slug";
+import { publicPath, recordMove, resolveSlug } from "@/server/modules/content/slugs";
 import { db } from "@/server/db";
 import { audit } from "@/server/modules/audit/audit";
 import { mediaUrl } from "@/server/modules/media/urls";
@@ -160,18 +161,15 @@ export async function saveDestinationText(actor: StaffActor, id: string, locale:
   const input = destinationTextSchema.parse(raw);
   const current = await db.destinationTranslation.findUnique({
     where: { destinationId_locale: { destinationId: id, locale } },
-    select: { status: true },
+    select: { status: true, slug: true },
   });
   if (input.status === "PUBLISHED" || current?.status === "PUBLISHED")
     authorize(actor, "destination:publish");
   if (input.status === "PUBLISHED" && !input.intro)
     throw new EditError("Add an introduction before publishing this language.");
-  const slug = input.slug ? input.slug.toLowerCase() : slugify(input.name);
-  if (!isSlug(slug)) throw new EditError("The address may use lower-case letters, numbers and hyphens only.");
   if (!(await db.destination.count({ where: { id, deletedAt: null } })))
     throw new EditError("This destination no longer exists.");
-  if (await db.destinationTranslation.findFirst({ where: { locale, slug, destinationId: { not: id } } }))
-    throw new EditError("Another destination already uses this address in this language.");
+  const slug = await resolveSlug("destination", locale, { slug: input.slug || current?.slug || "", title: input.name }, id);
   const data = {
     name: input.name,
     slug,
@@ -183,6 +181,8 @@ export async function saveDestinationText(actor: StaffActor, id: string, locale:
     status: input.status,
   };
   await db.$transaction(async (tx) => {
+    if (current?.status === "PUBLISHED" && current.slug !== slug)
+      await recordMove(tx, publicPath("destination", locale, current.slug), publicPath("destination", locale, slug));
     await tx.destinationTranslation.upsert({
       where: { destinationId_locale: { destinationId: id, locale } },
       create: { destinationId: id, locale, ...data },

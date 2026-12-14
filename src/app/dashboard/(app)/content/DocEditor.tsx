@@ -26,6 +26,7 @@ import {
 } from "./doc-actions";
 import { GalleryUploader, type GalleryPhoto } from "./GalleryUploader";
 import { MediaPicker } from "./MediaPicker";
+import { SlugField } from "../SlugField";
 
 const idle: ActionState = { status: "idle" };
 
@@ -112,7 +113,7 @@ export function DocTextForm({
       )}
       <fieldset disabled={!editable} className="flex flex-col gap-4">
         {field("title", "Title", 200)}
-        {field("slug", "Web address", 200, undefined, "Leave empty to build it from the title.")}
+        <SlugField kind={kind} id={id} locale={locale} defaultValue={text?.slug ?? ""} title={text?.title} published={status === "PUBLISHED"} max={200} />
         {kind === "article" && field("excerpt", "Summary (shown on cards)", 1000, 2)}
         {field(
           "body",

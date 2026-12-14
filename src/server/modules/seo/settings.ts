@@ -10,7 +10,7 @@ import { EditError } from "@/server/modules/catalog-admin/errors";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 
 /**
- * Search settings per page and language (D-070), kept in `seo_override` so the content editors stay as they are.
+ * Search settings per page and language (D-071), kept in `seo_override` so the content editors stay as they are.
  * Anything left empty falls back to the page's own texts.
  */
 export const SEO_ENTITIES = ["product", "destination", "article", "guide"] as const;

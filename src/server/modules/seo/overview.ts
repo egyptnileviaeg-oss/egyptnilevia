@@ -53,7 +53,7 @@ export async function seoOverview(actor: StaffActor) {
   for (const a of articles) check("Blog article", a.title, a.locale, a.seoTitle, a.seoDescription ?? a.excerpt, `/dashboard/content/articles/${a.articleId}`);
   for (const g of guides) check("City guide", g.title, g.locale, g.seoTitle, g.seoDescription ?? g.excerpt, `/dashboard/content/guides/${g.guideId}`);
   for (const p of pages) check("Website page", p.title, p.locale, p.seoTitle, p.seoDescription, `/dashboard/content/pages/${p.pageId}`);
-  // Duplicate titles and descriptions in one language, and target phrases missing from the title (D-070).
+  // Duplicate titles and descriptions in one language, and target phrases missing from the title (D-071).
   const kindOf: Record<string, SeoEntity> = { "Tour or excursion": "product", Destination: "destination", "Blog article": "article", "City guide": "guide" };
   const all = [
     ...products.map((p) => ({ kind: "Tour or excursion", id: p.productId, locale: p.locale, title: p.seoTitle ?? p.title, name: p.title, description: p.seoDescription, href: `/dashboard/products/${p.productId}` })),

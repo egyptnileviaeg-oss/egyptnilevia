@@ -125,7 +125,7 @@ export function SiteFooter({
             .
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            {/* Google's documented deeplink for adding a site to a reader's favorite sources (D-070). */}
+            {/* Google's documented deeplink for adding a site to a reader's favorite sources (D-071). */}
             <a
               href={`https://www.google.com/preferences/favorites?q=${new URL(process.env.APP_URL ?? "https://egyptnilevia.com").hostname.replace(/^www\./, "")}`}
               target="_blank"

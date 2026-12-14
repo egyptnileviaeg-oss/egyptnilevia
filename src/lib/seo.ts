@@ -26,7 +26,7 @@ export function siteUrl(path = ""): string {
 }
 
 /**
- * Open Graph and X (Twitter) card fields for one page (D-070). The layout's siteName and locale are repeated
+ * Open Graph and X (Twitter) card fields for one page (D-071). The layout's siteName and locale are repeated
  * here because Next.js replaces, rather than merges, a parent's openGraph object.
  */
 export function socialMeta(o: {

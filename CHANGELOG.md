@@ -1,10 +1,13 @@
 # Changelog
 
+## 2026-12-14 (D-071)
+- Automatic slugs with availability check and 301s on change; "Translate into All Languages" (AI) for products, articles, pages and collections; migration `translation_sync`; 10 FAQs SQL.
+
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) once the application is released.
 
 ## [Unreleased]
 
-### Added — SEO and structured data (2026-12-14, D-070)
+### Added — SEO and structured data (2026-12-14, D-071)
 - Search settings per page and language (Dashboard → SEO → Search settings per page): target phrase, related phrases, search title/description with a result preview, social share texts, canonical address, noindex. Stored in `seo_override`; empty fields keep the editor's texts.
 - Tours, excursions, cruises and destinations now send full Open Graph and X card tags (title, description, URL, own photo, locale).
 - Priced products are marked up as Product + TouristTrip with an Offer (price, USD, availability, SKU, brand); the rating only from published reviews.

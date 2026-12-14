@@ -5,6 +5,9 @@ import { isSlug, slugify } from "@/lib/slug";
 describe("slugs", () => {
   it("keeps letters of every script and drops accents", () => {
     expect(slugify("Giftun Island — Snorkelling!")).toBe("giftun-island-snorkelling");
+    expect(slugify("Private Giza Pyramids and Grand Egyptian Museum Tour")).toBe(
+      "private-giza-pyramids-and-grand-egyptian-museum-tour",
+    );
     expect(slugify("Crème brûlée à Louxor")).toBe("creme-brulee-a-louxor");
     expect(slugify("رحلة إلى الأقصر")).toBe("رحلة-إلى-الأقصر");
     expect(slugify("Прогулка по Нилу")).toBe("прогулка-по-нилу");

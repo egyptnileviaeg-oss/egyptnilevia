@@ -1,4 +1,4 @@
--- Search settings per page and language (D-070): keywords for editors and social preview texts.
+-- Search settings per page and language (D-071): keywords for editors and social preview texts.
 ALTER TABLE `seo_override`
     ADD COLUMN `focusKeyword` VARCHAR(120) NULL,
     ADD COLUMN `secondaryKeywords` VARCHAR(500) NULL,

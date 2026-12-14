@@ -403,7 +403,7 @@ async function SaveState({ locale, t, productId, returnTo }: { locale: Locale; t
 }
 
 function ProductJsonLd({ p, url, t, base, listLabel, section }: { p: ProductDetail; url: string; t: Messages; base: string; listLabel: string; section: string }) {
-  // A priced product is also a Product with an Offer, so it can show a price snippet (D-070). The rating comes only
+  // A priced product is also a Product with an Offer, so it can show a price snippet (D-071). The rating comes only
   // from published customer reviews; nothing is marked up that the page does not show.
   const priced = !!p.fromPrice;
   const trip: Record<string, unknown> = {
