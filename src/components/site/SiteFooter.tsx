@@ -125,6 +125,16 @@ export function SiteFooter({
             .
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {/* Google's documented deeplink for adding a site to a reader's favorite sources (D-071). */}
+            <a
+              href={`https://www.google.com/preferences/favorites?q=${new URL(process.env.APP_URL ?? "https://egyptnilevia.com").hostname.replace(/^www\./, "")}`}
+              target="_blank"
+              rel="noopener"
+              className="hover:text-white hover:underline underline-offset-4"
+            >
+              {t.footer.googleFavorites}
+              <span className="sr-only"> ({t.footer.newTab})</span>
+            </a>
             {legal.map((l) => (
               <Link key={l.href} href={l.href} className="hover:text-white">
                 {l.label}

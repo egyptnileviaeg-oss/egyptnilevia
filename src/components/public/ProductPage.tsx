@@ -11,7 +11,9 @@ import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
-import { alternates, siteUrl } from "@/lib/seo";
+import { alternates, siteUrl, socialMeta } from "@/lib/seo";
+import { localeInfo } from "@/i18n/config";
+import { withSeoOverride } from "@/server/modules/seo/settings";
 import { getSession } from "@/server/modules/auth/session";
 import { readBookingProduct } from "@/server/modules/booking";
 import { getProduct, getCruiseDetails, type ProductDetail } from "@/server/modules/public";
@@ -30,15 +32,18 @@ type Type = "TOUR" | "EXCURSION";
 const section = (type: Type) => (type === "TOUR" ? "tours" : "excursions");
 
 export async function productMetadata(type: Type, slug: string): Promise<Metadata> {
-  const { locale } = await getMessages();
+  const { locale, t } = await getMessages();
   const p = await getProduct(locale, type, slug);
   if (!p) notFound();
-  return {
-    title: p.seoTitle ?? p.title,
-    description: p.seoDescription ?? p.summary ?? undefined,
+  const title = p.seoTitle ?? p.title;
+  const description = p.seoDescription ?? p.summary ?? undefined;
+  const meta: Metadata = {
+    title,
+    description,
     alternates: alternates(locale, (l) => (p.slugs[l] ? `/${l}/${section(type)}/${p.slugs[l]}` : null)),
-    openGraph: p.images[0] ? { images: [{ url: p.images[0].url, alt: p.images[0].alt }] } : undefined,
+    ...socialMeta({ title, description, url: `/${locale}/${section(type)}/${p.slug}`, image: p.images[0], siteName: t.meta.siteName, locale: localeInfo[locale].hreflang }),
   };
+  return withSeoOverride(meta, "product", p.id, locale);
 }
 
 export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t: Messages; type: Type; slug: string }) {
@@ -398,18 +403,23 @@ async function SaveState({ locale, t, productId, returnTo }: { locale: Locale; t
 }
 
 function ProductJsonLd({ p, url, t, base, listLabel, section }: { p: ProductDetail; url: string; t: Messages; base: string; listLabel: string; section: string }) {
+  // A priced product is also a Product with an Offer, so it can show a price snippet (D-071). The rating comes only
+  // from published customer reviews; nothing is marked up that the page does not show.
+  const priced = !!p.fromPrice;
   const trip: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "TouristTrip",
+    "@type": priced ? ["Product", "TouristTrip"] : "TouristTrip",
+    "@id": `${url}#product`,
     name: p.title,
-    description: p.summary ?? undefined,
+    description: p.summary ?? p.seoDescription ?? undefined,
+    ...(priced ? { sku: p.code, brand: { "@type": "Brand", name: "Egypt Nilevia" } } : {}),
     url,
     ...(p.images[0] ? { image: p.images.map((i) => i.url) } : {}),
     provider: { "@type": "TravelAgency", name: "Egypt Nilevia", url: siteUrl(base) },
     ...(p.itinerary.length > 0
       ? { itinerary: { "@type": "ItemList", itemListElement: p.itinerary.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.title })) } }
       : {}),
-    ...(p.fromPrice ? { offers: { "@type": "Offer", price: p.fromPrice, priceCurrency: p.currency, url } } : {}),
+    ...(p.fromPrice ? { offers: { "@type": "Offer", price: p.fromPrice, priceCurrency: p.currency, url, availability: "https://schema.org/InStock" } } : {}),
     ...(p.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating.average.toFixed(1), reviewCount: p.rating.count } } : {}),
   };
   return (

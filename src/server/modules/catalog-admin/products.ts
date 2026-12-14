@@ -543,7 +543,7 @@ export async function saveProductTranslation(actor: StaffActor, id: string, loca
   const product = await db.product.findFirst({ where: { id, deletedAt: null }, select: { id: true, type: true } });
   if (!product) throw new EditError("This product no longer exists.");
   await db.$transaction(async (tx) => {
-    // A published address that changes keeps working through a 301 (D-070).
+    // A published address that changes keeps working through a 301 (D-071).
     if (current?.status === "PUBLISHED" && current.slug !== slug)
       await recordMove(
         tx,

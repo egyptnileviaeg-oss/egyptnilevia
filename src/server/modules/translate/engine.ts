@@ -5,7 +5,7 @@ import { env } from "@/server/env";
 import { EditError } from "@/server/modules/catalog-admin/errors";
 
 /**
- * Machine translation of dashboard texts with DeepL (D-070). The key stays on the server (DEEPL_API_KEY;
+ * Machine translation of dashboard texts with DeepL (D-071). The key stays on the server (DEEPL_API_KEY;
  * free keys end in ":fx" and use the free endpoint). Each field is sent as HTML built from the dashboard's
  * text format, so headings, bullets, bold, italics and links come back unchanged; the product or article
  * title goes along as context. Numbers or links that changed are reported so the editor can check them.

@@ -12,6 +12,7 @@ import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
 import { alternates, siteUrl } from "@/lib/seo";
+import { withSeoOverride } from "@/server/modules/seo/settings";
 import { getArticle } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/blog/[slug]">;
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!a) notFound();
   const alt = alternates(locale, (l) => (a.slugs[l] ? `/${l}/blog/${a.slugs[l]}` : null));
   const og = a.ogImage ?? a.image;
-  return {
+  return withSeoOverride({
     title: a.seoTitle ?? a.title,
     description: a.seoDescription ?? a.excerpt ?? undefined,
     alternates: a.canonicalUrl ? { ...alt, canonical: a.canonicalUrl.startsWith("/") ? siteUrl(a.canonicalUrl) : a.canonicalUrl } : alt,
@@ -35,11 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       title: a.seoTitle ?? a.title,
       description: a.seoDescription ?? a.excerpt ?? undefined,
+      url: siteUrl(`/${locale}/blog/${a.slug}`),
       publishedTime: a.publishedAt ?? undefined,
       images: og ? [{ url: siteUrl(og.url), alt: og.alt }] : undefined,
     },
     twitter: { card: og ? "summary_large_image" : "summary" },
-  };
+  }, "article", a.id, locale);
 }
 
 export default async function ArticlePage({ params }: Props) {

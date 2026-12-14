@@ -87,7 +87,7 @@ export function GuideEditor(p: Props) {
                 <Field label="Guide title">
                   <input value={text.title} onChange={(e) => {
                       const v = e.target.value;
-                      // The address follows the title until it is typed by hand; a live address never moves by itself (D-070).
+                      // The address follows the title until it is typed by hand; a live address never moves by itself (D-071).
                       setText((t) => ({ ...t, title: v, slug: !live && (!t.slug || t.slug === slugify(t.title)) ? slugify(v) : t.slug }));
                     }} maxLength={200} dir={dir} className={inputClass} />
                 </Field>

@@ -7,7 +7,7 @@ import { hintText, inputClass, labelText } from "./form-bits";
 import { checkSlugAction } from "./translate-actions";
 
 /**
- * "Web address" field that fills itself from the title while the editor types (D-070). Once the address is
+ * "Web address" field that fills itself from the title while the editor types (D-071). Once the address is
  * typed by hand it is never replaced, unless "Build from title" is pressed. Existing addresses start locked,
  * so published links never change by accident; the server keeps a 301 when a published one does change.
  * Works inside the dashboard's uncontrolled forms: it listens to the form's `titleName` input.

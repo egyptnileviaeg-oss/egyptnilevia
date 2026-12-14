@@ -18,7 +18,7 @@ const STATE: Record<LangState, { text: string; cls: string }> = {
 type Run = "idle" | "working" | "done" | "error" | "skipped";
 
 /**
- * "Translate into All Languages" (D-070): translates the saved English text into every other language,
+ * "Translate into All Languages" (D-071): translates the saved English text into every other language,
  * or one language at a time, and saves the results as drafts to review in each language tab.
  */
 export function TranslatePanel({ kind, id, canEdit }: { kind: "product" | "article" | "page"; id: string; canEdit: boolean }) {

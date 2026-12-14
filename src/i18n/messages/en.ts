@@ -47,6 +47,7 @@ const en = {
     heritageHint: "Pyramids, tombs and five thousand years",
     rightsLine: "© Egypt Nilevia. All Rights Reserved.",
     developedBy: "Developed and Maintained by",
+    googleFavorites: "Add Egypt Nilevia to your Google favorites",
     newTab: "opens in a new tab",
     acceptedPayments: "Accepted payment methods",
     facts: "Egypt facts",

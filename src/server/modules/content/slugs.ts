@@ -6,7 +6,7 @@ import { db } from "@/server/db";
 import { EditError } from "@/server/modules/catalog-admin/errors";
 
 /**
- * Web addresses (slugs) of every content type with a title (D-070): availability checks for the dashboard,
+ * Web addresses (slugs) of every content type with a title (D-071): availability checks for the dashboard,
  * unique alternatives ("-2", "-3"…) and 301 redirects when a published address changes.
  */
 export const SLUG_KINDS = ["product", "article", "page", "guide", "destination"] as const;

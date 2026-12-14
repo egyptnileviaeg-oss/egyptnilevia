@@ -7,7 +7,7 @@ import { translateInto, translateLooseFields, translationOverview } from "@/serv
 import { failure } from "./action-state";
 import { refreshPublicContent } from "./public-cache";
 
-/** Is this web address free in this language? (live check under the "Web address" field, D-070) */
+/** Is this web address free in this language? (live check under the "Web address" field, D-071) */
 export async function checkSlugAction(kind: string, locale: string, slug: string, exceptId: string | null) {
   await requireStaff();
   try {

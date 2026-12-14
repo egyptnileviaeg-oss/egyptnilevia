@@ -13,7 +13,7 @@ import { hashFields, translateFields, translationEnabled, type Fields } from "./
 
 /**
  * "Translate into All Languages" for products (tours, excursions, Nile cruises), blog articles and website
- * pages (D-070). English is the source. Each language is translated from the saved English text and saved as
+ * pages (D-071). English is the source. Each language is translated from the saved English text and saved as
  * a draft for review; a language that is already live stays live with the new text. Prices, durations,
  * codes and addresses are not sent: they are shared by all languages. Translations that someone edited by
  * hand are only replaced after the editor confirms.

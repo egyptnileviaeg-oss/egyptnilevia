@@ -48,6 +48,7 @@ const zh: Messages = {
     heritageHint: "金字塔、陵墓与五千年历史",
     rightsLine: "© Egypt Nilevia。保留所有权利。",
     developedBy: "开发与维护：",
+    googleFavorites: "将 Egypt Nilevia 添加到 Google 收藏来源",
     newTab: "在新标签页中打开",
     acceptedPayments: "支持的支付方式",
     facts: "埃及小知识",

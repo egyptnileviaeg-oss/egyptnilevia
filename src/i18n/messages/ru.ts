@@ -48,6 +48,7 @@ const ru: Messages = {
     heritageHint: "Пирамиды, гробницы и пять тысяч лет",
     rightsLine: "© Egypt Nilevia. Все права защищены.",
     developedBy: "Разработка и поддержка —",
+    googleFavorites: "Добавьте Egypt Nilevia в избранное Google",
     newTab: "откроется в новой вкладке",
     acceptedPayments: "Способы оплаты",
     facts: "Факты о Египте",

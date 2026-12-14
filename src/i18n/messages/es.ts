@@ -48,6 +48,7 @@ const es: Messages = {
     heritageHint: "Pirámides, tumbas y cinco mil años",
     rightsLine: "© Egypt Nilevia. Todos los derechos reservados.",
     developedBy: "Desarrollado y mantenido por",
+    googleFavorites: "Añade Egypt Nilevia a tus favoritos de Google",
     newTab: "se abre en una pestaña nueva",
     acceptedPayments: "Métodos de pago aceptados",
     facts: "Datos sobre Egipto",

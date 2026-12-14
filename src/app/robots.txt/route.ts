@@ -15,6 +15,9 @@ export function GET() {
           ...locales.flatMap((l) =>
             [
               "account",
+              "customer",
+              "book",
+              "pay",
               "login",
               "register",
               "forgot-password",

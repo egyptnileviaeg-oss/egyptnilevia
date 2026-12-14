@@ -1,4 +1,4 @@
--- Automatic translation bookkeeping (D-070).
+-- Automatic translation bookkeeping (D-071).
 CREATE TABLE `translation_sync` (
     `id` VARCHAR(32) NOT NULL,
     `entityType` VARCHAR(20) NOT NULL,

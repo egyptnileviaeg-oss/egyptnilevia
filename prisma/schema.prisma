@@ -1519,6 +1519,12 @@ model SeoOverride {
   canonicalUrl   String? @db.VarChar(500)
   noindex        Boolean @default(false)
   structuredData Json?
+  /// Editor guidance only: the search phrase the page targets, and related phrases (comma separated).
+  focusKeyword      String?  @db.VarChar(120)
+  secondaryKeywords String?  @db.VarChar(500)
+  ogTitle           String?  @db.VarChar(160)
+  ogDescription     String?  @db.VarChar(320)
+  updatedAt         DateTime @default(now()) @updatedAt
 
   @@unique([entityType, entityId, locale])
   @@map("seo_override")
@@ -1668,7 +1674,7 @@ model TravelGuideMedia {
   @@map("travel_guide_media")
 }
 
-/// What an automatic translation was made from (D-070): the English text's hash and the translated text's
+/// What an automatic translation was made from (D-071): the English text's hash and the translated text's
 /// hash, so the dashboard can show outdated translations and never overwrite a manual edit silently.
 model TranslationSync {
   id         String   @id @default(cuid(2)) @db.VarChar(32)
