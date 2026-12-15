@@ -1,5 +1,6 @@
 "use client";
 
+import { startNavProgress } from "@/components/ui/NavProgress";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { inputClass, labelText, hintText, Message, primaryButton } from "../../form-bits";
@@ -44,6 +45,10 @@ export function StaffBookingForm({
   enquiry: EnquiryPrefill | null;
 }) {
   const router = useRouter();
+  const navigate = (...a: Parameters<typeof router.push>) => {
+    startNavProgress();
+    router.push(...a);
+  };
   const [productId, setProductId] = useState(
     products.some((p) => p.id === enquiry?.productId) ? enquiry!.productId : "",
   );
@@ -105,7 +110,7 @@ export function StaffBookingForm({
         start(async () => {
           const r = await createStaffBookingAction(String(f.get("locale") ?? "en"), payload, enquiry?.id);
           setState(r);
-          if (r.status === "success" && r.bookingId) router.push(`/dashboard/bookings/${r.bookingId}`);
+          if (r.status === "success" && r.bookingId) navigate(`/dashboard/bookings/${r.bookingId}`);
         });
       }}
     >
