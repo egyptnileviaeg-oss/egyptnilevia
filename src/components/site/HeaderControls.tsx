@@ -1,5 +1,6 @@
 "use client";
 
+import { startNavProgress } from "@/components/ui/NavProgress";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
@@ -25,6 +26,10 @@ export function LanguageMenu({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const navigate = (...a: Parameters<typeof router.push>) => {
+    startNavProgress();
+    router.push(...a);
+  };
   return (
     <MenuTrigger>
       <Button
@@ -49,7 +54,7 @@ export function LanguageMenu({
           onAction={(key) => {
             const target = key as Locale;
             writePreferenceCookie(LOCALE_COOKIE, target);
-            router.push(switchLocalePath(pathname, target));
+            navigate(switchLocalePath(pathname, target));
           }}
           className="outline-none"
         >

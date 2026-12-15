@@ -1,5 +1,6 @@
 "use client";
 
+import { startNavProgress } from "@/components/ui/NavProgress";
 import { MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -30,6 +31,10 @@ export function RowMenu({
   action: (op: string) => Promise<ActionState>;
 }) {
   const router = useRouter();
+  const navigate = (...a: Parameters<typeof router.push>) => {
+    startNavProgress();
+    router.push(...a);
+  };
   const { notify } = useToast();
   const [pending, start] = useTransition();
   const [asking, setAsking] = useState<RowMenuItem | null>(null);
@@ -48,7 +53,7 @@ export function RowMenu({
         onAction={(key) => {
           const item = items.find((i) => i.id === String(key));
           if (!item) return;
-          if (item.href) router.push(item.href);
+          if (item.href) navigate(item.href);
           else if (item.confirm) setAsking(item);
           else start(() => run(item.id));
         }}

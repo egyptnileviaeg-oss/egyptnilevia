@@ -1,5 +1,6 @@
 "use client";
 
+import { startNavProgress } from "@/components/ui/NavProgress";
 import { MethodLogos } from "@/components/site/PaymentMarks";
 import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import Link from "next/link";
@@ -84,6 +85,10 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
   const [error, setError] = useState<BookingError | null>(null);
   const [done, setDone] = useState<CreatedBooking | null>(null);
   const router = useRouter();
+  const navigate = (...a: Parameters<typeof router.push>) => {
+    startNavProgress();
+    router.push(...a);
+  };
   const [submitting, startSubmit] = useTransition();
 
   const travellerCount = pax.ADULT + pax.CHILD + pax.INFANT;
@@ -178,7 +183,7 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
         // Bookings with something to pay go straight to the checkout page (D-068).
         // Only when a payment method is switched on; otherwise the confirmation explains the next step.
         if (result.booking.payPath && product.paymentMethods.length > 0)
-          router.push(`${result.booking.payPath}${result.booking.payPath.includes("?") ? "&" : "?"}result=booked`);
+          navigate(`${result.booking.payPath}${result.booking.payPath.includes("?") ? "&" : "?"}result=booked`);
         setDone(result.booking);
         window.scrollTo({ top: 0 });
         focusHeading();

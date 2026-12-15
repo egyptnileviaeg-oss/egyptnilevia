@@ -1,5 +1,6 @@
 "use client";
 
+import { startNavProgress } from "@/components/ui/NavProgress";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,6 +19,10 @@ export function DashboardSearch({ search }: { search: (q: string) => Promise<Sea
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const navigate = (...a: Parameters<typeof router.push>) => {
+    startNavProgress();
+    router.push(...a);
+  };
   const id = useId();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -54,7 +59,7 @@ export function DashboardSearch({ search }: { search: (q: string) => Promise<Sea
   const go = (h: SearchHit) => {
     setHits(null);
     setQ("");
-    router.push(h.href);
+    navigate(h.href);
   };
   return (
     <div ref={box} className="relative min-w-0 flex-1 sm:max-w-md">

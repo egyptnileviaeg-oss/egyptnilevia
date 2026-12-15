@@ -1,5 +1,6 @@
 "use client";
 
+import { startNavProgress } from "@/components/ui/NavProgress";
 import { MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -18,6 +19,10 @@ export function ProductRowMenu({
   can: Can;
 }) {
   const router = useRouter();
+  const navigate = (...a: Parameters<typeof router.push>) => {
+    startNavProgress();
+    router.push(...a);
+  };
   const { notify } = useToast();
   const [pending, start] = useTransition();
   const [confirm, setConfirm] = useState(false);
@@ -56,7 +61,7 @@ export function ProductRowMenu({
         items={items}
         onAction={(key) => {
           const k = String(key);
-          if (k === "edit") router.push(`/dashboard/products/${product.id}`);
+          if (k === "edit") navigate(`/dashboard/products/${product.id}`);
           else if (k === "view") window.open(product.liveHref!, "_blank", "noopener");
           else if (k === "duplicate")
             start(async () => {
