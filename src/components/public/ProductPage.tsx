@@ -350,13 +350,29 @@ async function BookingCta({ locale, t, slug, code }: { locale: Locale; t: Messag
   await connection();
   const b = await readBookingProduct(locale, slug);
   const enquire = `/${locale}/contact?product=${encodeURIComponent(code)}`;
-  if (!b?.bookable) return <EnquireBlock t={t} href={enquire} />;
+  // No prices (mostly multi-day tours): a quote request page with date and travellers, no payment (D-072).
+  if (b && !b.bookable) return <QuoteBlock t={t} href={`/${locale}/request/${b.slug}`} enquire={enquire} />;
+  if (!b) return <EnquireBlock t={t} href={enquire} />;
   return (
     <>
       <GroupBands bands={b.groupBands} currency={b.currency} locale={locale} t={t.booking} />
       <p className="mt-6 text-sm text-grey-700">{b.bookingMode === "INSTANT" ? t.booking.ctaInstant : t.booking.ctaRequest}</p>
       <ButtonLink href={`/${locale}/book/${b.slug}`} className="mt-5 w-full">
         {b.bookingMode === "INSTANT" ? t.booking.bookNow : t.booking.requestToBook}
+      </ButtonLink>
+      <Link href={enquire} className="mt-4 block text-center text-sm text-navy-900 underline underline-offset-2">
+        {t.product.enquireTitle}
+      </Link>
+    </>
+  );
+}
+
+function QuoteBlock({ t, href, enquire }: { t: Messages; href: string; enquire: string }) {
+  return (
+    <>
+      <p className="mt-6 text-sm text-grey-700">{t.booking.quoteIntro}</p>
+      <ButtonLink href={href} className="mt-5 w-full">
+        {t.booking.quoteButton}
       </ButtonLink>
       <Link href={enquire} className="mt-4 block text-center text-sm text-navy-900 underline underline-offset-2">
         {t.product.enquireTitle}

@@ -577,6 +577,10 @@ const de: Messages = {
       "Wählen Sie Datum und Reisende. Die Preise sind in US-Dollar und Sie sehen den Gesamtbetrag, bevor Sie etwas absenden.",
     bookNow: "Jetzt buchen",
     requestToBook: "Buchung anfragen",
+    quoteButton: "Angebot anfordern",
+    quoteIntro:
+      "Wählen Sie Ihr Wunschdatum und sagen Sie uns, wer mitreist. Unser Team prüft die Verfügbarkeit und schickt Ihnen ein persönliches Angebot. Jetzt ist nichts zu bezahlen.",
+    quoteSummary: "Ihre Anfrage",
     ctaInstant: "Datum wählen und online buchen. Ihre Buchung ist sofort bestätigt.",
     ctaRequest:
       "Datum wählen und eine Buchungsanfrage senden. Wir bestätigen die Verfügbarkeit per E-Mail, in der Regel innerhalb eines Werktages.",
