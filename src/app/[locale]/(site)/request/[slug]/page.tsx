@@ -14,6 +14,9 @@ import { readBookingProduct } from "@/server/modules/booking";
 
 type Props = PageProps<"/[locale]/request/[slug]">;
 
+// Live data, never cached (like /book).
+export const instant = false;
+
 /**
  * Quote request "checkout" for tours and excursions without prices, mostly multi-day tours (D-072): date,
  * travellers and contact details, no payment step. It saves an enquiry (dashboard) and emails the team and
