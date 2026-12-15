@@ -166,6 +166,7 @@ export async function cruiseAction(_: PublicFormState, form: FormData): Promise<
     "email",
     "phone",
     "preferredContact",
+    "kind",
     "cruise",
     "code",
     "category",

@@ -246,6 +246,8 @@ export const cruiseSchema = z
     email,
     phone: z.string().trim().min(5).max(40),
     preferredContact: preferredContact.default("whatsapp"),
+    /** "tour": a quote request for a tour or excursion without prices (D-072); "cruise": a Nile cruise. */
+    kind: z.enum(["cruise", "tour"]).default("cruise"),
     cruise: z.string().trim().min(2).max(200),
     code: optionalText(40),
     category: optionalText(40),
@@ -268,8 +270,12 @@ export async function submitCruise(raw: unknown, ctx: EnquiryContext): Promise<F
   if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
   const v = parsed.data;
   if (await limited(ctx.headers, "enquiry", v.email)) return { ok: false, error: "tooManyRequests" };
+  const tour = v.kind === "tour";
+  const product = v.code
+    ? await db.product.findFirst({ where: { code: v.code, deletedAt: null }, select: { id: true } })
+    : null;
   const data = {
-    Cruise: v.cruise,
+    [tour ? "Tour" : "Cruise"]: v.cruise,
     Code: v.code,
     Category: v.category,
     Cabin: v.cabin,
@@ -282,12 +288,13 @@ export async function submitCruise(raw: unknown, ctx: EnquiryContext): Promise<F
   };
   const enquiry = await db.enquiry.create({
     data: {
-      type: "GENERAL",
+      type: tour ? "BOOKING" : "GENERAL",
+      productId: product?.id,
       name: v.name,
       email: v.email,
       phone: v.phone,
       preferredContact: v.preferredContact,
-      subject: `Nile cruise: ${v.cruise}`.slice(0, 200),
+      subject: `${tour ? "Quote request" : "Nile cruise"}: ${v.cruise}`.slice(0, 200),
       message: v.notes,
       sourcePage: ctx.sourcePage?.slice(0, 500),
       locale: ctx.locale,

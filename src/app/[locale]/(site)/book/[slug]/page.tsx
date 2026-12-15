@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { BookingFlow } from "@/components/public/booking/BookingFlow";
@@ -43,6 +43,8 @@ export default async function BookPage({ params }: Props) {
   const slug = decodeURIComponent((await params).slug);
   const p = await load(locale, slug);
   if (!p) notFound();
+  // Without prices there is nothing to pay: the quote request page takes over (D-072).
+  if (!p.bookable) redirect(`/${locale}/request/${p.slug}`);
   const section = p.type === "TOUR" ? "tours" : "excursions";
   const productHref = `/${locale}/${section}/${p.slug}`;
   return (

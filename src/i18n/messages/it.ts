@@ -572,6 +572,10 @@ const it: Messages = {
       "Scegli la data e i viaggiatori. I prezzi sono in dollari USA e li vedi per intero prima di inviare.",
     bookNow: "Prenota ora",
     requestToBook: "Richiedi la prenotazione",
+    quoteButton: "Richiedi un preventivo",
+    quoteIntro:
+      "Scegli la data che preferisci e dicci chi viaggia. Il nostro team verifica la disponibilità e ti invia un preventivo personalizzato. Ora non devi pagare nulla.",
+    quoteSummary: "La tua richiesta",
     ctaInstant: "Scegli una data e prenota online. La prenotazione è confermata subito.",
     ctaRequest:
       "Scegli una data e invia una richiesta. Confermiamo la disponibilità via email, di solito entro un giorno lavorativo.",

@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/config";
 import { money } from "./format";
 import type { Messages } from "@/i18n/messages/en";
 import type { CruiseCategory, CruiseDetails } from "@/server/modules/public/queries";
-import { CruiseRequestForm } from "./forms/CruiseRequestForm";
+import { CruiseRequestForm, type CruiseFormLabels } from "./forms/CruiseRequestForm";
 
 const CATS: CruiseCategory[] = ["standard", "deluxe", "ultraDeluxe", "luxury"];
 
@@ -169,37 +169,43 @@ export function CruiseRequest({ t, locale, d, cruise, code, sourcePage }: { t: M
               { value: "triple", label: c.triple },
               { value: "single", label: c.single },
             ]}
-            labels={{
-              name: t.contact.name,
-              email: t.contact.emailField,
-              phone: t.contact.phoneField,
-              preferredContact: t.contact.preferredContact,
-              byEmail: t.contact.byEmail,
-              byPhone: t.contact.byPhone,
-              byWhatsapp: t.contact.byWhatsapp,
-              category: c.category,
-              anyCategory: c.anyCategory,
-              cabin: c.cabin,
-              anyCabin: c.anyCabin,
-              startDate: c.startDate,
-              flexible: c.flexible,
-              adults: t.lux.transfers.adults,
-              children: t.lux.transfers.children,
-              childAges: c.childAges,
-              childAgesHint: c.childAgesHint,
-              nationality: c.nationality,
-              notes: t.lux.transfers.notes,
-              consent: t.forms.consent,
-              send: c.reqButton,
-              sending: t.forms.sending,
-              sentTitle: t.lux.transfers.sentTitle,
-              sentBody: c.sentBody,
-              optional: t.common.optional,
-              honeypot: t.forms.honeypot,
-            }}
+            labels={cruiseFormLabels(t)}
           />
         </div>
       </div>
     </section>
   );
+}
+
+/** Labels of the request form, shared by Nile cruises and quote requests for unpriced tours (D-072). */
+export function cruiseFormLabels(t: Messages): CruiseFormLabels {
+  const c = t.lux.cruise;
+  return {
+    name: t.contact.name,
+    email: t.contact.emailField,
+    phone: t.contact.phoneField,
+    preferredContact: t.contact.preferredContact,
+    byEmail: t.contact.byEmail,
+    byPhone: t.contact.byPhone,
+    byWhatsapp: t.contact.byWhatsapp,
+    category: c.category,
+    anyCategory: c.anyCategory,
+    cabin: c.cabin,
+    anyCabin: c.anyCabin,
+    startDate: c.startDate,
+    flexible: c.flexible,
+    adults: t.lux.transfers.adults,
+    children: t.lux.transfers.children,
+    childAges: c.childAges,
+    childAgesHint: c.childAgesHint,
+    nationality: c.nationality,
+    notes: t.lux.transfers.notes,
+    consent: t.forms.consent,
+    send: c.reqButton,
+    sending: t.forms.sending,
+    sentTitle: t.lux.transfers.sentTitle,
+    sentBody: c.sentBody,
+    optional: t.common.optional,
+    honeypot: t.forms.honeypot,
+  };
 }

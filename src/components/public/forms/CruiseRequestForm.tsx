@@ -24,7 +24,9 @@ export function CruiseRequestForm({
   categories,
   cabins,
   sourcePage,
+  kind = "cruise",
 }: {
+  kind?: "cruise" | "tour";
   locale: Locale;
   labels: CruiseFormLabels;
   cruise: string;
@@ -80,12 +82,15 @@ export function CruiseRequestForm({
       <input type="hidden" name="sourcePage" value={sourcePage} />
       <input type="hidden" name="cruise" value={cruise} />
       <input type="hidden" name="code" value={code} />
+      <input type="hidden" name="kind" value={kind} />
       <Honeypot label={l.honeypot} />
       {state.status === "error" && <FormAlert tone="error">{state.message}</FormAlert>}
-      <div className="grid gap-5 sm:grid-cols-2">
-        {select("c-cat", "category", l.category, l.anyCategory, categories)}
-        {select("c-cabin", "cabin", l.cabin, l.anyCabin, cabins)}
-      </div>
+      {kind === "cruise" && (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {select("c-cat", "category", l.category, l.anyCategory, categories)}
+          {select("c-cabin", "cabin", l.cabin, l.anyCabin, cabins)}
+        </div>
+      )}
       <div className="grid items-end gap-5 sm:grid-cols-2">
         {text("c-date", "startDate", l.startDate, { type: "date", required: true, min: today })}
         <label className="flex min-h-12 items-center gap-3 rounded-xl border border-grey-200 px-3.5 text-sm text-charcoal-900">

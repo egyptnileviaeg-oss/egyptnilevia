@@ -531,6 +531,10 @@ const zh: Messages = {
     intro: "请选择日期和出行人数。价格以美元计，提交前您会看到完整金额。",
     bookNow: "立即预订",
     requestToBook: "申请预订",
+    quoteButton: "索取报价",
+    quoteIntro:
+      "选择您偏好的日期并告诉我们出行人员。我们的团队将核实空位并为您发送专属报价。现在无需付款。",
+    quoteSummary: "您的需求",
     ctaInstant: "选择日期即可在线预订，预订立即确认。",
     ctaRequest: "选择日期并提交预订申请。我们通常会在一个工作日内通过电子邮件确认名额。",
     notBookable: "此行程暂未开放在线预订。请给我们留言，我们会回复可选日期和价格。",

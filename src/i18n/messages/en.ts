@@ -558,6 +558,10 @@ const en = {
       "Choose your date and travellers. Prices are in US dollars and are confirmed before you send anything.",
     bookNow: "Book now",
     requestToBook: "Request to book",
+    quoteButton: "Request a quote",
+    quoteIntro:
+      "Choose your preferred date and tell us who is travelling. Our team checks availability and sends you a personal quote. There is nothing to pay now.",
+    quoteSummary: "Your request",
     ctaInstant: "Choose a date and book online. Your booking is confirmed straight away.",
     ctaRequest:
       "Choose a date and send a booking request. We confirm availability by email, usually within one working day.",

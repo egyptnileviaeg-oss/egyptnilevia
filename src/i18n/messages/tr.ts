@@ -570,6 +570,10 @@ const tr: Messages = {
     intro: "Tarihinizi ve yolcuları seçin. Fiyatlar ABD doları cinsindendir ve göndermeden önce onaylanır.",
     bookNow: "Rezervasyon yap",
     requestToBook: "Rezervasyon talep et",
+    quoteButton: "Fiyat teklifi isteyin",
+    quoteIntro:
+      "Tercih ettiğiniz tarihi seçin ve kimlerin seyahat edeceğini bize bildirin. Ekibimiz müsaitliği kontrol eder ve size kişisel bir teklif gönderir. Şimdi hiçbir ödeme yapmanız gerekmez.",
+    quoteSummary: "Talebiniz",
     ctaInstant: "Bir tarih seçin ve çevrimiçi rezervasyon yapın. Rezervasyonunuz hemen onaylanır.",
     ctaRequest:
       "Bir tarih seçin ve rezervasyon talebi gönderin. Müsaitliği genellikle bir iş günü içinde e-postayla onaylarız.",
