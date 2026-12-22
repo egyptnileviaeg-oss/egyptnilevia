@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isLocale, localeDir, locales } from "@/i18n/config";
 import { formatMoney, interpolate } from "@/i18n/format";
+import { standardCancellationTerms } from "@/components/public/format";
 import { localeFromPathname, negotiateLocale, switchLocalePath } from "@/i18n/negotiate";
 import en from "@/i18n/messages/en";
 import ar from "@/i18n/messages/ar";
@@ -38,6 +39,23 @@ describe("message catalogs", () => {
         expect(value.trim(), `${locale}.${key} is empty`).not.toBe("");
         expect(placeholders(value), `${locale}.${key} placeholders`).toEqual(placeholders(base[key]));
       }
+    });
+  }
+});
+
+describe("standard cancellation terms", () => {
+  for (const [locale, t] of Object.entries(catalogs)) {
+    it(`${locale}: 48 hours for day trips, 30/15/8-day steps for longer tours`, () => {
+      for (const days of [null, 1]) {
+        const day = standardCancellationTerms(t, days);
+        expect(day).toHaveLength(4);
+        expect(day[0]).toContain("48");
+        expect(day.join(" ")).not.toContain("{");
+      }
+      const multi = standardCancellationTerms(t, 2);
+      expect(multi).toHaveLength(4);
+      expect(multi[0]).toContain("30");
+      for (const n of ["29", "15", "25", "14", "8", "50", "7", "100"]) expect(multi[1]).toContain(n);
     });
   }
 });

@@ -181,6 +181,22 @@ const es: Messages = {
     meeting: "Punto de encuentro y recogida",
     pickupPoints: "Puntos de recogida",
     cancellation: "Política de cancelación",
+    cancelTerms: {
+      dayFree:
+        "Cancelación gratuita hasta {hours} horas antes del inicio. Después se debe el precio completo.",
+      multiFree:
+        "Cancelación gratuita hasta 30 días antes de la salida.",
+      multiSteps:
+        "De 29 a 15 días antes de la salida se debe el 25 % del precio; de 14 a 8 días, el 50 %; con 7 días o menos, o si no se presenta, el 100 %.",
+      parts:
+        "Algunas partes, como vuelos internos, camarotes de crucero o billetes de globo, pueden no ser reembolsables una vez emitidas. Se lo decimos antes de confirmar.",
+      weCancel:
+        "Si tenemos que cancelar nosotros, por ejemplo por el tiempo o la seguridad, usted elige entre el reembolso completo y otra fecha u otro viaje.",
+      how:
+        "Cancele por escrito: desde Mi cuenta, por correo electrónico o respondiendo a su confirmación.",
+      full:
+        "Leer la política de cancelación completa",
+    },
     faq: "Preguntas y respuestas",
     reviews: "Opiniones de viajeros",
     ratingSummary: "{rating} de 5 · {count} opiniones",

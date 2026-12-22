@@ -36,3 +36,12 @@ export function formatDate(iso: string, locale: Locale) {
 export function countLabel(t: Messages, count: number) {
   return count === 1 ? t.site.experiencesOne : interpolate(t.site.experiencesCount, { count });
 }
+
+/** The company's standard terms (legal/refunds-and-cancellation), shown when a product has no terms of its own. */
+export const FREE_CANCELLATION_HOURS = 48;
+export function standardCancellationTerms(t: Messages, durationDays: number | null): string[] {
+  const c = t.product.cancelTerms;
+  return durationDays && durationDays > 1
+    ? [c.multiFree, c.multiSteps, c.parts, c.weCancel]
+    : [interpolate(c.dayFree, { hours: FREE_CANCELLATION_HOURS }), c.parts, c.weCancel, c.how];
+}

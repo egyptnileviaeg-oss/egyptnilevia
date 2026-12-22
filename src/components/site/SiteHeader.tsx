@@ -216,7 +216,7 @@ export function SiteHeader({
         </Link>
 
         <nav aria-label={labels.navLabel} className="hidden flex-1 justify-center lg:flex">
-          <ul className="flex items-center gap-7 xl:gap-9">
+          <ul className="flex items-center gap-4 xl:gap-6 min-[1366px]:gap-9">
             {nav.map((l) =>
               l.href === "#tours" ? (
                 <li key="tours" onMouseEnter={openMega} onMouseLeave={closeMegaSoon}>
@@ -260,7 +260,7 @@ export function SiteHeader({
           </Link>
           <Link
             href={`${base}/tailor-made-tours`}
-            className="ms-3 hidden items-center rounded-full bg-gold-500 px-5 py-2.5 text-[0.78rem] font-medium tracking-[0.04em] whitespace-nowrap text-navy-950 transition-colors outline-none hover:bg-gold-400 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 sm:inline-flex"
+            className="ms-3 hidden items-center rounded-full bg-gold-500 px-5 py-2.5 text-[0.78rem] font-medium tracking-[0.04em] whitespace-nowrap text-navy-950 transition-colors outline-none hover:bg-gold-400 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 sm:inline-flex lg:hidden min-[1200px]:inline-flex"
           >
             {labels.planTrip}
           </Link>

@@ -183,6 +183,22 @@ const de: Messages = {
     meeting: "Treffpunkt und Abholung",
     pickupPoints: "Abholpunkte",
     cancellation: "Stornobedingungen",
+    cancelTerms: {
+      dayFree:
+        "Kostenlose Stornierung bis {hours} Stunden vor Beginn. Danach ist der volle Preis fällig.",
+      multiFree:
+        "Kostenlose Stornierung bis 30 Tage vor Abreise.",
+      multiSteps:
+        "Von 29 bis 15 Tagen vor Abreise sind 25 % des Preises fällig, von 14 bis 8 Tagen 50 %, ab 7 Tagen oder bei Nichterscheinen 100 %.",
+      parts:
+        "Einige Leistungen wie Inlandsflüge, Schiffskabinen oder Ballontickets sind nach der Ausstellung möglicherweise nicht erstattbar. Das sagen wir Ihnen vor der Bestätigung.",
+      weCancel:
+        "Müssen wir absagen, etwa wegen Wetter oder Sicherheit, wählen Sie zwischen voller Erstattung und einem anderen Termin oder Ausflug.",
+      how:
+        "Stornieren Sie schriftlich: in Mein Konto, per E-Mail oder als Antwort auf Ihre Bestätigung.",
+      full:
+        "Vollständige Stornobedingungen lesen",
+    },
     faq: "Fragen und Antworten",
     reviews: "Bewertungen von Reisenden",
     ratingSummary: "{rating} von 5 · {count} Bewertungen",

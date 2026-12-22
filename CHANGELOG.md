@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 (D-073)
+- Every tour, excursion and cruise page shows a cancellation policy in all 10 languages: its own terms, or the standard ones (48 hours for day trips, 30/15/8 days for longer tours), with a link to the full policy. "Good to know" and "Cancellation policy" are in the page's section menu.
+- Data SQL: "Good to know" texts for 105 products in 10 languages, and the 24-hour terms of the trips that keep them.
+- The desktop header no longer runs past the screen edge between 1024 and 1365 px in Russian, Spanish, French, Portuguese, Turkish and other languages; "Plan Your Trip" shows from 1200 px on desktop.
+- Data SQL: homepage texts in French, Portuguese and Turkish (those homepages showed only the top banner).
+
 ## 2026-12-14 (D-071)
 - Automatic slugs with availability check and 301s on change; "Translate into All Languages" (AI) for products, articles, pages and collections; migration `translation_sync`; 10 FAQs SQL.
 

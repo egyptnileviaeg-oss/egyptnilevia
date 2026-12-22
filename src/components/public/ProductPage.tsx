@@ -21,7 +21,7 @@ import { listFavoriteIds } from "@/server/modules/public/forms";
 import { FaqList, ProductGrid, productHref } from "./Cards";
 import { ProductGallery } from "./Gallery";
 import { galleryLabels } from "./gallery-labels";
-import { durationLabel, money } from "./format";
+import { durationLabel, money, standardCancellationTerms } from "./format";
 import { CruiseDetailsBlock, CruisePriceBox, CruiseRequest } from "./CruiseBlocks";
 import { JsonLd } from "./JsonLd";
 import { ReelCarousel } from "./ReelCarousel";
@@ -62,12 +62,15 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
   const url = siteUrl(`${base}/${section(type)}/${p.slug}`);
 
   const hasDoc = (d: unknown) => Array.isArray((d as { content?: unknown[] } | null)?.content);
+  const ownTerms = ((p.cancellationPolicy as { content?: unknown[] } | null)?.content?.length ?? 0) > 0;
   const tabs = [
     hasDoc(p.description) && { id: "overview", label: t.product.overview },
     p.itinerary.length > 0 && { id: "itinerary", label: t.product.itinerary },
     p.included.length > 0 && { id: "included", label: t.product.included },
     p.excluded.length > 0 && { id: "excluded", label: t.product.excluded },
     cruise && Object.keys(cruise.prices).length > 0 && { id: "prices", label: t.lux.cruise.pricesTitle },
+    hasDoc(p.importantInfo) && { id: "info", label: t.product.importantInfo },
+    { id: "cancellation", label: t.product.cancellation },
     p.faqs.length > 0 && { id: "faq", label: t.product.faq },
     p.reviews.length > 0 && { id: "reviews", label: t.product.reviews },
   ].filter((x): x is { id: string; label: string } => !!x);
@@ -239,12 +242,24 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
               )}
             </section>
           )}
-          {hasDoc(p.cancellationPolicy) && (
-            <section id="cancellation" aria-labelledby="cancellation-h" className={card}>
-              <h2 id="cancellation-h" className="font-display text-2xl text-navy-900">{t.product.cancellation}</h2>
+          <section id="cancellation" aria-labelledby="cancellation-h" className={card}>
+            <h2 id="cancellation-h" className="font-display text-2xl text-navy-900">{t.product.cancellation}</h2>
+            {ownTerms ? (
               <RichText doc={p.cancellationPolicy} className="mt-4 text-base" />
-            </section>
-          )}
+            ) : (
+              <ul className="mt-4 list-disc space-y-2 ps-6 text-grey-700">
+                {standardCancellationTerms(t, p.durationDays).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            )}
+            <Link
+              href={`${base}/legal/refunds-and-cancellation`}
+              className="mt-4 inline-block text-sm font-medium text-navy-900 underline underline-offset-2"
+            >
+              {t.product.cancelTerms.full}
+            </Link>
+          </section>
           {p.faqs.length > 0 && (
             <section id="faq" aria-labelledby="faq-h" className={card}>
               <h2 id="faq-h" className={h2}>{t.product.faq}</h2>

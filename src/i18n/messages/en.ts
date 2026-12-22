@@ -180,6 +180,22 @@ const en = {
     meeting: "Meeting point and pickup",
     pickupPoints: "Pickup points",
     cancellation: "Cancellation policy",
+    cancelTerms: {
+      dayFree:
+        "Free cancellation up to {hours} hours before the start time. After that, the full price is due.",
+      multiFree:
+        "Free cancellation up to 30 days before departure.",
+      multiSteps:
+        "From 29 to 15 days before departure, 25% of the price is due; from 14 to 8 days, 50%; from 7 days or less, or if you do not show up, 100%.",
+      parts:
+        "Some parts, such as domestic flights, cruise cabins or balloon tickets, may be non-refundable once issued. We tell you before you confirm.",
+      weCancel:
+        "If we have to cancel, for example for weather or safety, you choose a full refund or another date or trip.",
+      how:
+        "Cancel in writing: in My account, by email, or by replying to your confirmation.",
+      full:
+        "Read the full cancellation policy",
+    },
     faq: "Questions and answers",
     reviews: "Traveller reviews",
     ratingSummary: "{rating} out of 5 · {count} reviews",
