@@ -343,6 +343,6 @@ Owner asked for a language button in the dashboard with two languages only: Engl
 ## D-072 Quote request page for unpriced tours (2026-12-15)
 - Owner: tours/excursions without prices (mostly multi-day) go to a checkout-style page `/[locale]/request/[slug]` (preferred date, flexible, adults/children, contact details, notes) with NO payment methods; `/book/[slug]` redirects there when unpriced, and priced products keep the normal checkout with payment methods. The request reuses the cruise request form (`kind=tour`, no cabin fields) and saves a BOOKING enquiry linked to the product (subject "Quote request: …"); the team (notifications.enquiryEmail) and the traveller get emails. Nile cruises keep their own request form.
 
-## D-073 Standard cancellation terms on every product page (2026-12-22)
+## D-077 Standard cancellation terms on every product page (2026-12-22)
 - Owner: day trips are free to cancel up to 48 hours before the start; Sataya (EXC-MAR-001), Quad Safari (EXC-HRG-05), Magawish (EXC-HRG-NV39) and Utopia (EXC-HRG-NV40) keep 24 hours. Tours longer than one day follow the 30/15/8-day steps. Source: the approved page `/legal/refunds-and-cancellation`.
 - `product_translation.cancellationPolicy` stays the override. When it is empty the page shows `standardCancellationTerms` (texts in `product.cancelTerms` of the message catalogues), chosen by `durationDays > 1`, so new products are covered without extra work. If the legal page changes, change these messages too.
