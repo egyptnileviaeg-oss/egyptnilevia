@@ -4,6 +4,7 @@ import { fontVariables } from "../fonts";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { localeDir, localeInfo, locales } from "@/i18n/config";
 import { Suspense } from "react";
+import { PageViews } from "@/components/public/PageViews";
 import { SiteAnalytics } from "@/components/public/SiteAnalytics";
 import { LocaleFont } from "@/components/site/LocaleFont";
 import { WebMcpTools } from "@/components/public/WebMcpTools";
@@ -31,7 +32,13 @@ async function Analytics() {
     getSiteIntegrations().catch(() => ({ gaId: null, gtmId: null })),
     getMessages(),
   ]);
-  return gaId || gtmId ? <SiteAnalytics id={gaId} gtmId={gtmId} labels={t.consent} /> : null;
+  // The consent banner always shows: the website's own page views (D-075) need the same permission.
+  return (
+    <>
+      <SiteAnalytics id={gaId} gtmId={gtmId} labels={t.consent} />
+      <PageViews />
+    </>
+  );
 }
 
 export const viewport: Viewport = {

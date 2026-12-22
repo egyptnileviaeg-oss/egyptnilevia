@@ -804,7 +804,7 @@ const tr: Messages = {
   consent: {
     title: "Çerez tercihleriniz",
     intro:
-      "Siteyi çalıştırmak için gerekli çerezleri kullanırız. İzninizle sitenin nasıl kullanıldığını görmek için istatistik çerezleri (Google Analytics) de kullanırız. Siz seçene kadar isteğe bağlı hiçbir şey yüklenmez.",
+      "Siteyi çalıştırmak için gerekli çerezleri kullanırız. İzninizle sitenin nasıl kullanıldığını görmek için istatistik çerezleri (kendi ziyaret sayacımız ve Google Analytics) de kullanırız. Siz seçene kadar isteğe bağlı hiçbir şey yüklenmez.",
     acceptAll: "Tümünü kabul et",
     rejectAll: "Zorunlu olmayanları reddet",
     customise: "Özelleştir",
@@ -814,10 +814,10 @@ const tr: Messages = {
     necessary: "Gerekli",
     necessaryBody: "Giriş, dil, güvenlik ve bu tercihlerin hatırlanması.",
     statistics: "İstatistik",
-    statisticsBody: "Google Analytics, siteyi geliştirebilmemiz için ziyaretleri anonim olarak sayar.",
+    statisticsBody: "Kendi ziyaret sayacımız ve Google Analytics, siteyi geliştirebilmemiz için ziyaretleri kimliğinizi belirlemeden sayar.",
     marketing: "Pazarlama",
     marketingBody: "Şu anda kullanılmıyor. İzin vermediğiniz sürece kapalı kalır.",
-    text: "Sitenin nasıl kullanıldığını anlamak için istatistik çerezleri (Google Analytics) kullanmak istiyoruz. Hayır diyebilirsiniz.",
+    text: "Sitenin nasıl kullanıldığını anlamak için istatistik çerezleri (kendi ziyaret sayacımız ve Google Analytics) kullanmak istiyoruz. Hayır diyebilirsiniz.",
     accept: "Kabul et",
     decline: "Hayır, teşekkürler",
   },

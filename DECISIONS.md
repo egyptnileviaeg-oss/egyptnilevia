@@ -352,6 +352,17 @@ Owner asked for a language button in the dashboard with two languages only: Engl
 - Still no strict `script-src` policy (see SECURITY.md §4): prerendered pages and the owner's Tag Manager container both rely on inline and third-party scripts.
 - `effect` is overridden to a patched 3.22.x for the Prisma CLI, so `npm audit` reports 0 vulnerabilities without downgrading Prisma.
 
+## D-075 Website Analytics & Content Views (2026-12-22)
+The migration file mentions D-073, its first number; applied migrations are never edited.
+- Own page-view counter beside Google Analytics, because the owner wants views per tour, excursion, cruise and page inside the dashboard. No new dependency, no outside service.
+- Consent: counts only after the "Statistics" choice (same category and stored answer as Google Analytics). The banner now always shows, not only when Google Analytics is on. Figures are therefore lower than real traffic; the dashboard says so and nothing is scaled up.
+- Table `page_view`, one row per view. No IP address, user agent, name or email. Visitor and session are keyed hashes of random numbers from the signed HttpOnly cookie `nlv_stats` (path /api/views, 13 months, never extended). A session ends after 30 minutes without a view; days are Cairo days.
+- `POST /api/views` trusts only an address and a random view id. Page, content, title, language, device, time and visitor are decided on the server; an address that is not a published public page is ignored (customer area, payment and sign-in pages are never counted). Protection: same-origin check, unique view id (replays do nothing), signed cookie, 5-second repeat rule, 20 views per visitor, page and day, 60 new visitors per address and hour, 120 requests per address and minute, bot filter. Someone with many real addresses could still add views: public counting cannot rule that out.
+- `pageKey` is the same for every language, and `product:<id>` for tours, excursions and cruises alike, so moving a tour to another type keeps its history.
+- Permission `analytics:view` (Administrator, Marketing Manager and Read-only Staff by default; editable under Roles). `/api/dashboard/website-analytics` (CSV) checks it again on the server.
+- Kept 25 months by default (6 or 13 selectable). The existing daily `/api/cron/departures` job deletes older rows, so no new Hostinger cron job is needed.
+- Not measured, so not shown: bounce rate, country, age, interests.
+
 ## D-076 Search texts composed from live data, page titles in every language (2026-12-22)
 
 - The fixed pages (home, tours, excursions, cruises, destinations, transfers, guides, FAQ, contact…) have their own search title and description in all 10 languages under `seo` in `src/i18n/messages`. They target the phrases travellers search for, based on Google Ads volumes, not on guesses.

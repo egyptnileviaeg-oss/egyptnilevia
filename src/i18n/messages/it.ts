@@ -806,7 +806,7 @@ const it: Messages = {
   consent: {
     title: "Le sue scelte sui cookie",
     intro:
-      "Usiamo cookie necessari per far funzionare il sito. Con il suo permesso usiamo anche cookie statistici (Google Analytics) per capire come viene usato. Nulla di facoltativo viene caricato prima della sua scelta.",
+      "Usiamo cookie necessari per far funzionare il sito. Con il suo permesso usiamo anche cookie statistici (il nostro contatore di visite e Google Analytics) per capire come viene usato. Nulla di facoltativo viene caricato prima della sua scelta.",
     acceptAll: "Accetta tutti",
     rejectAll: "Rifiuta non essenziali",
     customise: "Personalizza",
@@ -816,10 +816,10 @@ const it: Messages = {
     necessary: "Necessari",
     necessaryBody: "Accesso, lingua, sicurezza e memorizzazione di queste scelte.",
     statistics: "Statistiche",
-    statisticsBody: "Google Analytics conta le visite in forma anonima per migliorare il sito.",
+    statisticsBody: "Il nostro contatore di visite e Google Analytics contano le visite senza identificarla, per migliorare il sito.",
     marketing: "Marketing",
     marketingBody: "Oggi non utilizzato. Resta disattivato se non lo consente.",
-    text: "Vorremmo usare cookie statistici (Google Analytics) per capire come viene usato il sito. Può rifiutare.",
+    text: "Vorremmo usare cookie statistici (il nostro contatore di visite e Google Analytics) per capire come viene usato il sito. Può rifiutare.",
     accept: "Accetto",
     decline: "No, grazie",
   },

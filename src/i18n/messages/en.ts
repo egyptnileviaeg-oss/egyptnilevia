@@ -791,7 +791,7 @@ const en = {
   consent: {
     title: "Your cookie choices",
     intro:
-      "We use necessary cookies to run the site. With your permission we also use statistics cookies (Google Analytics) to see how the site is used. Nothing optional loads until you choose.",
+      "We use necessary cookies to run the site. With your permission we also use statistics cookies (our own visit counter and Google Analytics) to see how the site is used. Nothing optional loads until you choose.",
     acceptAll: "Accept all",
     rejectAll: "Reject non-essential",
     customise: "Customise",
@@ -801,10 +801,10 @@ const en = {
     necessary: "Necessary",
     necessaryBody: "Sign-in, language, security and remembering these choices.",
     statistics: "Statistics",
-    statisticsBody: "Google Analytics counts visits anonymously so we can improve the site.",
+    statisticsBody: "Our own visit counter and Google Analytics count visits without identifying you, so we can improve the site.",
     marketing: "Marketing",
     marketingBody: "Not used today. It stays off unless you allow it.",
-    text: "We would like to use statistics cookies (Google Analytics) to understand how the site is used. You can say no.",
+    text: "We would like to use statistics cookies (our own visit counter and Google Analytics) to understand how the site is used. You can say no.",
     accept: "Accept",
     decline: "No, thanks",
   },

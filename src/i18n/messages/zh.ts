@@ -755,7 +755,7 @@ const zh: Messages = {
   consent: {
     title: "您的 Cookie 选择",
     intro:
-      "我们使用必要 Cookie 保证网站运行。经您同意，我们还会使用统计类 Cookie（Google Analytics）了解网站的使用情况。您作出选择前不会加载任何非必要内容。",
+      "我们使用必要 Cookie 保证网站运行。经您同意，我们还会使用统计类 Cookie（我们自己的访问计数器和 Google Analytics）了解网站的使用情况。您作出选择前不会加载任何非必要内容。",
     acceptAll: "全部接受",
     rejectAll: "拒绝非必要",
     customise: "自定义",
@@ -765,10 +765,10 @@ const zh: Messages = {
     necessary: "必要",
     necessaryBody: "登录、语言、安全以及记住这些选择。",
     statistics: "统计",
-    statisticsBody: "Google Analytics 匿名统计访问量，帮助我们改进网站。",
+    statisticsBody: "我们自己的访问计数器和 Google Analytics 会在不识别您身份的情况下统计访问量，帮助我们改进网站。",
     marketing: "营销",
     marketingBody: "目前未使用。未经您允许将保持关闭。",
-    text: "我们希望使用统计类 Cookie（Google Analytics）来了解网站的使用情况。您可以拒绝。",
+    text: "我们希望使用统计类 Cookie（我们自己的访问计数器和 Google Analytics）来了解网站的使用情况。您可以拒绝。",
     accept: "接受",
     decline: "不用了，谢谢",
   },

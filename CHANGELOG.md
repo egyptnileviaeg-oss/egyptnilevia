@@ -18,6 +18,11 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Website Analytics & Content Views (2026-12-22, D-075)
+- Dashboard → Overview → Website Analytics & Content Views: figures, trend, most and least viewed content, traffic sources, devices, browsers, languages, landing and exit pages, filters; Content report with sorting and CSV.
+- `page_view` table, `POST/DELETE /api/views`, `GET /api/dashboard/website-analytics`, permission `analytics:view`.
+- The cookie banner shows on every site, and its statistics text names our own visit counter.
+
 ### Added — Search improvements from the competitor review (2026-12-22, D-076)
 - Search titles and descriptions for all fixed pages in 10 languages, and composed ones for every activity and city (place, duration, price).
 - City pages are titled "… Tours, Excursions & Day Trips", show the number of trips and lowest price in search results, and link to the city guide.
