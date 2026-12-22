@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RichText } from "@/components/content/RichText";
 import { DestinationCard, ProductCard } from "@/components/public/Cards";
 import { JsonLd } from "@/components/public/JsonLd";
 import { MediaFrame } from "@/components/public/Media";
+import { money } from "@/components/public/format";
 import { ButtonLink } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/States";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
-import { alternates, siteUrl, socialMeta } from "@/lib/seo";
+import { alternates, joinDescription, siteUrl, socialMeta } from "@/lib/seo";
 import { localeInfo } from "@/i18n/config";
 import { withSeoOverride } from "@/server/modules/seo/settings";
-import { getDestination, getDestinations } from "@/server/modules/public";
+import { getDestination, getDestinations, getGuideSlugForDestination } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/destinations/[slug]">;
 
@@ -26,8 +28,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const d = await getDestination(locale, decodeURIComponent(slug));
   if (!d) notFound();
-  const title = d.seoTitle ?? d.name;
-  const description = d.seoDescription ?? d.intro?.slice(0, 160) ?? undefined;
+  const items = [...d.tours, ...d.excursions];
+  // Competitors rank with "{city} excursions" pages; this page is ours, so its title says so (D-076).
+  const title = d.seoTitle ?? (items.length > 0 ? interpolate(t.seo.cityTitle, { name: d.name }) : d.name);
+  const prices = items.flatMap((p) => (p.fromPrice ? [Number(p.fromPrice)] : []));
+  const description =
+    d.seoDescription ??
+    (items.length > 0
+      ? joinDescription([
+          interpolate(t.seo.cityDescription, { name: d.name, count: items.length }),
+          prices.length > 0
+            ? interpolate(t.seo.fromPrice, {
+                price: money(String(Math.min(...prices)), items[0].currency, locale),
+              })
+            : null,
+          t.seo.cityClosing,
+        ])
+      : joinDescription([d.intro]));
   const meta: Metadata = {
     title,
     description,
@@ -51,7 +68,12 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
   const { slug } = await params;
   const d = await getDestination(locale, decodeURIComponent(slug));
   if (!d) notFound();
-  const others = (await getDestinations(locale)).filter((x) => x.id !== d.id).slice(0, 4);
+  const [all, guideSlug] = await Promise.all([
+    getDestinations(locale),
+    getGuideSlugForDestination(locale, d.key),
+  ]);
+  const others = all.filter((x) => x.id !== d.id).slice(0, 4);
+  const listed = d.tours.length + d.excursions.length > 0;
   const base = `/${locale}`;
   return (
     <article>
@@ -62,7 +84,7 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
           name: d.name,
           description: d.intro ?? undefined,
           url: siteUrl(`${base}/destinations/${d.slug}`),
-          ...(d.image ? { image: d.image.url } : {}),
+          ...(d.image ? { image: siteUrl(d.image.url) } : {}),
         }}
       />
       <JsonLd
@@ -85,13 +107,34 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
         <MediaFrame image={d.banner} sizes="100vw" priority className="absolute! inset-0 -z-20" />
         <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-navy-950/45" />
         <div className="container-page flex min-h-[50vh] flex-col justify-end pt-28 pb-10 lg:min-h-[60vh] lg:pt-32 lg:pb-16">
-          <h1 className="font-display text-[clamp(2.1rem,5vw,4.75rem)] leading-[1.03]">{d.name}</h1>
-          {d.intro && <p className="mt-4 line-clamp-2 max-w-2xl text-base leading-relaxed text-ivory-50/90 lg:mt-5 lg:text-lg">{d.intro}</p>}
+          <h1 className="font-display text-[clamp(2.1rem,5vw,4.75rem)] leading-[1.03]">
+            {d.name}
+            {listed && (
+              <span className="mt-2 block text-[0.42em] leading-tight font-normal">
+                {t.seo.citySubheading}
+              </span>
+            )}
+          </h1>
+          {d.intro && (
+            <p className="mt-4 line-clamp-2 max-w-2xl text-base leading-relaxed text-ivory-50/90 lg:mt-5 lg:text-lg">
+              {d.intro}
+            </p>
+          )}
         </div>
       </header>
 
       <div className="container-page grid gap-12 py-14 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:py-20">
-        <RichText doc={d.body} />
+        <div>
+          <RichText doc={d.body} />
+          {guideSlug && (
+            <Link
+              href={`${base}/travel-guide/${guideSlug}`}
+              className="mt-6 inline-block font-medium text-teal-700 underline underline-offset-4"
+            >
+              {interpolate(t.seo.cityGuideLink, { name: d.name })}
+            </Link>
+          )}
+        </div>
         <aside className="space-y-8">
           {d.bestTimeToVisit && (
             <section className="border-s-2 border-gold-500 ps-5">
@@ -116,12 +159,16 @@ async function Destination({ locale, t, params }: { locale: Locale; t: Messages;
       </div>
 
       {[
-        { list: d.tours, title: interpolate(t.destinations.toursHere, { name: d.name }) },
-        { list: d.excursions, title: interpolate(t.destinations.excursionsHere, { name: d.name }) },
+        { id: "tours", list: d.tours, title: interpolate(t.destinations.toursHere, { name: d.name }) },
+        {
+          id: "excursions",
+          list: d.excursions,
+          title: interpolate(t.destinations.excursionsHere, { name: d.name }),
+        },
       ]
         .filter((g) => g.list.length > 0)
         .map((g) => (
-          <section key={g.title} className="container-page pb-16">
+          <section key={g.title} id={g.id} className="container-page scroll-mt-28 pb-16">
             <h2 className="text-display-md text-navy-900">{g.title}</h2>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {g.list.map((p) => (

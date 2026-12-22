@@ -1,22 +1,29 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Catalogue, parseFilters } from "@/components/public/Catalogue";
+import { Catalogue, listState, parseFilters } from "@/components/public/Catalogue";
 import { PageHeader } from "@/components/public/PageHeader";
 import { Skeleton } from "@/components/ui/States";
 import { getMessages } from "@/i18n/dictionary";
-import { sameInAll } from "@/lib/seo";
+import { interpolate } from "@/i18n/format";
+import { pagedMeta, pageMeta } from "@/lib/seo";
 import { getPageHero } from "@/server/modules/public";
 
 /** Reads the page's banner photo before rendering, like the other content pages. */
 export const instant = false;
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/[locale]/excursions">): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return {
-    title: t.catalog.excursionsTitle,
-    description: t.catalog.excursionsIntro,
-    alternates: sameInAll(locale, "/excursions"),
-  };
+  const meta = pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.excursions, path: "/excursions" });
+  const { page, filtered } = listState(parseFilters("EXCURSION", await searchParams));
+  return pagedMeta(meta, {
+    locale,
+    path: "/excursions",
+    page,
+    filtered,
+    label: interpolate(t.seo.pageNumber, { page }),
+  });
 }
 
 export default async function CataloguePage({ searchParams }: PageProps<"/[locale]/excursions">) {
@@ -28,7 +35,7 @@ export default async function CataloguePage({ searchParams }: PageProps<"/[local
         image={await getPageHero("excursions")}
         crumbLabel={t.site.breadcrumb}
         crumbs={[{ href: `/${locale}`, label: t.nav.home }, { label: t.catalog.excursionsTitle }]}
-        title={t.catalog.excursionsTitle}
+        title={t.seo.excursionsHeading}
         intro={t.catalog.excursionsIntro}
       />
       <section className="container-page py-12 lg:py-16">

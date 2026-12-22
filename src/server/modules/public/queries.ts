@@ -34,10 +34,11 @@ const asset = {
 };
 
 type ImageRef = MediaRef & { translations: unknown; focalX?: unknown; focalY?: unknown };
-function image(ref: ImageRef | null | undefined, locale: Locale) {
+/** `fallbackAlt` (the tour or city name) describes photos whose alternative text was never written. */
+function image(ref: ImageRef | null | undefined, locale: Locale, fallbackAlt = "") {
   const url = mediaUrl(ref);
   if (!url || !ref) return null;
-  const alt = pickTranslation<{ alt?: string }>(ref.translations, locale)?.alt ?? "";
+  const alt = pickTranslation<{ alt?: string }>(ref.translations, locale)?.alt || fallbackAlt;
   // Focal point chosen in the media library keeps the subject in view when the photo is cropped to fit.
   const fx = ref.focalX == null ? null : Number(ref.focalX);
   const fy = ref.focalY == null ? null : Number(ref.focalY);
@@ -146,7 +147,7 @@ export async function readDestinations(locale: Locale): Promise<DestinationCard[
       name: t.name,
       slug: t.slug,
       intro: t.intro,
-      image: image(d.heroAsset, locale),
+      image: image(d.heroAsset, locale, t.name),
       productCount: ids.size,
       isFeatured: d.isFeatured,
     };
@@ -185,9 +186,9 @@ export async function readDestination(locale: Locale, slug: string) {
     bestTimeToVisit: t.bestTimeToVisit,
     seoTitle: t.seoTitle,
     seoDescription: t.seoDescription,
-    image: image(d.heroAsset, locale),
+    image: image(d.heroAsset, locale, t.name),
     /** Top-banner photo: the dedicated banner upload, else the card photo. */
-    banner: image(d.bannerAsset, locale) ?? image(d.heroAsset, locale),
+    banner: image(d.bannerAsset, locale, t.name) ?? image(d.heroAsset, locale, t.name),
     highlights,
     tours: products.filter((p) => p.type === "TOUR"),
     excursions: products.filter((p) => p.type === "EXCURSION"),
@@ -308,7 +309,7 @@ export async function readProductCards(
       durationDays: p.durationDays,
       fromPrice: fromPrice(p.priceTiers),
       currency: p.baseCurrency,
-      image: image(p.coverAsset, locale),
+      image: image(p.coverAsset, locale, t.title),
       isFeatured: p.isFeatured,
       featuredOrder: p.featuredOrder,
       publishedAt: p.publishedAt?.toISOString() ?? null,
@@ -387,7 +388,7 @@ export async function readProduct(locale: Locale, type: "TOUR" | "EXCURSION", sl
     }),
     // Pickup point names are proper names (hotels, meeting points) and are not translated.
     pickupPoints: p.pickupPoints.map((pp) => ({ id: pp.id, name: pp.name, offsetMinutes: pp.pickupTimeOffsetMin })),
-    images: [image(p.coverAsset, locale), ...p.gallery.filter((g) => g.asset.kind === "IMAGE").map((g) => image(g.asset, locale))].filter(
+    images: [image(p.coverAsset, locale, t.title), ...p.gallery.filter((g) => g.asset.kind === "IMAGE").map((g) => image(g.asset, locale, t.title))].filter(
       (x): x is PublicImage => !!x,
     ),
     videos: p.gallery.flatMap((g) => {
@@ -624,14 +625,14 @@ export async function readEnabledPaymentMethods(locale: Locale) {
 // ───────────── Sitemap ─────────────
 
 export async function readSitemapEntries() {
-  const [destinations, products, articles, pages] = await Promise.all([
+  const [destinations, products, articles, pages, hidden] = await Promise.all([
     db.destinationTranslation.findMany({
       where: { status: "PUBLISHED", destination: published },
       select: { locale: true, slug: true, destinationId: true, updatedAt: true },
     }),
     db.productTranslation.findMany({
       where: { status: "PUBLISHED", product: published },
-      select: { locale: true, slug: true, productId: true, updatedAt: true, product: { select: { type: true } } },
+      select: { locale: true, slug: true, productId: true, updatedAt: true, product: { select: { type: true, coverAsset: { select: { storageKey: true, bucket: true } } } } },
     }),
     db.articleTranslation.findMany({
       where: { status: "PUBLISHED", noindex: false, canonicalUrl: null, article: published },
@@ -646,17 +647,26 @@ export async function readSitemapEntries() {
         translations: { where: { status: "PUBLISHED" }, select: { locale: true, legalReviewedAt: true } },
       },
     }),
+    // Pages marked noindex, or pointing at another address, in their search settings.
+    db.seoOverride.findMany({
+      where: { OR: [{ noindex: true }, { canonicalUrl: { not: null } }] },
+      select: { entityType: true, entityId: true, locale: true },
+    }),
   ]);
+  const skip = new Set(hidden.map((h) => `${h.entityType}:${h.entityId}:${h.locale}`));
+  const listed = (type: string, id: string, locale: string) => !skip.has(`${type}:${id}:${locale}`);
   return {
-    destinations: destinations.map((d) => ({ group: d.destinationId, locale: d.locale as Locale, slug: d.slug, updatedAt: d.updatedAt })),
-    products: products.map((p) => ({
+    hiddenGuides: hidden.filter((h) => h.entityType === "guide").map((h) => `${h.entityId}:${h.locale}`),
+    destinations: destinations.filter((d) => listed("destination", d.destinationId, d.locale)).map((d) => ({ group: d.destinationId, locale: d.locale as Locale, slug: d.slug, updatedAt: d.updatedAt })),
+    products: products.filter((p) => listed("product", p.productId, p.locale)).map((p) => ({
       group: p.productId,
       locale: p.locale as Locale,
       slug: p.slug,
       type: p.product.type,
+      image: mediaUrl(p.product.coverAsset),
       updatedAt: p.updatedAt,
     })),
-    articles: articles.map((a) => ({ group: a.articleId, locale: a.locale as Locale, slug: a.slug, updatedAt: a.article.updatedAt })),
+    articles: articles.filter((a) => listed("article", a.articleId, a.locale)).map((a) => ({ group: a.articleId, locale: a.locale as Locale, slug: a.slug, updatedAt: a.article.updatedAt })),
     pages: pages.map((p) => ({
       key: p.key,
       template: p.template,

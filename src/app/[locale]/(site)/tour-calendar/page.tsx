@@ -12,7 +12,7 @@ import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
 import { cn } from "@/lib/cn";
-import { sameInAll } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { getTourCalendar, getPageHero } from "@/server/modules/public";
 
 type Props = PageProps<"/[locale]/tour-calendar">;
@@ -22,7 +22,7 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.lux.calendar.title, description: t.lux.calendar.intro, alternates: sameInAll(locale, "/tour-calendar") };
+  return pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.calendar, path: "/tour-calendar" });
 }
 
 /**

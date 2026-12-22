@@ -12,7 +12,9 @@ import {
   getProductCards,
   type CatalogueFilters,
 } from "@/server/modules/public";
-import { ProductCard } from "./Cards";
+import { siteUrl } from "@/lib/seo";
+import { ProductCard, productHref } from "./Cards";
+import { JsonLd } from "./JsonLd";
 import { LinkPagination } from "./Pagination";
 import { SortSelect } from "./SortSelect";
 
@@ -34,6 +36,12 @@ export function parseFilters(type: CatalogueFilters["type"], sp: Search): Catalo
     sort: (["recommended", "price-asc", "price-desc", "newest"] as const).find((s) => s === sort) ?? "recommended",
     page: num(one(sp.page)) ?? 1,
   };
+}
+
+/** What a list address shows, for its search metadata: the page number, and whether anything narrows or reorders the list. */
+export function listState(f: CatalogueFilters) {
+  const { page = 1, type, ...rest } = f;
+  return { page, filtered: query({ type, ...rest }) !== "" };
 }
 
 function query(f: CatalogueFilters, page?: number) {
@@ -246,6 +254,13 @@ export async function Catalogue({ locale, t, filters, path }: { locale: Locale; 
           <>
           {/* Keeps the heading order right on phones, where the filter heading is folded away. */}
           <h2 className="sr-only">{filters.type === "TOUR" ? t.catalog.toursTitle : t.catalog.excursionsTitle}</h2>
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@type": "ItemList",
+              itemListElement: result.items.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: siteUrl(productHref(locale, p)), name: p.title })),
+            }}
+          />
           <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {result.items.map((p, i) => (
               <li key={p.id}>

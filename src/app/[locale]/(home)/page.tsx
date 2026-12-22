@@ -11,11 +11,11 @@ import { NewsletterForm } from "@/components/public/forms/NewsletterForm";
 import { HomeMotion } from "@/components/public/HomeMotion";
 import { HomeSearch } from "@/components/public/HomeSearch";
 import { countLabel } from "@/components/public/format";
-import type { Locale } from "@/i18n/config";
+import { localeInfo, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
-import { sameInAll, siteUrl } from "@/lib/seo";
+import { pageMeta, siteUrl } from "@/lib/seo";
 import {
   getArticleCards,
   getArticleCategories,
@@ -41,9 +41,9 @@ import { photoSizes, photoSrcSet } from "@/lib/photo";
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
   return {
-    title: { absolute: `${t.meta.siteName} — ${t.home.heroTitle}` },
-    description: t.meta.description,
-    alternates: { ...sameInAll(locale, ""), canonical: `/${locale}` },
+    ...pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.home, path: "" }),
+    // The homepage always carries the brand name.
+    title: { absolute: `${t.seo.home.title} | ${t.meta.siteName}` },
   };
 }
 
@@ -70,7 +70,7 @@ async function Sections({ locale, t }: { locale: Locale; t: Messages }) {
           "@context": "https://schema.org",
           "@graph": [
             {
-              "@type": "Organization",
+              "@type": "TravelAgency",
               "@id": siteUrl("/#organization"),
               name: "Egypt Nilevia",
               url: siteUrl("/"),
@@ -83,29 +83,17 @@ async function Sections({ locale, t }: { locale: Locale; t: Messages }) {
               },
               ...(company.email ? { email: company.email } : {}),
               ...(company.phone ? { telephone: company.phone } : {}),
+              image: siteUrl("/brand/v2/logo-full-color.png"),
+              currenciesAccepted: "USD",
+              areaServed: { "@type": "Country", name: "Egypt" },
               ...(company.social.length ? { sameAs: company.social.map((s) => s.url) } : {}),
             },
             {
-              "@type": "TravelAgency",
-              name: "Egypt Nilevia",
-              url: siteUrl(`/${locale}`),
-              image: siteUrl("/brand/v2/logo-full-color.png"),
-              parentOrganization: { "@id": siteUrl("/#organization") },
-              address: {
-                "@type": "PostalAddress",
-                ...(company.address ? { streetAddress: company.address } : {}),
-                addressLocality: "Cairo",
-                addressCountry: "EG",
-              },
-              currenciesAccepted: "USD",
-              ...(company.email ? { email: company.email } : {}),
-              ...(company.phone ? { telephone: company.phone } : {}),
-            },
-            {
               "@type": "WebSite",
+              "@id": siteUrl(`/${locale}#website`),
               name: "Egypt Nilevia",
               url: siteUrl(`/${locale}`),
-              inLanguage: locale,
+              inLanguage: localeInfo[locale].hreflang,
               publisher: { "@id": siteUrl("/#organization") },
               potentialAction: {
                 "@type": "SearchAction",
@@ -116,7 +104,7 @@ async function Sections({ locale, t }: { locale: Locale; t: Messages }) {
           ],
         }}
       />
-      {sections.length === 0 && <HeroShell t={t} locale={locale} />}
+      {sections.length === 0 && <HeroShell t={t} locale={locale} heading />}
       {sections.map((s) => (
         <Section key={s.id} s={s} locale={locale} t={t} />
       ))}
@@ -875,10 +863,10 @@ function HeroFrame({
 }
 
 /** Shown while sections stream in, and if no sections are configured. */
-function HeroShell({ t, locale }: { t: Messages; locale: Locale }) {
+function HeroShell({ t, locale, heading }: { t: Messages; locale: Locale; heading?: boolean }) {
   return (
     <HeroFrame
-      placeholder
+      placeholder={!heading}
       title={t.home.heroTitle}
       body={t.home.heroBody}
       primary={{ href: `/${locale}/tours`, label: t.home.ctaExplore }}

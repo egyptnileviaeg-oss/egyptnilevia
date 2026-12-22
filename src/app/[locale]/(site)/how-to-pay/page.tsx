@@ -7,12 +7,18 @@ import { RichText } from "@/components/content/RichText";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { sameInAll } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { getPage, getPaymentMethods } from "@/server/modules/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.footer.howToPay, alternates: sameInAll(locale, "/how-to-pay") };
+  return pageMeta({
+    locale,
+    siteName: t.meta.siteName,
+    title: t.footer.howToPay,
+    description: t.seo.howToPayDescription,
+    path: "/how-to-pay",
+  });
 }
 
 /**

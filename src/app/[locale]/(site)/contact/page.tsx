@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
-import { sameInAll } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { SocialIcon } from "@/components/site/SiteFooter";
 import { getCompany, getPageHero, getProductCards } from "@/server/modules/public";
 
@@ -17,7 +17,7 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.contact.title, description: t.contact.intro, alternates: sameInAll(locale, "/contact") };
+  return pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.contact, path: "/contact" });
 }
 
 export default async function ContactPage({ searchParams }: PageProps<"/[locale]/contact">) {

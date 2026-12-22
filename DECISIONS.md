@@ -351,3 +351,13 @@ Owner asked for a language button in the dashboard with two languages only: Engl
 - Visitor address: X-Forwarded-For can be faked by a visitor, so `TRUSTED_PROXY_HOPS` tells how many of our own proxies append to it. It is optional because the number depends on the hosting; Settings → System health shows the right value. Until it is set the old behaviour stays, and per-email limits and the account lockout still apply.
 - Still no strict `script-src` policy (see SECURITY.md §4): prerendered pages and the owner's Tag Manager container both rely on inline and third-party scripts.
 - `effect` is overridden to a patched 3.22.x for the Prisma CLI, so `npm audit` reports 0 vulnerabilities without downgrading Prisma.
+
+## D-076 Search texts composed from live data, page titles in every language (2026-12-22)
+
+- The fixed pages (home, tours, excursions, cruises, destinations, transfers, guides, FAQ, contact…) have their own search title and description in all 10 languages under `seo` in `src/i18n/messages`. They target the phrases travellers search for, based on Google Ads volumes, not on guesses.
+- A product or city whose search texts are empty, or only repeat its title and summary, gets a title and description composed from its own data: place, summary, duration, price, call to action. Texts written by an editor, and the per-page search settings (D-070), still win.
+- The " · Egypt Nilevia" ending is dropped when it would push a title past about 62 characters. Descriptions are built from whole sentences up to 160 characters.
+- List pages 2, 3… have a canonical address of their own; filtered and sorted views point at the plain list.
+- The sitemap leaves out pages set to noindex, private booking lookups and languages a page is not written in, and lists `x-default` and product photos.
+- Structured data only states what the page shows. No ratings, prices or awards are added that the database does not hold.
+- Rejected: separate landing pages per keyword (for example "Hurghada excursions"). The city pages already answer those searches; a second page would compete with them.

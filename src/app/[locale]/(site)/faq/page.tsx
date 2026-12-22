@@ -10,12 +10,12 @@ import { EmptyState } from "@/components/ui/States";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { sameInAll } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { getFaqs } from "@/server/modules/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.pages.faqTitle, description: t.pages.faqIntro, alternates: sameInAll(locale, "/faq") };
+  return pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.faq, path: "/faq" });
 }
 
 export default async function FaqPage() {
