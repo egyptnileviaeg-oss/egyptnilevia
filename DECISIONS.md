@@ -343,7 +343,7 @@ Owner asked for a language button in the dashboard with two languages only: Engl
 ## D-072 Quote request page for unpriced tours (2026-12-15)
 - Owner: tours/excursions without prices (mostly multi-day) go to a checkout-style page `/[locale]/request/[slug]` (preferred date, flexible, adults/children, contact details, notes) with NO payment methods; `/book/[slug]` redirects there when unpriced, and priced products keep the normal checkout with payment methods. The request reuses the cruise request form (`kind=tour`, no cabin fields) and saves a BOOKING enquiry linked to the product (subject "Quote request: …"); the team (notifications.enquiryEmail) and the traveller get emails. Nile cruises keep their own request form.
 
-## D-073 Search texts composed from live data, page titles in every language (2026-12-22)
+## D-076 Search texts composed from live data, page titles in every language (2026-12-22)
 
 - The fixed pages (home, tours, excursions, cruises, destinations, transfers, guides, FAQ, contact…) have their own search title and description in all 10 languages under `seo` in `src/i18n/messages`. They target the phrases travellers search for, based on Google Ads volumes, not on guesses.
 - A product or city whose search texts are empty, or only repeat its title and summary, gets a title and description composed from its own data: place, summary, duration, price, call to action. Texts written by an editor, and the per-page search settings (D-070), still win.

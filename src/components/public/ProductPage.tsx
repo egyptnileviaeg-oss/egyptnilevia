@@ -36,7 +36,7 @@ export async function productMetadata(type: Type, slug: string): Promise<Metadat
   const p = await getProduct(locale, type, slug);
   if (!p) notFound();
   // Search texts that only repeat the title and summary count as not written: they are completed from the
-  // product's own facts (place, duration, price), so every activity gets its own full snippet (D-073).
+  // product's own facts (place, duration, price), so every activity gets its own full snippet (D-076).
   const written = (v: string | null, same: string | null) => (v && v.trim() !== same?.trim() ? v : null);
   const cruise = await getCruiseDetails(locale, p.code);
   const price = cruise?.fromPrice != null ? String(cruise.fromPrice) : p.fromPrice;

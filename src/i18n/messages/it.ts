@@ -5,7 +5,7 @@ const it: Messages = {
     siteName: "Egypt Nilevia",
     description: "Viaggi in Egitto pensati per te, dalle rive senza tempo del Nilo al Mar Rosso.",
   },
-  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
   seo: {
     home: {
       title: "Tour Egitto, crociere sul Nilo, escursioni",

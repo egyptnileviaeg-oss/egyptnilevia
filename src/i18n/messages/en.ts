@@ -4,7 +4,7 @@ const en = {
     description:
       "Journeys across Egypt designed around you, from the timeless banks of the Nile to the Red Sea.",
   },
-  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
   seo: {
     home: {
       title: "Egypt Tours, Nile Cruises & Excursions",

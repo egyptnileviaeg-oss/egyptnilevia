@@ -5,7 +5,7 @@ const ru: Messages = {
     siteName: "Egypt Nilevia",
     description: "Путешествия по Египту, созданные для вас: от вечных берегов Нила до Красного моря.",
   },
-  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
   seo: {
     home: {
       title: "Туры в Египет, круизы по Нилу, экскурсии",

@@ -5,7 +5,7 @@ const zh: Messages = {
     siteName: "Egypt Nilevia",
     description: "为您量身打造的埃及之旅，从永恒的尼罗河畔到壮美的红海。",
   },
-  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
   seo: {
     home: {
       title: "埃及旅游、尼罗河游轮与一日游",

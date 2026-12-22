@@ -6,7 +6,7 @@ const de: Messages = {
     description:
       "Reisen durch Ägypten, auf Sie zugeschnitten – von den zeitlosen Ufern des Nils bis zum Roten Meer.",
   },
-  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
   seo: {
     home: {
       title: "Ägypten Rundreisen, Nilkreuzfahrten, Ausflüge",

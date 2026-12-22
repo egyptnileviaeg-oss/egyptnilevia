@@ -67,7 +67,7 @@ export function socialMeta(o: {
 const TITLE_LIMIT = 62;
 const DESCRIPTION_LIMIT = 160;
 
-/** The page title, with the layout's " · site name" ending only when both fit in a search result (D-073). */
+/** The page title, with the layout's " · site name" ending only when both fit in a search result (D-076). */
 export function fitTitle(title: string, siteName: string): Metadata["title"] {
   return title.includes(siteName) || `${title} · ${siteName}`.length > TITLE_LIMIT
     ? { absolute: title }

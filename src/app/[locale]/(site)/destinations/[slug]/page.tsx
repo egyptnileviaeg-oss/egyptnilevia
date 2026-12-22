@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await getDestination(locale, decodeURIComponent(slug));
   if (!d) notFound();
   const items = [...d.tours, ...d.excursions];
-  // Competitors rank with "{city} excursions" pages; this page is ours, so its title says so (D-073).
+  // Competitors rank with "{city} excursions" pages; this page is ours, so its title says so (D-076).
   const title = d.seoTitle ?? (items.length > 0 ? interpolate(t.seo.cityTitle, { name: d.name }) : d.name);
   const prices = items.flatMap((p) => (p.fromPrice ? [Number(p.fromPrice)] : []));
   const description =

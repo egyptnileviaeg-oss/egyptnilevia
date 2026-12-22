@@ -7,7 +7,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
-### Added — Search improvements from the competitor review (2026-12-22, D-073)
+### Added — Search improvements from the competitor review (2026-12-22, D-076)
 - Search titles and descriptions for all fixed pages in 10 languages, and composed ones for every activity and city (place, duration, price).
 - City pages are titled "… Tours, Excursions & Day Trips", show the number of trips and lowest price in search results, and link to the city guide.
 - Structured data: one TravelAgency entity, ItemList on lists, FAQPage on products with FAQs, article images, cruise prices.

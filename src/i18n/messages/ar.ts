@@ -5,7 +5,7 @@ const ar: Messages = {
     siteName: "إيجيبت نيليفيا",
     description: "رحلات في أنحاء مصر مصممة خصيصًا لك، من ضفاف النيل الخالدة إلى البحر الأحمر.",
   },
-  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
   seo: {
     home: {
       title: "جولات مصر ورحلات نيلية ورحلات يومية",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fitTitle, joinDescription, pagedMeta, withPlace } from "@/lib/seo";
 
-describe("search titles and descriptions (D-073)", () => {
+describe("search titles and descriptions (D-076)", () => {
   it("drops the site name only when the title would be cut", () => {
     expect(fitTitle("Dune Buggy Safari, Hurghada", "Egypt Nilevia")).toBe("Dune Buggy Safari, Hurghada");
     const long = "Middle Egypt, Luxor and Nile Cruise from Cairo, 6 Days";

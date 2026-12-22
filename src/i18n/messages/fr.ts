@@ -5,7 +5,7 @@ const fr: Messages = {
     siteName: "Egypt Nilevia",
     description: "Des voyages en Égypte conçus pour vous, des rives éternelles du Nil jusqu'à la mer Rouge.",
   },
-  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
   seo: {
     home: {
       title: "Circuits Égypte, croisières sur le Nil",

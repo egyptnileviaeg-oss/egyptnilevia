@@ -5,7 +5,7 @@ const tr: Messages = {
     siteName: "Egypt Nilevia",
     description: "Nil'in kadim kıyılarından Kızıldeniz'e, size göre tasarlanmış Mısır yolculukları.",
   },
-  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
   seo: {
     home: {
       title: "Mısır Turu, Nil Turu ve Günlük Geziler",
