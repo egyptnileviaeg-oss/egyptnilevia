@@ -28,6 +28,11 @@ const schema = z.object({
   AUTH_CHECK_BREACHED_PASSWORDS: z.stringbool().default(true),
   /** Proxy header that carries the client IP (Hostinger / Cloudflare). */
   CLIENT_IP_HEADER: z.string().default("x-forwarded-for"),
+  /**
+   * How many of our own proxies add an address to CLIENT_IP_HEADER (1 = the web server only, 2 = a CDN in
+   * front of it). Set it so visitors cannot get around rate limits by sending a made-up address.
+   */
+  TRUSTED_PROXY_HOPS: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().int().min(1).max(5).optional()),
   /** Folder for uploaded media on the server's disk (Hostinger: a folder outside the app, kept between deploys). */
   MEDIA_ROOT: z.string().default("storage/media"),
   /** Largest accepted upload, in megabytes. */

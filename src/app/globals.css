@@ -90,9 +90,9 @@ html:lang(ar) {
   --font-sans: var(--font-arabic), var(--font-noto-sans), sans-serif;
 }
 html:lang(zh) {
-  --font-display: var(--font-oswald), var(--font-noto-sans-sc), "Noto Sans SC", "Noto Sans TC", sans-serif;
+  --font-display: var(--font-oswald), "Noto Sans SC", "Noto Sans TC", sans-serif;
   --font-caps: var(--font-display);
-  --font-sans: var(--font-noto-sans), var(--font-noto-sans-sc), "Noto Sans SC", system-ui, sans-serif;
+  --font-sans: var(--font-noto-sans), "Noto Sans SC", system-ui, sans-serif;
 }
 
 @layer base {
@@ -126,11 +126,28 @@ html:lang(zh) {
     background: var(--color-blue-100);
     color: var(--color-navy-900);
   }
+  /* Homepage hero copy rises in one after the other, from the first paint (no script needed). */
+  [data-hero-item] {
+    animation: hero-rise 1.2s cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
+  }
+  [data-hero-item]:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  [data-hero-item]:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;

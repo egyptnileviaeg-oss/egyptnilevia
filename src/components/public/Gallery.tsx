@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { photoAt, photoSrcSet } from "@/lib/photo";
 import type { PublicImage } from "@/server/modules/public";
 import { MediaFrame } from "./Media";
 
@@ -50,7 +51,7 @@ function Lightbox({ images, index, onIndex, onClose, labels }: { images: PublicI
         </div>
         <div className="relative flex-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img.url} alt={img.alt} className="absolute inset-0 m-auto max-h-full max-w-full object-contain px-2 sm:px-16" />
+          <img src={img.url} srcSet={photoSrcSet(img.url, img.width)} sizes="100vw" alt={img.alt} className="absolute inset-0 m-auto max-h-full max-w-full object-contain px-2 sm:px-16" />
           {images.length > 1 && (
             <>
               <button type="button" onClick={() => go(-1)} aria-label={labels.previous} className="absolute start-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white sm:start-4">
@@ -74,7 +75,7 @@ function Lightbox({ images, index, onIndex, onClose, labels }: { images: PublicI
                   className={`block h-14 w-20 overflow-hidden rounded-md border-2 ${i === index ? "border-gold-500" : "border-transparent opacity-60 hover:opacity-100"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={im.url} alt="" className="h-full w-full object-cover" />
+                  <img src={photoAt(im.url, 480, im.width)} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>
               </li>
             ))}
@@ -102,7 +103,7 @@ export function ProductGallery({ images, labels }: { images: PublicImage[]; labe
   return (
     <section aria-label={labels.photos}>
       {/* Phones: swipeable carousel */}
-      <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:hidden">
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:hidden">
         {images.map((img, i) => (
           <li key={img.url} className="w-[86%] shrink-0 snap-center">
             {tile(img, i, "aspect-[4/3] w-full rounded-2xl", "90vw", i === 0)}

@@ -6,6 +6,7 @@ import { localeDir, localeInfo, locales } from "@/i18n/config";
 import { Suspense } from "react";
 import { PageViews } from "@/components/public/PageViews";
 import { SiteAnalytics } from "@/components/public/SiteAnalytics";
+import { LocaleFont } from "@/components/site/LocaleFont";
 import { WebMcpTools } from "@/components/public/WebMcpTools";
 import { getMessages } from "@/i18n/dictionary";
 import { getSiteIntegrations } from "@/server/modules/public";
@@ -52,6 +53,7 @@ export default async function LocaleRootLayout({ children }: LayoutProps<"/[loca
       <body className="flex min-h-dvh flex-col">
         <AppProviders locale={localeInfo[locale].hreflang}>{children}</AppProviders>
         <WebMcpTools locale={locale} />
+        <LocaleFont locale={locale} />
         <Suspense fallback={null}>
           <Analytics />
         </Suspense>

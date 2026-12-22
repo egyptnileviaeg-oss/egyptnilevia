@@ -3,6 +3,7 @@ import { paypalConfig } from "@/server/modules/payments/paypal";
 import { db } from "@/server/db";
 import { env } from "@/server/env";
 import { putFile, readStoredFile, removeFile } from "@/server/modules/media/storage";
+import { forwardedChain } from "@/server/modules/security/request";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 
 export type HealthCheck = { name: string; state: "ok" | "warning" | "problem"; detail: string };
@@ -11,7 +12,7 @@ export type HealthCheck = { name: string; state: "ok" | "warning" | "problem"; d
  * Live checks for Settings → System health. Never shows secret values, only whether they are set.
  * Each check runs for real (database query, file write and read, email queue counts).
  */
-export async function systemHealth(actor: StaffActor): Promise<HealthCheck[]> {
+export async function systemHealth(actor: StaffActor, headers?: Headers): Promise<HealthCheck[]> {
   authorize(actor, "settings:manage");
   const e = env();
   const checks: HealthCheck[] = [];
@@ -94,5 +95,21 @@ export async function systemHealth(actor: StaffActor): Promise<HealthCheck[]> {
     state: prod && !e.APP_URL.startsWith("https://") ? "problem" : "ok",
     detail: e.APP_URL,
   });
+
+  // A normal visit carries no address header of its own, so every address seen here was added by our proxies.
+  if (headers) {
+    const seen = forwardedChain(headers).length;
+    const set = e.TRUSTED_PROXY_HOPS;
+    checks.push({
+      name: "Visitor address",
+      state: seen === 0 || (set && set === seen) ? "ok" : "warning",
+      detail:
+        seen === 0
+          ? "No proxy in front of the website."
+          : set === seen
+            ? `Read behind ${seen} proxies.`
+            : `This visit passed ${seen} proxies. Set TRUSTED_PROXY_HOPS=${seen} in the hosting environment, so nobody can get around the attempt limits with a made-up address.`,
+    });
+  }
   return checks;
 }

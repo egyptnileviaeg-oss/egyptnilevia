@@ -11,6 +11,7 @@ import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 import { hasPermission } from "@/server/modules/rbac/permissions";
 import { putFile, removeFolder } from "./storage";
 import { mediaUrl } from "./urls";
+import { countUses, USE_COUNTS } from "./usage";
 
 /**
  * Image library (core of Phase 7, pulled forward for product photos). Uploads are decoded with sharp:
@@ -189,9 +190,7 @@ export async function listMedia(actor: StaffActor, filter: MediaFilter = {}) {
         focalX: true,
         focalY: true,
         variants: { select: { storageKey: true, width: true }, orderBy: { width: "asc" } },
-        _count: {
-          select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true },
-        },
+        _count: { select: USE_COUNTS },
       },
     }),
     db.mediaAsset.count({ where }),
@@ -212,7 +211,7 @@ export async function listMedia(actor: StaffActor, filter: MediaFilter = {}) {
         bytes: r.bytes,
         filename: r.originalFilename,
         alt: Object.fromEntries(locales.map((l) => [l, alt[l]?.alt ?? ""])) as Record<string, string>,
-        uses: r._count.productGallery + r._count.productCovers + r._count.destinationHeros + r._count.usages,
+        uses: Object.values(r._count).reduce((n, x) => n + x, 0),
         createdAt: r.createdAt,
         deletedAt: r.deletedAt,
         mimeType: r.mimeType,
@@ -253,14 +252,10 @@ export async function deleteMedia(actor: StaffActor, id: string) {
   authorize(actor, "media:delete");
   const a = await db.mediaAsset.findFirst({
     where: { id },
-    select: {
-      storageKey: true,
-      _count: { select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true } },
-    },
+    select: { storageKey: true },
   });
   if (!a) throw new MediaError("notFound");
-  const c = a._count;
-  if (c.productGallery + c.productCovers + c.destinationHeros + c.usages > 0) throw new MediaError("inUse");
+  if (((await countUses(id)) ?? 0) > 0) throw new MediaError("inUse");
   await db.mediaAsset.delete({ where: { id } });
   await removeFolder(a.storageKey.split("/").slice(0, 2).join("/")).catch(() => undefined);
   await audit({

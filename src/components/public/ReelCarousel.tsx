@@ -1,5 +1,6 @@
 "use client";
 
+import { photoSrcSet } from "@/lib/photo";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -7,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
  * Featured reels (D-067): a swipeable carousel of covers; a click opens the video in a modal dialog
  * that plays with sound (started by the click, so browsers allow it). Esc or ✕ closes it and stops it.
  */
-export type ReelItem = { id: string; title: string; poster: { url: string; alt: string } | null; video: string | null; embed: string | null; socialUrl: string | null };
+export type ReelItem = { id: string; title: string; poster: { url: string; alt: string; width?: number | null } | null; video: string | null; embed: string | null; socialUrl: string | null };
 export type ReelLabels = { play: string; close: string; previous: string; next: string };
 
 const withAutoplay = (url: string) => `${url}${url.includes("?") ? "&" : "?"}autoplay=1`;
@@ -74,7 +75,7 @@ export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: Ree
             >
               {r.poster ? (
                 // eslint-disable-next-line @next/next/no-img-element -- uploaded covers are already optimised WebP
-                <img src={r.poster.url} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                <img src={r.poster.url} srcSet={photoSrcSet(r.poster.url, r.poster.width)} sizes="(min-width: 1024px) 18vw, (min-width: 640px) 30vw, 46vw" alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
               ) : (
                 r.video && (
                   // The video's first frame is the cover: no separate photo is needed.

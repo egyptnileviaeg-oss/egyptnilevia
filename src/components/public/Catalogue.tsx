@@ -252,6 +252,8 @@ export async function Catalogue({ locale, t, filters, path }: { locale: Locale; 
           />
         ) : (
           <>
+          {/* Keeps the heading order right on phones, where the filter heading is folded away. */}
+          <h2 className="sr-only">{filters.type === "TOUR" ? t.catalog.toursTitle : t.catalog.excursionsTitle}</h2>
           <JsonLd
             data={{
               "@context": "https://schema.org",
@@ -262,7 +264,7 @@ export async function Catalogue({ locale, t, filters, path }: { locale: Locale; 
           <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {result.items.map((p, i) => (
               <li key={p.id}>
-                <ProductCard p={p} locale={locale} t={t} priority={i < 3} />
+                <ProductCard p={p} locale={locale} t={t} priority={i === 0} />
               </li>
             ))}
           </ul>

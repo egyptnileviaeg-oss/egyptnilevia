@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { env } from "@/server/env";
 import { purgeOldPageViews } from "@/server/modules/analytics/retention";
+import { clearExpiredRateLimits } from "@/server/modules/security/rate-limit";
 import { generateDepartures } from "@/server/modules/booking";
 import { safeEqual } from "@/server/modules/security/tokens";
 
@@ -19,5 +20,6 @@ export async function POST(request: Request) {
     console.error("page view clean-up failed", e);
     return null;
   });
+  await clearExpiredRateLimits().catch((e) => console.error("[rate limit cleanup]", e));
   return NextResponse.json({ ...departures, pageViewsDeleted }, { headers: { "Cache-Control": "no-store" } });
 }

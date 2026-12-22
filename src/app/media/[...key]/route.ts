@@ -16,7 +16,8 @@ const HEADERS = {
 export async function GET(request: Request, { params }: RouteContext<"/media/[...key]">) {
   const key = (await params).key.join("/");
   if (/^images\/[a-z0-9]+\/[a-z0-9-]+\.webp$/.test(key)) {
-    const data = await readStoredFile(key);
+    // Pages offer the 480, 960 and 1600 px copies (lib/photo.ts); a missing copy is answered with the main file.
+    const data = (await readStoredFile(key)) ?? (await readStoredFile(key.replace(/-(?:480|960|1600)\.webp$/, ".webp")));
     if (!data) return new Response("Not found", { status: 404 });
     return new Response(new Uint8Array(data), { headers: { ...HEADERS, "Content-Type": "image/webp" } });
   }

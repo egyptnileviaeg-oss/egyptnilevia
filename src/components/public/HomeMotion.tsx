@@ -3,36 +3,43 @@
 import { useEffect } from "react";
 
 /**
- * Subtle homepage motion (GSAP): the hero copy rises in on load and `[data-reveal]` blocks fade up as they
- * enter the viewport. Nothing runs for visitors who prefer reduced motion; without JavaScript all content
- * is simply visible.
+ * Subtle homepage motion: `[data-reveal]` blocks fade up as they enter the viewport (the hero copy rises
+ * in with CSS, see globals.css). Only blocks still below the screen are hidden first, so nothing already
+ * visible flickers. Nothing runs for visitors who prefer reduced motion; without JavaScript all content
+ * is simply visible. Uses the browser's own animations, so there is no animation library to download.
  */
 export function HomeMotion() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let revert: (() => void) | undefined;
-    let cancelled = false;
-    void (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const ctx = gsap.context(() => {
-        gsap.from("[data-hero-item]", { y: 28, opacity: 0, duration: 1.2, ease: "power3.out", stagger: 0.12 });
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-          gsap.from(el, {
-            y: 36,
-            opacity: 0,
-            duration: 1,
-            ease: "power2.out",
-            scrollTrigger: { trigger: el, start: "top 88%", once: true },
-          });
-        });
-      });
-      revert = () => ctx.revert();
-    })();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const line = window.innerHeight * 0.88;
+    const waiting = [...document.querySelectorAll<HTMLElement>("[data-reveal]")].filter(
+      (el) => el.getBoundingClientRect().top > line,
+    );
+    const show = (el: HTMLElement) => el.style.removeProperty("opacity");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          show(target as HTMLElement);
+          target.animate(
+            [
+              { opacity: 0, transform: "translateY(36px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 1000, easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)" },
+          );
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    for (const el of waiting) {
+      el.style.opacity = "0";
+      observer.observe(el);
+    }
     return () => {
-      cancelled = true;
-      revert?.();
+      observer.disconnect();
+      waiting.forEach(show);
     };
   }, []);
   return null;

@@ -1,3 +1,4 @@
+import { photoSrcSet } from "@/lib/photo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Compass, HeartHandshake, ReceiptText } from "lucide-react";
@@ -92,6 +93,8 @@ async function About({ locale, t }: { locale: Locale; t: Messages }) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={g.photo.url}
+                      srcSet={photoSrcSet(g.photo.url, g.photo.width)}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       alt={g.photo.alt || g.name}
                       loading="lazy"
                       className="size-full object-cover"
