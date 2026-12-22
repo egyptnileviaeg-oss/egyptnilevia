@@ -40,6 +40,7 @@ describe("live dashboard navigation", () => {
     expect(hrefs).toEqual([
       "/dashboard",
       "/dashboard/analytics",
+      "/dashboard/website-analytics",
       "/dashboard/reports",
       "/dashboard/bookings",
       "/dashboard/bookings/new",

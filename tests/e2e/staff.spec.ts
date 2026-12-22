@@ -58,7 +58,7 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   isMobile,
 }) => {
   test.skip(isMobile, "one onboarding per run; the dashboard layout is covered on desktop");
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const email = `owner-${Date.now()}@example.com`;
   const link = inviteSuperAdmin(email, baseURL!);
 
@@ -110,6 +110,8 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await expectNoAxeViolations(page);
 
   for (const [path, heading] of [
+    ["/dashboard/website-analytics", "Website Analytics & Content Views"],
+    ["/dashboard/website-analytics/content?range=90d&sort=least", "Content report"],
     ["/dashboard/marketing/coupons?new=1", "Coupons"],
     ["/dashboard/marketing/newsletter", "Newsletter"],
     ["/dashboard/settings/health", "System health"],

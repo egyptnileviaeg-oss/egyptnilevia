@@ -12,7 +12,20 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: "off",
+    // Statistics declined, so the cookie banner does not cover the pages (analytics.spec.ts starts without an answer).
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: [{ name: "nilevia.consent.v2", value: '{"statistics":false,"marketing":false}' }],
+        },
+      ],
+    },
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },

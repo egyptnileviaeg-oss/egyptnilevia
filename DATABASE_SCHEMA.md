@@ -465,3 +465,6 @@ Locales (7), currencies (EGP, USD, EUR, GBP, CNY, RUB at minimum, display only),
 
 ## 13. Import format for catalogue migration
 An import job accepts an authorized JSON/CSV export mapped to `Product` + `ProductTranslation(locale=en)`. Every imported product is created with `status = DRAFT`, `needsReview = true` and `provenance` populated. Missing price/duration/inclusions are left `null` and listed in `provenance.fieldsUnverified`; nothing is invented. Prices from a third party are never published as NILEVIA prices without staff confirmation.
+
+## Website analytics (D-073)
+`page_view`: one row per consented page view (viewKey unique, at, day in Cairo, pageKey, pageType, contentId, title, path, locale, visitorId and sessionId as keyed hashes, isEntry, isNewVisitor, source, referrerHost, device, browser, engagedSeconds). Indexes: (day, pageType), (pageKey, day), (visitorId, day, pageKey), (sessionId). Rows older than `company_setting` `analytics.retentionMonths` (default 25) are deleted by the daily departures cron.

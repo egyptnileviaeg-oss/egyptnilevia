@@ -1688,3 +1688,35 @@ model TranslationSync {
   @@unique([entityType, entityId, locale])
   @@map("translation_sync")
 }
+
+// ───────────────────── Website analytics (D-073) ─────────────────────
+
+/// One consented page view on the public site. Holds no IP address, user agent, name or email:
+/// visitorId and sessionId are keyed hashes of random numbers. Rows are deleted after the retention period.
+model PageView {
+  id             BigInt   @id @default(autoincrement())
+  viewKey        String   @unique @db.Char(36) // made by the browser once per view; makes retries and replays harmless
+  at             DateTime @default(now())
+  day            DateTime @db.Date // Cairo calendar date of `at`
+  pageKey        String   @db.VarChar(80) // the same page in every language, e.g. "product:<id>"
+  pageType       String   @db.VarChar(16)
+  contentId      String?  @db.VarChar(64)
+  title          String   @db.VarChar(200)
+  path           String   @db.VarChar(300)
+  locale         String   @db.VarChar(8)
+  visitorId      String   @db.Char(24)
+  sessionId      String   @db.Char(24)
+  isEntry        Boolean  @default(false)
+  isNewVisitor   Boolean  @default(false)
+  source         String   @db.VarChar(12) // of the visit: direct, search, social, referral, campaign
+  referrerHost   String?  @db.VarChar(120)
+  device         String   @db.VarChar(8)
+  browser        String   @db.VarChar(16)
+  engagedSeconds Int?
+
+  @@index([day, pageType])
+  @@index([pageKey, day])
+  @@index([visitorId, day, pageKey])
+  @@index([sessionId])
+  @@map("page_view")
+}

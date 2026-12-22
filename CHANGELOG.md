@@ -7,6 +7,11 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Website Analytics & Content Views (2026-12-22, D-073)
+- Dashboard → Overview → Website Analytics & Content Views: figures, trend, most and least viewed content, traffic sources, devices, browsers, languages, landing and exit pages, filters; Content report with sorting and CSV.
+- `page_view` table, `POST/DELETE /api/views`, `GET /api/dashboard/website-analytics`, permission `analytics:view`.
+- The cookie banner shows on every site, and its statistics text names our own visit counter.
+
 ### Added — SEO and structured data (2026-12-14, D-071)
 - Search settings per page and language (Dashboard → SEO → Search settings per page): target phrase, related phrases, search title/description with a result preview, social share texts, canonical address, noindex. Stored in `seo_override`; empty fields keep the editor's texts.
 - Tours, excursions, cruises and destinations now send full Open Graph and X card tags (title, description, URL, own photo, locale).

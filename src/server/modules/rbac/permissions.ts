@@ -5,6 +5,7 @@
 export const PERMISSION_CATALOGUE = {
   dashboard: ["view"],
   report: ["view", "export"],
+  analytics: ["view"],
   audit: ["view"],
   booking: ["view", "create", "edit", "confirm", "cancel", "notes", "export", "view_own"],
   availability: ["view", "edit"],
@@ -127,8 +128,8 @@ export const SYSTEM_ROLES: ReadonlyArray<{
   {
     key: "marketing_manager",
     name: "Marketing Manager",
-    description: "Coupons, featured content, newsletter, campaigns, banners and SEO.",
-    permissions: ["dashboard:view", ...all("marketing"), ...all("seo"), "product:view", "media:view"],
+    description: "Coupons, featured content, newsletter, campaigns, banners, SEO and website analytics.",
+    permissions: ["dashboard:view", ...all("marketing"), ...all("seo"), "analytics:view", "product:view", "media:view"],
   },
   {
     key: "finance_manager",

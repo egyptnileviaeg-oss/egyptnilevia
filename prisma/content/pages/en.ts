@@ -128,6 +128,7 @@ export const en: ExtraPages = {
       "- **Language:** necessary. Remembers the language you chose. Lasts up to one year.",
       "- **Cookie choices:** necessary. Remembers your answer in this browser until you change it.",
       "- **Google Analytics (_ga, _ga_*):** statistics. Distinguishes visits. Lasts up to two years. Set only after consent.",
+      "- **Our own visit counter (nlv_stats):** statistics. A random number that lets us count visits and page views on our own server, without your name, email or IP address. Lasts up to 13 months. Set only after consent and removed when you withdraw it.",
       "## Your choices",
       "When you first visit, you can accept all cookies, reject the non-essential ones, or choose by category. You can change your mind at any time on the [Cookie Preferences](/en/legal/cookie-preferences) page or with the \"Cookie preferences\" link at the bottom of every page. You can also delete cookies in your browser settings.",
       "Rejecting statistics cookies does not affect booking or any other feature of the website.",

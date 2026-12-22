@@ -128,6 +128,7 @@ export const it: ExtraPages = {
       "- **Lingua** – necessario – ricorda la lingua scelta; fino a un anno.",
       "- **Scelte sui cookie** – necessario – ricorda la risposta in questo browser finché non la cambia.",
       "- **Google Analytics (_ga, _ga_*)** – statistiche – distingue le visite; fino a due anni; solo dopo il consenso.",
+      "- **Il nostro contatore di visite (nlv_stats)** – statistiche – un numero casuale che ci permette di contare visite e pagine viste sul nostro server, senza nome, email o indirizzo IP; fino a 13 mesi; solo dopo il consenso e rimosso se lo revoca.",
       "## Le sue scelte",
       "Alla prima visita può accettare tutto, rifiutare i cookie non essenziali o scegliere per categoria. Può cambiare idea in qualsiasi momento nella pagina [Preferenze cookie](/it/legal/cookie-preferences) o con il link «Preferenze cookie» in fondo a ogni pagina. Può anche cancellare i cookie dalle impostazioni del browser.",
       "Rifiutare i cookie statistici non influisce sulla prenotazione né su altre funzioni.",
