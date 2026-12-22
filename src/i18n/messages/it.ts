@@ -261,6 +261,22 @@ const it: Messages = {
     meeting: "Punto d'incontro e prelievo",
     pickupPoints: "Punti di prelievo",
     cancellation: "Condizioni di cancellazione",
+    cancelTerms: {
+      dayFree:
+        "Cancellazione gratuita fino a {hours} ore prima dell'inizio. Dopo è dovuto il prezzo intero.",
+      multiFree:
+        "Cancellazione gratuita fino a 30 giorni prima della partenza.",
+      multiSteps:
+        "Da 29 a 15 giorni prima della partenza è dovuto il 25% del prezzo; da 14 a 8 giorni il 50%; a 7 giorni o meno, o in caso di mancata presentazione, il 100%.",
+      parts:
+        "Alcune parti, come voli interni, cabine in crociera o biglietti per la mongolfiera, possono non essere rimborsabili una volta emesse. Ve lo diciamo prima della conferma.",
+      weCancel:
+        "Se dobbiamo annullare noi, ad esempio per meteo o sicurezza, scegliete tra il rimborso completo e un'altra data o un altro viaggio.",
+      how:
+        "La cancellazione va fatta per iscritto: da Il mio account, via e-mail o rispondendo alla conferma.",
+      full:
+        "Leggi le condizioni di cancellazione complete",
+    },
     faq: "Domande e risposte",
     reviews: "Recensioni dei viaggiatori",
     ratingSummary: "{rating} su 5 · {count} recensioni",

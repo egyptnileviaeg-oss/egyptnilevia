@@ -372,3 +372,7 @@ The migration file mentions D-073, its first number; applied migrations are neve
 - The sitemap leaves out pages set to noindex, private booking lookups and languages a page is not written in, and lists `x-default` and product photos.
 - Structured data only states what the page shows. No ratings, prices or awards are added that the database does not hold.
 - Rejected: separate landing pages per keyword (for example "Hurghada excursions"). The city pages already answer those searches; a second page would compete with them.
+
+## D-077 Standard cancellation terms on every product page (2026-12-22)
+- Owner: day trips are free to cancel up to 48 hours before the start; Sataya (EXC-MAR-001), Quad Safari (EXC-HRG-05), Magawish (EXC-HRG-NV39) and Utopia (EXC-HRG-NV40) keep 24 hours. Tours longer than one day follow the 30/15/8-day steps. Source: the approved page `/legal/refunds-and-cancellation`.
+- `product_translation.cancellationPolicy` stays the override. When it is empty the page shows `standardCancellationTerms` (texts in `product.cancelTerms` of the message catalogues), chosen by `durationDays > 1`, so new products are covered without extra work. If the legal page changes, change these messages too.

@@ -120,7 +120,10 @@ export function TextsSection({
           })}
           {field("meetingInfo", "Meeting point or pickup details", { rows: 3, max: 2000 })}
         </Part>
-        <Part title="Cancellation policy">
+        <Part
+          title="Cancellation policy"
+          hint="Leave empty to show the standard policy: 48 hours for day trips, 30/15/8 days for multi-day tours."
+        >
           {field("cancellationPolicy", "Cancellation policy", { rows: 4, max: 4000, hint: RICH_HINT })}
         </Part>
         <Part title="Search engines" hint="Optional. Without them the title and summary are used.">

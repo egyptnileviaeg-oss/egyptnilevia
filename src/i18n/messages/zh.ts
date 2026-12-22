@@ -252,6 +252,22 @@ const zh: Messages = {
     meeting: "集合地点与接送",
     pickupPoints: "接送地点",
     cancellation: "取消政策",
+    cancelTerms: {
+      dayFree:
+        "开始前{hours}小时可免费取消。此后需支付全额费用。",
+      multiFree:
+        "出发前30天可免费取消。",
+      multiSteps:
+        "出发前29至15天取消，需支付25%的费用；14至8天，50%；7天或以内或未到场，100%。",
+      parts:
+        "部分项目，如国内航班、游轮客舱或热气球票，出票后可能不予退款。我们会在您确认前告知。",
+      weCancel:
+        "如因天气或安全等原因由我们取消，您可选择全额退款，或改期、改换行程。",
+      how:
+        "请以书面形式取消：在“我的账户”中操作、发送邮件或回复确认邮件。",
+      full:
+        "阅读完整取消政策",
+    },
     faq: "常见问答",
     reviews: "旅客评价",
     ratingSummary: "{rating}/5 · {count} 条评价",

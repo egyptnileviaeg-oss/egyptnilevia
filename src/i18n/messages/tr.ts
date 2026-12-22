@@ -261,6 +261,22 @@ const tr: Messages = {
     meeting: "Buluşma noktası ve alış",
     pickupPoints: "Alış noktaları",
     cancellation: "İptal politikası",
+    cancelTerms: {
+      dayFree:
+        "Başlangıç saatinden {hours} saat öncesine kadar ücretsiz iptal. Sonrasında tam ücret alınır.",
+      multiFree:
+        "Kalkıştan 30 gün öncesine kadar ücretsiz iptal.",
+      multiSteps:
+        "Kalkıştan 29-15 gün önce fiyatın %25'i, 14-8 gün önce %50'si, 7 gün veya daha az kala ya da gelinmemesi durumunda %100'ü alınır.",
+      parts:
+        "İç hat uçuşları, gemi kabinleri veya balon biletleri gibi bazı hizmetler düzenlendikten sonra iade edilmeyebilir. Bunu onayınızdan önce bildiririz.",
+      weCancel:
+        "Hava veya güvenlik gibi nedenlerle iptal eden biz olursak tam iade ile başka bir tarih ya da tur arasında seçim yaparsınız.",
+      how:
+        "İptali yazılı yapın: Hesabım sayfasından, e-postayla veya onay mesajınızı yanıtlayarak.",
+      full:
+        "İptal politikasının tamamını okuyun",
+    },
     faq: "Sorular ve yanıtlar",
     reviews: "Gezgin yorumları",
     ratingSummary: "5 üzerinden {rating} · {count} yorum",

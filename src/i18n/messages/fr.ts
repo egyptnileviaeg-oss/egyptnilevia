@@ -262,6 +262,22 @@ const fr: Messages = {
     meeting: "Point de rendez-vous et prise en charge",
     pickupPoints: "Points de prise en charge",
     cancellation: "Conditions d'annulation",
+    cancelTerms: {
+      dayFree:
+        "Annulation gratuite jusqu'à {hours} heures avant le début. Ensuite, le prix total est dû.",
+      multiFree:
+        "Annulation gratuite jusqu'à 30 jours avant le départ.",
+      multiSteps:
+        "De 29 à 15 jours avant le départ, 25 % du prix est dû ; de 14 à 8 jours, 50 % ; à 7 jours ou moins, ou en cas d'absence, 100 %.",
+      parts:
+        "Certaines prestations, comme les vols intérieurs, les cabines de croisière ou les billets de montgolfière, peuvent être non remboursables une fois émises. Nous vous le disons avant la confirmation.",
+      weCancel:
+        "Si nous devons annuler, par exemple pour la météo ou la sécurité, vous choisissez entre un remboursement intégral et une autre date ou un autre voyage.",
+      how:
+        "Annulez par écrit : dans Mon compte, par e-mail ou en répondant à votre confirmation.",
+      full:
+        "Lire les conditions d'annulation complètes",
+    },
     faq: "Questions et réponses",
     reviews: "Avis des voyageurs",
     ratingSummary: "{rating} sur 5 · {count} avis",

@@ -1242,6 +1242,8 @@ const ar: Record<string, string> = {
   "Search by name or email": "البحث بالاسم أو البريد الإلكتروني",
   "Search by title or code": "البحث بالعنوان أو الرمز",
   "Search engine description (optional)": "وصف محركات البحث (اختياري)",
+  "Leave empty to show the standard policy: 48 hours for day trips, 30/15/8 days for multi-day tours.":
+    "اتركه فارغًا لعرض السياسة القياسية: 48 ساعة للرحلات اليومية، و30/15/8 أيام للجولات متعددة الأيام.",
   "Search engine title (optional)": "عنوان محركات البحث (اختياري)",
   "Search engines": "محركات البحث",
   "Search engines and sharing": "محركات البحث والمشاركة",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 (D-077)
+- Every tour, excursion and cruise page shows a cancellation policy in all 10 languages: its own terms, or the standard ones (48 hours for day trips, 30/15/8 days for longer tours), with a link to the full policy. "Good to know" and "Cancellation policy" are in the page's section menu.
+- Data SQL: "Good to know" texts for 105 products in 10 languages, and the 24-hour terms of the trips that keep them.
+- The desktop header no longer runs past the screen edge between 1024 and 1365 px in Russian, Spanish, French, Portuguese, Turkish and other languages; "Plan Your Trip" shows from 1200 px on desktop.
+
 ## 2026-12-22 (D-073)
 - Fixed: installs failed because `package-lock.json` did not match `package.json` after an automatic update; Next.js and its fallback compiler are on the same version again.
 - Speed: photos are sent at the size the screen needs, fewer and smaller font files, no animation library, lighter database reads.
