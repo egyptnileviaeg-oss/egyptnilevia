@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { photoSizes, photoSrcSet } from "@/lib/photo";
 
-type Img = { url: string; alt: string };
+type Img = { url: string; alt: string; width?: number | null };
 
 /**
  * Hero media (ARCHITECTURE.md §9, D-064). The dashboard chooses video or image. The poster or desktop
@@ -47,8 +48,8 @@ export function HeroVideo({
     <div aria-hidden className="absolute inset-0 -z-20">
       {desktop && (
         <picture>
-          {mobile && <source media="(max-width: 767px)" srcSet={mobile.url} />}
-          <img src={desktop.url} alt="" fetchPriority="high" className="size-full object-cover" style={style} />
+          {mobile && <source media="(max-width: 767px)" srcSet={photoSrcSet(mobile.url, mobile.width) ?? mobile.url} sizes={photoSizes("100vw")} />}
+          <img src={desktop.url} srcSet={photoSrcSet(desktop.url, desktop.width)} sizes={photoSizes("100vw")} alt="" fetchPriority="high" className="size-full object-cover" style={style} />
         </picture>
       )}
       {useVideo && play && (
@@ -59,7 +60,6 @@ export function HeroVideo({
           playsInline
           autoPlay
           preload="none"
-          poster={poster?.url}
           disablePictureInPicture
           className="absolute inset-0 size-full object-cover"
           style={style}

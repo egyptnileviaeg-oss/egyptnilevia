@@ -2,6 +2,7 @@ import "server-only";
 import type { Locale } from "@/i18n/config";
 import { db } from "@/server/db";
 import { LEGAL_SLUGS } from "./constants";
+import { pickTranslation } from "./queries";
 
 /**
  * Existence checks used by the proxy before a public detail page renders (D-035). Pages stream from a
@@ -12,7 +13,7 @@ import { LEGAL_SLUGS } from "./constants";
 const CMS_PAGES = ["about", "heritage", "the-nile", "deserts", "red-sea", "facts"];
 
 export type DetailRoute =
-  | { kind: "destination" | "tour" | "excursion" | "article" | "guide" | "legal" | "book"; slug: string }
+  | { kind: "destination" | "tour" | "excursion" | "article" | "guide" | "legal" | "book" | "transfer"; slug: string }
   | { kind: "page"; key: string };
 
 export function matchDetailRoute(segments: string[]): DetailRoute | null {
@@ -21,7 +22,7 @@ export function matchDetailRoute(segments: string[]): DetailRoute | null {
   if (slug === undefined) return CMS_PAGES.includes(section) ? { kind: "page", key: section } : null;
   const decoded = safeDecode(slug);
   if (decoded === null) return null;
-  const kinds: Record<string, "destination" | "tour" | "excursion" | "article" | "guide" | "legal" | "book"> = {
+  const kinds: Record<string, Exclude<DetailRoute["kind"], "page">> = {
     destinations: "destination",
     tours: "tour",
     excursions: "excursion",
@@ -29,6 +30,8 @@ export function matchDetailRoute(segments: string[]): DetailRoute | null {
     blog: "article",
     legal: "legal",
     book: "book",
+    request: "book",
+    "premium-transfers": "transfer",
   };
   return kinds[section] ? { kind: kinds[section], slug: decoded } : null;
 }
@@ -83,6 +86,17 @@ export async function detailExists(locale: Locale, route: DetailRoute): Promise<
         where: { locale, slug: route.slug, status: "PUBLISHED", guide: { status: "PUBLISHED", destination: { deletedAt: null } } },
       });
       return n > 0;
+    }
+    case "transfer": {
+      // Transfer types are a JSON setting; same rule as readTransfers: published, with a name in this language.
+      const row = await db.companySetting.findUnique({ where: { key: "transfers.types" } });
+      const types = (Array.isArray(row?.value) ? row.value : []) as {
+        id?: string;
+        values?: { status?: string };
+        text?: unknown;
+      }[];
+      const type = types.find((x) => x?.id === route.slug && x.values?.status === "PUBLISHED");
+      return !!type && !!pickTranslation<{ name?: string }>(type.text, locale)?.name;
     }
     case "article": {
       const n = await db.articleTranslation.count({

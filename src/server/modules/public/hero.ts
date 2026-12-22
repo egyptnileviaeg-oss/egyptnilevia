@@ -23,7 +23,7 @@ async function heroMedia(posterId: string | null, videoId: string | null, mobile
   const assets = ids.length
     ? await db.mediaAsset.findMany({
         where: { id: { in: ids }, deletedAt: null },
-        select: { id: true, storageKey: true, bucket: true, mimeType: true, translations: true },
+        select: { id: true, storageKey: true, bucket: true, mimeType: true, width: true, translations: true },
       })
     : [];
   const poster = assets.find((a) => a.id === posterId);
@@ -33,8 +33,8 @@ async function heroMedia(posterId: string | null, videoId: string | null, mobile
   const posterUrl = mediaUrl(poster);
   const videoUrl = mediaUrl(video);
   return {
-    poster: posterUrl ? { url: posterUrl, alt: pickTranslation<{ alt?: string }>(poster?.translations, locale)?.alt ?? "" } : null,
-    mobile: mobileUrl ? { url: mobileUrl, alt: pickTranslation<{ alt?: string }>(mobile?.translations, locale)?.alt ?? "" } : null,
+    poster: posterUrl ? { url: posterUrl, width: poster?.width ?? null, alt: pickTranslation<{ alt?: string }>(poster?.translations, locale)?.alt ?? "" } : null,
+    mobile: mobileUrl ? { url: mobileUrl, width: mobile?.width ?? null, alt: pickTranslation<{ alt?: string }>(mobile?.translations, locale)?.alt ?? "" } : null,
     video: videoUrl && video ? { url: videoUrl, type: video.mimeType } : null,
   };
 }

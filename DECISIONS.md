@@ -342,3 +342,12 @@ Owner asked for a language button in the dashboard with two languages only: Engl
 
 ## D-072 Quote request page for unpriced tours (2026-12-15)
 - Owner: tours/excursions without prices (mostly multi-day) go to a checkout-style page `/[locale]/request/[slug]` (preferred date, flexible, adults/children, contact details, notes) with NO payment methods; `/book/[slug]` redirects there when unpriced, and priced products keep the normal checkout with payment methods. The request reuses the cruise request form (`kind=tour`, no cabin fields) and saves a BOOKING enquiry linked to the product (subject "Quote request: …"); the team (notifications.enquiryEmail) and the traveller get emails. Nile cruises keep their own request form.
+
+## D-073 Speed, bug and security pass (2026-12-22)
+- Photos: every page now offers the 480/960/1600 px copies that uploads already create (`src/lib/photo.ts`, `srcset`), instead of the main file (up to 2400 px) everywhere. Names are derived from the main file, so there is no database change and existing uploads work as they are; `/media` answers a missing copy with the main file. next/image is not used for uploads (they are already WebP at fixed sizes, and re-encoding would load the shared server).
+- Fonts: only the Latin files are preloaded; the Simplified Chinese stylesheet (about 300 rules) is split off through client component `LocaleFont`, so only Chinese pages load it. It must be imported from a client component, otherwise its CSS joins every page.
+- Homepage motion uses CSS and the Web Animations API; the GSAP dependency is removed. Same movement and timing.
+- Reads: `readProductCards` selects only card columns; related trips and destination pages ask the database for their own trips instead of loading the whole catalogue.
+- Visitor address: X-Forwarded-For can be faked by a visitor, so `TRUSTED_PROXY_HOPS` tells how many of our own proxies append to it. It is optional because the number depends on the hosting; Settings → System health shows the right value. Until it is set the old behaviour stays, and per-email limits and the account lockout still apply.
+- Still no strict `script-src` policy (see SECURITY.md §4): prerendered pages and the owner's Tag Manager container both rely on inline and third-party scripts.
+- `effect` is overridden to a patched 3.22.x for the Prisma CLI, so `npm audit` reports 0 vulnerabilities without downgrading Prisma.

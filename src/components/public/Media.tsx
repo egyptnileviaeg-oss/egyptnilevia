@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
+import { photoSizes, photoSrcSet } from "@/lib/photo";
 import type { PublicImage } from "@/server/modules/public";
 
 /**
@@ -25,7 +25,18 @@ export function MediaFrame({
   return (
     <div className={cn("relative overflow-hidden bg-navy-900", className)}>
       {image ? (
-        <Image src={image.url} alt={image.alt} fill sizes={sizes} priority={priority} className={cn("object-cover", imgClassName)} style={image.position ? { objectPosition: image.position } : undefined} unoptimized />
+        // eslint-disable-next-line @next/next/no-img-element -- uploads are already resized to WebP copies (D-045, D-073)
+        <img
+          src={image.url}
+          srcSet={photoSrcSet(image.url, image.width)}
+          sizes={photoSizes(sizes)}
+          alt={image.alt}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding="async"
+          className={cn("absolute inset-0 size-full object-cover", imgClassName)}
+          style={image.position ? { objectPosition: image.position } : undefined}
+        />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,#123f5a_0%,#0b2742_70%)]">
           <Logo variant="mark-reversed" height={44} alt="" className="opacity-40" />

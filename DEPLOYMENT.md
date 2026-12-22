@@ -15,7 +15,7 @@ Status: **Staging on Hostinger since 2026-12-01 (D-050).** Owner confirmed (Q9):
 - **MySQL** on the same Hostinger account (MySQL ≥ 8.0.16 or MariaDB ≥ 10.6, utf8mb4). `DATABASE_URL=mysql://user:password@host:3306/db`; keep `DATABASE_CONNECTION_LIMIT` low (5) on shared plans. Migrations: `npm run db:deploy` as a release step, then `npm run db:seed` once.
 - **Cron** (hPanel → Advanced → Cron Jobs), every 5 minutes: `curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" https://egyptnilevia.com/api/cron/email` and the same for `/api/cron/bookings`; once a day (for example 03:00 Cairo): `/api/cron/departures`.
 - **Email:** Hostinger mailbox SMTP (or another SMTP provider) for `no-reply@egyptnilevia.com`, with SPF, DKIM and DMARC records.
-- **Environment variables:** as listed in `.env.example`; `APP_URL=https://egyptnilevia.com`, a fresh `BETTER_AUTH_SECRET` and `CRON_SECRET`, `CLIENT_IP_HEADER` set to the header Hostinger's proxy (or Cloudflare: `cf-connecting-ip`) uses for the visitor IP.
+- **Environment variables:** as listed in `.env.example`; `APP_URL=https://egyptnilevia.com`, a fresh `BETTER_AUTH_SECRET` and `CRON_SECRET`, `CLIENT_IP_HEADER` set to the header Hostinger's proxy (or Cloudflare: `cf-connecting-ip`) uses for the visitor IP, and `TRUSTED_PROXY_HOPS` set to the number shown in Settings → System health.
 - **Media storage** (D-045): Hostinger disk. Set `MEDIA_ROOT` to an absolute folder outside the app directory (for example `/home/<user>/media`) so deploys keep it, and include it in backups. Optional `MEDIA_PUBLIC_BASE_URL` for a CDN.
 - Optional: Cloudflare in front for CDN and WAF.
 

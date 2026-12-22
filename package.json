@@ -29,7 +29,6 @@
     "@prisma/client": "7.10.1",
     "better-auth": "1.7.29",
     "clsx": "2.1.1",
-    "gsap": "3.13.0",
     "lucide-react": "1.84.0",
     "next": "16.5.2",
     "nodemailer": "10.6.9",
@@ -69,6 +68,7 @@
   },
   "overrides": {
     "mysql2": "^3.26.6",
-    "js-yaml": "^4.3.3"
+    "js-yaml": "^4.3.3",
+    "effect": "3.22.6"
   }
 }
