@@ -7,11 +7,11 @@ import { PageSkeleton } from "@/components/public/ContentPages";
 import { formatDate } from "@/components/public/format";
 import { JsonLd } from "@/components/public/JsonLd";
 import { MediaFrame } from "@/components/public/Media";
-import type { Locale } from "@/i18n/config";
+import { localeInfo, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
-import { alternates, siteUrl } from "@/lib/seo";
+import { alternates, siteUrl, socialMeta } from "@/lib/seo";
 import { withSeoOverride } from "@/server/modules/seo/settings";
 import { getArticle } from "@/server/modules/public";
 
@@ -21,26 +21,27 @@ type Props = PageProps<"/[locale]/blog/[slug]">;
 export const instant = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await getMessages();
+  const { locale, t } = await getMessages();
   const { slug } = await params;
   const a = await getArticle(locale, decodeURIComponent(slug));
   if (!a) notFound();
   const alt = alternates(locale, (l) => (a.slugs[l] ? `/${l}/blog/${a.slugs[l]}` : null));
-  const og = a.ogImage ?? a.image;
+  const social = socialMeta({
+    title: a.seoTitle ?? a.title,
+    description: a.seoDescription ?? a.excerpt,
+    url: `/${locale}/blog/${a.slug}`,
+    image: a.ogImage ?? a.image,
+    type: "article",
+    siteName: t.meta.siteName,
+    locale: localeInfo[locale].hreflang,
+  });
   return withSeoOverride({
     title: a.seoTitle ?? a.title,
     description: a.seoDescription ?? a.excerpt ?? undefined,
     alternates: a.canonicalUrl ? { ...alt, canonical: a.canonicalUrl.startsWith("/") ? siteUrl(a.canonicalUrl) : a.canonicalUrl } : alt,
     ...(a.noindex ? { robots: { index: false, follow: true } } : {}),
-    openGraph: {
-      type: "article",
-      title: a.seoTitle ?? a.title,
-      description: a.seoDescription ?? a.excerpt ?? undefined,
-      url: siteUrl(`/${locale}/blog/${a.slug}`),
-      publishedTime: a.publishedAt ?? undefined,
-      images: og ? [{ url: siteUrl(og.url), alt: og.alt }] : undefined,
-    },
-    twitter: { card: og ? "summary_large_image" : "summary" },
+    openGraph: { ...social.openGraph, type: "article", publishedTime: a.publishedAt ?? undefined },
+    twitter: social.twitter,
   }, "article", a.id, locale);
 }
 
@@ -71,8 +72,10 @@ async function Article({ params, locale, t }: { params: Props["params"]; locale:
           datePublished: a.publishedAt ?? undefined,
           inLanguage: locale,
           url,
+          mainEntityOfPage: url,
+          ...(a.image ? { image: siteUrl(a.image.url) } : {}),
           ...(a.author ? { author: { "@type": "Person", name: a.author } } : {}),
-          publisher: { "@type": "Organization", name: t.meta.siteName },
+          publisher: { "@type": "TravelAgency", "@id": siteUrl("/#organization"), name: "Egypt Nilevia" },
         }}
       />
       <JsonLd

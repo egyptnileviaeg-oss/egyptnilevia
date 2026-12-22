@@ -5,6 +5,81 @@ const zh: Messages = {
     siteName: "Egypt Nilevia",
     description: "为您量身打造的埃及之旅，从永恒的尼罗河畔到壮美的红海。",
   },
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
+  seo: {
+    home: {
+      title: "埃及旅游、尼罗河游轮与一日游",
+      description:
+        "埃及私人定制旅游、尼罗河游轮、一日游和机场接送，覆盖开罗、卢克索、阿斯旺、赫尔格达和沙姆沙伊赫，由埃及当地团队精心安排。",
+    },
+    tours: {
+      title: "埃及旅游线路与多日游",
+      description:
+        "比较埃及多日游线路：开罗、卢克索、阿斯旺、阿布辛贝、沙漠绿洲和红海，查看每日行程与费用包含项目。",
+    },
+    excursions: {
+      title: "埃及一日游与短途游",
+      description:
+        "从开罗、卢克索、阿斯旺、赫尔格达、沙姆沙伊赫和马萨阿拉姆出发的一日游：金字塔、神庙、浮潜、海岛和沙漠越野。",
+    },
+    cruises: {
+      title: "尼罗河游轮：卢克索至阿斯旺",
+      description:
+        "比较卢克索与阿斯旺之间的尼罗河游轮和达哈比亚帆船：航线、晚数、舱房与神庙参观，并按您的日期询价。",
+    },
+    destinations: {
+      title: "埃及旅游景点：按城市选择行程",
+      description:
+        "选择您的埃及目的地：开罗与金字塔、卢克索、阿斯旺、亚历山大、赫尔格达、艾尔古纳、马萨阿拉姆或沙姆沙伊赫，查看各地行程。",
+    },
+    tailorMade: {
+      title: "埃及私人定制游",
+      description:
+        "按照您的日期、节奏和兴趣定制埃及私人行程。告诉我们您想看什么，我们在埃及的团队将为您规划方案。",
+    },
+    blog: {
+      title: "埃及旅游攻略博客",
+      description:
+        "实用的埃及旅行建议：最佳旅行时间、必看景点、如何选择尼罗河游轮，以及开罗、卢克索和红海的旅行灵感。",
+    },
+    guide: {
+      title: "埃及城市旅游指南",
+      description: "埃及城市指南：开罗、卢克索、阿斯旺、赫尔格达等地的游玩项目、最佳季节、美食和交通方式。",
+    },
+    faq: {
+      title: "埃及旅游常见问题",
+      description: "关于预订埃及旅游、一日游和尼罗河游轮、付款、接送以及行程规划的常见问题解答。",
+    },
+    contact: {
+      title: "联系我们的埃及旅行团队",
+      description: "咨询埃及旅游、一日游、尼罗河游轮或接送服务。写信给 Egypt Nilevia，我们的团队将亲自回复。",
+    },
+    transfers: {
+      title: "埃及机场接送与城际包车",
+      description:
+        "埃及私人接送服务，配专业司机：机场接机，以及开罗、卢克索、赫尔格达、马萨阿拉姆等城市之间的用车。",
+    },
+    calendar: {
+      title: "埃及旅游日历与出发日期",
+      description: "查看埃及旅游线路和一日游的近期出发日期，选择适合您行程的日子。",
+    },
+    toursHeading: "埃及旅游线路",
+    excursionsHeading: "埃及一日游",
+    cruisesHeading: "埃及尼罗河游轮",
+    howToPayDescription:
+      "如何支付您的埃及旅游、一日游或接送服务：可用的付款方式，以及在 Egypt Nilevia 预订后的流程。",
+    reviewDescription: "了解真实旅客如何评价 Egypt Nilevia 的埃及旅游、一日游和尼罗河游轮。",
+    cityTitle: "{name}旅游：一日游与行程",
+    citySubheading: "一日游与多日行程",
+    cityDescription: "{name}：比较 {count} 个旅游行程和一日游。",
+    cityClosing: "查看费用包含项目，并向埃及当地团队预订。",
+    duration: "时长：{duration}。",
+    fromPrice: "每人 {price} 起。",
+    bookOnline: "在 Egypt Nilevia 在线预订。",
+    askQuote: "向 Egypt Nilevia 咨询您所选日期的报价。",
+    pageNumber: "第 {page} 页",
+    cityGuideLink: "{name}旅游指南",
+  },
   common: {
     skipToContent: "跳至正文",
     close: "关闭",

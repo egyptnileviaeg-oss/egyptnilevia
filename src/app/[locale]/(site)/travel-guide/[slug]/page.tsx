@@ -6,7 +6,8 @@ import { PageSkeleton } from "@/components/public/ContentPages";
 import { JsonLd } from "@/components/public/JsonLd";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
-import { alternates, siteUrl } from "@/lib/seo";
+import { localeInfo } from "@/i18n/config";
+import { alternates, siteUrl, socialMeta } from "@/lib/seo";
 import { withSeoOverride } from "@/server/modules/seo/settings";
 import { getGuide } from "@/server/modules/public";
 
@@ -22,21 +23,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = g.seoTitle ?? interpolate(t.lux.guide.cityGuide, { city: g.city });
   const description = g.seoDescription ?? g.excerpt ?? g.intro?.slice(0, 160) ?? undefined;
   const alt = alternates(locale, (l) => (g.slugs[l] ? `/${l}/travel-guide/${g.slugs[l]}` : null));
+  const social = socialMeta({
+    title,
+    description,
+    url: `/${locale}/travel-guide/${g.slug}`,
+    image: g.ogImage,
+    type: "article",
+    siteName: t.meta.siteName,
+    locale: localeInfo[locale].hreflang,
+  });
   return withSeoOverride({
     title,
     description,
     alternates: g.canonicalUrl ? { ...alt, canonical: g.canonicalUrl } : alt,
     robots: g.noindex ? { index: false, follow: true } : undefined,
-    openGraph: {
-      type: "article",
-      title,
-      description,
-      images: g.ogImage ? [{ url: siteUrl(g.ogImage.url), alt: g.ogImage.alt }] : undefined,
-      publishedTime: g.publishedAt ?? undefined,
-      modifiedTime: g.updatedAt,
-      url: siteUrl(`/${locale}/travel-guide/${g.slug}`),
-    },
-    twitter: { card: g.ogImage ? "summary_large_image" : "summary", title, description },
+    openGraph: { ...social.openGraph, type: "article", publishedTime: g.publishedAt ?? undefined, modifiedTime: g.updatedAt },
+    twitter: social.twitter,
   }, "guide", g.id, locale);
 }
 

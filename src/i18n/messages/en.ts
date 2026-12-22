@@ -4,6 +4,86 @@ const en = {
     description:
       "Journeys across Egypt designed around you, from the timeless banks of the Nile to the Red Sea.",
   },
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
+  seo: {
+    home: {
+      title: "Egypt Tours, Nile Cruises & Excursions",
+      description:
+        "Private Egypt tours, Nile cruises, day trips and airport transfers in Cairo, Luxor, Aswan, Hurghada and Sharm El Sheikh, planned by a team based in Egypt.",
+    },
+    tours: {
+      title: "Egypt Tours & Multi-Day Packages",
+      description:
+        "Compare multi-day Egypt tours linking Cairo, Luxor, Aswan, Abu Simbel, the desert oases and the Red Sea. See each day's plan and what is included.",
+    },
+    excursions: {
+      title: "Egypt Excursions & Day Trips",
+      description:
+        "Day trips and excursions from Cairo, Luxor, Aswan, Hurghada, Sharm El Sheikh and Marsa Alam: pyramids, temples, snorkelling, islands and desert safaris.",
+    },
+    cruises: {
+      title: "Nile Cruises: Luxor, Aswan & Dahabiya",
+      description:
+        "Compare Nile cruises between Luxor and Aswan by ship and dahabiya. See routes, nights, cabins and temple visits, then ask for a price for your dates.",
+    },
+    destinations: {
+      title: "Places to Visit in Egypt: Tours by City",
+      description:
+        "Choose where to go in Egypt: Cairo and the pyramids, Luxor, Aswan, Alexandria, Hurghada, El Gouna, Marsa Alam or Sharm El Sheikh, with tours in each.",
+    },
+    tailorMade: {
+      title: "Tailor-Made Egypt Tours & Private Trips",
+      description:
+        "Design a private Egypt tour around your dates, pace and interests. Tell us what you want to see and our travel team in Egypt will prepare a plan.",
+    },
+    blog: {
+      title: "Egypt Travel Blog: Tips & Ideas",
+      description:
+        "Practical advice for travelling in Egypt: when to go, what to see, how to choose a Nile cruise, and ideas for Cairo, Luxor and the Red Sea.",
+    },
+    guide: {
+      title: "Egypt Travel Guide by City",
+      description:
+        "City guides to Egypt: things to do, the best time to go, where to eat and how to get around in Cairo, Luxor, Aswan, Hurghada and more.",
+    },
+    faq: {
+      title: "Egypt Tours FAQ: Booking & Travel",
+      description:
+        "Answers to common questions about booking Egypt tours, excursions and Nile cruises, payment, pick-up and planning your trip with Egypt Nilevia.",
+    },
+    contact: {
+      title: "Contact Our Egypt Travel Team",
+      description:
+        "Ask about an Egypt tour, excursion, Nile cruise or transfer. Write to Egypt Nilevia and our travel team will reply personally.",
+    },
+    transfers: {
+      title: "Private Egypt Airport & City Transfers",
+      description:
+        "Private transfers in Egypt with a professional driver: airport pick-up and journeys between Cairo, Luxor, Hurghada, Marsa Alam and other cities.",
+    },
+    calendar: {
+      title: "Egypt Tour Calendar & Departure Dates",
+      description:
+        "See upcoming departure dates for our Egypt tours and excursions, and pick the day that suits your trip.",
+    },
+    toursHeading: "Egypt Tours",
+    excursionsHeading: "Egypt Excursions & Day Trips",
+    cruisesHeading: "Nile Cruises in Egypt",
+    howToPayDescription:
+      "How to pay for your Egypt tour, excursion or transfer: accepted payment methods and what happens after you book with Egypt Nilevia.",
+    reviewDescription:
+      "How verified travellers review their Egypt tour, excursion or Nile cruise with Egypt Nilevia.",
+    cityTitle: "{name} Tours, Excursions & Day Trips",
+    citySubheading: "Tours, excursions and day trips",
+    cityDescription: "{name}: compare {count} tours, excursions and day trips.",
+    cityClosing: "See what is included and book with a team based in Egypt.",
+    duration: "Duration: {duration}.",
+    fromPrice: "From {price} per person.",
+    bookOnline: "Book online with Egypt Nilevia.",
+    askQuote: "Request a quote for your dates from Egypt Nilevia.",
+    pageNumber: "page {page}",
+    cityGuideLink: "{name} travel guide",
+  },
   common: {
     skipToContent: "Skip to content",
     close: "Close",
