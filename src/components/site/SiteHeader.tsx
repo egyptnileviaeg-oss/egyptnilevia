@@ -29,6 +29,7 @@ import { money } from "@/components/public/format";
 import { Drawer } from "@/components/ui/Overlay";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
+import { photoAt, photoSrcSet } from "@/lib/photo";
 import type { MegaMenuItem } from "@/server/modules/public";
 import { LanguageMenu } from "./HeaderControls";
 import type { BannerView } from "./navigation";
@@ -312,7 +313,7 @@ export function SiteHeader({
                               {f.image && (
                                 // eslint-disable-next-line @next/next/no-img-element -- stored media is served as-is (D-045)
                                 <img
-                                  src={f.image.url}
+                                  src={photoAt(f.image.url, 480, f.image.width)}
                                   alt=""
                                   loading="lazy"
                                   className="size-full object-cover"
@@ -350,7 +351,7 @@ export function SiteHeader({
             <div className="relative isolate hidden min-h-72 overflow-hidden bg-navy-950 lg:block">
               {featured[0]?.image && (
                 // eslint-disable-next-line @next/next/no-img-element -- decorative
-                <img src={featured[0].image.url} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-80" />
+                <img src={featured[0].image.url} srcSet={photoSrcSet(featured[0].image.url, featured[0].image.width)} sizes="33vw" alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-80" />
               )}
               <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/40 to-transparent" />
               <div className="flex h-full flex-col justify-end p-8">

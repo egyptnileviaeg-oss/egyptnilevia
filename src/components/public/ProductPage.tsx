@@ -429,12 +429,13 @@ function EnquireBlock({ t, href }: { t: Messages; href: string }) {
 
 function Fact({ icon, label, children }: { icon?: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-[46%] flex-1 items-center gap-3 rounded-2xl border border-grey-200 bg-white px-4 py-4 sm:min-w-[30%] sm:px-5 lg:min-w-0">
-      {icon && <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navy-950 text-gold-400">{icon}</span>}
-      <div className="min-w-0">
-        <dt className="text-xs tracking-wide text-grey-600 uppercase rtl:tracking-normal">{label}</dt>
-        <dd className="mt-0.5 font-semibold text-navy-900">{children}</dd>
-      </div>
+    // A list group may only hold dt and dd, so the icon sits inside the dt and is placed beside the text.
+    <div className={`relative flex min-w-[46%] flex-1 flex-col justify-center rounded-2xl border border-grey-200 bg-white py-4 pe-4 sm:min-w-[30%] sm:pe-5 lg:min-w-0 ${icon ? "min-h-[4.625rem] ps-[4.25rem] sm:ps-[4.5rem]" : "ps-4 sm:ps-5"}`}>
+      <dt className="text-xs tracking-wide text-grey-600 uppercase rtl:tracking-normal">
+        {icon && <span className="absolute start-4 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy-950 text-gold-400 sm:start-5">{icon}</span>}
+        {label}
+      </dt>
+      <dd className="mt-0.5 font-semibold text-navy-900">{children}</dd>
     </div>
   );
 }

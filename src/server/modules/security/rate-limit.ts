@@ -21,6 +21,7 @@ export const RATE_LIMITS = {
   passwordChange: { limit: 5, windowSeconds: 900 },
   mediaUpload: { limit: 120, windowSeconds: 600 },
   payment: { limit: 12, windowSeconds: 3600 },
+  mcp: { limit: 60, windowSeconds: 60 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /**
@@ -47,6 +48,12 @@ export async function consumeRateLimit(key: string, rule: RateLimitRule, retries
     if (retries > 0 && String(error).includes("1213")) return consumeRateLimit(key, rule, retries - 1);
     throw error;
   }
+}
+
+/** Deletes finished counters, so the table stays small (daily cron). */
+export async function clearExpiredRateLimits(): Promise<number> {
+  const { count } = await db.rateLimitBucket.deleteMany({ where: { resetAt: { lt: new Date() } } });
+  return count;
 }
 
 /** Applies every key (e.g. per IP and per email); all must pass. */

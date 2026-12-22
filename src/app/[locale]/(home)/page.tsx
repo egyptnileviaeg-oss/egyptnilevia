@@ -36,6 +36,7 @@ import { MediaFrame } from "@/components/public/Media";
 import { AnkhDivider, EgyptSkyline } from "@/components/public/EgyptDecor";
 import { SocialIcon } from "@/components/site/SiteFooter";
 import { getHeroMedia } from "@/server/modules/public/hero";
+import { photoSizes, photoSrcSet } from "@/lib/photo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
@@ -195,7 +196,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
           {image && (
             <div className="container-page mt-14">
               <MediaFrame
-                image={{ url: image.url, alt: image.alt, width: null, height: null, position: null }}
+                image={{ url: image.url, alt: image.alt, width: image.width, height: null, position: null }}
                 sizes="100vw"
                 className="aspect-[21/8] rounded-2xl"
               />
@@ -320,6 +321,8 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
                     <img
                       key={img.url + i}
                       src={img.url}
+                      srcSet={photoSrcSet(img.url, img.width)}
+                      sizes="(min-width: 1024px) 25vw, 50vw"
                       alt=""
                       loading="lazy"
                       className={`absolute rounded-xl border-4 border-white object-cover shadow-2xl ${COLLAGE[i % COLLAGE.length]}`}
@@ -412,7 +415,7 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
             <SectionHeading title={c.title} />
             {whyPhoto && (
               <MediaFrame
-                image={{ url: whyPhoto.url, alt: whyPhoto.alt, width: null, height: null, position: null }}
+                image={{ url: whyPhoto.url, alt: whyPhoto.alt, width: whyPhoto.width, height: null, position: null }}
                 sizes="100vw"
                 className="mt-10 aspect-[21/9] rounded-2xl"
               />
@@ -526,6 +529,8 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
                   {/* eslint-disable-next-line @next/next/no-img-element -- stored media is served as-is (D-045) */}
                   <img
                     src={photo.url}
+                    srcSet={photoSrcSet(photo.url, photo.width)}
+                    sizes={photoSizes("(min-width: 1024px) 60vw, 100vw")}
                     alt=""
                     loading="lazy"
                     className="absolute inset-y-0 end-0 -z-10 h-full w-full object-cover lg:w-3/5"
@@ -814,14 +819,14 @@ function HeroFrame({
         <div className="max-w-xl lg:max-w-2xl">
           <HeroTitle
             as={placeholder ? "p" : "h1"}
-            data-hero-item
+            data-hero-item={!placeholder || undefined}
             className="font-display text-[clamp(2rem,4.4vw,3.9rem)] leading-[1.05] font-normal text-balance"
           >
             {title}
           </HeroTitle>
           {body && (
             <p
-              data-hero-item
+              data-hero-item={!placeholder || undefined}
               className="mt-4 line-clamp-2 max-w-xl text-[0.95rem] leading-relaxed text-white/85 lg:mt-5 lg:text-lg"
             >
               {body}
@@ -829,7 +834,7 @@ function HeroFrame({
           )}
           {(primary || secondary) && (
             <div
-              data-hero-item
+              data-hero-item={!placeholder || undefined}
               className="mt-7 grid max-w-md grid-cols-2 gap-3 sm:flex sm:max-w-none sm:gap-4 lg:mt-9"
             >
               {primary && (

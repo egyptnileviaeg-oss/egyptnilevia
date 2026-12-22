@@ -1895,6 +1895,8 @@ const ar: Record<string, string> = {
   "Online payment (PayPal)": "الدفع الإلكتروني (PayPal)",
   "Set up in test (sandbox) mode with payment notifications.": "مُعد في وضع الاختبار مع إشعارات الدفع.",
   "Website address": "عنوان الموقع",
+  "Visitor address": "عنوان الزائر",
+  "No proxy in front of the website.": "لا يوجد خادم وسيط أمام الموقع.",
   "Premium cars": "سيارات مميزة",
   "Vans and minibuses": "فان وميني باص",
   "Coaches and buses": "حافلات سياحية",
@@ -1941,6 +1943,11 @@ export const patterns: [RegExp, string][] = [
   [
     /^(.+) has no search engine description; the summary is used instead\.$/,
     "$1 بدون وصف لمحركات البحث؛ يُستخدم الملخص بدلًا منه.",
+  ],
+  [/^Read behind (\d+) proxies\.$/, "تتم قراءته خلف $1 من الخوادم الوسيطة."],
+  [
+    /^This visit passed (\d+) proxies\. Set TRUSTED_PROXY_HOPS=(\d+) in the hosting environment, so nobody can get around the attempt limits with a made-up address\.$/,
+    "مرّت هذه الزيارة عبر $1 من الخوادم الوسيطة. اضبط TRUSTED_PROXY_HOPS=$2 في إعدادات الاستضافة حتى لا يتجاوز أحد حدود المحاولات بعنوان مزيّف.",
   ],
   [/^Answered in (\d+) ms\.$/, "تمت الإجابة خلال $1 مللي ثانية."],
   [/^Booking (\S+) is confirmed$/, "تم تأكيد الحجز $1"],

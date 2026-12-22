@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { animationsSettled } from "../support/settled";
 
 /** Phase 8 exit: the main journeys load in all 7 languages, with the right language and direction. */
 const LOCALES = [
@@ -23,6 +24,7 @@ for (const l of LOCALES) {
         await expect(page.locator("html")).toHaveAttribute("lang", l.lang);
         await expect(page.locator("html")).toHaveAttribute("dir", l.dir);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        await animationsSettled(page);
         const results = await new AxeBuilder({ page })
           .withTags(tags)
           .exclude("[data-live-announcer]")

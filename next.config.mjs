@@ -24,6 +24,8 @@ const nextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      // Other sites that open or are opened by ours cannot reach into the window; payment pop-ups still work.
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
       {
         key: "Permissions-Policy",
         value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://www.paypal.com")',

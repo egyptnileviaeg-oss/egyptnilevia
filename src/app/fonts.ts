@@ -1,18 +1,19 @@
-import { Noto_Naskh_Arabic, Noto_Sans, Noto_Sans_Arabic, Noto_Sans_SC, Oswald } from "next/font/google";
+import { Noto_Naskh_Arabic, Noto_Sans, Noto_Sans_Arabic, Oswald } from "next/font/google";
 
 /**
- * Typography: Oswald for headings, Noto Sans for all other text. Latin and Cyrillic are preloaded;
- * Arabic and Simplified Chinese faces load only on pages that use those characters (unicode-range).
+ * Typography: Oswald for headings, Noto Sans for all other text. Only the Latin files are preloaded;
+ * Cyrillic, extended Latin and Arabic load on pages that use those characters (unicode-range). Simplified
+ * Chinese is a separate stylesheet loaded on Chinese pages only (components/site/ChineseFont.tsx, D-073).
  */
 export const oswald = Oswald({
-  subsets: ["latin", "latin-ext", "cyrillic"],
+  subsets: ["latin"],
   // Variable font: one file per script covers every weight (smaller than four static files).
   variable: "--font-oswald",
   display: "swap",
 });
 
 export const notoSans = Noto_Sans({
-  subsets: ["latin", "latin-ext", "cyrillic"],
+  subsets: ["latin"],
   variable: "--font-noto-sans",
   display: "swap",
 });
@@ -31,14 +32,6 @@ export const notoNaskhArabic = Noto_Naskh_Arabic({
   preload: false,
 });
 
-export const notoSansSC = Noto_Sans_SC({
-  weight: ["400", "500", "700"],
-  variable: "--font-noto-sans-sc",
-  display: "swap",
-  preload: false,
-});
-
-
-export const fontVariables = [oswald, notoSans, notoSansArabic, notoNaskhArabic, notoSansSC]
+export const fontVariables = [oswald, notoSans, notoSansArabic, notoNaskhArabic]
   .map((f) => f.variable)
   .join(" ");

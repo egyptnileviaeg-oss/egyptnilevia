@@ -5,6 +5,12 @@
 - Data SQL: "Good to know" texts for 105 products in 10 languages, and the 24-hour terms of the trips that keep them.
 - The desktop header no longer runs past the screen edge between 1024 and 1365 px in Russian, Spanish, French, Portuguese, Turkish and other languages; "Plan Your Trip" shows from 1200 px on desktop.
 
+## 2026-12-22 (D-073)
+- Fixed: installs failed because `package-lock.json` did not match `package.json` after an automatic update; Next.js and its fallback compiler are on the same version again.
+- Speed: photos are sent at the size the screen needs, fewer and smaller font files, no animation library, lighter database reads.
+- Fixed: unknown quote-request and transfer pages answered 200 instead of 404; photos used as page banners, category or guide photos, logos or transfers could be deleted while in use; tour pages scrolled sideways on phones; heading order and list markup for screen readers.
+- Security: `TRUSTED_PROXY_HOPS`, limits on `/api/mcp` and on lookups per booking reference, Cross-Origin-Opener-Policy, stricter video links, daily clean-up of old rate-limit counters, patched `effect`.
+
 ## 2026-12-14 (D-071)
 - Automatic slugs with availability check and 301s on change; "Translate into All Languages" (AI) for products, articles, pages and collections; migration `translation_sync`; 10 FAQs SQL.
 

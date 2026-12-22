@@ -389,7 +389,7 @@ export async function trackBooking(
     .object({ reference: z.string().trim().toUpperCase().min(6).max(20), email })
     .safeParse(raw);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  if (!(await consumeAll([`track:ip:${clientIp(headers)}`], RATE_LIMITS.trackBooking))) {
+  if (!(await consumeAll([`track:ip:${clientIp(headers)}`, `track:ref:${parsed.data.reference}`], RATE_LIMITS.trackBooking))) {
     return { ok: false, error: "tooManyRequests" };
   }
   const b = await db.booking.findUnique({
