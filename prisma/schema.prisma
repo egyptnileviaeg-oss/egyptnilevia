@@ -1689,7 +1689,7 @@ model TranslationSync {
   @@map("translation_sync")
 }
 
-// ───────────────────── Website analytics (D-073) ─────────────────────
+// ───────────────────── Website analytics (D-075) ─────────────────────
 
 /// One consented page view on the public site. Holds no IP address, user agent, name or email:
 /// visitorId and sessionId are keyed hashes of random numbers. Rows are deleted after the retention period.

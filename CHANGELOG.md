@@ -7,7 +7,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
-### Added — Website Analytics & Content Views (2026-12-22, D-073)
+### Added — Website Analytics & Content Views (2026-12-22, D-075)
 - Dashboard → Overview → Website Analytics & Content Views: figures, trend, most and least viewed content, traffic sources, devices, browsers, languages, landing and exit pages, filters; Content report with sorting and CSV.
 - `page_view` table, `POST/DELETE /api/views`, `GET /api/dashboard/website-analytics`, permission `analytics:view`.
 - The cookie banner shows on every site, and its statistics text names our own visit counter.

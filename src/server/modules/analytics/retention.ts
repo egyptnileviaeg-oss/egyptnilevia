@@ -5,7 +5,7 @@ import { addDays, cairoDate } from "@/server/modules/booking/time";
 import { EditError } from "@/server/modules/catalog-admin/errors";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 
-/** How long page views are kept (D-073). The daily departures cron deletes older rows. */
+/** How long page views are kept (D-075). The daily departures cron deletes older rows. */
 const KEY = "analytics.retentionMonths";
 export const RETENTION_CHOICES = [6, 13, 25] as const;
 const DEFAULT_MONTHS = 25;

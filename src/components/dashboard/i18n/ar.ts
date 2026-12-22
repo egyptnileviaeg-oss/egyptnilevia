@@ -1903,7 +1903,7 @@ const ar: Record<string, string> = {
   "Airport to another city": "من المطار إلى مدينة أخرى",
   "Photos used on the website cannot be moved to the Trash. Tour photos can also be uploaded straight from each tour's Photos tab.":
     "الصور المستخدمة على الموقع لا يمكن نقلها إلى سلة المهملات. يمكن أيضًا رفع صور الجولات مباشرة من تبويب الصور في كل جولة.",
-  // Website Analytics & Content Views (D-073)
+  // Website Analytics & Content Views (D-075)
   "Website Analytics & Content Views": "تحليلات الموقع ومشاهدات المحتوى",
   "What visitors look at on the website. Only visitors who allowed statistics cookies are counted, so real traffic is higher.": "ما يشاهده الزوار على الموقع. يُحسب فقط الزوار الذين سمحوا بملفات تعريف الارتباط الإحصائية، لذا فإن الزيارات الفعلية أعلى.",
   "Content report": "تقرير المحتوى",

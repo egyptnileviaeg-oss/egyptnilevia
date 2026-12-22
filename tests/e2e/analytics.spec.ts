@@ -2,7 +2,7 @@ import "dotenv/config";
 import { expect, test, type Page } from "@playwright/test";
 import mariadb from "mariadb";
 
-/** Website analytics in a real browser (D-073): consent first, then exactly one record per page shown. */
+/** Website analytics in a real browser (D-075): consent first, then exactly one record per page shown. */
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const isView = (r: { url(): string; method(): string }) => r.url().endsWith("/api/views") && r.method() === "POST";

@@ -19,7 +19,7 @@ import {
 } from "./visitor";
 
 /**
- * Records page views sent by consenting browsers (D-073). The browser says only which address it shows;
+ * Records page views sent by consenting browsers (D-075). The browser says only which address it shows;
  * everything a report uses (page, title, language, device, visitor, time) is decided here.
  */
 const label = z

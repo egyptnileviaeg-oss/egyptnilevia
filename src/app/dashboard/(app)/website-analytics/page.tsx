@@ -37,7 +37,7 @@ function bucketLabel(key: string, group: Group) {
   return group === "week" ? `Week of ${dayLabel(key)}` : dayLabel(key);
 }
 
-/** What visitors look at on the public website (D-073). Bookings have their own Analytics page. */
+/** What visitors look at on the public website (D-075). Bookings have their own Analytics page. */
 export default async function WebsiteAnalyticsPage({ searchParams }: PageProps<"/dashboard/website-analytics">) {
   const { actor } = await requireStaff();
   if (!hasPermission(actor.permissions, "analytics:view")) return <NoAccess />;

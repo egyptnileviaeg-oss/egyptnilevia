@@ -3,7 +3,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { db } from "@/server/db";
 
 /**
- * Which public pages are counted, and what they are (D-073). The browser only sends an address; its type,
+ * Which public pages are counted, and what they are (D-075). The browser only sends an address; its type,
  * content and title are looked up here, so an address that is not a published page is never counted.
  * Private pages (customer area, payment links, sign-in, newsletter links) are left out on purpose.
  */

@@ -4,7 +4,7 @@ import { env } from "@/server/env";
 import { safeEqual } from "@/server/modules/security/tokens";
 
 /**
- * The statistics cookie (D-073), set only after the visitor allows statistics. It is signed by the server
+ * The statistics cookie (D-075), set only after the visitor allows statistics. It is signed by the server
  * and unreadable to scripts, so visitors, sessions and traffic sources cannot be made up by the browser.
  * It holds random numbers only; the database stores keyed hashes of them.
  */

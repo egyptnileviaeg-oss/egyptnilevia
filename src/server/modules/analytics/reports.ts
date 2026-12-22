@@ -9,7 +9,7 @@ import { bookingTitles, isPageType, pageInventory, PAGE_TYPES, type PageType } f
 import { SOURCES, type Source } from "./visitor";
 
 /**
- * Figures for Dashboard → Website Analytics (D-073), computed from `page_view` on request. Every number is
+ * Figures for Dashboard → Website Analytics (D-075), computed from `page_view` on request. Every number is
  * a count of recorded views from visitors who allowed statistics; nothing is estimated or scaled up.
  * Days are Cairo calendar days; weeks start on Monday.
  */

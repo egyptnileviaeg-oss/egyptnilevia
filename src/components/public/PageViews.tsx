@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useConsent } from "./SiteAnalytics";
 
 /**
- * Counts page views for Dashboard → Website Analytics (D-073). Does nothing until the visitor allows
+ * Counts page views for Dashboard → Website Analytics (D-075). Does nothing until the visitor allows
  * statistics. State lives outside React, so re-renders, Strict Mode and layout remounts never count twice.
  */
 type Current = { url: string; id: string; visibleSince: number | null; seconds: number; sent: number };

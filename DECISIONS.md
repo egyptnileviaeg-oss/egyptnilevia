@@ -343,7 +343,8 @@ Owner asked for a language button in the dashboard with two languages only: Engl
 ## D-072 Quote request page for unpriced tours (2026-12-15)
 - Owner: tours/excursions without prices (mostly multi-day) go to a checkout-style page `/[locale]/request/[slug]` (preferred date, flexible, adults/children, contact details, notes) with NO payment methods; `/book/[slug]` redirects there when unpriced, and priced products keep the normal checkout with payment methods. The request reuses the cruise request form (`kind=tour`, no cabin fields) and saves a BOOKING enquiry linked to the product (subject "Quote request: …"); the team (notifications.enquiryEmail) and the traveller get emails. Nile cruises keep their own request form.
 
-## D-073 Website Analytics & Content Views (2026-12-22)
+## D-075 Website Analytics & Content Views (2026-12-22)
+The migration file mentions D-073, its first number; applied migrations are never edited.
 - Own page-view counter beside Google Analytics, because the owner wants views per tour, excursion, cruise and page inside the dashboard. No new dependency, no outside service.
 - Consent: counts only after the "Statistics" choice (same category and stored answer as Google Analytics). The banner now always shows, not only when Google Analytics is on. Figures are therefore lower than real traffic; the dashboard says so and nothing is scaled up.
 - Table `page_view`, one row per view. No IP address, user agent, name or email. Visitor and session are keyed hashes of random numbers from the signed HttpOnly cookie `nlv_stats` (path /api/views, 13 months, never extended). A session ends after 30 minutes without a view; days are Cairo days.

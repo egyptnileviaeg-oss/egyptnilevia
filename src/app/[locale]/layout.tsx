@@ -31,7 +31,7 @@ async function Analytics() {
     getSiteIntegrations().catch(() => ({ gaId: null, gtmId: null })),
     getMessages(),
   ]);
-  // The consent banner always shows: the website's own page views (D-073) need the same permission.
+  // The consent banner always shows: the website's own page views (D-075) need the same permission.
   return (
     <>
       <SiteAnalytics id={gaId} gtmId={gtmId} labels={t.consent} />

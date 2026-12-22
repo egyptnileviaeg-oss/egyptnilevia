@@ -15,7 +15,7 @@ const cookieOptions = () => ({
 });
 
 /**
- * `POST /api/views` — a page view from a browser that allowed statistics (D-073). Write only: it always
+ * `POST /api/views` — a page view from a browser that allowed statistics (D-075). Write only: it always
  * answers 204 without saying whether the view counted, and never returns any figures.
  */
 export async function POST(request: NextRequest) {

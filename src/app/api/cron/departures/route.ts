@@ -7,7 +7,7 @@ import { safeEqual } from "@/server/modules/security/tokens";
 /**
  * Generates departures from availability rules for the booking horizon (D-009). Hostinger cron, daily:
  * `curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://egyptnilevia.com/api/cron/departures`
- * Also deletes website-analytics rows past the retention period (D-073), so no extra cron job is needed.
+ * Also deletes website-analytics rows past the retention period (D-075), so no extra cron job is needed.
  */
 export async function POST(request: Request) {
   const secret = env().CRON_SECRET;
