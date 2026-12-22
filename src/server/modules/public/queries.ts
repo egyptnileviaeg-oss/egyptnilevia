@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
+import type { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/config";
 import { locales } from "@/i18n/config";
 import { mediaUrl, type MediaRef } from "@/server/modules/media/urls";
@@ -174,9 +175,7 @@ export async function readDestination(locale: Locale, slug: string) {
     const ht = pickTranslation<{ title?: string; text?: string }>(h.translations, locale);
     return ht?.title ? [{ id: h.id, title: ht.title, text: ht.text ?? "" }] : [];
   });
-  const products = (await readProductCards(locale)).filter(
-    (p) => p.destination?.key === d.key || p.destinationKeys.includes(d.key),
-  );
+  const products = await readProductCards(locale, { where: inDestination(d.id) });
   return {
     id: d.id,
     key: d.key,
@@ -235,6 +234,11 @@ function productVisible(locale: Locale) {
   return { ...published, translations: { some: { locale, status: "PUBLISHED" as const } } };
 }
 
+/** Trips whose main destination is this one, or that also visit it. */
+const inDestination = (destinationId: string) => ({
+  OR: [{ primaryDestinationId: destinationId }, { destinations: { some: { destinationId } } }],
+});
+
 export type ProductCard = {
   id: string;
   code: string;
@@ -256,15 +260,35 @@ export type ProductCard = {
 };
 
 /** Lowest current adult (or general) price; tiers outside their validity window are ignored. */
-export async function readProductCards(locale: Locale): Promise<ProductCard[]> {
+export async function readProductCards(
+  locale: Locale,
+  only: { where?: Prisma.ProductWhereInput; take?: number } = {},
+): Promise<ProductCard[]> {
+  // Only the card's own columns: the full texts and itineraries of 100+ trips are many megabytes to read.
   const rows = await db.product.findMany({
-    where: productVisible(locale),
-    include: {
-      translations: { where: { locale } },
-      primaryDestination: { include: { translations: { where: { locale, status: "PUBLISHED" } } } },
-      destinations: { include: { destination: { select: { key: true } } } },
-      categories: { include: { category: { select: { key: true } } } },
-      priceTiers: true,
+    where: { AND: [productVisible(locale), only.where ?? {}] },
+    ...(only.take ? { take: only.take, orderBy: { id: "asc" as const } } : {}),
+    select: {
+      id: true,
+      code: true,
+      type: true,
+      durationMinutes: true,
+      durationDays: true,
+      baseCurrency: true,
+      isFeatured: true,
+      featuredOrder: true,
+      publishedAt: true,
+      translations: { where: { locale }, select: { slug: true, title: true, summary: true } },
+      primaryDestination: {
+        select: {
+          key: true,
+          status: true,
+          translations: { where: { locale, status: "PUBLISHED" }, select: { name: true } },
+        },
+      },
+      destinations: { select: { destination: { select: { key: true } } } },
+      categories: { select: { category: { select: { key: true } } } },
+      priceTiers: { select: { amount: true, paxType: true, validFrom: true, validTo: true } },
       coverAsset: asset,
     },
   });
@@ -328,9 +352,10 @@ export async function readProduct(locale: Locale, type: "TOUR" | "EXCURSION", sl
     _count: true,
   });
   const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-  const related = (await readProductCards(locale))
-    .filter((c) => c.id !== p.id && c.type === p.type && c.destinationKeys.includes(p.primaryDestination.key))
-    .slice(0, 3);
+  const related = await readProductCards(locale, {
+    where: { id: { not: p.id }, type: p.type, ...inDestination(p.primaryDestinationId) },
+    take: 3,
+  });
   return {
     id: p.id,
     code: p.code,

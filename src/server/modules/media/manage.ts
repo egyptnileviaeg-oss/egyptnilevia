@@ -10,6 +10,7 @@ import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 import { deleteMedia, MediaError, seoName } from "./library";
 import { putFile, readStoredFile, removeFile, removeFolder } from "./storage";
 import { mediaUrl } from "./urls";
+import { countUses } from "./usage";
 
 /**
  * Media library management (Phase 7): folders, tags, image editing (rotate, crop to a shape around the
@@ -223,15 +224,9 @@ export async function setFocalPoint(actor: StaffActor, id: string, raw: unknown)
 // ───────────── Trash ─────────────
 
 async function timesUsed(id: string) {
-  const a = await db.mediaAsset.findUnique({
-    where: { id },
-    select: {
-      _count: { select: { productGallery: true, productCovers: true, destinationHeros: true, usages: true } },
-    },
-  });
-  if (!a) throw new MediaError("notFound");
-  const c = a._count;
-  return c.productGallery + c.productCovers + c.destinationHeros + c.usages;
+  const uses = await countUses(id);
+  if (uses === null) throw new MediaError("notFound");
+  return uses;
 }
 
 /** A file used anywhere on the website cannot go to the Trash. */

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { env } from "@/server/env";
+import { clearExpiredRateLimits } from "@/server/modules/security/rate-limit";
 import { generateDepartures } from "@/server/modules/booking";
 import { safeEqual } from "@/server/modules/security/tokens";
 
@@ -12,5 +13,7 @@ export async function POST(request: Request) {
   const given = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   if (!secret || !safeEqual(given, secret))
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  return NextResponse.json(await generateDepartures(), { headers: { "Cache-Control": "no-store" } });
+  const departures = await generateDepartures();
+  await clearExpiredRateLimits().catch((e) => console.error("[rate limit cleanup]", e));
+  return NextResponse.json(departures, { headers: { "Cache-Control": "no-store" } });
 }

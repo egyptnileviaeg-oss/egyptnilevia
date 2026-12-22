@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { animationsSettled } from "../support/settled";
 
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -34,6 +35,7 @@ test.describe("public pages: accessibility (WCAG 2.2 AA rules)", () => {
     test(`no axe violations on ${path}`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
+      await animationsSettled(page);
       const results = await new AxeBuilder({ page })
         .withTags(tags)
         .exclude("[data-live-announcer]")

@@ -10,7 +10,7 @@ import { db } from "@/server/db";
 import { env } from "@/server/env";
 import { queueEmail } from "@/server/modules/email/outbox";
 import { renderResetPassword, renderStaffReset, renderVerifyEmail } from "@/server/modules/email/templates";
-import { clientIp, normalizeEmail, userAgent } from "@/server/modules/security/request";
+import { clientIp, normalizeEmail, RESOLVED_IP_HEADER, userAgent } from "@/server/modules/security/request";
 
 /** Staff sessions have a 12-hour absolute lifetime (SECURITY.md §2); checked again on every staff request. */
 export const STAFF_SESSION_SECONDS = 12 * 60 * 60;
@@ -85,7 +85,7 @@ function createAuth() {
     advanced: {
       useSecureCookies: e.APP_URL.startsWith("https://"),
       cookiePrefix: "nlv",
-      ipAddress: { ipAddressHeaders: [e.CLIENT_IP_HEADER, "x-real-ip"] },
+      ipAddress: { ipAddressHeaders: [RESOLVED_IP_HEADER, e.CLIENT_IP_HEADER, "x-real-ip"] },
     },
     databaseHooks: {
       user: {
