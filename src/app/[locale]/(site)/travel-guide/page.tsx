@@ -8,12 +8,12 @@ import { EmptyState, Skeleton } from "@/components/ui/States";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { sameInAll } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { getGuideCards, getPageHero } from "@/server/modules/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.lux.guide.title, description: t.lux.guide.intro, alternates: sameInAll(locale, "/travel-guide") };
+  return pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.guide, path: "/travel-guide" });
 }
 
 /** Travel Guide landing (D-064): every published city guide, featured guides first. */

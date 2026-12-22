@@ -18,6 +18,9 @@ import { MediaFrame } from "./Media";
  */
 export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; locale: Locale; t: Messages; preview?: boolean }) {
   const base = `/${locale}`;
+  // The city's own page lists both; filtered catalogue addresses are not indexed on their own.
+  const cityList = (type: "tours" | "excursions") =>
+    g.destinationSlug ? `${base}/destinations/${g.destinationSlug}#${type}` : `${base}/${type}?destination=${g.destinationKey}`;
   const heading = (s: GuideSection) =>
     s.heading || interpolate((s.type === "custom" ? "" : t.lux.guide.sections[s.type]), { city: g.city }) || g.title;
   const toc = g.sections.filter((s) => s.type !== "video" && heading(s));
@@ -36,10 +39,10 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
           <h1 className="max-w-4xl font-display text-[clamp(2.1rem,5.4vw,5rem)] leading-[1.02] text-balance">{g.title}</h1>
           {g.excerpt && <p className="mt-4 line-clamp-2 max-w-2xl text-base leading-relaxed text-white/85 lg:mt-5 lg:text-lg">{g.excerpt}</p>}
           <div className="mt-6 flex flex-wrap gap-3 max-sm:[&>a]:px-4 max-sm:[&>a]:text-[0.8rem] lg:mt-8">
-            <ButtonLink href={`${base}/tours?destination=${g.destinationKey}`} variant="light">
+            <ButtonLink href={cityList("tours")} variant="light">
               {interpolate(t.product.exploreTours, { city: g.city })}
             </ButtonLink>
-            <ButtonLink href={`${base}/excursions?destination=${g.destinationKey}`} variant="inverse">
+            <ButtonLink href={cityList("excursions")} variant="inverse">
               {interpolate(t.product.exploreExcursions, { city: g.city })}
             </ButtonLink>
           </div>
@@ -90,10 +93,10 @@ export function GuideView({ g, locale, t, preview = false }: { g: GuideDetail; l
             </div>
             <div className="mt-10 flex flex-wrap gap-3">
               {g.tours.length > 0 && (
-                <ButtonLink href={`${base}/tours?destination=${g.destinationKey}`}>{interpolate(t.product.exploreTours, { city: g.city })}</ButtonLink>
+                <ButtonLink href={cityList("tours")}>{interpolate(t.product.exploreTours, { city: g.city })}</ButtonLink>
               )}
               {g.excursions.length > 0 && (
-                <ButtonLink href={`${base}/excursions?destination=${g.destinationKey}`} variant="secondary">
+                <ButtonLink href={cityList("excursions")} variant="secondary">
                   {interpolate(t.product.exploreExcursions, { city: g.city })}
                 </ButtonLink>
               )}

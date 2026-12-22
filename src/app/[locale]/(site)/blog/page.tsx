@@ -11,7 +11,7 @@ import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
 import { cn } from "@/lib/cn";
-import { sameInAll } from "@/lib/seo";
+import { pagedMeta, pageMeta } from "@/lib/seo";
 import { getArticleCards, getArticleCategories } from "@/server/modules/public";
 import { normalizeText } from "@/server/modules/public/search";
 import { MediaFrame } from "@/components/public/Media";
@@ -19,9 +19,17 @@ import { MediaFrame } from "@/components/public/Media";
 type Props = PageProps<"/[locale]/blog">;
 const PER_PAGE = 12;
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.lux.blog.title, description: t.lux.blog.intro, alternates: sameInAll(locale, "/blog") };
+  const sp = await searchParams;
+  const page = Number(one(sp.page)) || 1;
+  return pagedMeta(pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.blog, path: "/blog" }), {
+    locale,
+    path: "/blog",
+    page,
+    filtered: !!(one(sp.category) || one(sp.q)),
+    label: interpolate(t.seo.pageNumber, { page }),
+  });
 }
 
 export default async function TravelGuidePage({ searchParams }: Props) {

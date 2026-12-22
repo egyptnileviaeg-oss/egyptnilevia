@@ -5,6 +5,86 @@ const tr: Messages = {
     siteName: "Egypt Nilevia",
     description: "Nil'in kadim kıyılarından Kızıldeniz'e, size göre tasarlanmış Mısır yolculukları.",
   },
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
+  seo: {
+    home: {
+      title: "Mısır Turu, Nil Turu ve Günlük Geziler",
+      description:
+        "Kahire, Luksor, Asvan, Hurgada ve Şarm El-Şeyh'te özel Mısır turları, Nil gemi turları, günlük geziler ve transferler; Mısır'daki ekibimizden.",
+    },
+    tours: {
+      title: "Mısır Turları ve Çok Günlük Paketler",
+      description:
+        "Kahire, Luksor, Asvan, Ebu Simbel, vahalar ve Kızıldeniz'i birleştiren çok günlük Mısır turlarını karşılaştırın; günlük programı ve dahil olanları görün.",
+    },
+    excursions: {
+      title: "Mısır Günlük Turları ve Geziler",
+      description:
+        "Kahire, Luksor, Asvan, Hurgada, Şarm El-Şeyh ve Marsa Alam çıkışlı günlük geziler: piramitler, tapınaklar, şnorkel, adalar ve çöl safarileri.",
+    },
+    cruises: {
+      title: "Nil Turu: Luksor, Asvan ve Dahabiya",
+      description:
+        "Luksor ile Asvan arasındaki Nil gemi turlarını ve dahabiya yolculuklarını karşılaştırın: rota, gece sayısı, kabinler ve tapınaklar. Tarihinize fiyat isteyin.",
+    },
+    destinations: {
+      title: "Mısır'da Gezilecek Yerler: Şehir Turları",
+      description:
+        "Mısır'da nereye gideceğinizi seçin: Kahire ve piramitler, Luksor, Asvan, İskenderiye, Hurgada, El Gouna, Marsa Alam veya Şarm El-Şeyh.",
+    },
+    tailorMade: {
+      title: "Kişiye Özel Mısır Turları",
+      description:
+        "Tarihlerinize, temponuza ve ilgi alanlarınıza göre özel bir Mısır turu tasarlayın. Görmek istediklerinizi yazın, Mısır'daki ekibimiz planlasın.",
+    },
+    blog: {
+      title: "Mısır Seyahat Blogu: Öneriler",
+      description:
+        "Mısır'da seyahat için pratik öneriler: ne zaman gidilir, neler görülür, Nil turu nasıl seçilir; Kahire, Luksor ve Kızıldeniz için fikirler.",
+    },
+    guide: {
+      title: "Şehir Şehir Mısır Gezi Rehberi",
+      description:
+        "Mısır şehir rehberleri: Kahire, Luksor, Asvan, Hurgada ve diğer şehirlerde yapılacaklar, en iyi dönem, yeme içme ve ulaşım.",
+    },
+    faq: {
+      title: "Mısır Turları: Sık Sorulan Sorular",
+      description:
+        "Mısır turu, günlük gezi ve Nil turu rezervasyonu, ödeme, otelden alınma ve seyahat planlama hakkında sık sorulan soruların yanıtları.",
+    },
+    contact: {
+      title: "Mısır'daki Ekibimizle İletişim",
+      description:
+        "Mısır turu, günlük gezi, Nil turu veya transfer hakkında soru sorun. Egypt Nilevia'ya yazın, ekibimiz size bizzat yanıt versin.",
+    },
+    transfers: {
+      title: "Mısır'da Özel Havalimanı Transferi",
+      description:
+        "Mısır'da profesyonel şoförlü özel transferler: havalimanı karşılaması ve Kahire, Luksor, Hurgada, Marsa Alam ile diğer şehirler arası yolculuklar.",
+    },
+    calendar: {
+      title: "Mısır Tur Takvimi ve Kalkış Tarihleri",
+      description:
+        "Mısır turlarımızın ve günlük gezilerimizin yaklaşan tarihlerini görün, seyahatinize uygun günü seçin.",
+    },
+    toursHeading: "Mısır Turları",
+    excursionsHeading: "Mısır Günlük Turları",
+    cruisesHeading: "Mısır'da Nil Gemi Turları",
+    howToPayDescription:
+      "Mısır turunuz, günlük geziniz veya transferiniz için ödeme: kabul edilen yöntemler ve Egypt Nilevia ile rezervasyondan sonraki adımlar.",
+    reviewDescription:
+      "Doğrulanmış gezginler Egypt Nilevia ile yaptıkları Mısır turunu, günlük geziyi veya Nil turunu nasıl değerlendiriyor.",
+    cityTitle: "{name} Turları ve Günlük Geziler",
+    citySubheading: "Turlar ve günlük geziler",
+    cityDescription: "{name}: {count} tur ve günlük geziyi karşılaştırın.",
+    cityClosing: "Dahil olanları görün ve Mısır'daki bir ekiple rezervasyon yapın.",
+    duration: "Süre: {duration}.",
+    fromPrice: "Kişi başı {price} fiyatından başlayan.",
+    bookOnline: "Egypt Nilevia ile çevrimiçi rezervasyon yapın.",
+    askQuote: "Tarihleriniz için Egypt Nilevia'dan fiyat teklifi isteyin.",
+    pageNumber: "sayfa {page}",
+    cityGuideLink: "{name} gezi rehberi",
+  },
   common: {
     skipToContent: "İçeriğe geç",
     close: "Kapat",

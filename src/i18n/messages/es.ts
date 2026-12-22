@@ -5,6 +5,86 @@ const es: Messages = {
     siteName: "Egypt Nilevia",
     description: "Viajes por Egipto diseñados para ti, desde las orillas eternas del Nilo hasta el mar Rojo.",
   },
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-076). */
+  seo: {
+    home: {
+      title: "Viajes a Egipto, cruceros por el Nilo y tours",
+      description:
+        "Viajes privados a Egipto, cruceros por el Nilo, excursiones y traslados en El Cairo, Luxor, Asuán, Hurghada y Sharm El Sheikh, con un equipo en Egipto.",
+    },
+    tours: {
+      title: "Circuitos por Egipto y viajes de varios días",
+      description:
+        "Compara circuitos por Egipto de varios días: El Cairo, Luxor, Asuán, Abu Simbel, los oasis y el mar Rojo, con el programa de cada día y lo que incluyen.",
+    },
+    excursions: {
+      title: "Excursiones en Egipto de un día",
+      description:
+        "Excursiones desde El Cairo, Luxor, Asuán, Hurghada, Sharm El Sheikh y Marsa Alam: pirámides, templos, snorkel, islas y safaris por el desierto.",
+    },
+    cruises: {
+      title: "Crucero por el Nilo: Luxor, Asuán y dahabiya",
+      description:
+        "Compara cruceros por el Nilo entre Luxor y Asuán en barco o dahabiya: ruta, noches, camarotes y templos. Pide precio para tus fechas.",
+    },
+    destinations: {
+      title: "Qué ver en Egipto: tours por ciudad",
+      description:
+        "Elige adónde ir en Egipto: El Cairo y las pirámides, Luxor, Asuán, Alejandría, Hurghada, El Gouna, Marsa Alam o Sharm El Sheikh, con tours en cada una.",
+    },
+    tailorMade: {
+      title: "Viajes a Egipto a medida y privados",
+      description:
+        "Diseña un viaje privado a Egipto según tus fechas, ritmo e intereses. Cuéntanos qué quieres ver y nuestro equipo en Egipto preparará un plan.",
+    },
+    blog: {
+      title: "Blog de viajes a Egipto: consejos",
+      description:
+        "Consejos prácticos para viajar a Egipto: cuándo ir, qué ver, cómo elegir un crucero por el Nilo e ideas para El Cairo, Luxor y el mar Rojo.",
+    },
+    guide: {
+      title: "Guía de viaje de Egipto por ciudades",
+      description:
+        "Guías de las ciudades de Egipto: qué hacer, cuándo ir, dónde comer y cómo moverse en El Cairo, Luxor, Asuán, Hurghada y más.",
+    },
+    faq: {
+      title: "Viajes a Egipto: preguntas frecuentes",
+      description:
+        "Respuestas a las dudas más comunes sobre la reserva de circuitos, excursiones y cruceros por el Nilo, pagos, recogida y preparación del viaje.",
+    },
+    contact: {
+      title: "Contacta con nuestro equipo en Egipto",
+      description:
+        "Pregunta por un circuito, una excursión, un crucero por el Nilo o un traslado en Egipto. Escribe a Egypt Nilevia y te responderemos personalmente.",
+    },
+    transfers: {
+      title: "Traslados privados en Egipto y aeropuerto",
+      description:
+        "Traslados privados en Egipto con conductor profesional: recogida en el aeropuerto y trayectos entre El Cairo, Luxor, Hurghada, Marsa Alam y más ciudades.",
+    },
+    calendar: {
+      title: "Calendario de tours en Egipto y salidas",
+      description:
+        "Consulta las próximas fechas de salida de nuestros circuitos y excursiones en Egipto y elige el día que mejor te venga.",
+    },
+    toursHeading: "Circuitos por Egipto",
+    excursionsHeading: "Excursiones en Egipto",
+    cruisesHeading: "Cruceros por el Nilo en Egipto",
+    howToPayDescription:
+      "Cómo pagar tu circuito, excursión o traslado en Egipto: métodos de pago aceptados y qué ocurre después de reservar con Egypt Nilevia.",
+    reviewDescription:
+      "Cómo valoran los viajeros verificados su circuito, excursión o crucero por el Nilo con Egypt Nilevia.",
+    cityTitle: "{name}: excursiones y tours",
+    citySubheading: "Excursiones, tours y visitas de un día",
+    cityDescription: "{name}: compara {count} excursiones y tours.",
+    cityClosing: "Mira qué incluye cada uno y reserva con un equipo que trabaja en Egipto.",
+    duration: "Duración: {duration}.",
+    fromPrice: "Desde {price} por persona.",
+    bookOnline: "Reserva en línea con Egypt Nilevia.",
+    askQuote: "Pide a Egypt Nilevia un presupuesto para tus fechas.",
+    pageNumber: "página {page}",
+    cityGuideLink: "Guía de viaje: {name}",
+  },
   common: {
     skipToContent: "Saltar al contenido",
     close: "Cerrar",

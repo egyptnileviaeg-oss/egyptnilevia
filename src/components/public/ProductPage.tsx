@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages/en";
-import { alternates, siteUrl, socialMeta } from "@/lib/seo";
+import { alternates, joinDescription, siteUrl, socialMeta, withPlace } from "@/lib/seo";
 import { localeInfo } from "@/i18n/config";
 import { withSeoOverride } from "@/server/modules/seo/settings";
 import { getSession } from "@/server/modules/auth/session";
@@ -35,8 +35,26 @@ export async function productMetadata(type: Type, slug: string): Promise<Metadat
   const { locale, t } = await getMessages();
   const p = await getProduct(locale, type, slug);
   if (!p) notFound();
-  const title = p.seoTitle ?? p.title;
-  const description = p.seoDescription ?? p.summary ?? undefined;
+  // Search texts that only repeat the title and summary count as not written: they are completed from the
+  // product's own facts (place, duration, price), so every activity gets its own full snippet (D-076).
+  const written = (v: string | null, same: string | null) => (v && v.trim() !== same?.trim() ? v : null);
+  const cruise = await getCruiseDetails(locale, p.code);
+  const price = cruise?.fromPrice != null ? String(cruise.fromPrice) : p.fromPrice;
+  const duration = durationLabel(t, p);
+  const title = written(p.seoTitle, p.title) ?? withPlace(p.title, p.destination?.name);
+  const search = written(p.seoDescription, p.summary);
+  // Similar trips can share a short text, so the name goes first when there is room for it.
+  const lead = search ?? p.summary;
+  const description =
+    search && search.length >= 70
+      ? search
+      : joinDescription([
+          lead && lead.length < 90 ? p.title : null,
+          lead ?? p.title,
+          duration && interpolate(t.seo.duration, { duration }),
+          price && interpolate(t.seo.fromPrice, { price: money(price, p.currency, locale) }),
+          price && !cruise ? t.seo.bookOnline : t.seo.askQuote,
+        ]);
   const meta: Metadata = {
     title,
     description,
@@ -51,7 +69,8 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
   if (!p) notFound();
   const cruise = await getCruiseDetails(locale, p.code);
   const base = `/${locale}`;
-  const listLabel = type === "TOUR" ? t.catalog.toursTitle : t.catalog.excursionsTitle;
+  // Cruises are listed on their own page, not under Tours.
+  const list = cruise ? { label: t.lux.nav.cruises, path: "nile-cruises" } : { label: type === "TOUR" ? t.catalog.toursTitle : t.catalog.excursionsTitle, path: section(type) };
   const duration = durationLabel(t, p);
   const group =
     p.maxParticipants != null
@@ -79,7 +98,7 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
 
   return (
     <article className="bg-grey-50">
-      <ProductJsonLd p={p} url={url} t={t} base={base} listLabel={listLabel} section={section(type)} />
+      <ProductJsonLd p={p} url={url} t={t} base={base} list={list} price={cruise?.fromPrice != null ? String(cruise.fromPrice) : p.fromPrice} />
       <div className="container-page pt-8 lg:pt-10">
         <nav aria-label={t.site.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-grey-600">
@@ -88,7 +107,7 @@ export async function ProductPage({ locale, t, type, slug }: { locale: Locale; t
             </li>
             <li aria-hidden><ChevronRight className="size-3.5 rtl:rotate-180" /></li>
             <li>
-              <Link href={`${base}/${section(type)}`} className="hover:text-navy-900 hover:underline">{listLabel}</Link>
+              <Link href={`${base}/${list.path}`} className="hover:text-navy-900 hover:underline">{list.label}</Link>
             </li>
             {p.destination && (
               <>
@@ -433,10 +452,10 @@ async function SaveState({ locale, t, productId, returnTo }: { locale: Locale; t
   return <SaveButton productId={productId} initial={saved} locale={locale} labels={{ save: t.product.save, saved: t.product.saved }} />;
 }
 
-function ProductJsonLd({ p, url, t, base, listLabel, section }: { p: ProductDetail; url: string; t: Messages; base: string; listLabel: string; section: string }) {
+function ProductJsonLd({ p, url, t, base, list, price }: { p: ProductDetail; url: string; t: Messages; base: string; list: { label: string; path: string }; price: string | null }) {
   // A priced product is also a Product with an Offer, so it can show a price snippet (D-071). The rating comes only
   // from published customer reviews; nothing is marked up that the page does not show.
-  const priced = !!p.fromPrice;
+  const priced = !!price;
   const trip: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": priced ? ["Product", "TouristTrip"] : "TouristTrip",
@@ -445,12 +464,12 @@ function ProductJsonLd({ p, url, t, base, listLabel, section }: { p: ProductDeta
     description: p.summary ?? p.seoDescription ?? undefined,
     ...(priced ? { sku: p.code, brand: { "@type": "Brand", name: "Egypt Nilevia" } } : {}),
     url,
-    ...(p.images[0] ? { image: p.images.map((i) => i.url) } : {}),
-    provider: { "@type": "TravelAgency", name: "Egypt Nilevia", url: siteUrl(base) },
+    ...(p.images[0] ? { image: p.images.map((i) => siteUrl(i.url)) } : {}),
+    provider: { "@type": "TravelAgency", "@id": siteUrl("/#organization"), name: "Egypt Nilevia", url: siteUrl(base) },
     ...(p.itinerary.length > 0
       ? { itinerary: { "@type": "ItemList", itemListElement: p.itinerary.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.title })) } }
       : {}),
-    ...(p.fromPrice ? { offers: { "@type": "Offer", price: p.fromPrice, priceCurrency: p.currency, url, availability: "https://schema.org/InStock" } } : {}),
+    ...(price ? { offers: { "@type": "Offer", price, priceCurrency: p.currency, url, availability: "https://schema.org/InStock" } } : {}),
     ...(p.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating.average.toFixed(1), reviewCount: p.rating.count } } : {}),
   };
   return (
@@ -462,7 +481,7 @@ function ProductJsonLd({ p, url, t, base, listLabel, section }: { p: ProductDeta
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: t.nav.home, item: siteUrl(base) },
-            { "@type": "ListItem", position: 2, name: listLabel, item: siteUrl(`${base}/${section}`) },
+            { "@type": "ListItem", position: 2, name: list.label, item: siteUrl(`${base}/${list.path}`) },
             ...(p.destination
               ? [{ "@type": "ListItem", position: 3, name: p.destination.name, item: siteUrl(`${base}/destinations/${p.destination.slug}`) }]
               : []),
@@ -470,6 +489,15 @@ function ProductJsonLd({ p, url, t, base, listLabel, section }: { p: ProductDeta
           ],
         }}
       />
+      {p.faqs.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: p.faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+          }}
+        />
+      )}
     </>
   );
 }

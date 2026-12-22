@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { z } from "zod";
 import { locales, type Locale } from "@/i18n/config";
-import { siteUrl } from "@/lib/seo";
+import { fitTitle, siteUrl } from "@/lib/seo";
 import { db } from "@/server/db";
 import { audit } from "@/server/modules/audit/audit";
 import { EditError } from "@/server/modules/catalog-admin/errors";
@@ -30,12 +30,14 @@ export const getSeoOverride = cache(async (entityType: SeoEntity, entityId: stri
 /** Lays the saved settings over a page's metadata. */
 export async function withSeoOverride(meta: Metadata, entityType: SeoEntity, entityId: string, locale: Locale): Promise<Metadata> {
   const o = await getSeoOverride(entityType, entityId, locale);
-  if (!o) return meta;
-  const title = o.title ?? (meta.title as string | undefined);
+  const siteName = meta.openGraph?.siteName ?? "Egypt Nilevia";
+  const own = meta.title as string | undefined;
+  if (!o) return own ? { ...meta, title: fitTitle(own, siteName) } : meta;
+  const title = o.title ?? own;
   const description = o.description ?? meta.description ?? undefined;
   return {
     ...meta,
-    title,
+    title: title && fitTitle(title, siteName),
     description,
     ...(o.canonicalUrl
       ? { alternates: { ...meta.alternates, canonical: o.canonicalUrl.startsWith("/") ? siteUrl(o.canonicalUrl) : o.canonicalUrl } }

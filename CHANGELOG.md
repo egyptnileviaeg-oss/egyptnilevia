@@ -12,6 +12,17 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added — Search improvements from the competitor review (2026-12-22, D-076)
+- Search titles and descriptions for all fixed pages in 10 languages, and composed ones for every activity and city (place, duration, price).
+- City pages are titled "… Tours, Excursions & Day Trips", show the number of trips and lowest price in search results, and link to the city guide.
+- Structured data: one TravelAgency entity, ItemList on lists, FAQPage on products with FAQs, article images, cruise prices.
+- Sitemap: `x-default`, product photos, transfer pages; hidden and noindex pages removed.
+- Photos without alternative text use the translated activity or city name.
+- Pages without their own photo share the site's picture.
+
+### Fixed
+- The homepage had no main heading in languages without homepage texts (French, Portuguese, Turkish).
+
 ### Added — SEO and structured data (2026-12-14, D-071)
 - Search settings per page and language (Dashboard → SEO → Search settings per page): target phrase, related phrases, search title/description with a result preview, social share texts, canonical address, noindex. Stored in `seo_override`; empty fields keep the editor's texts.
 - Tours, excursions, cruises and destinations now send full Open Graph and X card tags (title, description, URL, own photo, locale).

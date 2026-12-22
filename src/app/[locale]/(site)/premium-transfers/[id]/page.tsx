@@ -7,8 +7,9 @@ import { ReelCarousel } from "@/components/public/ReelCarousel";
 import { reelLabels } from "@/components/public/reel-labels";
 import { TransferCard, TransferRequest, videoReels } from "@/components/public/TransferBlocks";
 import { TransferInfo } from "@/components/public/TransferInfo";
+import { locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
-import { sameInAll } from "@/lib/seo";
+import { alternates, joinDescription, pageMeta } from "@/lib/seo";
 import { getDestinations, getTransferDetails, getTransfers } from "@/server/modules/public";
 
 /** Reads the transfer type and its transfers before rendering. */
@@ -21,10 +22,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, t } = await getMessages();
   const type = (await getTransfers(locale)).types.find((x) => x.id === id);
   if (!type) return { title: t.lux.transfers.title };
-  return {
+  const written = await Promise.all(
+    locales.map(async (l) => ((await getTransfers(l)).types.some((x) => x.id === id) ? l : null)),
+  );
+  const meta = pageMeta({
+    locale,
+    siteName: t.meta.siteName,
     title: `${type.name} · ${t.lux.transfers.title}`,
-    description: type.description || t.lux.transfers.intro,
-    alternates: sameInAll(locale, `/premium-transfers/${id}`),
+    description: joinDescription([type.description, t.seo.transfers.description]) ?? t.lux.transfers.intro,
+    path: `/premium-transfers/${id}`,
+  });
+  return {
+    ...meta,
+    alternates: alternates(locale, (l) => (written.includes(l) ? `/${l}/premium-transfers/${id}` : null)),
   };
 }
 
