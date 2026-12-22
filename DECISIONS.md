@@ -353,3 +353,13 @@ The migration file mentions D-073, its first number; applied migrations are neve
 - Permission `analytics:view` (Administrator, Marketing Manager and Read-only Staff by default; editable under Roles). `/api/dashboard/website-analytics` (CSV) checks it again on the server.
 - Kept 25 months by default (6 or 13 selectable). The existing daily `/api/cron/departures` job deletes older rows, so no new Hostinger cron job is needed.
 - Not measured, so not shown: bounce rate, country, age, interests.
+
+## D-076 Search texts composed from live data, page titles in every language (2026-12-22)
+
+- The fixed pages (home, tours, excursions, cruises, destinations, transfers, guides, FAQ, contact…) have their own search title and description in all 10 languages under `seo` in `src/i18n/messages`. They target the phrases travellers search for, based on Google Ads volumes, not on guesses.
+- A product or city whose search texts are empty, or only repeat its title and summary, gets a title and description composed from its own data: place, summary, duration, price, call to action. Texts written by an editor, and the per-page search settings (D-070), still win.
+- The " · Egypt Nilevia" ending is dropped when it would push a title past about 62 characters. Descriptions are built from whole sentences up to 160 characters.
+- List pages 2, 3… have a canonical address of their own; filtered and sorted views point at the plain list.
+- The sitemap leaves out pages set to noindex, private booking lookups and languages a page is not written in, and lists `x-default` and product photos.
+- Structured data only states what the page shows. No ratings, prices or awards are added that the database does not hold.
+- Rejected: separate landing pages per keyword (for example "Hurghada excursions"). The city pages already answer those searches; a second page would compete with them.

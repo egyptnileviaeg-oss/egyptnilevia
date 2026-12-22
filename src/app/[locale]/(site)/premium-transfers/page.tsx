@@ -8,7 +8,7 @@ import { reelLabels } from "@/components/public/reel-labels";
 import { TransferCard, TransferRequest, videoReels } from "@/components/public/TransferBlocks";
 import { getMessages } from "@/i18n/dictionary";
 import { interpolate } from "@/i18n/format";
-import { sameInAll } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { getDestinations, getPageHero, getTransfers } from "@/server/modules/public";
 
 /** Reads the page's banner photo and the published transfer lists before rendering. */
@@ -16,7 +16,7 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.lux.transfers.title, description: t.lux.transfers.intro, alternates: sameInAll(locale, "/premium-transfers") };
+  return pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.transfers, path: "/premium-transfers" });
 }
 
 /**

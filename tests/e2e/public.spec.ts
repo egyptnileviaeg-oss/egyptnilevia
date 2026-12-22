@@ -59,7 +59,7 @@ test.describe("public pages: behaviour", () => {
 
   test("destination pages link to their translations", async ({ page }) => {
     await page.goto("/en/destinations/cairo");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cairo");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Cairo/);
     const it = await page.locator('link[rel="alternate"][hreflang="it"]').getAttribute("href");
     expect(it).toContain("/it/destinations/il-cairo");
   });

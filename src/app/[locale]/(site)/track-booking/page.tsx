@@ -10,6 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t.track.title,
     description: t.track.intro,
     alternates: sameInAll(locale, "/track-booking"),
+    // A lookup form for existing customers: useful as a link, not as a search result.
+    robots: { index: false, follow: true },
   };
 }
 
