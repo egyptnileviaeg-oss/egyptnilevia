@@ -6,16 +6,12 @@ import { Skeleton } from "@/components/ui/States";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
-import { sameInAll } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { getDestinations } from "@/server/modules/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return {
-    title: t.destinations.title,
-    description: t.destinations.intro,
-    alternates: sameInAll(locale, "/destinations"),
-  };
+  return pageMeta({ locale, siteName: t.meta.siteName, ...t.seo.destinations, path: "/destinations" });
 }
 
 export default async function DestinationsPage() {

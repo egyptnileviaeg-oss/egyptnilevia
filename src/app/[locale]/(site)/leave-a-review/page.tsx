@@ -2,11 +2,17 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/public/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { getMessages } from "@/i18n/dictionary";
-import { sameInAll } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
-  return { title: t.pages.reviewTitle, alternates: sameInAll(locale, "/leave-a-review") };
+  return pageMeta({
+    locale,
+    siteName: t.meta.siteName,
+    title: t.pages.reviewTitle,
+    description: t.seo.reviewDescription,
+    path: "/leave-a-review",
+  });
 }
 
 /** Reviews are verified: they are written from the personal link sent after a completed trip (Phase 5). */

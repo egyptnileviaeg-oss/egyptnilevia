@@ -6,6 +6,86 @@ const de: Messages = {
     description:
       "Reisen durch Ägypten, auf Sie zugeschnitten – von den zeitlosen Ufern des Nils bis zum Roten Meer.",
   },
+  /** Search titles and descriptions; {placeholders} are filled from live data (D-073). */
+  seo: {
+    home: {
+      title: "Ägypten Rundreisen, Nilkreuzfahrten, Ausflüge",
+      description:
+        "Private Ägypten-Rundreisen, Nilkreuzfahrten, Ausflüge und Transfers in Kairo, Luxor, Assuan, Hurghada und Sharm El Sheikh, geplant von einem Team vor Ort.",
+    },
+    tours: {
+      title: "Ägypten Rundreisen und Mehrtagestouren",
+      description:
+        "Mehrtägige Ägypten-Rundreisen vergleichen: Kairo, Luxor, Assuan, Abu Simbel, Oasen und Rotes Meer. Mit Tagesprogramm und allen enthaltenen Leistungen.",
+    },
+    excursions: {
+      title: "Ausflüge in Ägypten und Tagestouren",
+      description:
+        "Ausflüge ab Kairo, Luxor, Assuan, Hurghada, Sharm El Sheikh und Marsa Alam: Pyramiden, Tempel, Schnorcheln, Inseln und Wüstensafaris.",
+    },
+    cruises: {
+      title: "Nilkreuzfahrt: Luxor, Assuan & Dahabeya",
+      description:
+        "Nilkreuzfahrten zwischen Luxor und Assuan vergleichen, per Schiff oder Dahabeya: Route, Nächte, Kabinen und Tempel. Preis für Ihre Reisedaten anfragen.",
+    },
+    destinations: {
+      title: "Reiseziele in Ägypten: Touren nach Stadt",
+      description:
+        "Wohin in Ägypten? Kairo und die Pyramiden, Luxor, Assuan, Alexandria, Hurghada, El Gouna, Marsa Alam oder Sharm El Sheikh, mit Touren für jeden Ort.",
+    },
+    tailorMade: {
+      title: "Individuelle Ägypten Reisen nach Maß",
+      description:
+        "Private Ägypten-Rundreise nach Ihren Daten, Ihrem Tempo und Ihren Interessen. Sagen Sie uns, was Sie sehen möchten, und unser Team plant die Reise.",
+    },
+    blog: {
+      title: "Ägypten Reiseblog: Tipps und Ideen",
+      description:
+        "Praktische Tipps für Ägypten: beste Reisezeit, Sehenswürdigkeiten, die richtige Nilkreuzfahrt und Ideen für Kairo, Luxor und das Rote Meer.",
+    },
+    guide: {
+      title: "Ägypten Reiseführer nach Städten",
+      description:
+        "Reiseführer für Ägyptens Städte: Aktivitäten, beste Reisezeit, Restaurants und Fortbewegung in Kairo, Luxor, Assuan, Hurghada und mehr.",
+    },
+    faq: {
+      title: "Ägypten Touren: häufige Fragen",
+      description:
+        "Antworten auf häufige Fragen zur Buchung von Rundreisen, Ausflügen und Nilkreuzfahrten, zu Zahlung, Abholung und Reiseplanung mit Egypt Nilevia.",
+    },
+    contact: {
+      title: "Kontakt zu unserem Team in Ägypten",
+      description:
+        "Fragen zu Rundreise, Ausflug, Nilkreuzfahrt oder Transfer in Ägypten? Schreiben Sie Egypt Nilevia, unser Reiseteam antwortet Ihnen persönlich.",
+    },
+    transfers: {
+      title: "Private Flughafentransfers in Ägypten",
+      description:
+        "Private Transfers in Ägypten mit professionellem Fahrer: Abholung am Flughafen und Fahrten zwischen Kairo, Luxor, Hurghada, Marsa Alam und weiteren Orten.",
+    },
+    calendar: {
+      title: "Ägypten Tourkalender: Termine",
+      description:
+        "Kommende Termine unserer Ägypten-Rundreisen und Ausflüge ansehen und den passenden Tag für Ihre Reise wählen.",
+    },
+    toursHeading: "Ägypten-Rundreisen",
+    excursionsHeading: "Ausflüge in Ägypten",
+    cruisesHeading: "Nilkreuzfahrten in Ägypten",
+    howToPayDescription:
+      "So bezahlen Sie Ihre Rundreise, Ihren Ausflug oder Transfer in Ägypten: akzeptierte Zahlungsarten und Ablauf nach der Buchung bei Egypt Nilevia.",
+    reviewDescription:
+      "So bewerten verifizierte Reisende ihre Rundreise, ihren Ausflug oder ihre Nilkreuzfahrt mit Egypt Nilevia.",
+    cityTitle: "{name}: Ausflüge und Touren",
+    citySubheading: "Ausflüge, Touren und Tagesfahrten",
+    cityDescription: "{name}: {count} Ausflüge und Touren im Vergleich.",
+    cityClosing: "Sehen Sie, was enthalten ist, und buchen Sie bei einem Team vor Ort in Ägypten.",
+    duration: "Dauer: {duration}.",
+    fromPrice: "Ab {price} pro Person.",
+    bookOnline: "Online buchen bei Egypt Nilevia.",
+    askQuote: "Fragen Sie bei Egypt Nilevia einen Preis für Ihre Daten an.",
+    pageNumber: "Seite {page}",
+    cityGuideLink: "Reiseführer {name}",
+  },
   common: {
     skipToContent: "Zum Inhalt springen",
     close: "Schließen",
