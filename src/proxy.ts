@@ -10,6 +10,8 @@ import { detailExists, matchDetailRoute, movedTo, storedRedirect } from "@/serve
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const toMainHost = otherHostVariant(request);
+  if (toMainHost) return NextResponse.redirect(toMainHost, 301);
   if (/^\/google[a-z0-9]{8,40}\.html$/.test(pathname)) {
     const url = new URL("/api/search-console", request.url);
     url.searchParams.set("file", pathname.slice(1));
@@ -46,6 +48,32 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.redirect(url, 307);
   response.headers.set("Vary", "Accept-Language, Cookie");
   return response;
+}
+
+/**
+ * www and bare domain answer the same pages; search engines should only ever see the host in APP_URL,
+ * so the other spelling 301s to it, keeping path and query (Search Console listed www pages as duplicates).
+ * Only the www/no-www pair is redirected: any other host (Hostinger's internal address, localhost) is left alone.
+ */
+function otherHostVariant(request: NextRequest): URL | null {
+  const main = mainUrl();
+  if (!main) return null;
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase()
+    .replace(/:\d+$/, "");
+  if (!host || host === main.hostname || host.replace(/^www\./, "") !== main.hostname.replace(/^www\./, ""))
+    return null;
+  return new URL(request.nextUrl.pathname + request.nextUrl.search, main.origin);
+}
+
+function mainUrl(): URL | null {
+  try {
+    return process.env.APP_URL ? new URL(process.env.APP_URL) : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

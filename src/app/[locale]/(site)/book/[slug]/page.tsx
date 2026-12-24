@@ -73,7 +73,7 @@ export default async function BookPage({ params }: Props) {
         ) : (
           <div className="max-w-2xl border border-grey-200 bg-ivory-50 p-6">
             <p className="text-grey-700">{t.booking.notBookable}</p>
-            <ButtonLink href={`/${locale}/contact?product=${encodeURIComponent(p.code)}`} className="mt-5">
+            <ButtonLink href={`/${locale}/contact?product=${encodeURIComponent(p.code)}`} rel="nofollow" className="mt-5">
               {t.product.enquireButton}
             </ButtonLink>
           </div>

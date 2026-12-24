@@ -376,3 +376,9 @@ The migration file mentions D-073, its first number; applied migrations are neve
 ## D-077 Standard cancellation terms on every product page (2026-12-22)
 - Owner: day trips are free to cancel up to 48 hours before the start; Sataya (EXC-MAR-001), Quad Safari (EXC-HRG-05), Magawish (EXC-HRG-NV39) and Utopia (EXC-HRG-NV40) keep 24 hours. Tours longer than one day follow the 30/15/8-day steps. Source: the approved page `/legal/refunds-and-cancellation`.
 - `product_translation.cancellationPolicy` stays the override. When it is empty the page shows `standardCancellationTerms` (texts in `product.cancelTerms` of the message catalogues), chosen by `durationDays > 1`, so new products are covered without extra work. If the legal page changes, change these messages too.
+
+## D-078 Search Console indexing clean-up (2026-12-24)
+- One host: requests on the www/no-www twin of `APP_URL` get a 301 in `src/proxy.ts`. Other hosts (Hostinger's internal address, localhost) are untouched.
+- A missing `/tours/` or `/excursions/` or `/destinations/` address 301s when its slug still names a live record in any language: same language first, then English, then any. Product type changes did not record a redirect, so this covers old and future moves.
+- Private and parameter addresses are kept out of discovery with `rel="nofollow"` links, not robots.txt changes: booking and sign-in stay disallowed, quote-request pages stay noindex.
+- Expected to remain in Search Console and not a fault: "Alternate page with proper canonical tag" (filtered, sorted and www views), "Blocked by robots.txt" (booking, sign-in, search), "Excluded by noindex" (quote requests, unreviewed legal pages), "Page with redirect". "Discovered/Crawled – currently not indexed" and "Google chose different canonical" are Google's choice; untranslated copies of a page are often treated as duplicates of the English one.
