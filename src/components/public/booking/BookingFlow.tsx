@@ -404,7 +404,7 @@ export function BookingFlow({ locale, t, honeypotLabel, product, prefill, countr
             {links.signIn && (
               <p className="text-sm text-grey-700">
                 {t.signInHint}{" "}
-                <Link href={links.signIn} className="font-medium text-navy-900 underline underline-offset-2">
+                <Link href={links.signIn} rel="nofollow" className="font-medium text-navy-900 underline underline-offset-2">
                   {t.signIn}
                 </Link>
               </p>

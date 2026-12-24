@@ -129,6 +129,7 @@ async function Calendar({ locale, t, month: rawMonth, type, day }: { locale: Loc
               <Link
                 key={v}
                 href={href({ type: v })}
+                rel="nofollow"
                 aria-current={on ? "page" : undefined}
                 className={cn(
                   "inline-flex h-9 items-center rounded-full border px-4 text-sm transition-colors",
@@ -164,6 +165,7 @@ async function Calendar({ locale, t, month: rawMonth, type, day }: { locale: Loc
                       {count > 0 ? (
                         <Link
                           href={href({ day: iso })}
+                          rel="nofollow"
                           aria-current={isSel ? "date" : undefined}
                           aria-label={`${dayLabel(iso)}: ${count === 1 ? t.lux.calendar.departureOne : interpolate(t.lux.calendar.departures, { count })}`}
                           className={cn(
@@ -252,7 +254,7 @@ async function Calendar({ locale, t, month: rawMonth, type, day }: { locale: Loc
 function MonthLink({ href, label, children }: { href: string | null; label: string; children: React.ReactNode }) {
   const cls = "flex size-10 items-center justify-center rounded-full border border-grey-200 text-navy-900";
   return href ? (
-    <Link href={href} aria-label={label} className={`${cls} hover:border-navy-900`}>
+    <Link href={href} rel="nofollow" aria-label={label} className={`${cls} hover:border-navy-900`}>
       {children}
     </Link>
   ) : (

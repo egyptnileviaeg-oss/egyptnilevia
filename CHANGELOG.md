@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 (D-078)
+- Search Console clean-up. www addresses 301 to the main host in `APP_URL`, keeping the path and query.
+- Old tour and excursion addresses that answered 404 (a product moved between tour and excursion, its address changed, or it is not written in that language) now 301 to the product's live page; the same for city pages.
+- Links to booking, quote-request, sign-in, contact-with-product and tour-calendar month/day/type addresses carry `rel="nofollow"`, so Google stops discovering hundreds of private or duplicate addresses.
+- The homepage no longer declares a SearchAction (Google retired the sitelinks search box; its `/search?q={search_term_string}` address only showed up as blocked).
+
 ## 2026-12-22 (D-077)
 - Every tour, excursion and cruise page shows a cancellation policy in all 10 languages: its own terms, or the standard ones (48 hours for day trips, 30/15/8 days for longer tours), with a link to the full policy. "Good to know" and "Cancellation policy" are in the page's section menu.
 - Data SQL: "Good to know" texts for 105 products in 10 languages, and the 24-hour terms of the trips that keep them.

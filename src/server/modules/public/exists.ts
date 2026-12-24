@@ -117,6 +117,8 @@ export async function movedTo(locale: Locale, route: DetailRoute, requestPath?: 
     const manual = await storedRedirect(requestPath);
     if (manual) return manual;
   }
+  if (route.kind === "tour" || route.kind === "excursion") return movedProduct(locale, route.slug, requestPath);
+  if (route.kind === "destination") return movedDestination(locale, route.slug, requestPath);
   if (route.kind !== "guide" && route.kind !== "article") return null;
   const path = `/${locale}/${route.kind === "guide" ? "travel-guide" : "blog"}/${route.slug}`;
   const r = await db.redirect.findUnique({ where: { fromPath: path } });
@@ -137,4 +139,55 @@ export async function storedRedirect(path: string): Promise<string | null> {
   if (!r?.active) return null;
   await db.redirect.update({ where: { id: r.id }, data: { hits: { increment: 1 } } }).catch(() => undefined);
   return r.toPath;
+}
+
+const productSection = (type: string) => (type === "EXCURSION" ? "excursions" : "tours");
+
+/** The language to send a visitor to: their own when the record is published in it, else English, else any. */
+function bestLocale<T extends { locale: string }>(rows: T[], locale: Locale): T | undefined {
+  return rows.find((r) => r.locale === locale) ?? rows.find((r) => r.locale === "en") ?? rows[0];
+}
+
+/**
+ * A product address that no longer answers (D-078): the product changed between tour and excursion, its
+ * address in this language changed, or it is not published in this language. If its slug still names a
+ * live product in any language, 301 to that product's live page, so old links and Search Console 404s land.
+ */
+async function movedProduct(locale: Locale, slug: string, requestPath?: string): Promise<string | null> {
+  const hits = await db.productTranslation.findMany({
+    where: { slug, status: "PUBLISHED", product: live },
+    select: { productId: true, locale: true },
+    take: 20,
+  });
+  const hit = bestLocale(hits, locale);
+  if (!hit) return null;
+  const rows = await db.productTranslation.findMany({
+    where: { productId: hit.productId, status: "PUBLISHED", product: live },
+    select: { locale: true, slug: true, product: { select: { type: true } } },
+  });
+  const best = bestLocale(rows, locale);
+  if (!best) return null;
+  const target = `/${best.locale}/${productSection(best.product.type)}/${best.slug}`;
+  return target === requestPath ? null : target;
+}
+
+/** The same for a destination (city) page. */
+async function movedDestination(locale: Locale, slug: string, requestPath?: string): Promise<string | null> {
+  const hit = bestLocale(
+    await db.destinationTranslation.findMany({
+      where: { slug, status: "PUBLISHED", destination: live },
+      select: { destinationId: true, locale: true },
+      take: 20,
+    }),
+    locale,
+  );
+  if (!hit) return null;
+  const rows = await db.destinationTranslation.findMany({
+    where: { destinationId: hit.destinationId, status: "PUBLISHED", destination: live },
+    select: { locale: true, slug: true },
+  });
+  const best = bestLocale(rows, locale);
+  if (!best) return null;
+  const target = `/${best.locale}/destinations/${best.slug}`;
+  return target === requestPath ? null : target;
 }

@@ -391,10 +391,10 @@ async function BookingCta({ locale, t, slug, code }: { locale: Locale; t: Messag
     <>
       <GroupBands bands={b.groupBands} currency={b.currency} locale={locale} t={t.booking} />
       <p className="mt-6 text-sm text-grey-700">{b.bookingMode === "INSTANT" ? t.booking.ctaInstant : t.booking.ctaRequest}</p>
-      <ButtonLink href={`/${locale}/book/${b.slug}`} className="mt-5 w-full">
+      <ButtonLink href={`/${locale}/book/${b.slug}`} rel="nofollow" className="mt-5 w-full">
         {b.bookingMode === "INSTANT" ? t.booking.bookNow : t.booking.requestToBook}
       </ButtonLink>
-      <Link href={enquire} className="mt-4 block text-center text-sm text-navy-900 underline underline-offset-2">
+      <Link href={enquire} rel="nofollow" className="mt-4 block text-center text-sm text-navy-900 underline underline-offset-2">
         {t.product.enquireTitle}
       </Link>
     </>
@@ -405,10 +405,10 @@ function QuoteBlock({ t, href, enquire }: { t: Messages; href: string; enquire: 
   return (
     <>
       <p className="mt-6 text-sm text-grey-700">{t.booking.quoteIntro}</p>
-      <ButtonLink href={href} className="mt-5 w-full">
+      <ButtonLink href={href} rel="nofollow" className="mt-5 w-full">
         {t.booking.quoteButton}
       </ButtonLink>
-      <Link href={enquire} className="mt-4 block text-center text-sm text-navy-900 underline underline-offset-2">
+      <Link href={enquire} rel="nofollow" className="mt-4 block text-center text-sm text-navy-900 underline underline-offset-2">
         {t.product.enquireTitle}
       </Link>
     </>
@@ -420,7 +420,7 @@ function EnquireBlock({ t, href }: { t: Messages; href: string }) {
     <>
       <h2 className="mt-6 font-semibold text-navy-900">{t.product.enquireTitle}</h2>
       <p className="mt-2 text-sm text-grey-700">{t.product.enquireBody}</p>
-      <ButtonLink href={href} className="mt-5 w-full">
+      <ButtonLink href={href} rel="nofollow" className="mt-5 w-full">
         {t.product.enquireButton}
       </ButtonLink>
     </>
@@ -444,7 +444,7 @@ async function SaveState({ locale, t, productId, returnTo }: { locale: Locale; t
   const session = await getSession();
   if (!session || session.user.kind !== "CUSTOMER") {
     return (
-      <Link href={`/${locale}/login?next=${encodeURIComponent(returnTo)}`} className="mt-4 block text-center text-sm text-blue-600 underline">
+      <Link href={`/${locale}/login?next=${encodeURIComponent(returnTo)}`} rel="nofollow" className="mt-4 block text-center text-sm text-blue-600 underline">
         {t.product.signInToSave}
       </Link>
     );

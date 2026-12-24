@@ -95,11 +95,8 @@ async function Sections({ locale, t }: { locale: Locale; t: Messages }) {
               url: siteUrl(`/${locale}`),
               inLanguage: localeInfo[locale].hreflang,
               publisher: { "@id": siteUrl("/#organization") },
-              potentialAction: {
-                "@type": "SearchAction",
-                target: `${siteUrl(`/${locale}/search`)}?q={search_term_string}`,
-                "query-input": "required name=search_term_string",
-              },
+              // No SearchAction: Google retired the sitelinks search box, and its template address
+              // (/search?q={search_term_string}) only showed up in Search Console as a blocked page.
             },
           ],
         }}
