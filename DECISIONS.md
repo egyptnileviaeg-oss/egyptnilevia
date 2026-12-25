@@ -387,3 +387,9 @@ The migration file mentions D-073, its first number; applied migrations are neve
 - `htmlLimitedBots` is the Next.js default list plus AI search crawlers (`html-limited-bots.mjs`). Rejected: `/.*/`, because matched requests skip the prerendered shell and every visitor would wait longer. Googlebot reads streamed metadata, so it is not listed.
 - Unfiltered `?page=N` past the end of a list is a 404, checked in `src/proxy.ts` like missing detail pages (D-035). Filtered views are left alone: their canonical is the plain list.
 - Article `dateModified` is `article.updatedAt`, the same date as the sitemap's `lastmod`.
+
+## D-080 Search Console "why pages aren't indexed" (2026-12-25)
+- Menu items with no entry in a language fall back to the site's own page name from the message catalogues (`MENU_LABELS` in `queries.ts`). This is a name we already translate, not an English fallback, so D-007 holds. A draft label still hides the item, and a dashboard page is linked only in the languages it is published in.
+- Related trips are the next three of the same city and type in id order, wrapping round (`following`), so every trip gets the same number of internal links.
+- `REPLACED_PRODUCTS` in `exists.ts` maps removed trips to a near-identical live one. Removed trips with no equivalent stay 404 on purpose: a redirect to an unrelated page is a soft 404. The Redirect Manager is checked first and can override the map.
+- Not faults, so nothing to validate in Search Console: "Alternate page with proper canonical tag", "Blocked by robots.txt" and "Excluded by noindex" for booking and quote-request pages.
