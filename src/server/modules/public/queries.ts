@@ -3,6 +3,8 @@ import { db } from "@/server/db";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/config";
 import { locales } from "@/i18n/config";
+import { loadMessages } from "@/i18n/load";
+import type { Messages } from "@/i18n/messages/en";
 import { mediaUrl, type MediaRef } from "@/server/modules/media/urls";
 import { fromPrice } from "./catalogue";
 
@@ -51,14 +53,65 @@ export type PublicImage = NonNullable<ReturnType<typeof image>>;
 
 export type NavLink = { href: string; label: string };
 
+/** Names of the site's own pages, for menu items that have no label in a language yet (D-080). */
+const MENU_LABELS: Record<string, (t: Messages) => string> = {
+  "/": (t) => t.nav.home,
+  "/tours": (t) => t.nav.tours,
+  "/excursions": (t) => t.nav.excursions,
+  "/destinations": (t) => t.nav.destinations,
+  "/tailor-made-tours": (t) => t.nav.tailorMade,
+  "/travel-guide": (t) => t.nav.travelGuide,
+  "/contact": (t) => t.footer.contact,
+  "/how-to-pay": (t) => t.footer.howToPay,
+  "/track-booking": (t) => t.footer.trackBooking,
+  "/saved": (t) => t.footer.saved,
+  "/leave-a-review": (t) => t.footer.leaveReview,
+  "/search": (t) => t.footer.findExperience,
+  "/faq": (t) => t.footer.faq,
+  "/legal/privacy-policy": (t) => t.footer.privacy,
+  "/legal/terms-of-service": (t) => t.footer.terms,
+  "/legal/cookie-policy": (t) => t.footer.cookies,
+  "/legal/disclaimer": (t) => t.footer.disclaimer,
+  "/legal/refunds-and-cancellation": (t) => t.footer.refunds,
+};
+
+/** The same for pages written in the dashboard, which only exist in the languages they are published in. */
+const PAGE_LABELS: Record<string, (t: Messages) => string> = {
+  about: (t) => t.footer.ourStory,
+  heritage: (t) => t.footer.heritage,
+  "the-nile": (t) => t.footer.nile,
+  deserts: (t) => t.footer.deserts,
+  "red-sea": (t) => t.footer.redSea,
+};
+
+/**
+ * Menus were written before fr, pt and tr existed, so their items have no label there and the footer lost
+ * its company, support and legal links. Only a language with no entry at all uses the site's own page name;
+ * an entry that is still a draft stays hidden.
+ */
+function menuLabel(item: { translations: unknown; linkType: string; target: string }, locale: Locale, t: Messages, pages: Set<string>) {
+  const label = pickTranslation<{ label?: string }>(item.translations, locale)?.label;
+  if (label) return label;
+  const written = !!item.translations && typeof item.translations === "object" && locale in item.translations;
+  if (written || item.linkType === "url") return null;
+  const page = item.target.slice(1);
+  return (pages.has(page) ? PAGE_LABELS[page] : MENU_LABELS[item.target])?.(t) ?? null;
+}
+
 export async function readMenus(locale: Locale): Promise<Record<string, NavLink[]>> {
   const menus = await db.navigationMenu.findMany({
     include: { items: { where: { visible: true, parentId: null }, orderBy: { sortOrder: "asc" } } },
   });
+  const t = await loadMessages(locale);
+  const pages = await db.page.findMany({
+    where: { key: { in: Object.keys(PAGE_LABELS) }, ...published, translations: { some: { locale, status: "PUBLISHED" } } },
+    select: { key: true },
+  });
+  const pageKeys = new Set(pages.map((p) => p.key));
   const result: Record<string, NavLink[]> = {};
   for (const menu of menus) {
     result[menu.key] = menu.items.flatMap((item) => {
-      const label = pickTranslation<{ label?: string }>(item.translations, locale)?.label;
+      const label = menuLabel(item, locale, t, pageKeys);
       if (!label) return [];
       const href =
         item.linkType === "url" ? item.target : `/${locale}${item.target === "/" ? "" : item.target}`;
@@ -234,6 +287,39 @@ export function productVisible(locale: Locale) {
   return { ...published, translations: { some: { locale, status: "PUBLISHED" as const } } };
 }
 
+/**
+ * The `count` items after `id`, wrapping round at the end. Every item is then suggested by the ones before it,
+ * instead of every page suggesting the same first few and leaving the rest with almost no links (D-080).
+ */
+export function following<T extends { id: string }>(list: T[], id: string, count: number): T[] {
+  const at = list.findIndex((x) => x.id === id);
+  return [...list.slice(at + 1), ...list.slice(0, Math.max(at, 0))].slice(0, count);
+}
+
+const RELATED = 3;
+
+/** Same city and type; trips based elsewhere that also visit the city only fill the gaps. */
+async function readRelatedProducts(locale: Locale, p: { id: string; type: "TOUR" | "EXCURSION"; primaryDestinationId: string }) {
+  const same = await db.product.findMany({
+    where: { AND: [productVisible(locale), { type: p.type, primaryDestinationId: p.primaryDestinationId }] },
+    orderBy: { id: "asc" },
+    select: { id: true },
+  });
+  const ids = following(same, p.id, RELATED).map((x) => x.id);
+  if (ids.length < RELATED) {
+    const more = await db.product.findMany({
+      where: { AND: [productVisible(locale), { type: p.type, id: { notIn: [p.id, ...ids] }, ...inDestination(p.primaryDestinationId) }] },
+      orderBy: { id: "asc" },
+      take: RELATED - ids.length,
+      select: { id: true },
+    });
+    ids.push(...more.map((x) => x.id));
+  }
+  if (ids.length === 0) return [];
+  const cards = await readProductCards(locale, { where: { id: { in: ids } } });
+  return ids.flatMap((id) => cards.find((c) => c.id === id) ?? []);
+}
+
 /** Trips whose main destination is this one, or that also visit it. */
 const inDestination = (destinationId: string) => ({
   OR: [{ primaryDestinationId: destinationId }, { destinations: { some: { destinationId } } }],
@@ -262,12 +348,11 @@ export type ProductCard = {
 /** Lowest current adult (or general) price; tiers outside their validity window are ignored. */
 export async function readProductCards(
   locale: Locale,
-  only: { where?: Prisma.ProductWhereInput; take?: number } = {},
+  only: { where?: Prisma.ProductWhereInput } = {},
 ): Promise<ProductCard[]> {
   // Only the card's own columns: the full texts and itineraries of 100+ trips are many megabytes to read.
   const rows = await db.product.findMany({
     where: { AND: [productVisible(locale), only.where ?? {}] },
-    ...(only.take ? { take: only.take, orderBy: { id: "asc" as const } } : {}),
     select: {
       id: true,
       code: true,
@@ -352,10 +437,7 @@ export async function readProduct(locale: Locale, type: "TOUR" | "EXCURSION", sl
     _count: true,
   });
   const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-  const related = await readProductCards(locale, {
-    where: { id: { not: p.id }, type: p.type, ...inDestination(p.primaryDestinationId) },
-    take: 3,
-  });
+  const related = await readRelatedProducts(locale, p);
   return {
     id: p.id,
     code: p.code,
@@ -582,7 +664,7 @@ export async function readArticle(locale: Locale, slug: string) {
   if (a.status !== "PUBLISHED" || a.deletedAt) return null;
   const category = pickTranslation<{ name?: string }>(a.category.translations, locale)?.name ?? null;
   const cards = await readArticleCards(locale);
-  const related = cards.filter((c) => c.id !== a.id && c.categoryKey === a.category.key).slice(0, 3);
+  const related = following(cards.filter((c) => c.categoryKey === a.category.key), a.id, RELATED);
   const cover = cards.find((c) => c.id === a.id)?.image ?? null;
   return {
     id: a.id,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-25 (D-080)
+- The French, Portuguese and Turkish footers show the company, support and legal links again. Their menu items had no label in those languages, so the links were left out.
+- "Related" trips and articles rotate, so every trip is suggested by others in its city. Before, every page suggested the same first three.
+- Transfer pages that are not written in a language 301 to the English page instead of answering 404.
+- Four removed excursions 301 to the trip that replaced them.
+- Cookie preferences is no longer in the sitemap.
+
 ## 2026-12-25 (D-079)
 - AI search crawlers (ChatGPT, Claude, Perplexity) get titles, canonicals and language tags in the page `<head>`, like Bing already did. Nothing changes for visitors.
 - Premium Transfers is linked from the footer on every page; before, crawlers found no link to it outside its own section.

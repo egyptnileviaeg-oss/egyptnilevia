@@ -1,5 +1,5 @@
 import "server-only";
-import type { Locale } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
 import { db } from "@/server/db";
 import { PAGE_SIZE } from "./catalogue";
 import { BLOG_PAGE_SIZE, LEGAL_SLUGS } from "./constants";
@@ -90,14 +90,7 @@ export async function detailExists(locale: Locale, route: DetailRoute): Promise<
     }
     case "transfer": {
       // Transfer types are a JSON setting; same rule as readTransfers: published, with a name in this language.
-      const row = await db.companySetting.findUnique({ where: { key: "transfers.types" } });
-      const types = (Array.isArray(row?.value) ? row.value : []) as {
-        id?: string;
-        values?: { status?: string };
-        text?: unknown;
-      }[];
-      const type = types.find((x) => x?.id === route.slug && x.values?.status === "PUBLISHED");
-      return !!type && !!pickTranslation<{ name?: string }>(type.text, locale)?.name;
+      return (await transferLocales(route.slug)).includes(locale);
     }
     case "article": {
       const n = await db.articleTranslation.count({
@@ -106,6 +99,18 @@ export async function detailExists(locale: Locale, route: DetailRoute): Promise<
       return n > 0;
     }
   }
+}
+
+/** The languages a published transfer type has a name in. */
+async function transferLocales(id: string): Promise<Locale[]> {
+  const row = await db.companySetting.findUnique({ where: { key: "transfers.types" } });
+  const types = (Array.isArray(row?.value) ? row.value : []) as {
+    id?: string;
+    values?: { status?: string };
+    text?: unknown;
+  }[];
+  const type = types.find((x) => x?.id === id && x.values?.status === "PUBLISHED");
+  return type ? locales.filter((l) => !!pickTranslation<{ name?: string }>(type.text, l)?.name) : [];
 }
 
 export type ListPage = { section: "tours" | "excursions" | "nile-cruises" | "blog"; page: number };
@@ -156,6 +161,12 @@ export async function movedTo(locale: Locale, route: DetailRoute, requestPath?: 
   }
   if (route.kind === "tour" || route.kind === "excursion") return movedProduct(locale, route.slug, requestPath);
   if (route.kind === "destination") return movedDestination(locale, route.slug, requestPath);
+  if (route.kind === "transfer") {
+    // Not written in this language: the English page, like products and cities (D-080).
+    const written = await transferLocales(route.slug);
+    const to = written.includes("en") ? "en" : written[0];
+    return to && to !== locale ? `/${to}/premium-transfers/${route.slug}` : null;
+  }
   if (route.kind !== "guide" && route.kind !== "article") return null;
   const path = `/${locale}/${route.kind === "guide" ? "travel-guide" : "blog"}/${route.slug}`;
   const r = await db.redirect.findUnique({ where: { fromPath: path } });
@@ -178,6 +189,17 @@ export async function storedRedirect(path: string): Promise<string | null> {
   return r.toPath;
 }
 
+/**
+ * Trips removed from the catalogue whose place was taken by a near-identical one (D-080). Removed trips with no
+ * such successor stay 404: Google treats a redirect to an unrelated page as a missing page anyway.
+ */
+const REPLACED_PRODUCTS: Record<string, string> = {
+  "marsa-alam-glass-bottom-boat": "glass-bottom-boat-from-marsa-alam",
+  "marsa-alam-nefertari-semi-submarine": "marsa-alam-nefertari",
+  "marsa-alam-quad-safari": "marsa-alam-two-person-quad-safari",
+  "quad-bike-sunset-bbq-and-show": "desert-safari-and-quad-bike-sunset",
+};
+
 const productSection = (type: string) => (type === "EXCURSION" ? "excursions" : "tours");
 
 /** The language to send a visitor to: their own when the record is published in it, else English, else any. */
@@ -197,7 +219,10 @@ async function movedProduct(locale: Locale, slug: string, requestPath?: string):
     take: 20,
   });
   const hit = bestLocale(hits, locale);
-  if (!hit) return null;
+  if (!hit) {
+    const successor = Object.hasOwn(REPLACED_PRODUCTS, slug) ? REPLACED_PRODUCTS[slug] : null;
+    return successor ? movedProduct(locale, successor, requestPath) : null;
+  }
   const rows = await db.productTranslation.findMany({
     where: { productId: hit.productId, status: "PUBLISHED", product: live },
     select: { locale: true, slug: true, product: { select: { type: true } } },

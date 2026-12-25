@@ -13,16 +13,19 @@ import {
   unsubscribeNewsletter,
 } from "@/server/modules/public/forms";
 import {
+  following,
   readArticleCards,
   readDestination,
   readDestinations,
   readHomepageSections,
+  readMenus,
   readPage,
+  readProduct,
   readProductCards,
 } from "@/server/modules/public/queries";
 import { applyCatalogueFilters } from "@/server/modules/public/catalogue";
 import { BLOG_PAGE_SIZE } from "@/server/modules/public/constants";
-import { listPageExists, matchListPage } from "@/server/modules/public/exists";
+import { detailExists, listPageExists, matchListPage, movedTo } from "@/server/modules/public/exists";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import { lastEmailTo, linkIn, makeStaff, resetDatabaseRows, uniqueEmail } from "../support/auth-helpers";
 
@@ -410,6 +413,94 @@ describe("list page numbers (D-079)", () => {
         if (last > 1) expect(await listPageExists(locale, { section, page: last }), `${locale} ${section}`).toBe(true);
         expect(await listPageExists(locale, { section, page: last + 1 }), `${locale} ${section}`).toBe(false);
       }
+    }
+  });
+});
+
+describe("Search Console indexing fixes (D-080)", () => {
+  it("gives every language the same footer links, also where the menu has no label yet", async () => {
+    const hrefs = async (locale: "en" | "fr" | "pt" | "tr") =>
+      Object.fromEntries(Object.entries(await readMenus(locale)).map(([k, v]) => [k, v.map((x) => x.href.replace(`/${locale}`, ""))]));
+    const en = await hrefs("en");
+    expect(en.footer_legal.length).toBeGreaterThan(3);
+    // The seed writes these pages in the first seven languages only; an unwritten page is not linked.
+    const pages = ["/about", "/heritage", "/the-nile", "/deserts", "/red-sea"];
+    const without = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, v.filter((x) => !pages.includes(x))]));
+    for (const locale of ["fr", "pt", "tr"] as const) expect(await hrefs(locale), locale).toEqual(without);
+    const page = await db.page.findUniqueOrThrow({ where: { key: "heritage" } });
+    const tr = await db.pageTranslation.create({ data: { pageId: page.id, locale: "fr", title: "Patrimoine", slug: "patrimoine-080", body: [], status: "PUBLISHED" } });
+    try {
+      expect((await readMenus("fr")).footer_company.map((x) => x.href)).toContain("/fr/heritage");
+    } finally {
+      await db.pageTranslation.delete({ where: { id: tr.id } });
+    }
+    const legal = (await readMenus("fr")).footer_legal.map((x) => x.label);
+    expect(legal).toContain("Politique de confidentialité");
+  });
+
+  it("keeps a menu item hidden while its label is a draft", async () => {
+    const item = await db.navigationItem.findFirstOrThrow({ where: { target: "/faq" } });
+    const before = item.translations as Record<string, object>;
+    await db.navigationItem.update({ where: { id: item.id }, data: { translations: { ...before, fr: { label: "FAQ", status: "DRAFT" } } } });
+    try {
+      expect((await readMenus("fr")).footer_support.map((x) => x.href)).not.toContain("/fr/faq");
+    } finally {
+      await db.navigationItem.update({ where: { id: item.id }, data: { translations: before } });
+    }
+  });
+
+  it("suggests the items after this one and wraps round", () => {
+    const list = ["a", "b", "c", "d"].map((id) => ({ id }));
+    expect(following(list, "c", 3).map((x) => x.id)).toEqual(["d", "a", "b"]);
+    expect(following(list, "a", 2).map((x) => x.id)).toEqual(["b", "c"]);
+    expect(following(list.slice(0, 1), "a", 3)).toEqual([]);
+  });
+
+  it("links every trip from related trips, never to itself", async () => {
+    const rows = await db.product.findMany({
+      where: { status: "PUBLISHED", deletedAt: null, type: "EXCURSION", primaryDestination: { key: "hurghada" } },
+      select: { translations: { where: { locale: "en" }, select: { slug: true } } },
+    });
+    const slugs = rows.flatMap((r) => r.translations.map((x) => x.slug));
+    expect(slugs.length).toBeGreaterThan(4);
+    const linked = new Map<string, number>();
+    for (const slug of slugs) {
+      const related = (await readProduct("en", "EXCURSION", slug))!.related.map((x) => x.slug);
+      expect(related).toHaveLength(3);
+      expect(related).not.toContain(slug);
+      for (const r of related) linked.set(r, (linked.get(r) ?? 0) + 1);
+    }
+    for (const slug of slugs) expect(linked.get(slug), slug).toBe(3);
+  });
+
+  it("sends a transfer page that is not written in a language to the English one", async () => {
+    const key = "transfers.types";
+    const before = await db.companySetting.findUnique({ where: { key } });
+    const value = [{ id: "t-080", values: { status: "PUBLISHED" }, text: { en: { name: "Airport" }, de: { name: "Flughafen" } } }];
+    await db.companySetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+    try {
+      const route = { kind: "transfer" as const, slug: "t-080" };
+      expect(await detailExists("de", route)).toBe(true);
+      expect(await detailExists("fr", route)).toBe(false);
+      expect(await movedTo("fr", route)).toBe("/en/premium-transfers/t-080");
+      expect(await movedTo("fr", { kind: "transfer", slug: "none" })).toBeNull();
+    } finally {
+      if (before) await db.companySetting.update({ where: { key }, data: { value: before.value as object } });
+      else await db.companySetting.delete({ where: { key } });
+    }
+  });
+
+  it("redirects a replaced trip to its successor and leaves other removed trips missing", async () => {
+    const successor = await db.productTranslation.findFirstOrThrow({
+      where: { locale: "de", slug: "marsa-alam-two-person-quad-safari" },
+    });
+    const old = await db.productTranslation.findMany({ where: { slug: "marsa-alam-quad-safari" } });
+    await db.productTranslation.updateMany({ where: { slug: "marsa-alam-quad-safari" }, data: { status: "DRAFT" } });
+    try {
+      expect(await movedTo("de", { kind: "excursion", slug: "marsa-alam-quad-safari" })).toBe(`/de/excursions/${successor.slug}`);
+      expect(await movedTo("de", { kind: "excursion", slug: "pirate-ship-sailing-day" })).toBeNull();
+    } finally {
+      for (const o of old) await db.productTranslation.update({ where: { id: o.id }, data: { status: o.status } });
     }
   });
 });

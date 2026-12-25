@@ -63,7 +63,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   const pageRoute = (key: string, template: string) =>
     template === "LEGAL"
-      ? LEGAL_SLUGS.find((s) => `legal-${s}` === key)
+      ? // Cookie preferences is a settings form, not a page to find in search.
+        key !== "legal-cookie-preferences" && LEGAL_SLUGS.find((s) => `legal-${s}` === key)
         ? `/legal/${key.slice(6)}`
         : null
       : ["about", "facts", "heritage", "the-nile", "deserts", "red-sea"].includes(key)
