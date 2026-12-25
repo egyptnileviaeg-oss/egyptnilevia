@@ -16,6 +16,9 @@ export const THEMES = {
 } as const;
 export type ThemeKey = keyof typeof THEMES;
 
+/** Blog articles per list page. */
+export const BLOG_PAGE_SIZE = 12;
+
 /** Legal page slugs (footer "Legal" group); each is a LEGAL Page record keyed `legal-<slug>`. */
 export const LEGAL_SLUGS = [
   "privacy-policy",

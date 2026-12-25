@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { localeFromPathname, negotiateLocale } from "@/i18n/negotiate";
 import { matchPortalRoute, portalRecordVisible } from "@/server/modules/customer/exists";
-import { detailExists, matchDetailRoute, movedTo, storedRedirect } from "@/server/modules/public/exists";
+import { detailExists, listPageExists, matchDetailRoute, matchListPage, movedTo, storedRedirect } from "@/server/modules/public/exists";
 
 /**
  * Locale routing for the public site and customer portal (D-006).
@@ -82,6 +82,7 @@ function mainUrl(): URL | null {
  * localized 404 page here, before rendering, so it answers with a real 404 status (D-035).
  * Customer portal detail pages (a booking or support request) get the same treatment for records that
  * are not the signed-in customer's own.
+ * Page numbers past the end of a list are treated as missing too (D-079).
  * If the check itself fails (database unavailable), the request continues and the page decides.
  */
 async function missingDetail(
@@ -91,9 +92,14 @@ async function missingDetail(
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const segments = request.nextUrl.pathname.split("/").filter(Boolean).slice(1);
   const route = matchDetailRoute(segments);
-  const portal = route ? null : matchPortalRoute(segments);
-  if (!route && !portal) return null;
+  const list = route ? null : matchListPage(segments, request.nextUrl.searchParams);
+  const portal = route || list ? null : matchPortalRoute(segments);
+  if (!route && !list && !portal) return null;
   try {
+    if (list) {
+      if (await listPageExists(locale, list)) return null;
+      return NextResponse.rewrite(new URL(`/${locale}/not-found`, request.url));
+    }
     if (route ? await detailExists(locale, route) : await portalRecordVisible(request.headers, portal!))
       return null;
     const target = route ? await movedTo(locale, route, request.nextUrl.pathname) : null;

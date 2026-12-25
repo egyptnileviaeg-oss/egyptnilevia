@@ -13,11 +13,11 @@ import type { Messages } from "@/i18n/messages/en";
 import { cn } from "@/lib/cn";
 import { pagedMeta, pageMeta } from "@/lib/seo";
 import { getArticleCards, getArticleCategories } from "@/server/modules/public";
+import { BLOG_PAGE_SIZE } from "@/server/modules/public/constants";
 import { normalizeText } from "@/server/modules/public/search";
 import { MediaFrame } from "@/components/public/Media";
 
 type Props = PageProps<"/[locale]/blog">;
-const PER_PAGE = 12;
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { locale, t } = await getMessages();
@@ -76,9 +76,9 @@ async function Articles({
   );
   // The featured story leads the first unfiltered page.
   const lead = !active && !q && page <= 1 ? (list.find((a) => a.isFeatured) ?? null) : null;
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const pages = Math.max(1, Math.ceil(list.length / BLOG_PAGE_SIZE));
   const current = Math.min(Math.max(1, page), pages);
-  const shown = list.filter((a) => a.id !== lead?.id).slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const shown = list.filter((a) => a.id !== lead?.id).slice((current - 1) * BLOG_PAGE_SIZE, current * BLOG_PAGE_SIZE);
   const names = Object.fromEntries(categories.map((c) => [c.key, c.name]));
   const base = `/${locale}/blog`;
   const href = (p: number) => {

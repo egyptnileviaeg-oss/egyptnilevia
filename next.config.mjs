@@ -1,3 +1,5 @@
+import { HTML_LIMITED_BOTS } from "./html-limited-bots.mjs";
+
 /**
  * Plain JavaScript on purpose: Hostinger's build servers have glibc 2.28, too old for Next.js's native
  * compiler, so Next falls back to its WebAssembly compiler, and a TypeScript config file then fails to
@@ -8,6 +10,7 @@
 const nextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
+  htmlLimitedBots: HTML_LIMITED_BOTS,
   images: { minimumCacheTTL: 2678400 },
   partialPrefetching: true,
   // Travellers send transfer receipts through a server action (PAYMENT_PROOF_MAX_MB, at most 9 MB).

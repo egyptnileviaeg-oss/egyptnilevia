@@ -382,3 +382,8 @@ The migration file mentions D-073, its first number; applied migrations are neve
 - A missing `/tours/` or `/excursions/` or `/destinations/` address 301s when its slug still names a live record in any language: same language first, then English, then any. Product type changes did not record a redirect, so this covers old and future moves.
 - Private and parameter addresses are kept out of discovery with `rel="nofollow"` links, not robots.txt changes: booking and sign-in stay disallowed, quote-request pages stay noindex.
 - Expected to remain in Search Console and not a fault: "Alternate page with proper canonical tag" (filtered, sorted and www views), "Blocked by robots.txt" (booking, sign-in, search), "Excluded by noindex" (quote requests, unreviewed legal pages), "Page with redirect". "Discovered/Crawled – currently not indexed" and "Google chose different canonical" are Google's choice; untranslated copies of a page are often treated as duplicates of the English one.
+
+## D-079 Technical SEO audit fixes (2026-12-25)
+- `htmlLimitedBots` is the Next.js default list plus AI search crawlers (`html-limited-bots.mjs`). Rejected: `/.*/`, because matched requests skip the prerendered shell and every visitor would wait longer. Googlebot reads streamed metadata, so it is not listed.
+- Unfiltered `?page=N` past the end of a list is a 404, checked in `src/proxy.ts` like missing detail pages (D-035). Filtered views are left alone: their canonical is the plain list.
+- Article `dateModified` is `article.updatedAt`, the same date as the sitemap's `lastmod`.

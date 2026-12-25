@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 (D-079)
+- AI search crawlers (ChatGPT, Claude, Perplexity) get titles, canonicals and language tags in the page `<head>`, like Bing already did. Nothing changes for visitors.
+- Premium Transfers is linked from the footer on every page; before, crawlers found no link to it outside its own section.
+- Blog articles state when they were last changed in their structured data.
+- Page numbers past the end of the tours, excursions, cruises and blog lists answer 404 instead of repeating the last page.
+
 ## 2026-12-24 (D-078)
 - Search Console clean-up. www addresses 301 to the main host in `APP_URL`, keeping the path and query.
 - Old tour and excursion addresses that answered 404 (a product moved between tour and excursion, its address changed, or it is not written in that language) now 301 to the product's live page; the same for city pages.
