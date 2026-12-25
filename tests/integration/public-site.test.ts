@@ -13,12 +13,16 @@ import {
   unsubscribeNewsletter,
 } from "@/server/modules/public/forms";
 import {
+  readArticleCards,
   readDestination,
   readDestinations,
   readHomepageSections,
   readPage,
   readProductCards,
 } from "@/server/modules/public/queries";
+import { applyCatalogueFilters } from "@/server/modules/public/catalogue";
+import { BLOG_PAGE_SIZE } from "@/server/modules/public/constants";
+import { listPageExists, matchListPage } from "@/server/modules/public/exists";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
 import { lastEmailTo, linkIn, makeStaff, resetDatabaseRows, uniqueEmail } from "../support/auth-helpers";
 
@@ -377,5 +381,35 @@ describe("dashboard enquiries inbox", () => {
       orderBy: { at: "asc" },
     });
     expect(audit.map((a) => a.action)).toEqual(["enquiry.set_status", "enquiry.add_note"]);
+  });
+});
+
+describe("list page numbers (D-079)", () => {
+  const match = (path: string) => {
+    const url = new URL(path, "http://localhost");
+    return matchListPage(url.pathname.split("/").filter(Boolean).slice(1), url.searchParams);
+  };
+
+  it("checks only later pages of unfiltered lists", () => {
+    expect(match("/en/tours?page=2")).toEqual({ section: "tours", page: 2 });
+    expect(match("/en/blog?page=99&utm_source=x")).toEqual({ section: "blog", page: 99 });
+    for (const p of ["/en/tours", "/en/tours?page=1", "/en/tours?page=abc", "/en/tours?page=99&sort=newest", "/en/excursions?page=9&destination=cairo", "/en/tours/x?page=2", "/en/faq?page=2"])
+      expect(match(p), p).toBeNull();
+  });
+
+  it("agrees with the pages each list really has", async () => {
+    for (const locale of locales) {
+      const cards = await readProductCards(locale);
+      const pages = {
+        tours: applyCatalogueFilters(cards, { type: "TOUR" }).pages,
+        excursions: applyCatalogueFilters(cards, { type: "EXCURSION" }).pages,
+        "nile-cruises": applyCatalogueFilters(cards, { type: "TOUR", category: "nile-cruises" }).pages,
+        blog: Math.max(1, Math.ceil((await readArticleCards(locale)).length / BLOG_PAGE_SIZE)),
+      };
+      for (const [section, last] of Object.entries(pages) as [keyof typeof pages, number][]) {
+        if (last > 1) expect(await listPageExists(locale, { section, page: last }), `${locale} ${section}`).toBe(true);
+        expect(await listPageExists(locale, { section, page: last + 1 }), `${locale} ${section}`).toBe(false);
+      }
+    }
   });
 });

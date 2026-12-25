@@ -70,6 +70,7 @@ async function Article({ params, locale, t }: { params: Props["params"]; locale:
           headline: a.title,
           description: a.excerpt ?? undefined,
           datePublished: a.publishedAt ?? undefined,
+          dateModified: a.updatedAt,
           inLanguage: locale,
           url,
           mainEntityOfPage: url,

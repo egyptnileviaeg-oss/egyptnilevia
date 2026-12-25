@@ -230,7 +230,7 @@ export async function readCategories(locale: Locale): Promise<CategoryOption[]> 
 
 // ───────────── Products ─────────────
 
-function productVisible(locale: Locale) {
+export function productVisible(locale: Locale) {
   return { ...published, translations: { some: { locale, status: "PUBLISHED" as const } } };
 }
 
@@ -530,7 +530,7 @@ export type ArticleCard = {
   image: PublicImage | null;
 };
 
-const articleVisible = (locale: Locale) => ({
+export const articleVisible = (locale: Locale) => ({
   ...published,
   translations: { some: { locale, status: "PUBLISHED" as const } },
 });
@@ -603,6 +603,7 @@ export async function readArticle(locale: Locale, slug: string) {
     }),
     readingMinutes: a.readingMinutes,
     publishedAt: a.publishedAt?.toISOString() ?? null,
+    updatedAt: a.updatedAt.toISOString(),
     image: cover,
     related,
     slugs: Object.fromEntries(a.translations.map((x) => [x.locale, x.slug])) as LocalizedSlugs,

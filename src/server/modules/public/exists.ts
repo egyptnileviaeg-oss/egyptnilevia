@@ -1,8 +1,9 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
 import { db } from "@/server/db";
-import { LEGAL_SLUGS } from "./constants";
-import { pickTranslation } from "./queries";
+import { PAGE_SIZE } from "./catalogue";
+import { BLOG_PAGE_SIZE, LEGAL_SLUGS } from "./constants";
+import { articleVisible, pickTranslation, productVisible } from "./queries";
 
 /**
  * Existence checks used by the proxy before a public detail page renders (D-035). Pages stream from a
@@ -105,6 +106,42 @@ export async function detailExists(locale: Locale, route: DetailRoute): Promise<
       return n > 0;
     }
   }
+}
+
+export type ListPage = { section: "tours" | "excursions" | "nile-cruises" | "blog"; page: number };
+
+const LIST_SECTIONS: readonly string[] = ["tours", "excursions", "nile-cruises", "blog"] satisfies ListPage["section"][];
+/** Filtered, searched and sorted views already name the plain list as canonical, so they are not checked. */
+const LIST_FILTERS = ["q", "destination", "category", "duration", "min", "max", "sort"];
+
+/** Page 2, 3… of an unfiltered list, or null for any other address. `segments` has no language. */
+export function matchListPage(segments: string[], search: URLSearchParams): ListPage | null {
+  const [section, extra] = segments;
+  if (extra !== undefined || !LIST_SECTIONS.includes(section)) return null;
+  const raw = search.get("page") ?? "";
+  if (!/^\d{1,9}$/.test(raw) || Number(raw) < 2 || LIST_FILTERS.some((k) => search.get(k))) return null;
+  return { section: section as ListPage["section"], page: Number(raw) };
+}
+
+/**
+ * Whether a list is long enough to have this page (D-079). The lists show their last page for any higher
+ * number, so without this check every number would answer 200 with the same trips and its own canonical.
+ */
+export async function listPageExists(locale: Locale, { section, page }: ListPage): Promise<boolean> {
+  if (section === "blog") {
+    const n = await db.article.count({ where: articleVisible(locale) });
+    return n > (page - 1) * BLOG_PAGE_SIZE;
+  }
+  // Same rule as applyCatalogueFilters: cruises are tours with their own list.
+  const cruise = { some: { category: { key: "nile-cruises" } } };
+  const n = await db.product.count({
+    where: {
+      ...productVisible(locale),
+      type: section === "excursions" ? "EXCURSION" : "TOUR",
+      categories: section === "nile-cruises" ? cruise : { none: cruise.some },
+    },
+  });
+  return n > (page - 1) * PAGE_SIZE;
 }
 
 /**

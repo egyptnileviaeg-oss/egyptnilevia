@@ -48,6 +48,8 @@ export function SiteFooter({
         { href: `${base}/tours`, label: t.lux.nav.allTours },
         { href: `${base}/excursions`, label: t.lux.nav.allExcursions },
         { href: `${base}/tailor-made-tours`, label: t.lux.nav.tailorMade },
+        // The header only renders this link once its Tours menu is open, so crawlers need it here (D-079).
+        { href: `${base}/premium-transfers`, label: t.lux.nav.premiumTransfers },
         { href: `${base}/tour-calendar`, label: t.lux.nav.tourCalendar },
       ],
     },
