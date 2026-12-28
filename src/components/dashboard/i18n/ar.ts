@@ -812,6 +812,7 @@ const ar: Record<string, string> = {
   "No bookable departures in the next 62 days. Add a schedule under Availability.":
     "لا توجد مواعيد قابلة للحجز في الأيام الـ62 القادمة. أضف جدولًا في التوفر.",
   "No booked departures in the next 30 days.": "لا توجد مواعيد محجوزة في الأيام الـ30 القادمة.",
+  "No booking linked": "لا يوجد حجز مرتبط",
   "No bookings here yet.": "لا توجد حجوزات هنا بعد.",
   "No bookings in this period.": "لا توجد حجوزات في هذه الفترة.",
   "No bookings match these filters.": "لا توجد حجوزات تطابق هذه الفلاتر.",
@@ -1171,8 +1172,8 @@ const ar: Record<string, string> = {
   "Review published.": "تم نشر التقييم.",
   "Review rejected.": "تم رفض التقييم.",
   Reviews: "التقييمات",
-  "Reviews come only from travellers whose trip is completed. Only published reviews appear on the website.":
-    "التقييمات تأتي فقط من المسافرين الذين اكتملت رحلتهم. تظهر التقييمات المنشورة فقط على الموقع.",
+  "Reviews come from the open form on the website and from customers with a completed trip. Only published reviews appear on the website.":
+    "تأتي التقييمات من النموذج المفتوح على الموقع ومن العملاء الذين اكتملت رحلتهم. تظهر التقييمات المنشورة فقط على الموقع.",
   "Reviews waiting": "تقييمات بانتظار المراجعة",
   Revoke: "إلغاء",
   "Revoked an invitation": "ألغى دعوة",

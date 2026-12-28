@@ -569,7 +569,7 @@ export type ReviewCard = {
   productTitle: string | null;
 };
 
-/** Only approved reviews from real bookings; the homepage section is hidden when there are none. */
+/** Only reviews approved by staff; the homepage section is hidden when there are none. */
 export async function readLatestReviews(locale: Locale, take = 6): Promise<ReviewCard[]> {
   const rows = await db.review.findMany({
     where: { status: "APPROVED" },

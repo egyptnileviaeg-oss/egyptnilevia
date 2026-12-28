@@ -44,7 +44,7 @@ erDiagram
   BOOKING ||--o{ BOOKING_EVENT : ""
   BOOKING ||--o{ PAYMENT : ""
   PAYMENT ||--o{ REFUND : ""
-  BOOKING ||--o| REVIEW : ""
+  BOOKING |o--o| REVIEW : ""
   MEDIA_ASSET ||--o{ MEDIA_USAGE : ""
   ARTICLE }o--|| ARTICLE_CATEGORY : ""
   ENQUIRY ||--o{ ENQUIRY_NOTE : ""
@@ -335,7 +335,7 @@ model CouponRedemption { id String @id; couponId String; bookingId String @uniqu
 ```prisma
 model Favorite { userId String; productId String; createdAt DateTime @default(now()); @@id([userId, productId]) }
 model Review {
-  id String @id @default(cuid(2)); bookingId String @unique; productId String; customerId String?
+  id String @id @default(cuid(2)); bookingId String? @unique /* null: open form, D-081 */; productId String; customerId String?; email String? /* staff only */; consentAt DateTime?
   displayName String; country String? @db.Char(2); rating Int /* CHECK 1..5 */; title String?; body String; locale String
   photoAssetId String?; status ReviewStatus @default(PENDING); moderatedById String?; moderatedAt DateTime?; rejectionReason String?
   @@index([productId, status])

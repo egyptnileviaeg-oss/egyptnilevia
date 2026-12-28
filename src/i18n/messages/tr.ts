@@ -73,7 +73,7 @@ const tr: Messages = {
     howToPayDescription:
       "Mısır turunuz, günlük geziniz veya transferiniz için ödeme: kabul edilen yöntemler ve Egypt Nilevia ile rezervasyondan sonraki adımlar.",
     reviewDescription:
-      "Doğrulanmış gezginler Egypt Nilevia ile yaptıkları Mısır turunu, günlük geziyi veya Nil turunu nasıl değerlendiriyor.",
+      "Egypt Nilevia ile yaptığınız Mısır turu, günlük gezi veya Nil turu deneyiminizi paylaşın. Yorum yazmak yalnızca birkaç dakika sürer.",
     cityTitle: "{name} Turları ve Günlük Geziler",
     citySubheading: "Turlar ve günlük geziler",
     cityDescription: "{name}: {count} tur ve günlük geziyi karşılaştırın.",
@@ -361,8 +361,12 @@ const tr: Messages = {
       "Çevrimiçi ödeme, çevrimiçi rezervasyonla birlikte açılacak. O zamana kadar yolculuğu onayladıktan sonra ödeme ayrıntılarını her gezginle bizzat kararlaştırıyoruz.",
     reviewTitle: "Yorum bırak",
     reviewBody:
-      "Egypt Nilevia'daki yorumlar yalnızca yolculuğu yapmış gezginlerden gelir. Deneyiminizden sonra görüşünüzü paylaşmanız için kişisel bağlantı içeren bir e-posta alırsınız.",
-    reviewQuestion: "Bizimle seyahat ettiniz ama bağlantıyı almadınız mı? Rezervasyon kodunuzla bize yazın.",
+      "Bizimle seyahat ettiniz mi? Diğer gezginlere nasıl geçtiğini anlatın. Ekibimiz her yorumu sitede görünmeden önce kontrol eder.",
+    reviewTrip: "Tur, günlük gezi veya Nil turu",
+    reviewChoose: "Yolculuğunuzu seçin",
+    reviewEmailHint: "Sitede gösterilmez. Yorumunuzu kontrol etmek için kullanabiliriz.",
+    reviewConsent:
+      "Bu yolculuğu yaptım ve Egypt Nilevia'nın adımı ve yorumumu gizlilik politikasında açıklandığı şekilde yayımlamasını kabul ediyorum.",
     legalPending:
       "Bu belge son hâline getiriliyor ve hukuki incelemeden sonra burada yayımlanacak. Bu sürede bir sorunuz olursa bize ulaşın.",
     themeExplore: "Temayı keşfet",

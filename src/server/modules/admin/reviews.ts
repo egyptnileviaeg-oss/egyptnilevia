@@ -34,7 +34,9 @@ export async function listReviewsForStaff(
         createdAt: true,
         moderatedAt: true,
         rejectionReason: true,
+        email: true,
         booking: { select: { id: true, reference: true, productSnapshot: true } },
+        product: { select: { code: true, translations: { where: { locale: "en" }, select: { title: true } } } },
       },
     }),
     db.review.count({ where: { status } }),
@@ -49,9 +51,12 @@ export async function listReviewsForStaff(
     >,
     rows: rows.map((r) => ({
       ...r,
-      product: ((r.booking.productSnapshot ?? {}) as { title?: string }).title ?? "",
-      bookingId: r.booking.id,
-      reference: r.booking.reference,
+      product:
+        ((r.booking?.productSnapshot ?? {}) as { title?: string }).title ??
+        r.product.translations[0]?.title ??
+        r.product.code,
+      bookingId: r.booking?.id ?? null,
+      reference: r.booking?.reference ?? null,
     })),
   };
 }
@@ -85,7 +90,7 @@ export async function moderateReview(actor: StaffActor, id: string, raw: unknown
         rejectionReason: d.status === "REJECTED" ? d.reason : null,
       },
     });
-    if (r.customerId && r.status === "PENDING" && d.status !== "HIDDEN")
+    if (r.customerId && r.booking && r.status === "PENDING" && d.status !== "HIDDEN")
       await notify(
         {
           userId: r.customerId,

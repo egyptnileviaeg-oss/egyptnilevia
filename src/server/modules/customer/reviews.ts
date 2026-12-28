@@ -8,7 +8,7 @@ import { consumeAll, RATE_LIMITS } from "@/server/modules/security/rate-limit";
 import { notify } from "./notifications";
 
 /**
- * Verified reviews: only the customer who made a booking, only once the trip is completed, and one
+ * Reviews from the customer area: only the customer who made a booking, only once the trip is completed, and one
  * review per booking (unique `bookingId`). Reviews wait for moderation before they are published.
  */
 export async function listReviewable(userId: string) {
@@ -41,8 +41,8 @@ export async function listMyReviews(userId: string) {
   });
   return rows.map((r) => ({
     ...r,
-    reference: r.booking.reference,
-    product: ((r.booking.productSnapshot ?? {}) as { title?: string }).title ?? "",
+    reference: r.booking?.reference ?? "",
+    product: ((r.booking?.productSnapshot ?? {}) as { title?: string }).title ?? "",
   }));
 }
 

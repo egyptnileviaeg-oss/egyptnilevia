@@ -27,7 +27,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/dashboar
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Reviews"
-        description="Reviews come only from travellers whose trip is completed. Only published reviews appear on the website."
+        description="Reviews come from the open form on the website and from customers with a completed trip. Only published reviews appear on the website."
       />
       <FilterTabs
         label="Filter by status"
@@ -71,7 +71,20 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/dashboar
             </p>
             <p className="text-sm text-grey-500">
               {r.product} ·{" "}
-              {hasPermission(actor.permissions, "booking:view") ? (
+              {!r.bookingId ? (
+                <>
+                  <span>No booking linked</span>
+                  {r.email && (
+                    <>
+                      {" "}
+                      ·{" "}
+                      <a href={`mailto:${r.email}`} className={inlineLink}>
+                        {r.email}
+                      </a>
+                    </>
+                  )}
+                </>
+              ) : hasPermission(actor.permissions, "booking:view") ? (
                 <Link href={`/dashboard/bookings/${r.bookingId}`} className={`${inlineLink} font-mono`}>
                   {r.reference}
                 </Link>

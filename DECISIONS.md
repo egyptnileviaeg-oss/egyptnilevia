@@ -393,3 +393,9 @@ The migration file mentions D-073, its first number; applied migrations are neve
 - Related trips are the next three of the same city and type in id order, wrapping round (`following`), so every trip gets the same number of internal links.
 - `REPLACED_PRODUCTS` in `exists.ts` maps removed trips to a near-identical live one. Removed trips with no equivalent stay 404 on purpose: a redirect to an unrelated page is a soft 404. The Redirect Manager is checked first and can override the map.
 - Not faults, so nothing to validate in Search Console: "Alternate page with proper canonical tag", "Blocked by robots.txt" and "Excluded by noindex" for booking and quote-request pages.
+
+## D-081 Open review form (2026-12-28)
+- Owner: any customer can submit a review on `/leave-a-review` with name, email, message and tour name. This replaces the rule that reviews come only from completed bookings; the customer-area form stays and still links the review to its booking.
+- Every review waits for staff approval. Open reviews show "No booking linked" and the email address in the dashboard; the website never shows the email.
+- The website does not call reviews "verified", because an open review is not tied to a booking. The visitor confirms having taken the trip.
+- Protection: honeypot, 5 reviews per hour per address and per email, server-side checks, and only published trips can be chosen.

@@ -68,7 +68,8 @@ const zh: Messages = {
     cruisesHeading: "埃及尼罗河游轮",
     howToPayDescription:
       "如何支付您的埃及旅游、一日游或接送服务：可用的付款方式，以及在 Egypt Nilevia 预订后的流程。",
-    reviewDescription: "了解真实旅客如何评价 Egypt Nilevia 的埃及旅游、一日游和尼罗河游轮。",
+    reviewDescription:
+      "分享您与 Egypt Nilevia 同行的埃及旅游、一日游或尼罗河游轮体验，只需几分钟即可写下评价。",
     cityTitle: "{name}旅游：一日游与行程",
     citySubheading: "一日游与多日行程",
     cityDescription: "{name}：比较 {count} 个旅游行程和一日游。",
@@ -345,9 +346,11 @@ const zh: Messages = {
     howToPayMethods: "付款方式",
     howToPayNone: "在线支付将与在线预订同时开通。在此之前，我们会在确认行程后与每位旅客单独商定付款细节。",
     reviewTitle: "发表评价",
-    reviewBody:
-      "Egypt Nilevia 上的评价仅来自实际参加行程的旅客。旅程结束后，您会收到一封附有个人专属链接的邮件，用于分享您的感受。",
-    reviewQuestion: "与我们同行却没有收到链接？请附上预订编号给我们留言。",
+    reviewBody: "您曾与我们同行吗？欢迎告诉其他旅客您的感受。每条评价经我们的团队审核后才会在网站上显示。",
+    reviewTrip: "旅游、一日游或游轮",
+    reviewChoose: "请选择您的行程",
+    reviewEmailHint: "不会在网站上显示。我们可能会用它来核实您的评价。",
+    reviewConsent: "我参加过此行程，并同意 Egypt Nilevia 按照隐私政策的说明公布我的姓名和评价。",
     legalPending: "本文件正在完善中，将在完成法律审核后在此发布。如有疑问，请联系我们。",
     themeExplore: "探索该主题",
   },

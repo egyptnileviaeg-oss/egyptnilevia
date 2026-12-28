@@ -72,7 +72,7 @@ const en = {
     howToPayDescription:
       "How to pay for your Egypt tour, excursion or transfer: accepted payment methods and what happens after you book with Egypt Nilevia.",
     reviewDescription:
-      "How verified travellers review their Egypt tour, excursion or Nile cruise with Egypt Nilevia.",
+      "Share your experience of an Egypt tour, excursion or Nile cruise with Egypt Nilevia. Write a review in a few minutes.",
     cityTitle: "{name} Tours, Excursions & Day Trips",
     citySubheading: "Tours, excursions and day trips",
     cityDescription: "{name}: compare {count} tours, excursions and day trips.",
@@ -361,9 +361,12 @@ const en = {
       "Online payment opens together with online booking. Until then, we agree the payment details personally with every traveller after confirming the trip.",
     reviewTitle: "Leave a review",
     reviewBody:
-      "Reviews on Egypt Nilevia come only from travellers who took the trip. After your experience, you will receive an email with a personal link to share your opinion.",
-    reviewQuestion:
-      "Travelled with us and have not received the link? Write to us with your booking reference.",
+      "Have you travelled with us? Tell other travellers how it was. Our team checks each review before it appears on the website.",
+    reviewTrip: "Tour, excursion or cruise",
+    reviewChoose: "Choose your trip",
+    reviewEmailHint: "Not shown on the website. We may use it to check your review.",
+    reviewConsent:
+      "I took this trip, and I agree that Egypt Nilevia may publish my name and review, as described in the privacy policy.",
     legalPending:
       "This document is being finalised and will be published here after its legal review. If you have a question about it in the meantime, please contact us.",
     themeExplore: "Explore the theme",

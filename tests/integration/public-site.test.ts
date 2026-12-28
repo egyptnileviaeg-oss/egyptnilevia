@@ -7,6 +7,7 @@ import { addEnquiryNote, getEnquiry, listEnquiries, setEnquiryStatus } from "@/s
 import {
   confirmNewsletter,
   submitContact,
+  submitOpenReview,
   submitTailorMade,
   subscribeNewsletter,
   trackBooking,
@@ -18,6 +19,7 @@ import {
   readDestination,
   readDestinations,
   readHomepageSections,
+  readLatestReviews,
   readMenus,
   readPage,
   readProduct,
@@ -27,6 +29,8 @@ import { applyCatalogueFilters } from "@/server/modules/public/catalogue";
 import { BLOG_PAGE_SIZE } from "@/server/modules/public/constants";
 import { detailExists, listPageExists, matchListPage, movedTo } from "@/server/modules/public/exists";
 import { AuthorizationError } from "@/server/modules/rbac/authorize";
+import { listReviewsForStaff, moderateReview } from "@/server/modules/admin/reviews";
+import { makeProduct } from "../support/booking-fixtures";
 import { lastEmailTo, linkIn, makeStaff, resetDatabaseRows, uniqueEmail } from "../support/auth-helpers";
 
 let ip = 0;
@@ -169,6 +173,52 @@ describe("visibility rules", () => {
     } finally {
       await db.page.delete({ where: { key: "legal-test-notice" } });
     }
+  });
+});
+
+describe("open reviews (D-081)", () => {
+  beforeEach(resetDatabaseRows);
+  const review = (productCode: string, over: Record<string, unknown> = {}) => ({
+    name: "Maria Rossi",
+    email: uniqueEmail("reviewer"),
+    productCode,
+    rating: "4",
+    message: "Friendly guide, clean boat and plenty of time in the water.",
+    consent: true,
+    ...over,
+  });
+
+  it("accepts a review without a booking and publishes it only after approval", async () => {
+    const p = await makeProduct();
+    const input = review(p.code);
+    expect(await submitOpenReview(input, { locale: "en", headers: headers() })).toEqual({ ok: true });
+    const saved = await db.review.findFirstOrThrow({ where: { email: input.email } });
+    expect(saved).toMatchObject({ status: "PENDING", bookingId: null, productId: p.id, rating: 4 });
+    expect((await readLatestReviews("en")).map((r) => r.id)).not.toContain(saved.id);
+
+    const staff = await makeStaff(["tour_manager"]);
+    const row = (await listReviewsForStaff(staff.actor)).rows.find((r) => r.id === saved.id);
+    expect(row).toMatchObject({ email: input.email, reference: null, bookingId: null });
+    await moderateReview(staff.actor, saved.id, { status: "APPROVED" });
+    const shown = (await readLatestReviews("en")).find((r) => r.id === saved.id);
+    expect(shown).toMatchObject({ displayName: "Maria Rossi", rating: 4 });
+    expect(JSON.stringify(shown)).not.toContain(input.email);
+  });
+
+  it("refuses incomplete reviews, unknown trips, bots and floods", async () => {
+    const p = await makeProduct();
+    const send = (over: Record<string, unknown>, h = headers(), honeypot?: string) =>
+      submitOpenReview(review(p.code, over), { locale: "en", headers: h, honeypot });
+    expect(await send({ rating: undefined })).toMatchObject({ ok: false, fields: { rating: expect.any(String) } });
+    expect(await send({ rating: "6" })).toMatchObject({ ok: false });
+    expect(await send({ message: "Nice" })).toMatchObject({ fields: { message: "too_small" } });
+    expect(await send({ consent: false })).toMatchObject({ ok: false });
+    expect(await send({ productCode: "NO-SUCH-TRIP" })).toMatchObject({ fields: { productCode: "custom" } });
+    expect(await send({}, headers(), "http://spam.test")).toEqual({ ok: true });
+    expect(await db.review.count({ where: { productId: p.id } })).toBe(0);
+    const h = headers();
+    for (let i = 0; i < 5; i++) expect(await send({}, h)).toEqual({ ok: true });
+    expect(await send({}, h)).toEqual({ ok: false, error: "tooManyRequests" });
   });
 });
 
