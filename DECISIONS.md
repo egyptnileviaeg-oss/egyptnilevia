@@ -399,3 +399,10 @@ The migration file mentions D-073, its first number; applied migrations are neve
 - Every review waits for staff approval. Open reviews show "No booking linked" and the email address in the dashboard; the website never shows the email.
 - The website does not call reviews "verified", because an open review is not tied to a booking. The visitor confirms having taken the trip.
 - Protection: honeypot, 5 reviews per hour per address and per email, server-side checks, and only published trips can be chosen.
+
+## D-082 Lighter photos and videos (2026-12-28)
+- **Video covers.** The server has no video decoder and we add none. A staff browser takes the first frame (`VideoCovers.tsx`), sends it to `/api/media/cover`, and it is stored beside the video as `<name>.webp`. No migration: the address follows from the video's. A cover is written once, because it is cached for a year. A video without one falls back to its first frame, loaded only when nearly in view.
+- **Photo copies on request.** `readPhoto` makes a missing copy from the main file and keeps it, for the fixed widths in `lib/photo.ts` only, so a new width needs no batch job and strangers cannot fill the disk.
+- **768 px copy.** Phones asked for 960 px; 768 px is still about twice the screen width and has a third fewer pixels.
+- **Preload.** `preloadPhoto` announces the main photo ahead of the streamed page. Its `sizes` must match the `<img>`, or the photo loads twice.
+- Video files stay out of the CDN cache (iPhone playback, see the media route).

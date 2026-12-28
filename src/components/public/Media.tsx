@@ -1,6 +1,6 @@
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
-import { photoSizes, photoSrcSet } from "@/lib/photo";
+import { photoSizes, photoSrcSet, preloadPhoto } from "@/lib/photo";
 import type { PublicImage } from "@/server/modules/public";
 
 /**
@@ -22,6 +22,7 @@ export function MediaFrame({
   label?: string;
   imgClassName?: string;
 }) {
+  if (priority && image) preloadPhoto(image, sizes);
   return (
     <div className={cn("relative overflow-hidden bg-navy-900", className)}>
       {image ? (

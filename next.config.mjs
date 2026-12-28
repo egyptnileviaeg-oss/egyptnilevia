@@ -11,7 +11,7 @@ const nextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
   htmlLimitedBots: HTML_LIMITED_BOTS,
-  images: { minimumCacheTTL: 2678400 },
+  images: { minimumCacheTTL: 2678400, formats: ["image/avif", "image/webp"] },
   partialPrefetching: true,
   // Travellers send transfer receipts through a server action (PAYMENT_PROOF_MAX_MB, at most 9 MB).
   experimental: { serverActions: { bodySizeLimit: "10mb" } },

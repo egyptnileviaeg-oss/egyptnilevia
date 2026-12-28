@@ -1,6 +1,7 @@
 import { createReadStream } from "node:fs";
 import { open } from "node:fs/promises";
 import { Readable } from "node:stream";
+import { readPhoto } from "@/server/modules/media/copies";
 import { readStoredFile, statStoredFile } from "@/server/modules/media/storage";
 
 /**
@@ -16,10 +17,15 @@ const HEADERS = {
 export async function GET(request: Request, { params }: RouteContext<"/media/[...key]">) {
   const key = (await params).key.join("/");
   if (/^images\/[a-z0-9]+\/[a-z0-9-]+\.webp$/.test(key)) {
-    // Pages offer the 480, 960 and 1600 px copies (lib/photo.ts); a missing copy is answered with the main file.
-    const data = (await readStoredFile(key)) ?? (await readStoredFile(key.replace(/-(?:480|960|1600)\.webp$/, ".webp")));
+    const data = await readPhoto(key);
     if (!data) return new Response("Not found", { status: 404 });
     return new Response(new Uint8Array(data), { headers: { ...HEADERS, "Content-Type": "image/webp" } });
+  }
+  // A video's cover picture; without one the page falls back to the video's first frame (ReelCarousel).
+  if (/^videos\/[a-z0-9]+\/[a-z0-9-]+\.webp$/.test(key)) {
+    const cover = await readStoredFile(key);
+    if (!cover) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+    return new Response(new Uint8Array(cover), { headers: { ...HEADERS, "Content-Type": "image/webp" } });
   }
   const video = key.match(/^videos\/[a-z0-9]+\/[a-z0-9-]+\.(mp4|webm)$/);
   if (!video) return new Response("Not found", { status: 404 });

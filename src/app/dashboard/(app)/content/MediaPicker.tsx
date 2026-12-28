@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Film, ImagePlus, Loader2, RefreshCw, Trash2, UploadCloud } from "lucide-react";
 import type { PickerMedia } from "@/server/modules/media/library";
+import { makeVideoCovers } from "@/components/dashboard/VideoCovers";
 import { hintText, labelText } from "../form-bits";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -26,8 +27,10 @@ export function uploadFile(file: File, kind: "image" | "video", onProgress?: (pc
       } catch {
         /* not JSON */
       }
-      if (xhr.status >= 200 && xhr.status < 300 && data.id && data.url) resolve({ id: data.id, url: data.url });
-      else reject(new Error(data.error || `Upload failed (${xhr.status}).`));
+      if (xhr.status >= 200 && xhr.status < 300 && data.id && data.url) {
+        if (kind === "video") void makeVideoCovers();
+        resolve({ id: data.id, url: data.url });
+      } else reject(new Error(data.error || `Upload failed (${xhr.status}).`));
     };
     xhr.onerror = () => reject(new Error("Upload failed: the connection was interrupted."));
     xhr.send(body);

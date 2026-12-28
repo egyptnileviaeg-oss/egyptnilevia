@@ -491,7 +491,7 @@ describe("media library", () => {
       where: { id: up.id },
       include: { variants: true },
     });
-    expect(asset.variants.map((v) => v.width).sort((a, b) => a - b)).toEqual([480, 960, 1600]);
+    expect(asset.variants.map((v) => v.width).sort((a, b) => a - b)).toEqual([480, 768, 960, 1600]);
     expect(asset.width).toBe(2000);
 
     expect((await uploadImage(actor, { name: "again.jpg", bytes })).duplicate).toBe(true);

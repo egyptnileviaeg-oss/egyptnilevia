@@ -32,6 +32,8 @@ type LogoProps = {
 export function Logo({ variant, height, className, priority, alt = "Egypt Nilevia" }: LogoProps) {
   const v = variants[variant];
   const width = Math.round((v.width / v.height) * height);
+  // No `sizes`: Next then offers normal and double density only. Listing a width made phones with
+  // triple density fetch a 640 px logo of 113 KB (D-082).
   return (
     <Image
       src={v.src}
@@ -39,7 +41,6 @@ export function Logo({ variant, height, className, priority, alt = "Egypt Nilevi
       height={height}
       alt={alt}
       priority={priority}
-      sizes={`${width}px`}
       className={cn("block h-auto max-w-full select-none", className)}
       style={{ height, width: "auto" }}
       draggable={false}

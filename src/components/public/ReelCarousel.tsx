@@ -1,6 +1,6 @@
 "use client";
 
-import { photoSrcSet } from "@/lib/photo";
+import { photoSrcSet, videoCover } from "@/lib/photo";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -12,6 +12,44 @@ export type ReelItem = { id: string; title: string; poster: { url: string; alt: 
 export type ReelLabels = { play: string; close: string; previous: string; next: string };
 
 const withAutoplay = (url: string) => `${url}${url.includes("?") ? "&" : "?"}autoplay=1`;
+
+/**
+ * The cover of an uploaded video: a small picture of its first frame (D-082). Loading the video itself for
+ * this cost about 400 KB each. A video without a picture yet shows its first frame, once it is nearly in view.
+ */
+function VideoCover({ video }: { video: string }) {
+  const [state, setState] = useState<"picture" | "waiting" | "frame">("picture");
+  const waiting = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (state !== "waiting" || !waiting.current) return;
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setState("frame");
+      },
+      { rootMargin: "100px" },
+    );
+    seen.observe(waiting.current);
+    return () => seen.disconnect();
+  }, [state]);
+  const cls = "pointer-events-none absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]";
+  if (state === "waiting") return <span ref={waiting} aria-hidden className="absolute inset-0" />;
+  if (state === "frame") return <video src={`${video}#t=0.1`} muted playsInline preload="metadata" aria-hidden tabIndex={-1} className={cls} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- already a small WebP file
+    <img
+      // The picture can fail before React is listening, so the result is also checked once it takes over.
+      ref={(el) => {
+        if (el?.complete && el.naturalWidth === 0 && el.currentSrc) setState("waiting");
+      }}
+      src={videoCover(video)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setState("waiting")}
+      className={cls}
+    />
+  );
+}
 
 export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: ReelLabels }) {
   const track = useRef<HTMLUListElement>(null);
@@ -27,6 +65,7 @@ export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: Ree
     const v = player.current;
     if (v && r.video) {
       v.muted = false;
+      v.poster = r.poster?.url ?? videoCover(r.video);
       v.src = r.video;
       v.play().catch(() => {
         v.muted = true;
@@ -39,6 +78,7 @@ export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: Ree
     if (v) {
       v.pause();
       v.removeAttribute("src");
+      v.removeAttribute("poster");
       v.load();
     }
     setOpen(null);
@@ -77,10 +117,7 @@ export function ReelCarousel({ reels, labels }: { reels: ReelItem[]; labels: Ree
                 // eslint-disable-next-line @next/next/no-img-element -- uploaded covers are already optimised WebP
                 <img src={r.poster.url} srcSet={photoSrcSet(r.poster.url, r.poster.width)} sizes="(min-width: 1024px) 18vw, (min-width: 640px) 30vw, 46vw" alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
               ) : (
-                r.video && (
-                  // The video's first frame is the cover: no separate photo is needed.
-                  <video src={`${r.video}#t=0.1`} muted playsInline preload="metadata" aria-hidden tabIndex={-1} className="pointer-events-none absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                )
+                r.video && <VideoCover video={r.video} />
               )}
               <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-transparent" />
               <span aria-hidden className="absolute inset-0 flex items-center justify-center">

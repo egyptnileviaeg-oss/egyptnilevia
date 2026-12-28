@@ -9,6 +9,8 @@ import { env } from "@/server/env";
 import { audit } from "@/server/modules/audit/audit";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
 import { hasPermission } from "@/server/modules/rbac/permissions";
+import { PHOTO_WIDTHS } from "@/lib/photo";
+import { COPY_QUALITY } from "./copies";
 import { putFile, removeFolder } from "./storage";
 import { mediaUrl } from "./urls";
 import { countUses, USE_COUNTS } from "./usage";
@@ -17,11 +19,10 @@ import { countUses, USE_COUNTS } from "./usage";
  * Image library (core of Phase 7, pulled forward for product photos). Uploads are decoded with sharp:
  * anything that is not a real JPEG, PNG, WebP, AVIF or HEIF image is refused whatever its name or
  * declared type. Images are turned upright, stripped of metadata (camera location) and stored as WebP
- * at a main size and three widths.
+ * at a main size and the widths in lib/photo.ts.
  */
 export const ACCEPTED_FORMATS = new Set(["jpeg", "png", "webp", "avif", "heif"]);
 const MAIN_MAX = 2400;
-const WIDTHS = [480, 960, 1600];
 
 export type UploadError = "tooLarge" | "notImage" | "tooSmall";
 const MEDIA_MESSAGES: Record<UploadError | "inUse" | "notFound", string> = {
@@ -99,11 +100,11 @@ export async function uploadImage(
   try {
     await putFile(`${folder}/${name}.webp`, main.data);
     const variants = [];
-    for (const width of WIDTHS.filter((w) => w < main.info.width)) {
+    for (const width of PHOTO_WIDTHS.filter((w) => w < main.info.width)) {
       const v = await upright
         .clone()
         .resize({ width })
-        .webp({ quality: 80 })
+        .webp({ quality: COPY_QUALITY })
         .toBuffer({ resolveWithObject: true });
       const key = `${folder}/${name}-${width}.webp`;
       await putFile(key, v.data);

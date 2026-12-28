@@ -5,7 +5,7 @@ import { GET as media } from "@/app/media/[...key]/route";
 import { db } from "@/server/db";
 import { savePageHeroes } from "@/server/modules/cms/page-heroes";
 import { deleteMedia, uploadImage } from "@/server/modules/media/library";
-import { removeFile } from "@/server/modules/media/storage";
+import { removeFile, statStoredFile } from "@/server/modules/media/storage";
 import { trashMedia } from "@/server/modules/media/manage";
 import { detailExists, matchDetailRoute } from "@/server/modules/public/exists";
 import { trackBooking } from "@/server/modules/public/forms";
@@ -92,7 +92,7 @@ describe("photos", () => {
     await savePageHeroes(actor, { pages: { about: null }, destinations: {} });
     await trashMedia(actor, id);
   });
-  it("fall back to the main file when a smaller copy is missing", async () => {
+  it("make a missing smaller copy once and keep it (D-082)", async () => {
     const { actor } = await makeStaff(["super_admin"]);
     const { url } = await uploadImage(actor, { name: "boat.jpg", bytes: await photo() });
     const get = (u: string) =>
@@ -101,7 +101,10 @@ describe("photos", () => {
     const main = (await (await get(url)).arrayBuffer()).byteLength;
     expect((await (await get(small)).arrayBuffer()).byteLength).toBeLessThan(main);
     await removeFile(small.replace("/media/", ""));
-    expect((await (await get(small)).arrayBuffer()).byteLength).toBe(main);
+    expect((await (await get(small)).arrayBuffer()).byteLength).toBeLessThan(main);
+    expect(await statStoredFile(small.replace("/media/", ""))).not.toBeNull();
+    // Only the offered widths are made.
+    expect((await get(url.replace(".webp", "-500.webp"))).status).toBe(404);
     expect((await get("/media/images/none/none-480.webp")).status).toBe(404);
   });
 });

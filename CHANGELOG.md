@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 (D-082)
+- Video carousels show a small cover picture instead of loading part of every video. On the live homepage that was 1.6 MB on phones and 2.3 MB on computers. Videos load when a visitor opens them.
+- Covers are made automatically: for new videos at upload, and for older ones the next time staff open the dashboard.
+- Photos have an extra 768 px size for phones. It is made from the stored photo the first time it is asked for.
+- The main photo of each page starts loading earlier, trip pages no longer load their first photo twice on computers, and the footer logo is a smaller file on phones.
+
 ## 2026-12-28 (D-081)
 - "Leave a review" is open to everyone: name, email, trip, stars and text, in all 10 languages. Reviews wait for approval under Dashboard → Tour Reviews before they are published. The email address is shown only to staff.
 - Migration `open_reviews`: `review.bookingId` is optional; new `review.email` and `review.consentAt`.

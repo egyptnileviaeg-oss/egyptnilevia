@@ -36,7 +36,7 @@ import { MediaFrame } from "@/components/public/Media";
 import { AnkhDivider, EgyptSkyline } from "@/components/public/EgyptDecor";
 import { SocialIcon } from "@/components/site/SiteFooter";
 import { getHeroMedia } from "@/server/modules/public/hero";
-import { photoSizes, photoSrcSet } from "@/lib/photo";
+import { photoSizes, photoSrcSet, preloadPhoto } from "@/lib/photo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
@@ -120,6 +120,10 @@ async function Section({ s, locale, t }: { s: HomepageSectionView; locale: Local
         getDestinations(locale),
         getCategories(locale),
       ]);
+      const desktop = media.poster ?? media.mobile;
+      const phone = media.mobile && media.mobile.url !== desktop?.url ? media.mobile : null;
+      if (desktop) preloadPhoto(desktop, "100vw", phone ? "(min-width: 768px)" : undefined);
+      if (phone) preloadPhoto(phone, "100vw", "(max-width: 767px)");
       const overlay = Math.min(90, Math.max(0, Number(s.settings.overlay ?? 45))) / 100;
       return (
         <>

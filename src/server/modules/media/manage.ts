@@ -7,8 +7,10 @@ import { env } from "@/server/env";
 import { audit } from "@/server/modules/audit/audit";
 import { EditError } from "@/server/modules/catalog-admin/errors";
 import { authorize, type StaffActor } from "@/server/modules/rbac/authorize";
+import { PHOTO_WIDTHS } from "@/lib/photo";
+import { COPY_QUALITY } from "./copies";
 import { deleteMedia, MediaError, seoName } from "./library";
-import { putFile, readStoredFile, removeFile, removeFolder } from "./storage";
+import { putFile, readStoredFile, removeFile, removeFolder, statStoredFile } from "./storage";
 import { mediaUrl } from "./urls";
 import { countUses } from "./usage";
 
@@ -127,7 +129,6 @@ const editSchema = z.object({
   focalX: z.coerce.number().min(0).max(1),
   focalY: z.coerce.number().min(0).max(1),
 });
-const WIDTHS = [480, 960, 1600];
 
 /**
  * Rotates and crops an image to a shape, centred on the focal point, then rebuilds every size under a
@@ -174,8 +175,8 @@ export async function editImage(actor: StaffActor, id: string, raw: unknown) {
   const mainKey = `${folder}/${name}.webp`;
   await putFile(mainKey, main.data);
   const variants = [];
-  for (const width of WIDTHS.filter((w) => w < main.info.width)) {
-    const v = await sharp(base).resize({ width }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
+  for (const width of PHOTO_WIDTHS.filter((w) => w < main.info.width)) {
+    const v = await sharp(base).resize({ width }).webp({ quality: COPY_QUALITY }).toBuffer({ resolveWithObject: true });
     const key = `${folder}/${name}-${width}.webp`;
     await putFile(key, v.data);
     variants.push({
@@ -187,7 +188,12 @@ export async function editImage(actor: StaffActor, id: string, raw: unknown) {
       bytes: v.info.size,
     });
   }
-  const old = [a.storageKey, ...a.variants.map((v) => v.storageKey)];
+  const old = new Set([
+    a.storageKey,
+    ...a.variants.map((v) => v.storageKey),
+    // Copies made on request are not listed as variants.
+    ...PHOTO_WIDTHS.map((w) => a.storageKey.replace(/\.webp$/, `-${w}.webp`)),
+  ]);
   await db.$transaction([
     db.mediaVariant.deleteMany({ where: { assetId: id } }),
     db.mediaAsset.update({
@@ -346,4 +352,47 @@ export async function uploadVideo(actor: StaffActor, file: { name: string; bytes
   }
   await log(actor, "media.upload", asset.id, { kind: "VIDEO" });
   return { id: asset.id, url: mediaUrl({ storageKey: key, bucket: "public" })!, duplicate: false };
+}
+
+const COVER_WIDTH = 640;
+const coverKey = (videoKey: string) => videoKey.replace(/\.(mp4|webm)$/, ".webp");
+
+/** Videos that have no cover picture yet, newest first (the staff browser makes them, D-082). */
+export async function videosWithoutCover(actor: StaffActor, take = 20) {
+  authorize(actor, "media:create");
+  const videos = await db.mediaAsset.findMany({
+    where: { kind: "VIDEO", deletedAt: null, processingState: "ready" },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, storageKey: true, bucket: true },
+  });
+  const missing: { id: string; url: string }[] = [];
+  for (const v of videos) {
+    if (missing.length >= take) break;
+    const url = mediaUrl(v);
+    if (url && !(await statStoredFile(coverKey(v.storageKey)))) missing.push({ id: v.id, url });
+  }
+  return missing;
+}
+
+/** Stores a video's cover beside the video file. An existing cover is kept: its address is cached for a year. */
+export async function saveVideoCover(actor: StaffActor, id: string, bytes: Buffer) {
+  authorize(actor, "media:create");
+  const video = await db.mediaAsset.findFirst({
+    where: { id, kind: "VIDEO", deletedAt: null, processingState: "ready" },
+    select: { storageKey: true },
+  });
+  if (!video) throw new MediaError("notFound");
+  const key = coverKey(video.storageKey);
+  if (key === video.storageKey || (await statStoredFile(key))) return;
+  let cover: Buffer;
+  try {
+    cover = await sharp(bytes, { limitInputPixels: 40_000_000 })
+      .resize({ width: COVER_WIDTH, withoutEnlargement: true })
+      .webp({ quality: 76 })
+      .toBuffer();
+  } catch {
+    throw new MediaError("notImage");
+  }
+  await putFile(key, cover);
+  await log(actor, "media.cover", id);
 }
