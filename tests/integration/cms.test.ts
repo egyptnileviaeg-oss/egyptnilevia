@@ -33,7 +33,9 @@ import {
   trashMedia,
   updateMediaMeta,
   saveFolder,
+  saveVideoCover,
   uploadVideo,
+  videosWithoutCover,
 } from "@/server/modules/media/manage";
 import { readStoredFile } from "@/server/modules/media/storage";
 import {
@@ -315,5 +317,17 @@ describe("media library management", () => {
       uploadVideo(actor, { name: "fake.mp4", bytes: Buffer.from("not a video at all") }),
     ).rejects.toThrow(/MP4 or WebM/);
     expect((await listMedia(actor, { kind: "VIDEO" })).rows.map((r) => r.id)).toContain(v.id);
+
+    // A cover is stored beside the video once, and only staff who may upload can make one (D-082).
+    expect((await videosWithoutCover(actor)).map((x) => x.id)).toContain(v.id);
+    const frame = await sharp({ create: { width: 1200, height: 2000, channels: 3, background: "#127" } }).jpeg().toBuffer();
+    await expect(saveVideoCover(actor, v.id, Buffer.from("no picture"))).rejects.toThrow();
+    await saveVideoCover(actor, v.id, frame);
+    const cover = await readStoredFile(v.url.replace("/media/", "").replace(".mp4", ".webp"));
+    expect((await sharp(cover!).metadata()).width).toBe(640);
+    expect((await videosWithoutCover(actor)).map((x) => x.id)).not.toContain(v.id);
+    const { actor: finance } = await makeStaff(["finance_manager"]);
+    await expect(videosWithoutCover(finance)).rejects.toThrow(AuthorizationError);
+    await expect(saveVideoCover(finance, v.id, frame)).rejects.toThrow(AuthorizationError);
   });
 });

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FileDropZone } from "@/components/ui/FileDropZone";
+import { makeVideoCovers } from "@/components/dashboard/VideoCovers";
 import { saveMetaAction } from "./actions";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic", "image/heif"];
@@ -64,6 +65,7 @@ export function Uploader({
     setBusy(null);
     setResults(done);
     if (ids.length) {
+      if (video) void makeVideoCovers();
       onUploaded?.(ids);
       router.refresh();
     }

@@ -87,6 +87,12 @@ function Lightbox({ images, index, onIndex, onClose, labels }: { images: PublicI
 }
 
 /**
+ * The phone carousel and the desktop grid are both in the page and both hold the first photo. With the same
+ * `sizes` the browser picks one file for both and downloads it once (D-082).
+ */
+const FIRST_SIZES = "(min-width: 768px) 62vw, 90vw";
+
+/**
  * Tour and excursion photos: one photo fills the width; several show a large photo and a grid with
  * "View all photos"; on phones they become a swipeable carousel. Every photo opens the lightbox.
  */
@@ -106,13 +112,13 @@ export function ProductGallery({ images, labels }: { images: PublicImage[]; labe
       <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:hidden">
         {images.map((img, i) => (
           <li key={img.url} className="w-[86%] shrink-0 snap-center">
-            {tile(img, i, "aspect-[4/3] w-full rounded-2xl", "90vw", i === 0)}
+            {tile(img, i, "aspect-[4/3] w-full rounded-2xl", FIRST_SIZES, i === 0)}
           </li>
         ))}
       </ul>
       {/* Larger screens: hero photo plus grid */}
       <div className={`relative hidden gap-3 md:grid ${side.length ? "grid-cols-[2fr_1fr] lg:grid-cols-[1.6fr_1fr]" : ""}`}>
-        {tile(first, 0, `${side.length ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[21/9]"} w-full rounded-2xl`, "(min-width: 768px) 62vw, 100vw", true)}
+        {tile(first, 0, `${side.length ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[21/9]"} w-full rounded-2xl`, FIRST_SIZES, true)}
         {side.length > 0 && (
           <div className={`grid gap-3 ${side.length >= 3 ? "grid-cols-2 grid-rows-2" : side.length === 2 ? "grid-rows-2" : ""}`}>
             {side.map((img, i) => tile(img, i + 1, `h-full w-full rounded-2xl ${side.length === 3 && i === 0 ? "col-span-2" : ""}`, "25vw"))}

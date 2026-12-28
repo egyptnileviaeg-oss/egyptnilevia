@@ -355,6 +355,15 @@ test("a new super admin accepts the invitation, sets up 2FA and reaches the dash
   await expect(page.getByRole("heading", { level: 1, name: "Hurghada" })).toBeVisible();
   await expectNoAxeViolations(page);
 
+  // An uploaded video gets a cover picture, taken from its first frame by this browser (D-082).
+  await page.goto("/dashboard/media/videos");
+  const uploaded = page.waitForResponse((r) => r.url().includes("/api/media/upload") && r.request().method() === "POST");
+  await page.locator('input[type="file"]').setInputFiles("tests/fixtures/clip.mp4");
+  const { url: clip } = (await (await uploaded).json()) as { url: string };
+  await expect
+    .poll(async () => (await page.request.get(clip.replace(".mp4", ".webp"))).headers()["content-type"], { timeout: 20_000 })
+    .toBe("image/webp");
+
   // The confirmed booking from above: printable voucher and CSV export.
   await page.goto("/dashboard/bookings?status=CONFIRMED");
   await page.getByRole("link", { name: /^NLV-/ }).first().click();

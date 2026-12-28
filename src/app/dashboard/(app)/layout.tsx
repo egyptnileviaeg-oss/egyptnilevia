@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { DashboardShell } from "@/components/shells/DashboardShell";
 import Link from "next/link";
+import { VideoCovers } from "@/components/dashboard/VideoCovers";
 import { ExternalLink, LogOut, UserRound } from "lucide-react";
 import { InstallAppButton, PwaClient } from "@/components/dashboard/pwa";
 import { Skeleton } from "@/components/ui/States";
@@ -60,6 +61,7 @@ async function StaffFrame({ children }: { children: React.ReactNode }) {
     >
       <main id="main-content">{children}</main>
       <PwaClient />
+      {hasPermission(actor.permissions, "media:create") && <VideoCovers />}
     </DashboardShell>
   );
 }
