@@ -55,7 +55,7 @@ export async function exportMyData(userId: string): Promise<Record<string, unkno
   });
   if (!user) return null;
   const reviews = await db.review.findMany({
-    where: { customerId: userId },
+    where: { OR: [{ customerId: userId }, ...(user.emailVerified ? [{ email: user.email }] : [])] },
     select: { rating: true, title: true, body: true, displayName: true, status: true, createdAt: true },
   });
   const newsletter = await db.newsletterSubscriber.findUnique({

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/public/PageHeader";
-import { ButtonLink } from "@/components/ui/Button";
+import { OpenReviewForm } from "@/components/public/forms/OpenReviewForm";
+import { Skeleton } from "@/components/ui/States";
+import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionary";
+import type { Messages } from "@/i18n/messages/en";
 import { pageMeta } from "@/lib/seo";
+import { getProductCards } from "@/server/modules/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getMessages();
@@ -15,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-/** Reviews are verified: they are written from the personal link sent after a completed trip (Phase 5). */
+/** Open to everyone (D-081): reviews wait for approval in the dashboard before they are published. */
 export default async function LeaveReviewPage() {
   const { locale, t } = await getMessages();
   return (
@@ -27,11 +32,39 @@ export default async function LeaveReviewPage() {
         intro={t.pages.reviewBody}
       />
       <div className="container-page max-w-3xl py-12 lg:py-16">
-        <p className="text-grey-700">{t.pages.reviewQuestion}</p>
-        <ButtonLink href={`/${locale}/contact`} variant="secondary" className="mt-6">
-          {t.pages.contactUs}
-        </ButtonLink>
+        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          <Form locale={locale} t={t} />
+        </Suspense>
       </div>
     </>
+  );
+}
+
+async function Form({ locale, t }: { locale: Locale; t: Messages }) {
+  const trips = (await getProductCards(locale))
+    .map((p) => ({ code: p.code, title: p.title }))
+    .sort((a, b) => a.title.localeCompare(b.title, locale));
+  const r = t.portal.reviews;
+  return (
+    <OpenReviewForm
+      locale={locale}
+      trips={trips}
+      labels={{
+        name: t.contact.name,
+        email: t.contact.emailField,
+        emailHint: t.pages.reviewEmailHint,
+        trip: t.pages.reviewTrip,
+        choose: t.pages.reviewChoose,
+        rating: r.rating,
+        ratingValue: r.ratingValue,
+        message: r.body,
+        messageHint: r.bodyHint,
+        consent: t.pages.reviewConsent,
+        send: r.submit,
+        sending: t.forms.sending,
+        sent: r.sent,
+        honeypot: t.forms.honeypot,
+      }}
+    />
   );
 }

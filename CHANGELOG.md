@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28 (D-081)
+- "Leave a review" is open to everyone: name, email, trip, stars and text, in all 10 languages. Reviews wait for approval under Dashboard → Tour Reviews before they are published. The email address is shown only to staff.
+- Migration `open_reviews`: `review.bookingId` is optional; new `review.email` and `review.consentAt`.
+
 ## 2026-12-25 (D-080)
 - The French, Portuguese and Turkish footers show the company, support and legal links again. Their menu items had no label in those languages, so the links were left out.
 - "Related" trips and articles rotate, so every trip is suggested by others in its city. Before, every page suggested the same first three.

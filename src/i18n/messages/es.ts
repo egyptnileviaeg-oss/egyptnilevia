@@ -73,7 +73,7 @@ const es: Messages = {
     howToPayDescription:
       "Cómo pagar tu circuito, excursión o traslado en Egipto: métodos de pago aceptados y qué ocurre después de reservar con Egypt Nilevia.",
     reviewDescription:
-      "Cómo valoran los viajeros verificados su circuito, excursión o crucero por el Nilo con Egypt Nilevia.",
+      "Comparte tu experiencia en un circuito, excursión o crucero por el Nilo con Egypt Nilevia. Escribe tu opinión en pocos minutos.",
     cityTitle: "{name}: excursiones y tours",
     citySubheading: "Excursiones, tours y visitas de un día",
     cityDescription: "{name}: compara {count} excursiones y tours.",
@@ -364,8 +364,12 @@ const es: Messages = {
       "El pago en línea llegará junto con la reserva en línea. Hasta entonces, acordamos los detalles del pago personalmente con cada viajero tras confirmar el viaje.",
     reviewTitle: "Deja una opinión",
     reviewBody:
-      "Las opiniones en Egypt Nilevia proceden solo de viajeros que hicieron el viaje. Después de tu experiencia recibirás un correo con un enlace personal para compartir tu opinión.",
-    reviewQuestion: "¿Viajaste con nosotros y no recibiste el enlace? Escríbenos con tu código de reserva.",
+      "¿Has viajado con nosotros? Cuéntaselo a otros viajeros. Nuestro equipo revisa cada opinión antes de que aparezca en la web.",
+    reviewTrip: "Circuito, excursión o crucero",
+    reviewChoose: "Elige tu viaje",
+    reviewEmailHint: "No se muestra en la web. Podemos usarlo para comprobar tu opinión.",
+    reviewConsent:
+      "Hice este viaje y acepto que Egypt Nilevia publique mi nombre y mi opinión, como se describe en la política de privacidad.",
     legalPending:
       "Este documento se está terminando y se publicará aquí tras su revisión legal. Si mientras tanto tienes alguna pregunta, contáctanos.",
     themeExplore: "Explora el tema",

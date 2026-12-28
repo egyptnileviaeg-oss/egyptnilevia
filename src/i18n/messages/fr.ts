@@ -73,7 +73,7 @@ const fr: Messages = {
     howToPayDescription:
       "Comment payer votre circuit, excursion ou transfert en Égypte : moyens de paiement acceptés et étapes après la réservation avec Egypt Nilevia.",
     reviewDescription:
-      "Comment les voyageurs vérifiés donnent leur avis sur leur circuit, excursion ou croisière sur le Nil avec Egypt Nilevia.",
+      "Partagez votre expérience d'un circuit, d'une excursion ou d'une croisière sur le Nil avec Egypt Nilevia. Écrivez votre avis en quelques minutes.",
     cityTitle: "{name} : excursions et circuits",
     citySubheading: "Excursions, circuits et sorties à la journée",
     cityDescription: "{name} : comparez {count} excursions et circuits.",
@@ -366,9 +366,13 @@ const fr: Messages = {
       "Le paiement en ligne ouvrira en même temps que la réservation en ligne. D'ici là, nous convenons personnellement des modalités de paiement avec chaque voyageur après confirmation du voyage.",
     reviewTitle: "Laisser un avis",
     reviewBody:
-      "Les avis sur Egypt Nilevia proviennent uniquement de voyageurs ayant fait le voyage. Après votre expérience, vous recevrez un e-mail avec un lien personnel pour donner votre avis.",
-    reviewQuestion:
-      "Vous avez voyagé avec nous et n'avez pas reçu le lien ? Écrivez-nous avec votre référence de réservation.",
+      "Vous avez voyagé avec nous ? Racontez-le aux autres voyageurs. Notre équipe vérifie chaque avis avant sa publication sur le site.",
+    reviewTrip: "Circuit, excursion ou croisière",
+    reviewChoose: "Choisissez votre voyage",
+    reviewEmailHint:
+      "Non affichée sur le site. Nous pouvons l'utiliser pour vérifier votre avis.",
+    reviewConsent:
+      "J'ai fait ce voyage et j'accepte qu'Egypt Nilevia publie mon nom et mon avis, comme décrit dans la politique de confidentialité.",
     legalPending:
       "Ce document est en cours de finalisation et sera publié ici après sa relecture juridique. Si vous avez une question entre-temps, contactez-nous.",
     themeExplore: "Explorer le thème",

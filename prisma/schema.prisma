@@ -1023,10 +1023,14 @@ model Favorite {
 /// rating BETWEEN 1 AND 5 is enforced by a CHECK constraint (raw SQL migration).
 model Review {
   id              String        @id @default(cuid(2)) @db.VarChar(32)
-  bookingId       String        @unique @db.VarChar(32)
+  /// Null for a review from the open form (D-081); set when it belongs to a completed booking.
+  bookingId       String?       @unique @db.VarChar(32)
   productId       String        @db.VarChar(32)
   customerId      String?       @db.VarChar(32)
   displayName     String        @db.VarChar(120)
+  /// Open form only: for staff, never shown on the website.
+  email           String?       @db.VarChar(254)
+  consentAt       DateTime?
   country         String?       @db.Char(2)
   rating          Int
   title           String?       @db.VarChar(200)
@@ -1038,7 +1042,7 @@ model Review {
   moderatedAt     DateTime?
   rejectionReason String?       @db.Text
   createdAt       DateTime      @default(now())
-  booking         Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  booking         Booking?      @relation(fields: [bookingId], references: [id], onDelete: Restrict)
   product         Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
   testimonials    Testimonial[]
 

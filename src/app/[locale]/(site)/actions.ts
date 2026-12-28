@@ -6,6 +6,7 @@ import { loadMessages } from "@/i18n/dictionary";
 import type { Messages } from "@/i18n/messages/en";
 import {
   submitContact,
+  submitOpenReview,
   submitTailorMade,
   submitCruise,
   submitTransfer,
@@ -72,6 +73,26 @@ export async function contactAction(_: PublicFormState, form: FormData): Promise
     { locale, headers: await headers(), sourcePage: str(form, "sourcePage"), honeypot: str(form, "website") },
   );
   return toState(result, t);
+}
+
+export async function openReviewAction(_: PublicFormState, form: FormData): Promise<PublicFormState> {
+  const locale = localeOf(form);
+  const t = await loadMessages(locale);
+  const result = await submitOpenReview(
+    {
+      name: str(form, "name"),
+      email: str(form, "email"),
+      productCode: str(form, "productCode"),
+      // Left out when empty: "" would be read as 0 stars.
+      rating: str(form, "rating") || undefined,
+      message: str(form, "message"),
+      consent: form.get("consent") === "on",
+    },
+    { locale, headers: await headers(), honeypot: str(form, "website") },
+  );
+  const state = toState(result, t);
+  if (state.status === "error" && state.fields?.rating) state.fields.rating = t.forms.required;
+  return state;
 }
 
 export async function tailorMadeAction(_: PublicFormState, form: FormData): Promise<PublicFormState> {

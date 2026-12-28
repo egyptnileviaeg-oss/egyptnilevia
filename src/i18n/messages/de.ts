@@ -74,7 +74,7 @@ const de: Messages = {
     howToPayDescription:
       "So bezahlen Sie Ihre Rundreise, Ihren Ausflug oder Transfer in Ägypten: akzeptierte Zahlungsarten und Ablauf nach der Buchung bei Egypt Nilevia.",
     reviewDescription:
-      "So bewerten verifizierte Reisende ihre Rundreise, ihren Ausflug oder ihre Nilkreuzfahrt mit Egypt Nilevia.",
+      "Teilen Sie Ihre Erfahrung mit einer Rundreise, einem Ausflug oder einer Nilkreuzfahrt von Egypt Nilevia. Eine Bewertung dauert nur wenige Minuten.",
     cityTitle: "{name}: Ausflüge und Touren",
     citySubheading: "Ausflüge, Touren und Tagesfahrten",
     cityDescription: "{name}: {count} Ausflüge und Touren im Vergleich.",
@@ -366,9 +366,13 @@ const de: Messages = {
       "Die Online-Zahlung startet gemeinsam mit der Online-Buchung. Bis dahin vereinbaren wir die Zahlungsdetails nach Bestätigung der Reise persönlich mit jedem Gast.",
     reviewTitle: "Bewertung abgeben",
     reviewBody:
-      "Bewertungen bei Egypt Nilevia stammen nur von Gästen, die die Reise tatsächlich gemacht haben. Nach Ihrem Erlebnis erhalten Sie eine E-Mail mit einem persönlichen Link für Ihre Meinung.",
-    reviewQuestion:
-      "Sie sind mit uns gereist und haben keinen Link erhalten? Schreiben Sie uns mit Ihrer Buchungsnummer.",
+      "Sind Sie mit uns gereist? Erzählen Sie anderen Reisenden davon. Unser Team prüft jede Bewertung, bevor sie auf der Website erscheint.",
+    reviewTrip: "Rundreise, Ausflug oder Kreuzfahrt",
+    reviewChoose: "Wählen Sie Ihre Reise",
+    reviewEmailHint:
+      "Wird nicht auf der Website angezeigt. Wir können sie nutzen, um Ihre Bewertung zu prüfen.",
+    reviewConsent:
+      "Ich habe diese Reise gemacht und bin einverstanden, dass Egypt Nilevia meinen Namen und meine Bewertung veröffentlicht, wie in der Datenschutzerklärung beschrieben.",
     legalPending:
       "Dieses Dokument wird derzeit fertiggestellt und nach der rechtlichen Prüfung hier veröffentlicht. Wenn Sie bis dahin eine Frage dazu haben, kontaktieren Sie uns bitte.",
     themeExplore: "Thema entdecken",

@@ -420,6 +420,50 @@ export async function trackBooking(
   };
 }
 
+// ───────────── Open reviews ─────────────
+
+export const openReviewSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email,
+  productCode: z.string().trim().min(1).max(32),
+  rating: z.coerce.number().int().min(1).max(5),
+  message: z.string().trim().min(20).max(4000),
+  consent: z.literal(true),
+});
+
+/**
+ * Review from the public page, without a booking (D-081). It always waits for staff approval, and the email
+ * address is only for staff: the website shows the name, rating and text.
+ */
+export async function submitOpenReview(
+  raw: unknown,
+  ctx: { locale: Locale; headers: Headers; honeypot?: string },
+): Promise<FormResult> {
+  if (ctx.honeypot) return { ok: true };
+  const parsed = openReviewSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
+  const v = parsed.data;
+  if (await limited(ctx.headers, "review", v.email)) return { ok: false, error: "tooManyRequests" };
+  const product = await db.product.findFirst({
+    where: { code: v.productCode, status: "PUBLISHED", deletedAt: null },
+    select: { id: true },
+  });
+  if (!product) return { ok: false, error: "invalid", fields: { productCode: "custom" } };
+  await db.review.create({
+    data: {
+      productId: product.id,
+      displayName: v.name,
+      email: v.email,
+      rating: v.rating,
+      body: v.message,
+      locale: ctx.locale,
+      consentAt: new Date(),
+      status: "PENDING",
+    },
+  });
+  return { ok: true };
+}
+
 // ───────────── Saved experiences ─────────────
 
 export async function listFavoriteIds(userId: string): Promise<string[]> {

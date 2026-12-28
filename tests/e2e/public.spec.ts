@@ -82,6 +82,24 @@ test.describe("public pages: behaviour", () => {
     await expect(page.getByRole("main").getByRole("link", { name: "Assuan", exact: true })).toBeVisible();
   });
 
+  test("anyone can send a review from the open form", async ({ page }) => {
+    await page.goto("/en/leave-a-review");
+    const send = page.getByRole("button", { name: "Send review" });
+    await page.getByLabel("Tour, excursion or cruise").selectOption({ index: 1 });
+    await page.getByRole("radio", { name: "4 of 5" }).check({ force: true });
+    await send.click();
+    await expect(page.getByText("Please check the highlighted fields.")).toBeVisible();
+    // What was already chosen stays after an error.
+    await expect(page.getByRole("radio", { name: "4 of 5" })).toBeChecked();
+    await expect(page.getByLabel("Tour, excursion or cruise")).not.toHaveValue("");
+    await page.locator("#r-name").fill("Maria Rossi");
+    await page.locator("#r-email").fill(`review-${Date.now()}@example.test`);
+    await page.locator("#r-message").fill("Friendly guide, clean boat and plenty of time in the water.");
+    await page.locator("#r-consent").check();
+    await send.click();
+    await expect(page.getByText("Thank you. Your review was sent")).toBeVisible();
+  });
+
   test("the contact form validates and then sends", async ({ page }) => {
     await page.goto("/en/contact");
     await page.getByRole("button", { name: "Send message" }).click();
